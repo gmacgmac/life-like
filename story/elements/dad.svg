@@ -1,0 +1,53 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 1080 1920">
+  <!-- Dad: brown hair, glasses, green jacket over a red top, blue jeans, fluffy slippers.
+       Drawn with feet at (0,0); right hand raised holding the umbrella. -->
+  <g transform="translate(760 1720) scale(0.85)" stroke="#4a3b33" stroke-width="7" stroke-linecap="round" stroke-linejoin="round">
+    <ellipse cx="0" cy="-6" rx="130" ry="20" fill="#3f5e33" fill-opacity="0.25" stroke="none"/>
+
+    <!-- jeans -->
+    <path d="M-60 -345 L-56 -40 L-8 -40 L0 -270 L8 -40 L56 -40 L60 -345 Z" fill="#5b80b9"/>
+    <path d="M-54 -64 L-10 -64 M10 -64 L54 -64" fill="none" stroke-width="4"/>
+    <!-- slippers with fluffy trim -->
+    <ellipse cx="-40" cy="-22" rx="42" ry="22" fill="#b5654f"/>
+    <ellipse cx="40" cy="-22" rx="42" ry="22" fill="#b5654f"/>
+    <path d="M-70 -36 q7 -9 14 0 q7 -9 14 0 q7 -9 14 0 q7 -9 14 0 M14 -36 q7 -9 14 0 q7 -9 14 0 q7 -9 14 0 q7 -9 14 0" fill="none" stroke="#fff6e6" stroke-width="9"/>
+
+    <!-- neck -->
+    <rect x="-15" y="-655" width="30" height="55" fill="#f6d2b4" stroke-width="6"/>
+    <!-- jacket -->
+    <path d="M-80 -605 Q0 -630 80 -605 L90 -335 Q0 -320 -90 -335 Z" fill="#5f7d63"/>
+    <!-- red top, showing where the jacket hangs open -->
+    <path d="M-32 -612 Q0 -600 32 -612 L30 -330 L-30 -330 Z" fill="#e05a4f"/>
+    <!-- collar + pockets -->
+    <path d="M-32 -612 L-52 -556 L-22 -584 Z M32 -612 L52 -556 L22 -584 Z" fill="#5f7d63" stroke-width="5"/>
+    <path d="M-76 -420 L-44 -420 M44 -420 L76 -420" fill="none" stroke-width="5"/>
+
+    <!-- ears, head -->
+    <circle cx="-84" cy="-715" r="16" fill="#f6d2b4"/>
+    <circle cx="84" cy="-715" r="16" fill="#f6d2b4"/>
+    <circle cx="0" cy="-722" r="84" fill="#f6d2b4"/>
+    <!-- short brown hair -->
+    <path d="M-86 -725 Q-96 -818 -10 -816 Q80 -820 88 -735 Q86 -712 78 -700 Q70 -760 30 -772 Q-10 -760 -40 -775 Q-72 -765 -78 -700 Q-88 -712 -86 -725 Z" fill="#7a4f33"/>
+
+    <!-- face -->
+    <path d="M-40 -750 q12 -7 24 0 M16 -750 q12 -7 24 0" fill="none" stroke-width="5"/>
+    <circle cx="-28" cy="-712" r="6.5" fill="#3b2a24" stroke="none"/>
+    <circle cx="28" cy="-712" r="6.5" fill="#3b2a24" stroke="none"/>
+    <!-- glasses -->
+    <g stroke-width="5">
+      <circle cx="-28" cy="-714" r="24" fill="#ffffff" fill-opacity="0.3"/>
+      <circle cx="28" cy="-714" r="24" fill="#ffffff" fill-opacity="0.3"/>
+      <path d="M-4 -716 L4 -716 M-52 -716 L-80 -722 M52 -716 L80 -722" fill="none"/>
+    </g>
+    <path d="M-2 -696 q7 8 -2 14" fill="none" stroke-width="4"/>
+    <ellipse cx="-54" cy="-682" rx="12" ry="7" fill="#ff9fae" fill-opacity="0.6" stroke="none"/>
+    <ellipse cx="54" cy="-682" rx="12" ry="7" fill="#ff9fae" fill-opacity="0.6" stroke="none"/>
+    <path d="M-22 -670 Q0 -652 22 -670" fill="none" stroke-width="5"/>
+
+    <!-- arms: left hangs down, right holds the umbrella up -->
+    <path d="M-76 -590 L-104 -392 M76 -590 Q150 -560 106 -684" fill="none" stroke-width="46"/>
+    <path d="M-76 -590 L-104 -392 M76 -590 Q150 -560 106 -684" fill="none" stroke="#5f7d63" stroke-width="32"/>
+    <circle cx="-106" cy="-378" r="18" fill="#f6d2b4" stroke-width="6"/>
+    <circle cx="104" cy="-700" r="19" fill="#f6d2b4" stroke-width="6"/>
+  </g>
+</svg>

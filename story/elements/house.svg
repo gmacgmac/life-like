@@ -1,0 +1,45 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 1080 1920">
+  <!-- The girl's house: cozy cottage, lit windows, front door swung open, stone path. -->
+  <g stroke="#4a3b33" stroke-width="7" stroke-linecap="round" stroke-linejoin="round">
+    <!-- stone path from the door -->
+    <path d="M478 1300 L602 1300 L720 1940 L360 1940 Z" fill="#cdbfa8"/>
+    <g fill="#b9a98f" stroke-width="5">
+      <ellipse cx="520" cy="1360" rx="30" ry="12"/><ellipse cx="570" cy="1420" rx="34" ry="13"/>
+      <ellipse cx="500" cy="1500" rx="38" ry="15"/><ellipse cx="590" cy="1600" rx="42" ry="16"/>
+      <ellipse cx="470" cy="1720" rx="46" ry="17"/><ellipse cx="600" cy="1840" rx="50" ry="18"/>
+    </g>
+
+    <!-- chimney (behind roof) and a curl of smoke -->
+    <path d="M700 870 L700 760 L765 760 L765 900 Z" fill="#c96f53"/>
+    <rect x="690" y="740" width="85" height="26" fill="#a85a42"/>
+    <path d="M735 720 q-30 -30 0 -60 q30 -30 0 -70 M760 660 q20 -20 0 -40" fill="none" stroke="#e7eaec" stroke-width="10"/>
+
+    <!-- walls -->
+    <rect x="270" y="960" width="540" height="340" fill="#f6e7c8"/>
+    <!-- roof -->
+    <path d="M225 975 L540 690 L855 975 Z" fill="#d97b5c"/>
+    <path d="M330 880 q25 18 50 0 q25 18 50 0 M465 800 q25 18 50 0 q25 18 50 0 M610 880 q25 18 50 0 q25 18 50 0 M310 950 q25 18 50 0 q25 18 50 0 q25 18 50 0 M620 950 q25 18 50 0 q25 18 50 0 q25 18 50 0" fill="none" stroke="#a85a42" stroke-width="5"/>
+    <!-- attic window -->
+    <circle cx="540" cy="880" r="38" fill="#ffe08a"/>
+    <path d="M540 842 L540 918 M502 880 L578 880" fill="none" stroke-width="5"/>
+
+    <!-- windows, warmly lit -->
+    <rect x="310" y="1020" width="110" height="95" rx="8" fill="#ffe08a"/>
+    <path d="M365 1020 L365 1115 M310 1067 L420 1067" fill="none" stroke-width="5"/>
+    <rect x="660" y="1020" width="110" height="95" rx="8" fill="#ffe08a"/>
+    <path d="M715 1020 L715 1115 M660 1067 L770 1067" fill="none" stroke-width="5"/>
+    <!-- flower boxes -->
+    <rect x="300" y="1115" width="130" height="28" rx="6" fill="#a97b55"/>
+    <rect x="650" y="1115" width="130" height="28" rx="6" fill="#a97b55"/>
+    <g fill="#e8657a" stroke-width="4">
+      <circle cx="325" cy="1110" r="11"/><circle cx="365" cy="1104" r="11"/><circle cx="405" cy="1110" r="11"/>
+      <circle cx="675" cy="1110" r="11"/><circle cx="715" cy="1104" r="11"/><circle cx="755" cy="1110" r="11"/>
+    </g>
+
+    <!-- open doorway: warm light inside, door swung inward to the left -->
+    <path d="M480 1300 L480 1110 Q540 1060 600 1110 L600 1300 Z" fill="#ffd27a"/>
+    <path d="M480 1300 L480 1110 Q500 1092 520 1084 L520 1290 Z" fill="#5aa6a0"/>
+    <circle cx="508" cy="1200" r="6" fill="#f2c14e" stroke-width="4"/>
+    <rect x="460" y="1296" width="160" height="16" rx="4" fill="#b9a98f" stroke-width="5"/>
+  </g>
+</svg>

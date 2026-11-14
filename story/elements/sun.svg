@@ -1,0 +1,9 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 1080 1920">
+  <!-- The sun -->
+  <g stroke="#4a3b33" stroke-width="7" stroke-linecap="round" stroke-linejoin="round">
+    <!-- sun -->
+    <circle cx="170" cy="250" r="78" fill="#ffe08a"/>
+    <path d="M270 250 L300 250 M241 321 L262 342 M170 350 L170 380 M99 321 L78 342 M70 250 L40 250 M99 179 L78 158 M170 150 L170 120 M241 179 L262 158" fill="none"/>
+
+  </g>
+</svg>

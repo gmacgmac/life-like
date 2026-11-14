@@ -1,0 +1,11 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 1080 1920">
+  <!-- Overcast sky (gradient only). Fades in over the sunny sky as the storm arrives. -->
+  <defs>
+    <linearGradient id="sky" x1="0" y1="0" x2="0" y2="1">
+      <stop offset="0" stop-color="#8f9ba8"/>
+      <stop offset="0.6" stop-color="#bcc5cb"/>
+      <stop offset="0.7" stop-color="#d3d6d2"/>
+    </linearGradient>
+  </defs>
+  <rect width="1080" height="1920" fill="url(#sky)"/>
+</svg>

@@ -1,0 +1,15 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 1080 1920">
+  <!-- Big yellow umbrella. Drawn around its tip (0,0); placed so Dad's hand grips the shaft. -->
+  <g transform="translate(848 878) scale(0.85)" stroke="#4a3b33" stroke-width="8" stroke-linecap="round" stroke-linejoin="round">
+    <!-- shaft and hook handle -->
+    <path d="M0 110 L0 360 q0 34 -26 34 q-22 0 -22 -20" fill="none" stroke-width="10"/>
+    <!-- tip -->
+    <path d="M0 -20 L0 -48" fill="none" stroke-width="10"/>
+    <!-- canopy with scalloped edge -->
+    <path d="M-260 120 Q-250 -10 0 -20 Q250 -10 260 120 Q217 95 173 120 Q130 95 87 120 Q43 95 0 120 Q-43 95 -87 120 Q-130 95 -173 120 Q-217 95 -260 120 Z" fill="#ffd23f"/>
+    <!-- ribs -->
+    <path d="M0 -20 Q-110 20 -173 120 M0 -20 Q-45 30 -87 120 M0 -20 L0 120 M0 -20 Q45 30 87 120 M0 -20 Q110 20 173 120" fill="none" stroke-width="5"/>
+    <!-- shine -->
+    <path d="M-170 40 Q-120 0 -60 -6" fill="none" stroke="#fff3b8" stroke-width="10"/>
+  </g>
+</svg>

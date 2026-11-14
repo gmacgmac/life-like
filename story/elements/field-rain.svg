@@ -1,0 +1,57 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 1080 1920">
+  <!-- Rainy background: grey sky, heavy clouds, muted field with puddles. No sun. -->
+  <defs>
+    <linearGradient id="sky" x1="0" y1="0" x2="0" y2="1">
+      <stop offset="0" stop-color="#8f9ba8"/>
+      <stop offset="0.6" stop-color="#bcc5cb"/>
+      <stop offset="0.7" stop-color="#d3d6d2"/>
+    </linearGradient>
+    <linearGradient id="near" x1="0" y1="0" x2="0" y2="1">
+      <stop offset="0" stop-color="#9dbd88"/>
+      <stop offset="1" stop-color="#7fa66d"/>
+    </linearGradient>
+    <symbol id="tuft" overflow="visible">
+      <path d="M0 0 l8 -24 l6 20 l8 -28 l6 28 l8 -20 l4 24" fill="none" stroke="#4f7f45" stroke-width="5" stroke-linecap="round" stroke-linejoin="round"/>
+    </symbol>
+  </defs>
+
+  <rect width="1080" height="1920" fill="url(#sky)"/>
+
+  <g stroke="#4a3b33" stroke-width="7" stroke-linecap="round" stroke-linejoin="round">
+    <!-- storm clouds (outline pass, then fill pass) -->
+    <g stroke-width="14">
+      <rect x="-20" y="-20" width="1120" height="300"/>
+      <circle cx="60" cy="300" r="150"/><circle cx="250" cy="250" r="170"/><circle cx="470" cy="300" r="150"/>
+      <circle cx="680" cy="240" r="180"/><circle cx="900" cy="290" r="160"/><circle cx="1060" cy="260" r="130"/>
+      <circle cx="150" cy="420" r="110"/><circle cx="380" cy="440" r="120"/><circle cx="600" cy="430" r="110"/>
+      <circle cx="820" cy="440" r="120"/><circle cx="1010" cy="420" r="100"/>
+    </g>
+    <g fill="#8a94a0" stroke="none">
+      <rect x="-20" y="-20" width="1120" height="300"/>
+      <circle cx="60" cy="300" r="150"/><circle cx="250" cy="250" r="170"/><circle cx="470" cy="300" r="150"/>
+      <circle cx="680" cy="240" r="180"/><circle cx="900" cy="290" r="160"/><circle cx="1060" cy="260" r="130"/>
+      <circle cx="150" cy="420" r="110"/><circle cx="380" cy="440" r="120"/><circle cx="600" cy="430" r="110"/>
+      <circle cx="820" cy="440" r="120"/><circle cx="1010" cy="420" r="100"/>
+    </g>
+    <path d="M120 470 q30 -20 60 0 M520 360 q30 -20 60 0 M760 470 q30 -20 60 0 M330 330 q30 -20 60 0 M960 380 q30 -20 60 0" fill="none" stroke="#6c7682" stroke-width="5"/>
+
+    <!-- hills, far to near -->
+    <path d="M-20 1230 Q200 1150 420 1210 Q650 1270 860 1190 Q980 1150 1100 1180 L1100 1940 L-20 1940 Z" fill="#bfcfb2"/>
+    <path d="M-20 1330 Q260 1270 540 1320 Q820 1370 1100 1300 L1100 1940 L-20 1940 Z" fill="#a9c597"/>
+    <path d="M-20 1450 Q300 1410 600 1440 Q860 1465 1100 1430 L1100 1940 L-20 1940 Z" fill="url(#near)"/>
+
+    <!-- puddles -->
+    <ellipse cx="190" cy="1845" rx="120" ry="28" fill="#a7bccb" stroke-width="5"/>
+    <ellipse cx="190" cy="1845" rx="60" ry="12" fill="none" stroke="#e6eef3" stroke-width="4"/>
+    <ellipse cx="900" cy="1610" rx="90" ry="20" fill="#a7bccb" stroke-width="5"/>
+    <ellipse cx="900" cy="1610" rx="40" ry="8" fill="none" stroke="#e6eef3" stroke-width="4"/>
+    <ellipse cx="960" cy="1870" rx="70" ry="16" fill="#a7bccb" stroke-width="5"/>
+  </g>
+
+  <use href="#tuft" x="70" y="1560"/>
+  <use href="#tuft" x="150" y="1730"/>
+  <use href="#tuft" x="870" y="1760"/>
+  <use href="#tuft" x="990" y="1700"/>
+  <use href="#tuft" x="60" y="1900"/>
+  <use href="#tuft" x="820" y="1900"/>
+</svg>

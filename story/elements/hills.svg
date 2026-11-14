@@ -1,0 +1,57 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 1080 1920">
+  <!-- Sunny rolling field: hills, grass tufts, daisies -->
+  <defs>
+    <linearGradient id="near" x1="0" y1="0" x2="0" y2="1">
+      <stop offset="0" stop-color="#b8e192"/>
+      <stop offset="1" stop-color="#8fcb72"/>
+    </linearGradient>
+    <symbol id="tuft" overflow="visible">
+      <path d="M0 0 l8 -24 l6 20 l8 -28 l6 28 l8 -20 l4 24" fill="none" stroke="#5e9e4e" stroke-width="5" stroke-linecap="round" stroke-linejoin="round"/>
+    </symbol>
+    <symbol id="daisy" overflow="visible">
+      <g stroke="#4a3b33" stroke-width="4">
+        <circle cx="0" cy="-14" r="9"/>
+        <circle cx="13" cy="-4" r="9"/>
+        <circle cx="8" cy="12" r="9"/>
+        <circle cx="-8" cy="12" r="9"/>
+        <circle cx="-13" cy="-4" r="9"/>
+        <circle cx="0" cy="0" r="7" fill="#ffd34d"/>
+      </g>
+    </symbol>
+  </defs>
+  <g stroke="#4a3b33" stroke-width="7" stroke-linecap="round" stroke-linejoin="round">
+    <!-- hills, far to near -->
+    <path d="M-20 1230 Q200 1150 420 1210 Q650 1270 860 1190 Q980 1150 1100 1180 L1100 1940 L-20 1940 Z" fill="#d3e9b8"/>
+    <path d="M-20 1330 Q260 1270 540 1320 Q820 1370 1100 1300 L1100 1940 L-20 1940 Z" fill="#bde09c"/>
+    <path d="M-20 1450 Q300 1410 600 1440 Q860 1465 1100 1430 L1100 1940 L-20 1940 Z" fill="url(#near)"/>
+  </g>
+
+  <!-- tiny far-off flowers on the middle hill -->
+  <g fill="#ffffff">
+    <circle cx="90" cy="1352" r="5"/><circle cx="210" cy="1340" r="4"/><circle cx="480" cy="1350" r="5"/>
+    <circle cx="880" cy="1352" r="4"/><circle cx="1010" cy="1335" r="5"/>
+  </g>
+  <g fill="#f7a8b8">
+    <circle cx="150" cy="1372" r="4"/><circle cx="560" cy="1372" r="5"/><circle cx="960" cy="1360" r="4"/>
+  </g>
+
+  <!-- grass tufts -->
+  <use href="#tuft" x="70" y="1560"/>
+  <use href="#tuft" x="470" y="1520"/>
+  <use href="#tuft" x="930" y="1540"/>
+  <use href="#tuft" x="150" y="1730"/>
+  <use href="#tuft" x="610" y="1770"/>
+  <use href="#tuft" x="870" y="1830"/>
+  <use href="#tuft" x="300" y="1870"/>
+  <use href="#tuft" x="990" y="1700"/>
+  <use href="#tuft" x="520" y="1660"/>
+
+  <!-- daisies -->
+  <use href="#daisy" x="130" y="1640" fill="#ffffff"/>
+  <use href="#daisy" x="560" y="1845" fill="#ffffff"/>
+  <use href="#daisy" x="950" y="1625" fill="#ffffff"/>
+  <use href="#daisy" x="760" y="1880" fill="#f7a8b8"/>
+  <use href="#daisy" x="240" y="1790" fill="#f7a8b8"/>
+  <use href="#daisy" x="430" y="1730" fill="#ffffff"/>
+  <use href="#daisy" x="1010" y="1820" fill="#ffffff"/>
+</svg>

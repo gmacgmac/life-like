@@ -1,0 +1,38 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 1080 1920">
+  <!-- Tree layer: trunk, leafy canopy, and the branch the bird sits on -->
+  <g stroke="#4a3b33" stroke-width="7" stroke-linecap="round" stroke-linejoin="round">
+    <ellipse cx="738" cy="1655" rx="170" ry="26" fill="#4f7d3a" fill-opacity="0.25" stroke="none"/>
+
+    <!-- trunk (top tucks up under the canopy) -->
+    <path d="M655 1655 C690 1600 690 1450 680 1300 C672 1150 676 1000 700 780 L765 780 C784 1020 790 1150 786 1300 C780 1450 780 1600 820 1655 Q737 1670 655 1655 Z" fill="#b08259"/>
+    <path d="M715 1450 q10 -40 0 -80 M756 1240 q-8 -30 0 -60 M720 1110 q8 -25 0 -50" fill="none" stroke-width="5"/>
+    <ellipse cx="748" cy="1360" rx="15" ry="22" fill="#6b4a33" stroke-width="5"/>
+
+    <!-- canopy: outline pass, then fill pass so only the outer edge keeps a line -->
+    <g fill="#8ccf78" stroke-width="14">
+      <circle cx="620" cy="700" r="140"/><circle cx="760" cy="720" r="150"/><circle cx="900" cy="680" r="130"/>
+      <circle cx="560" cy="560" r="140"/><circle cx="720" cy="520" r="170"/><circle cx="890" cy="500" r="150"/>
+      <circle cx="650" cy="380" r="140"/><circle cx="820" cy="340" r="140"/><circle cx="975" cy="600" r="110"/>
+      <circle cx="500" cy="680" r="100"/>
+    </g>
+    <g fill="#8ccf78" stroke="none">
+      <circle cx="620" cy="700" r="140"/><circle cx="760" cy="720" r="150"/><circle cx="900" cy="680" r="130"/>
+      <circle cx="560" cy="560" r="140"/><circle cx="720" cy="520" r="170"/><circle cx="890" cy="500" r="150"/>
+      <circle cx="650" cy="380" r="140"/><circle cx="820" cy="340" r="140"/><circle cx="975" cy="600" r="110"/>
+      <circle cx="500" cy="680" r="100"/>
+    </g>
+    <!-- sunlit highlights -->
+    <g fill="#b3e39b" stroke="none">
+      <circle cx="600" cy="510" r="62"/><circle cx="730" cy="400" r="72"/><circle cx="870" cy="430" r="50"/>
+    </g>
+    <!-- leafy scribbles -->
+    <path d="M640 640 q15 -15 30 0 M820 600 q15 -15 30 0 M900 760 q15 -15 30 0 M700 800 q15 -15 30 0 M545 700 q15 -15 30 0 M960 560 q15 -15 30 0 M780 300 q15 -15 30 0 M640 300 q15 -15 30 0" fill="none" stroke="#5e9e4e" stroke-width="5"/>
+
+    <!-- the bird's branch, in front of the canopy -->
+    <path d="M690 1000 Q580 890 430 840" fill="none" stroke-width="34"/>
+    <path d="M690 1000 Q580 890 430 840" fill="none" stroke="#b08259" stroke-width="20"/>
+    <path d="M500 858 q-20 -30 -8 -62" fill="none" stroke-width="6"/>
+    <path d="M492 796 q-30 -20 -10 -50 q30 15 10 50 Z" fill="#8ccf78" stroke-width="5"/>
+    <path d="M430 840 q-40 -5 -50 -40 q40 0 50 40 Z" fill="#8ccf78" stroke-width="5"/>
+  </g>
+</svg>

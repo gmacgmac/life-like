@@ -1,0 +1,89 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 1080 1920">
+  <!-- Girl layer: curly blonde hair, pink dress, head tipped back looking up-right at the bird.
+       Drawn around x=0, placed with the translate below. Head pivots at the neck (0,1280). -->
+  <defs>
+    <path id="curl" d="M0 0 a10 10 0 1 1 14 10" fill="none"/>
+  </defs>
+  <g transform="translate(330 0)" stroke="#4a3b33" stroke-width="7" stroke-linecap="round" stroke-linejoin="round">
+    <ellipse cx="0" cy="1612" rx="120" ry="18" fill="#4f7d3a" fill-opacity="0.25" stroke="none"/>
+
+    <!-- legs -->
+    <path d="M-30 1488 L-32 1585 M30 1488 L32 1585" fill="none" stroke-width="30"/>
+    <path d="M-30 1488 L-32 1585 M30 1488 L32 1585" fill="none" stroke="#ffe2cc" stroke-width="17"/>
+    <!-- shoes -->
+    <ellipse cx="-42" cy="1598" rx="30" ry="15" fill="#d9607a"/>
+    <ellipse cx="42" cy="1598" rx="30" ry="15" fill="#d9607a"/>
+
+    <!-- back hair (behind head and shoulders) -->
+    <g transform="rotate(-14 0 1280)">
+      <g fill="#f9d66f">
+        <circle cx="-47" cy="1262" r="40"/><circle cx="-82" cy="1227" r="45"/><circle cx="-95" cy="1180" r="48"/>
+        <circle cx="-82" cy="1133" r="48"/><circle cx="-47" cy="1098" r="48"/><circle cx="0" cy="1085" r="48"/>
+        <circle cx="47" cy="1098" r="45"/><circle cx="82" cy="1133" r="38"/>
+        <circle cx="-108" cy="1290" r="38"/><circle cx="-76" cy="1322" r="32"/><circle cx="-124" cy="1240" r="40"/>
+      </g>
+      <g fill="#f9d66f" stroke="none">
+        <circle cx="-47" cy="1262" r="40"/><circle cx="-82" cy="1227" r="45"/><circle cx="-95" cy="1180" r="48"/>
+        <circle cx="-82" cy="1133" r="48"/><circle cx="-47" cy="1098" r="48"/><circle cx="0" cy="1085" r="48"/>
+        <circle cx="47" cy="1098" r="45"/><circle cx="82" cy="1133" r="38"/>
+        <circle cx="-108" cy="1290" r="38"/><circle cx="-76" cy="1322" r="32"/><circle cx="-124" cy="1240" r="40"/>
+      </g>
+      <g stroke="#d6a73c" stroke-width="5">
+        <use href="#curl" x="-112" y="1178"/><use href="#curl" x="-80" y="1112"/><use href="#curl" x="-128" y="1238"/>
+        <use href="#curl" x="-104" y="1296"/><use href="#curl" x="-78" y="1316"/><use href="#curl" x="-60" y="1236"/>
+      </g>
+    </g>
+
+    <!-- neck -->
+    <rect x="-13" y="1262" width="26" height="40" fill="#ffe2cc" stroke-width="6"/>
+
+    <!-- arms (outline pass, then skin pass) -->
+    <path d="M-46 1312 L-102 1425 M46 1312 L102 1425" fill="none" stroke-width="30"/>
+    <!-- dress -->
+    <path d="M-48 1298 Q0 1286 48 1298 L112 1478 Q0 1508 -112 1478 Z" fill="#f7a8b8"/>
+    <g fill="#ffffff" stroke="none">
+      <circle cx="-60" cy="1362" r="7"/><circle cx="10" cy="1380" r="7"/><circle cx="55" cy="1440" r="7"/>
+      <circle cx="-10" cy="1460" r="7"/><circle cx="-48" cy="1430" r="7"/><circle cx="45" cy="1345" r="6"/>
+    </g>
+    <path d="M-28 1296 Q-14 1324 0 1299 Q14 1324 28 1296" fill="#ffffff" stroke-width="5"/>
+    <path d="M-46 1312 L-102 1425 M46 1312 L102 1425" fill="none" stroke="#ffe2cc" stroke-width="17"/>
+    <circle cx="-104" cy="1430" r="15" fill="#ffe2cc" stroke-width="6"/>
+    <circle cx="104" cy="1430" r="15" fill="#ffe2cc" stroke-width="6"/>
+    <!-- puffy sleeves -->
+    <circle cx="-50" cy="1318" r="23" fill="#f7a8b8"/>
+    <circle cx="50" cy="1318" r="23" fill="#f7a8b8"/>
+
+    <!-- head, face, bangs -->
+    <g transform="rotate(-14 0 1280)">
+      <circle cx="0" cy="1180" r="100" fill="#ffe2cc"/>
+
+      <!-- eyes looking up -->
+      <ellipse cx="28" cy="1168" rx="11" ry="15" fill="#3b2a24" stroke="none"/>
+      <ellipse cx="72" cy="1162" rx="10" ry="14" fill="#3b2a24" stroke="none"/>
+      <circle cx="32" cy="1161" r="4" fill="#ffffff" stroke="none"/>
+      <circle cx="76" cy="1155" r="3.5" fill="#ffffff" stroke="none"/>
+      <!-- blush -->
+      <ellipse cx="18" cy="1206" rx="15" ry="9" fill="#ff9fae" fill-opacity="0.7" stroke="none"/>
+      <ellipse cx="86" cy="1197" rx="12" ry="8" fill="#ff9fae" fill-opacity="0.7" stroke="none"/>
+      <!-- little "oh!" mouth -->
+      <ellipse cx="56" cy="1222" rx="8" ry="10" fill="#c4505f" stroke-width="4"/>
+
+      <!-- bangs -->
+      <g fill="#f9d66f">
+        <circle cx="-20" cy="1098" r="40"/><circle cx="25" cy="1092" r="38"/>
+        <circle cx="64" cy="1110" r="30"/><circle cx="90" cy="1134" r="18"/>
+      </g>
+      <g fill="#f9d66f" stroke="none">
+        <circle cx="-20" cy="1098" r="40"/><circle cx="25" cy="1092" r="38"/>
+        <circle cx="64" cy="1110" r="30"/><circle cx="90" cy="1134" r="18"/>
+      </g>
+      <g stroke="#d6a73c" stroke-width="5">
+        <use href="#curl" x="-30" y="1092"/><use href="#curl" x="18" y="1084"/><use href="#curl" x="58" y="1106"/>
+      </g>
+
+      <!-- bow -->
+      <path d="M-58 1092 L-88 1074 L-84 1110 Z M-58 1092 L-30 1072 L-34 1108 Z" fill="#f7a8b8" stroke-width="5"/>
+      <circle cx="-58" cy="1092" r="9" fill="#d9607a" stroke-width="5"/>
+    </g>
+  </g>
+</svg>

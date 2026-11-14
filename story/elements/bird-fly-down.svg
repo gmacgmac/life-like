@@ -1,0 +1,15 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 1080 1920">
+  <!-- Bird in flight, wings DOWN. Faces right. Same anchor as the sitting bird (570,855). -->
+  <g transform="translate(570 855) rotate(-12)" stroke="#4a3b33" stroke-width="6" stroke-linecap="round" stroke-linejoin="round">
+    <path d="M-4 6 Q6 56 34 60 Q30 30 20 4 Z" fill="#4f8cc4"/>
+    <path d="M-36 -2 L-82 -20 L-84 4 L-38 12 Z" fill="#5f9fd6"/>
+    <ellipse cx="0" cy="0" rx="44" ry="26" fill="#8cc5ee"/>
+    <path d="M-30 8 Q0 30 34 10 Q10 14 -30 8 Z" fill="#ffb27a" stroke-width="5"/>
+    <circle cx="38" cy="-14" r="22" fill="#8cc5ee"/>
+    <path d="M56 -20 L74 -12 L56 -6 Z" fill="#f6a93b" stroke-width="5"/>
+    <circle cx="44" cy="-19" r="5" fill="#3b2a24" stroke="none"/>
+    <circle cx="46" cy="-21" r="1.8" fill="#ffffff" stroke="none"/>
+    <ellipse cx="40" cy="-4" rx="6" ry="3.5" fill="#ff9fae" fill-opacity="0.8" stroke="none"/>
+    <path d="M-14 4 Q-30 66 4 74 Q14 40 12 2 Z" fill="#5f9fd6"/>
+  </g>
+</svg>
