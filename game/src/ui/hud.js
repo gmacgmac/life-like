@@ -304,13 +304,14 @@ function sideChip(ctx, view, side, turning) {
 }
 
 export function drawTillPrompt(ctx, view, message = 'Press Enter to go through the till') {
-  const w = 320, h = 40;
+  // Wide enough for its words, however long the hint.
+  ctx.font = '500 14px ui-sans-serif, system-ui, sans-serif';
+  const w = Math.max(320, ctx.measureText(message).width + 48), h = 40;
   const x = view.width / 2 - w / 2;
   const y = view.height - 108;
   ctx.fillStyle = 'rgba(31, 122, 79, 0.95)';
   roundRect(ctx, x, y, w, h, 20); ctx.fill();
   ctx.fillStyle = '#FFFFFF';
-  ctx.font = '500 14px ui-sans-serif, system-ui, sans-serif';
   ctx.textAlign = 'center';
   ctx.fillText(message, view.width / 2, y + 25);
   ctx.textAlign = 'left';

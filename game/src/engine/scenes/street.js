@@ -1,0 +1,317 @@
+// Out on the street: people to sell to, requests and letters to take, doors to go in by.
+// Installed by game.js, which owns the shared state and the frame loop.
+
+import { money, productName } from '../catalogue.js';
+import { rng } from '../list.js';
+import { scanBeep, takeBeep, tillDone, beep } from '../audio.js';
+import { drawCharacter } from '../../art/character.js';
+import { drawTrolley } from '../../art/shop.js';
+import {
+  drawTrolleyLoad, drawShoveMark, drawGroundShadow, drawWantBubble, drawGlowRing, drawSpeech, drawRequestBadge, drawLetterBadge,
+} from '../../art/effects.js';
+import { drawStreetBanner } from '../../ui/hud.js';
+import { drawStreetHud, drawTradePanel, drawSecondhand } from '../../ui/screens.js';
+import {
+  buildStreet, updateStreet, updateCars, nearestPerson, frontAt, placeRequesters, placeLetterPeople,
+} from '../street.js';
+import { deliver, deliverableIndex } from '../requests.js';
+import { drawStreet, STREET } from '../../art/street.js';
+import {
+  sellTo, suggestedAsk, priceStep, streetBase, profitOn, wantedItem, wantLine, buyableFrom, secondhandOffer,
+} from '../trade.js';
+import { streetSpawnX, isAtDoor } from '../flow.js';
+import { PARK } from '../../art/park.js';
+import { tummy } from '../../ui/home.js';
+
+export function installStreetScene(core) {
+  const { g, ctx, input, VIEW, say, newPlayer, clamp, round2, walkSpeed, carriedLetters, productById, npcLook } = core;
+  // Defined by other scenes, which may be installed after this one.
+  const goToPark = (...a) => core.goToPark(...a);
+  const startRun = (...a) => core.startRun(...a);
+  const startShift = (...a) => core.startShift(...a);
+
+  function updateStreetState(dt) {
+    const { player, street } = g;
+    player.stagger = Math.max(0, player.stagger - dt);
+
+    let dir = 0;
+    if (input.down('ArrowLeft')) dir -= 1;
+    if (input.down('ArrowRight')) dir += 1;
+    const walking = dir !== 0;
+    player.walk += ((walking ? 1 : 0) - player.walk) * Math.min(1, dt * 9);
+    player.phase += dt * (walking ? 8.4 : 0);
+    player.breath += dt * 2.1;
+    if (walking) {
+      player.facing = dir;
+      player.x = clamp(player.x + dir * walkSpeed() * dt, 40, street.width - 40);
+    }
+
+    updateStreet(street, dt);
+    updateCars(street, dt);
+    for (const p of street.people) if (p.thanked > 0) p.thanked -= dt;
+    street.people = street.people.filter((p) => !(p.thanked !== undefined && p.thanked <= 0));
+
+    street.bannerT = Math.max(0, (street.bannerT ?? 0) - dt);
+    const person = nearestPerson(street, player.x);
+    const front = frontAt(street, player.x);
+    if (input.tapped('Enter')) {
+      if (front?.kind === 'park') {
+        goToPark(PARK.gateX + 140);
+      } else if (front?.kind === 'post') {
+        if (carriedLetters().length) g.post = { mode: 'pick', index: 0, typed: '', tries: 0, t: 0 };
+        if (g.post) g.state = 'post';
+        else say('You have no letters to post. Find someone with an envelope \u2709');
+      } else if (front?.kind === 'office') {
+        g.office = { mode: 'jobs', index: 0 };
+        g.state = 'office';
+      } else if (front?.kind === 'shop' && g.job?.shopId === front.shopId) {
+        g.confirm = {
+          title: `${front.name}: you work here`,
+          body: 'Work a shift at the till, or go shopping at half price?',
+          keys: 'Enter  work          S  shop          Esc  back',
+          back: 'street',
+          yes: startShift,
+          alt: { code: 'KeyS', run: () => startRun(g.character, Date.now(), true, front.shopId) },
+        };
+        g.state = 'confirm';
+      } else if (front?.kind === 'shop') {
+        g.confirm = {
+          title: `Go into the ${front.name}?`,
+          body: 'A new shopping list. Your money and stock come with you.',
+          back: 'street',
+          yes: () => startRun(g.character, Date.now(), true, front.shopId),
+        };
+        g.state = 'confirm';
+      } else if (front?.kind === 'secondhand') {
+        if (g.stock.length) { g.secondhand = { index: 0 }; g.state = 'secondhand'; }
+        else say('You have nothing to sell them');
+      } else if (person?.letter) {
+        takeLetter(person);
+      } else if (person?.request) {
+        handOver(person);
+      } else if (person && g.stock.length) {
+        const first = buyableFrom(person, g.stock)[0] ?? 0;
+        g.trade = {
+          person,
+          index: first,
+          asking: suggestedAsk(streetBase(g.stock[first])),
+          message: null,
+        };
+        g.state = 'trade';
+      }
+    }
+
+    g.camera = clamp(player.x - VIEW.width / 2, 0, Math.max(0, street.width - VIEW.width));
+    g.view.camera = g.camera;
+  }
+
+  const atShopDoor = () => isAtDoor(g.player.x, g.street.doorX);
+
+  // A request is delivered only with the exact thing; otherwise they remind you what it is.
+  function handOver(person) {
+    const req = person.request;
+    const out = deliver(
+      { purse: g.purse, stock: g.stock, reputation: g.reputation, requests: g.requests }, req.id);
+    if (!out) {
+      say(`They need ${productName(req.product)} \u2014 it's on your list now`);
+      return;
+    }
+    Object.assign(g, { purse: out.purse, stock: out.stock, reputation: out.reputation, requests: out.requests });
+    person.request = null;
+    person.thanked = 3;
+    person.mood = 'happy';
+    person.moodT = 2;
+    tillDone();
+    say(`Thank you! +${money(out.reward)}  \u00B7  reputation up`, 3);
+  }
+
+  // They hand you their letter; it is posted at the post office, which is where you are paid.
+  function takeLetter(person) {
+    const { id, pay } = person.letter;
+    g.letters = g.letters.map((l) => (l.id === id ? { ...l, carried: true } : l));
+    person.letter = null;
+    person.thanked = 3;
+    person.mood = 'happy';
+    person.moodT = 2;
+    takeBeep();
+    say(`Letter taken! Post it at the post office for ${money(pay)}`, 3);
+  }
+
+  // The second-hand shop: it takes anything, at half price, no haggling.
+  function updateSecondhand() {
+    const n = g.stock.length;
+    if (!n) { g.state = 'street'; return; }
+    const sh = g.secondhand;
+    if (input.tapped('ArrowUp') || input.tapped('ArrowLeft')) sh.index = (sh.index + n - 1) % n;
+    if (input.tapped('ArrowDown') || input.tapped('ArrowRight')) sh.index = (sh.index + 1) % n;
+    if (input.tapped('Escape') || input.tapped('Backspace')) { g.state = 'street'; return; }
+    if (input.tapped('Enter') || input.tapped('Space')) {
+      const item = g.stock[sh.index];
+      const price = secondhandOffer(item);
+      g.purse = round2(g.purse + price);
+      g.stock.splice(sh.index, 1);
+      sh.index = Math.max(0, Math.min(sh.index, g.stock.length - 1));
+      scanBeep();
+      say(`Sold for ${money(price)}`, 1.6);
+    }
+  }
+
+  function updateTrade() {
+    const t = g.trade;
+    const n = g.stock.length;
+    if (!n) { leaveTrade(); return; }
+
+    if (input.tapped('ArrowLeft')) { t.index = (t.index + n - 1) % n; resetAsk(); }
+    if (input.tapped('ArrowRight')) { t.index = (t.index + 1) % n; resetAsk(); }
+    const step = priceStep(streetBase(g.stock[t.index]));
+    if (input.tapped('ArrowUp')) t.asking = round2(t.asking + step);
+    if (input.tapped('ArrowDown')) t.asking = Math.max(0.1, round2(t.asking - step));
+    if (input.tapped('Escape') || input.tapped('Backspace')) { leaveTrade(); return; }
+
+    if (input.tapped('Enter') || input.tapped('Space')) {
+      const item = g.stock[t.index];
+      const out = sellTo(t.person, item, t.asking);
+      if (out.result === 'sold') {
+        g.purse = round2(g.purse + out.paid);
+        t.person.bought.push(item);
+        t.person.missing = t.person.missing.filter((p) => p.id !== item.id);
+        t.person.wants = t.person.wants.filter((p) => p.id !== item.id);
+        g.stock.splice(t.index, 1);
+        t.index = Math.max(0, Math.min(t.index, g.stock.length - 1));
+        t.person.mood = 'happy';
+        t.person.moodT = 2;
+        const gain = profitOn(item, out.paid);
+        t.message = { text: `Sold for ${money(out.paid)} (${gain >= 0 ? '+' : ''}${money(gain)})`, good: true };
+        tillDone();
+        if (g.stock.length) resetAsk();
+      } else if (out.result === 'too much') {
+        t.person.patience = out.patienceLeft;
+        t.person.mood = 'cross';
+        t.person.moodT = 1.5;
+        t.message = { text: t.person.patience ? 'Too much.' : 'Forget it.', good: false };
+        beep({ freq: 200, length: 0.1, type: 'sawtooth', gain: 0.04 });
+        if (!t.person.patience) leaveTrade();
+      } else {
+        t.message = { text: 'Not interested in that.', good: false };
+        beep({ freq: 240, length: 0.08, type: 'square', gain: 0.03 });
+      }
+    }
+  }
+
+  const resetAsk = () => {
+    const item = g.stock[g.trade.index];
+    if (item) g.trade.asking = suggestedAsk(streetBase(item));
+    g.trade.message = null;
+  };
+
+  const leaveTrade = () => { g.trade = null; g.state = 'street'; };
+
+  function drawStreetScene() {
+    const view = g.view;
+    const { player, street } = g;
+    drawStreet(ctx, street, view, g.clock);
+    const front = frontAt(street, player.x);
+    const target = g.state === 'trade' ? g.trade.person : front ? null : nearestPerson(street, player.x);
+
+    for (const p of street.people) {
+      const px = p.x - view.camera;
+      if (px < -80 || px > view.width + 80) continue;
+      const look = npcLook(p.look);
+      if (p === target) drawGlowRing(ctx, px, STREET.groundY + 10, g.clock);
+      drawGroundShadow(ctx, px, STREET.groundY + 10, 24, 0.2);
+      drawCharacter(ctx, look, {
+        x: px, y: STREET.groundY + 10, height: 186, facing: p.facing,
+        pose: { phase: p.phase, walk: p.walk, breath: p.breath },
+      });
+      // Everyone shows what they are after, so the crowd can be read at a glance. The
+      // person you are next to says it in words instead.
+      const want = p.request?.product ?? wantedItem(p);
+      if (want && p.patience > 0 && p !== target) drawWantBubble(ctx, px, STREET.groundY - 196, want);
+      if (p.request && p !== target) drawRequestBadge(ctx, px + 16, STREET.groundY - 228);
+      if (p.letter && p !== target) drawLetterBadge(ctx, px, STREET.groundY - 214);
+      if (p.mood) drawShoveMark(ctx, px, STREET.groundY - 206, p.mood === 'cross' ? 0.6 : 0.2);
+    }
+
+    const px = player.x - view.camera;
+    drawGroundShadow(ctx, px, STREET.groundY + 14, 27, 0.26);
+    drawCharacter(ctx, g.character.look, {
+      x: px, y: STREET.groundY + 14, height: 196, facing: player.facing,
+      pose: { phase: player.phase, walk: player.walk, breath: player.breath },
+    });
+    drawTrolley(ctx, px, STREET.groundY + 14, player.facing);
+    drawTrolleyLoad(ctx, g.stock, px, STREET.groundY + 14, player.facing);
+
+    if (target && g.state !== 'trade') {
+      drawSpeech(ctx, target.x - view.camera, STREET.groundY - 200, speechFor(target));
+    }
+
+    drawStreetHud(ctx, {
+      stock: g.stock, purse: g.purse, reputation: g.reputation, view,
+      prompt: streetPrompt(front, target), letters: carriedLetters().length,
+    });
+    tummy(ctx, 16, carriedLetters().length ? 162 : 128, g.hunger, g.day);
+    drawStreetBanner(ctx, view, street.bannerT ?? 0);
+  }
+
+  function speechFor(person) {
+    if (person.thanked > 0) return 'Thank you so much!';
+    if (person.letter) return `Can you post my letter? I'll pay ${money(person.letter.pay)}!`;
+    const req = person.request;
+    if (!req) return wantLine(person, productName);
+    return deliverableIndex(req, g.stock) >= 0
+      ? 'You got it! Can I have it?'
+      : `Can you get me ${productName(req.product)}? I'll pay ${money(req.reward)}!`;
+  }
+
+  function streetPrompt(front, target) {
+    if (front?.kind === 'shop' && g.job?.shopId === front.shopId) return `Your work! Press Enter to work or shop at ${front.name}`;
+    if (front?.kind === 'shop') return `Press Enter to go into the ${front.name}`;
+    if (front?.kind === 'secondhand') return 'Second-hand shop: they buy anything. Press Enter';
+    if (front?.kind === 'office') return 'The office: press Enter to get a job';
+    if (front?.kind === 'post') return 'Post office: press Enter to post your letters';
+    if (front?.kind === 'park') return 'The park: press Enter to walk home';
+    if (!target) return null;
+    if (target.letter) return 'Press Enter to take their letter';
+    if (target.request) {
+      return deliverableIndex(target.request, g.stock) >= 0
+        ? 'Press Enter to give it to them' : 'Get this from a shop for them';
+    }
+    if (buyableFrom(target, g.stock).length) return 'You have something they want! Press Enter';
+    return g.stock.length ? 'You have nothing they want' : 'Nothing left to sell';
+  }
+
+  // Back on the street. A new day or a reload may have left no street built yet.
+  function arriveStreet(x) {
+    if (!g.street) {
+      g.streetSeed = Date.now() & 0xffff;
+      g.street = buildStreet(g.world, rng(g.streetSeed), g.streetFrom ?? core.shop.id);
+    }
+    placeRequesters(g.street, g.requests, productById);
+    placeLetterPeople(g.street, g.letters);
+    g.player = { ...newPlayer(), x: x ?? streetSpawnX(g.street.doorX) };
+    g.street.bannerT = 0;
+    g.state = 'street';
+  }
+
+  Object.assign(core, { drawStreetScene, arriveStreet });
+
+  return {
+    update: { street: updateStreetState, secondhand: updateSecondhand, trade: updateTrade },
+    draw: {
+      street: drawStreetScene,
+      trade: () => {
+        drawStreetScene();
+        drawTradePanel(ctx, {
+          person: g.trade.person, stock: g.stock, index: g.trade.index,
+          asking: g.trade.asking, message: g.trade.message, view: VIEW,
+          wanted: buyableFrom(g.trade.person, g.stock),
+        });
+      },
+      secondhand: () => {
+        drawStreetScene();
+        drawSecondhand(ctx, { stock: g.stock, index: g.secondhand.index, offer: secondhandOffer, view: VIEW });
+      },
+    },
+    click: {},
+  };
+}

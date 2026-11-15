@@ -102,6 +102,13 @@ mechanic works.
 | D90 | **You get hungry.** A tummy bar empties over about ten minutes; hungry, you walk slowly, so you have to buy food | "Otherwise what's the point of the game" |
 | D91 | **Sleeping starts a new day**: you wake a bit hungrier, and new people want things | Days were on the Still to come list |
 | D92 | **Dinners**: spaghetti (pasta + sauce), cheese sandwich (bread + cheese), beans on toast (bread + beans). Any kind of pasta or bread will do | "Make like spaghetti" |
+| D93 | **The goal is a home ladder and your own shop.** Nine homes, each a celebration: caravan, mobile home, small flat, bigger flat, posh flat, your very own home, dream house, mansion, mansion dream house (the top) | The game had no goal or ending |
+| D94 | **Home prices**: mobile home £150, small flat £300, bigger flat £400, posh flat £550, your own home £800, dream house £1,500, mansion £2,500, mansion dream house £4,000 | The designer's prices, adjusting mine |
+| D95 | **Your own shop costs £1,000** and opens only once you own your very own home. The shop then earns towards the last three homes | "You need to buy your houses before a shop comes a possibility" |
+| D96 | **Earning grows as you climb**: promotions (cashier, supervisor, manager: £30, £60, £100 for a great day), better pay for requests and letters as reputation rises, and small help from each home (a bigger cupboard, a comfier bed) | £3,200 to reach the shop was about 107 great days at £30 |
+| D97 | **A promotion comes after five good days**, any days at a good pace or better. A lazy day does not count, but does not wipe the others | Fair, and you always know how close you are |
+| D98 | **You can open any kind of shop**; your character's own is marked recommended and has a special story ending (Nella a nail salon, Dom a real trainer shop, Rae a parcel delivery shop) | "You can still choose any, but the recommended one is for your character" |
+| D99 | **Six story missions per character**: one on each move to the mobile home, small flat, bigger flat, posh flat and your own home, and a grand finale when the shop opens. Each gives +20 reputation and a story scene | "We need more missions"; six "sounds perfect" |
 | D42 | The game is called **Life**, and it is one game, not two: you go to the shops in real life, where you both work a list and spot a bargain | The designer's correction to an earlier framing of mine |
 | D43 | **Every shopper has their own shopping list.** The crowd is the market, and the crowd is the clock — dawdle and they take your items | Demand has to come from somewhere real |
 | D44 | **You see what people take, never how much money they have** | "If you saw how much money they had you wouldn't sell to the rich people — they just want it cheaper" |
@@ -268,7 +275,7 @@ from the floor (D24).
 pay; leaving with nothing bought keeps money and stock exactly; the receipt ignores keys for a
 moment so it cannot be skipped unread; the street puts you clear of the shop door.
 **Where** — `game/src/engine/flow.js` (`doorAction`, `leaveShop`, `canLeaveReceipt`,
-`streetSpawnX`), `game/src/engine/game.js` (`useDoor`, `walkOutside`).
+`streetSpawnX`), `game/src/engine/scenes/shop.js` (`useDoor`, `walkOutside`).
 **Proven by** — `game/tests/flow.test.mjs` (all seven).
 
 ### A refresh resumes the run
@@ -382,7 +389,7 @@ any one thing`).
 sells out; but the price is fixed at the moment you pick it up, so the till never reprices
 your trolley behind your back (D39).
 **Where** — `game/src/engine/world.js` (`scarcityOf`, `livePrice`),
-`game/src/engine/game.js` (`takeFrom`), `game/src/engine/list.js` (`buildReceipt`).
+`game/src/engine/scenes/shop.js` (`takeFrom`), `game/src/engine/list.js` (`buildReceipt`).
 **Proven by** — `game/tests/world.test.mjs` (`a product gets dearer as the shelves empty,
 and costs most when it is the last one`, `you pay what the label said when you picked it
 up, not what it costs later`).
@@ -487,7 +494,7 @@ mistake loses the job and not before; the job and its mistakes are saved, a shif
 
 | | |
 |---|---|
-| **Getting a letter** | Up to two people stand on the street with an envelope sign. Press Enter by one to take their letter |
+| **Getting a letter** | Up to two people stand on the street with an envelope sign, never in a doorway. Press Enter by one to take their letter. More are waiting each time you come out of the post office |
 | **Posting it** | At the post office: choose the letter, buy a stamp (50p), press 1 to stick it on, type the address from the sticker, press Enter |
 | **Copying** | Capitals, commas and extra spaces do not matter; the number and the words do |
 | **Saved** | Letters you carry keep their address and their stamp through a refresh |
@@ -498,12 +505,12 @@ mistake loses the job and not before; the job and its mistakes are saved, a shif
 is £2, £6 or £7, or £10 by distance; a stamp needs 50p unless one is on; the address match
 ignores capitals, commas and spaces; a wrong address gets one more try and the second loses
 the letter; sending pays and raises reputation by 5; at most two people wait with letters, and
-a rebuild never doubles them; carried letters survive a save.
+a rebuild never doubles them; nobody waiting for you stands in a doorway; carried letters survive a save.
 **Where** — `game/src/engine/post.js` (`makeLetter`, `topUpLetters`, `sameAddress`, `attempt`,
 `canBuyStamp`, `sent`), `game/src/engine/street.js` (`placeLetterPeople`),
 `game/src/engine/save.js` (`snapshot`, `restore`).
 **Proven by** — `game/tests/post.test.mjs` (all seven), `game/tests/street.test.mjs` (`people
-with letters stand at their spots, are not doubled on a rebuild, and are talked to first`),
+with letters stand at their spots, are not doubled on a rebuild, and are talked to first`, `nobody waiting with a letter or a request ever stands in a doorway`),
 `game/tests/save.test.mjs` (`letters you carry are saved with their address and stamp, and bad
 ones are dropped`).
 
@@ -533,6 +540,68 @@ the day, tummy and cupboard are saved.
 (`waitrose`), `game/src/engine/list.js` (`generateList`), `game/src/engine/save.js`.
 **Proven by** — `game/tests/home.test.mjs` (all ten), `game/tests/save.test.mjs` (`the day,
 the tummy and the cupboard are saved, and home resumes in the park`).
+
+## The goal (agreed, not built yet)
+
+The game is a climb. Every character starts in a caravan with a bad name and £20. You work,
+trade, post letters and help people to save up and move up a ladder of nine homes. Each move
+unlocks a story mission in which your character puts right something from their past. Once
+you own your very own home you can open your own shop for £1,000; that is the sixth and
+final mission, and your shop then pays your way to the mansion dream house at the top.
+
+| Step | Home | Price | Then |
+|---|---|---|---|
+| 1 | Caravan | (start) | |
+| 2 | Mobile home | £150 | Story mission 1 |
+| 3 | Small flat | £300 | Story mission 2 |
+| 4 | Bigger flat | £400 | Story mission 3 |
+| 5 | Posh flat | £550 | Story mission 4 |
+| 6 | Your very own home | £800 | Story mission 5; the shop can open |
+| — | **Your own shop** | £1,000 | Grand finale mission |
+| 7 | Dream house | £1,500 | |
+| 8 | Mansion | £2,500 | |
+| 9 | Mansion dream house | £4,000 | The top |
+
+### Story missions
+
+**Rae** (kept the parcels she was meant to deliver), agreed with the designer:
+
+1. **The birthday present**: a girl never got the present Rae kept; buy her a new one and say sorry.
+2. **Free post**: post five letters for nothing, to show she is honest now.
+3. **The lost scooter**: buy her old delivery scooter back from the second-hand shop and return it to her old boss.
+4. **The angry neighbour**: win round the grumpiest man on the street by bringing the exact three things on his list.
+5. **The sorry party**: invite everyone she let down to her new home and cook enough dinner for them all.
+6. **Grand finale: Rae's Parcels opens**, and everyone she said sorry to comes to cheer.
+
+**Dom** (sold fake trainers on the market), agreed with the designer:
+
+1. **The boy with falling-apart trainers**: give a boy whose fake trainers fell apart his £20 back.
+2. **The honest stall**: sell five things on the street for a fair price.
+3. **A proper job**: get a job and work three good days.
+4. **The stall next door**: fetch three things for the stallholder he took customers from.
+5. **The letter to Italy**: post a letter to a real trainer maker asking to sell their trainers.
+6. **Grand finale: Dom's Real Trainers opens**, with the boy from mission 1 as his first customer.
+
+**Nella** (the salon that never paid its bills), agreed with the designer:
+
+1. **Pay back the polish lady**: give the nail polish seller her £20 back.
+2. **The practice kit**: buy three exact nail polish colours from Superdrug.
+3. **Back to work**: get a job at Superdrug and work three good days.
+4. **The cross landlady**: post the salon's landlady a sorry letter and bring her a bubble bath.
+5. **Pamper night**: cook dinner for her old customers at her new home.
+6. **Grand finale: Nella's Nails reopens** with nothing owing; the polish lady gets the first manicure.
+
+**Baz** (the tab he never paid), missions 1 to 3 agreed; 4 to 6 still to choose:
+
+1. **The first page**: pay £20 off his notebook at the corner shop.
+2. **Paying for every single thing**: do a whole corner shop list and pay for all of it.
+3. **Behind the till**: get the corner shop job and work three good days.
+
+Proposed and not chosen yet: the shopkeeper's birthday (her three things), the last page (pay
+off the rest, £100), and a grand finale where Baz's Café opens.
+
+Still to decide with the designer: Baz's missions 4 to 6, and the other six characters' missions; what running your own
+shop is like; what the ending at the top looks like; whether the money adds up in play.
 
 ## Controls
 
@@ -586,7 +655,7 @@ Raised in playtesting and not yet built:
 - **Decorating the caravan** (a bed, a sofa, pictures), with a furniture shop to buy from.
 - The car, the car park and the airport; a bus stop and a train station.
 - A phone that pre-orders medicines from a pharmacy by the till, with a storeroom holding five of every medicine.
-- The **bakery**, and a **job at the post office**.
+- The **bakery**, and a **job at the post office**: a red uniform with a little rose-sealed letter on it, and a paper saying where each letter goes.
 - The **boss** sometimes giving you a holiday, an **airport**, and other lands to visit.
 - A **home** to go to after work, a **bus stop**, a **train station**, **taxis**, a **car
   park**, and a **car shop** with fancy cars and very expensive flying cars. Each player buys
@@ -595,7 +664,6 @@ Raised in playtesting and not yet built:
 - A **church**.
 - **Prettier, more detailed characters**, in our own style.
 - **Reputation doing things**: a cashier who watches you, staff who tell you about specials.
-- **Your character's goal**: a target to reach, with an ending.
 - **People selling to you** on the street.
 - **An end-of-day summary** at night.
 - **Swapping** on the street.
@@ -619,3 +687,4 @@ Raised in playtesting and not yet built:
 | 2026-11-15 | 1.2 | The office: interview, uniform, staff discount, the till job (D68–D79) |
 | 2026-11-15 | 1.3 | The post office: letters, stamps, copying addresses; faster reputation (D80–D87) |
 | 2026-11-15 | 1.4 | Home: Waitrose with food, the caravan in the park, phone, taxi, hunger, days, dinners (D88–D92) |
+| 2026-11-15 | 1.5 | The goal: home ladder, prices, own shop, promotions, story missions (D93–D99); not built yet |

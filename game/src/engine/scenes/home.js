@@ -1,0 +1,207 @@
+// The park, the caravan (bed, cupboard, cooker), the phone and the taxi.
+// Installed by game.js, which owns the shared state and the frame loop.
+
+import { rng } from '../list.js';
+import { takeBeep, tillDone, beep } from '../audio.js';
+import { drawCharacter } from '../../art/character.js';
+import { drawGroundShadow } from '../../art/effects.js';
+import { drawTillPrompt } from '../../ui/hud.js';
+import { drawStreetHud } from '../../ui/screens.js';
+import { topUpRequests } from '../requests.js';
+import { getJob } from '../../../data/jobs.js';
+import { topUpLetters } from '../post.js';
+import { moveItem, cook, newDay, canTakeTaxi, spotAt, TAXI_FARE } from '../home.js';
+import { RECIPES } from '../../../data/recipes.js';
+import { drawPark, PARK } from '../../art/park.js';
+import { drawHome, tummy, drawPhone, drawTaxiRide, PHONE_APPS, TAXI_STOPS } from '../../ui/home.js';
+
+export function installHomeScene(core) {
+  const { g, ctx, input, VIEW, say, newPlayer, clamp, round2, walkSpeed, carriedLetters, ALL_PRODUCTS, makeRequestId, makeLetterId } = core;
+  // Defined by other scenes, which may be installed after this one.
+  const arriveStreet = (...a) => core.arriveStreet(...a);
+
+  // Walking left and right, shared by the park and the caravan.
+  function walk(dt, min, max) {
+    const { player } = g;
+    let dir = 0;
+    if (input.down('ArrowLeft')) dir -= 1;
+    if (input.down('ArrowRight')) dir += 1;
+    player.walk += ((dir ? 1 : 0) - player.walk) * Math.min(1, dt * 9);
+    player.phase += dt * (dir ? 8.4 : 0);
+    player.breath += dt * 2.1;
+    if (dir) { player.facing = dir; player.x = clamp(player.x + dir * walkSpeed() * dt, min, max); }
+  }
+
+  function goToPark(x) {
+    g.player = { ...newPlayer(), x };
+    g.homeUi = null;
+    g.state = 'park';
+  }
+
+  function updatePark(dt) {
+    walk(dt, 40, PARK.width - 40);
+    const x = g.player.x;
+    if (input.tapped('Enter')) {
+      if (Math.abs(x - PARK.gateX) < 80) {
+        arriveStreet(null);
+        const gate = g.street.fronts.find((f) => f.kind === 'park');
+        g.player.x = gate.doorX - 160;
+      } else if (Math.abs(x - PARK.caravanX) < 70) {
+        g.player = { ...newPlayer(), x: 800, facing: -1 };
+        g.homeUi = { mode: 'walk' };
+        g.state = 'home';
+      }
+    }
+    g.camera = clamp(x - VIEW.width / 2, 0, PARK.width - VIEW.width);
+    g.view.camera = g.camera;
+  }
+
+  const parkPrompt = () => {
+    const x = g.player.x;
+    if (Math.abs(x - PARK.gateX) < 80) return 'Press Enter to walk back to the shops';
+    if (Math.abs(x - PARK.caravanX) < 70) return 'Your caravan! Press Enter to go in';
+    return 'P for your phone';
+  };
+
+  // Inside the caravan: walk to the bed, cupboard, cooker or door (D89).
+  function updateHome(dt) {
+    const ui = g.homeUi;
+    const enter = input.tapped('Enter') || input.tapped('Space');
+    const back = input.tapped('Escape') || input.tapped('Backspace');
+    if (ui.mode === 'walk') {
+      walk(dt, 60, 900);
+      if (!enter) return;
+      const spot = spotAt(g.player.x);
+      if (spot?.id === 'bed') sleep();
+      else if (spot?.id === 'cupboard') Object.assign(ui, { mode: 'cupboard', col: 0, index: 0 });
+      else if (spot?.id === 'cooker') Object.assign(ui, { mode: 'cook', index: 0 });
+      else if (spot?.id === 'door') goToPark(PARK.caravanX + 60);
+    } else if (ui.mode === 'cupboard') {
+      if (back) { ui.mode = 'walk'; return; }
+      if (input.tapped('ArrowLeft') || input.tapped('ArrowRight')) { ui.col = 1 - ui.col; ui.index = 0; }
+      const list = ui.col === 0 ? g.stock : g.store;
+      if (input.tapped('ArrowUp')) ui.index = Math.max(0, ui.index - 1);
+      if (input.tapped('ArrowDown')) ui.index = Math.min(Math.max(0, list.length - 1), ui.index + 1);
+      if (enter && list.length) {
+        const out = moveItem(list, ui.col === 0 ? g.store : g.stock, ui.index);
+        if (ui.col === 0) { g.stock = out.from; g.store = out.to; } else { g.store = out.from; g.stock = out.to; }
+        ui.index = Math.min(ui.index, Math.max(0, out.from.length - 1));
+        takeBeep();
+      }
+    } else if (ui.mode === 'cook') {
+      if (back) { ui.mode = 'walk'; return; }
+      if (input.tapped('ArrowUp')) ui.index = (ui.index + RECIPES.length - 1) % RECIPES.length;
+      if (input.tapped('ArrowDown')) ui.index = (ui.index + 1) % RECIPES.length;
+      if (!enter) return;
+      const recipe = RECIPES[ui.index];
+      const out = cook(recipe, { stock: g.stock, store: g.store });
+      if (!out) { say(`You need the food for ${recipe.name}. Waitrose sells it!`); return; }
+      Object.assign(g, out);
+      tillDone();
+      say(`Yum! ${recipe.name}. Your tummy is full.`, 3);
+      ui.mode = 'walk';
+    } else if (ui.mode === 'morning' && enter) {
+      ui.mode = 'walk';
+    }
+  }
+
+  // Sleeping starts a new day: new people with requests and letters, a new crowd (D91).
+  function sleep() {
+    Object.assign(g, newDay({ day: g.day, hunger: g.hunger, letters: g.letters ?? [] }));
+    const seed = Date.now() & 0xffff;
+    g.requests = topUpRequests([], ALL_PRODUCTS, rng(seed + 1), makeRequestId);
+    g.letters = topUpLetters(g.letters, rng(seed + 2), makeLetterId);
+    g.street = null;
+    g.homeUi.mode = 'morning';
+    beep({ freq: 660, length: 0.2, type: 'sine', gain: 0.04 });
+  }
+
+  const phoneHere = () => (g.phone.back === 'street' ? 'street' : 'park');
+
+  function updatePhone() {
+    const ph = g.phone;
+    const close = () => { const back = ph.back; g.phone = null; g.state = back; };
+    const enter = input.tapped('Enter') || input.tapped('Space');
+    if (!ph.app) {
+      if (input.tapped('Escape') || input.tapped('KeyP') || input.tapped('Backspace')) { close(); return; }
+      if (input.tapped('ArrowUp')) ph.index = (ph.index + PHONE_APPS.length - 1) % PHONE_APPS.length;
+      if (input.tapped('ArrowDown')) ph.index = (ph.index + 1) % PHONE_APPS.length;
+      if (enter) Object.assign(ph, { app: PHONE_APPS[ph.index].id, index: 0, message: null });
+      return;
+    }
+    if (input.tapped('Escape') || input.tapped('Backspace')) { Object.assign(ph, { app: null, index: 0, message: null }); return; }
+    if (input.tapped('KeyP')) { close(); return; }
+    if (ph.app !== 'taxi') { if (enter) Object.assign(ph, { app: null, index: 0 }); return; }
+    if (input.tapped('ArrowUp') || input.tapped('ArrowDown')) ph.index = 1 - ph.index;
+    if (!enter) return;
+    const stop = TAXI_STOPS[ph.index];
+    if (stop.id === phoneHere()) ph.message = "You're already here!";
+    else if (!canTakeTaxi(g.purse)) ph.message = 'Not enough money. You can walk!';
+    else {
+      g.purse = round2(g.purse - TAXI_FARE);
+      g.taxi = { to: stop.id, t: 0 };
+      g.phone = null;
+      g.state = 'taxi';
+      beep({ freq: 520, length: 0.12, type: 'square', gain: 0.03 });
+    }
+  }
+
+  function updateTaxi(dt) {
+    g.taxi.t += dt;
+    if (g.taxi.t < 2.2 && !input.tapped('Enter')) return;
+    const to = g.taxi.to;
+    g.taxi = null;
+    if (to === 'street') arriveStreet(null);
+    else goToPark(PARK.caravanX - 120);
+  }
+
+  function drawHomeScene() {
+    drawHome(ctx, {
+      ui: g.homeUi, player: g.player, look: g.character.look, stock: g.stock, store: g.store,
+      hunger: g.hunger, day: g.day, view: VIEW, t: g.clock,
+    });
+    if (g.homeUi.mode !== 'walk') return;
+    const spot = spotAt(g.player.x);
+    drawTillPrompt(ctx, VIEW, spot?.label ?? 'Walk to the bed, cupboard or cooker  \u00B7  P for your phone');
+  }
+
+  function drawParkScene() {
+    const view = g.view;
+    drawPark(ctx, view, g.clock);
+    const px = g.player.x - view.camera;
+    drawGroundShadow(ctx, px, PARK.groundY + 14, 27, 0.26);
+    drawCharacter(ctx, g.character.look, {
+      x: px, y: PARK.groundY + 14, height: 196, facing: g.player.facing,
+      pose: { phase: g.player.phase, walk: g.player.walk, breath: g.player.breath },
+    });
+    drawStreetHud(ctx, {
+      stock: g.stock, purse: g.purse, reputation: g.reputation, view,
+      prompt: parkPrompt(), letters: carriedLetters().length,
+    });
+    tummy(ctx, 16, carriedLetters().length ? 162 : 128, g.hunger, g.day);
+  }
+
+  Object.assign(core, { goToPark });
+
+  // The phone is drawn over wherever you took it out.
+  function drawPhoneScene() {
+    const back = g.phone.back;
+    if (back === 'street') core.drawStreetScene(); else if (back === 'park') drawParkScene(); else drawHomeScene();
+    drawPhone(ctx, {
+      phone: g.phone, here: phoneHere(), purse: g.purse, reputation: g.reputation, day: g.day,
+      hunger: g.hunger, job: getJob(g.job?.id)?.name ?? null, stock: g.stock,
+      letters: carriedLetters(), view: VIEW,
+    });
+  }
+
+  return {
+    update: { park: updatePark, home: updateHome, phone: updatePhone, taxi: updateTaxi },
+    draw: {
+      park: drawParkScene,
+      home: drawHomeScene,
+      taxi: () => drawTaxiRide(ctx, { view: VIEW, t: g.clock, to: g.taxi.to }),
+      phone: drawPhoneScene,
+    },
+    click: {},
+  };
+}

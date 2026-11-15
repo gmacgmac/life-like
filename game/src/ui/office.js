@@ -97,31 +97,9 @@ function seated(ctx, look, x, t) {
   ctx.restore();
 }
 
-// A speech bubble that wraps, for interview questions and the boss telling you off.
-export function bubble(ctx, x, y, words, { max = 300, cross = false } = {}) {
-  ctx.font = `600 14px ${FONT}`;
-  const lines = [];
-  let line = '';
-  for (const word of words.split(' ')) {
-    const next = line ? `${line} ${word}` : word;
-    if (ctx.measureText(next).width > max - 28 && line) { lines.push(line); line = word; } else line = next;
-  }
-  lines.push(line);
-  const w = Math.min(max, Math.max(...lines.map((l) => ctx.measureText(l).width)) + 28);
-  const h = 16 + lines.length * 19;
-  const left = Math.max(8, Math.min(x - w / 2, 952 - w));
-  const top = y - h;
-  ctx.fillStyle = cross ? '#FFE3DF' : '#FFFFFF';
-  ctx.strokeStyle = cross ? BAD : INK;
-  ctx.lineWidth = cross ? 3 : 2;
-  roundRect(ctx, left, top, w, h, 12); ctx.fill(); ctx.stroke();
-  ctx.beginPath();
-  ctx.moveTo(x - 7, top + h - 1); ctx.lineTo(x, top + h + 11); ctx.lineTo(x + 7, top + h - 1);
-  ctx.closePath(); ctx.fill();
-  ctx.beginPath();
-  ctx.moveTo(x - 7, top + h); ctx.lineTo(x, top + h + 11); ctx.lineTo(x + 7, top + h); ctx.stroke();
-  lines.forEach((l, i) => text(ctx, l, left + w / 2, top + 24 + i * 19, { size: 14, weight: 600, colour: cross ? BAD : INK, align: 'center' }));
-}
+// Interview questions and the boss telling you off: the shared speech bubble, a size up.
+export const bubble = (ctx, x, y, words, { max = 300, cross = false } = {}) =>
+  drawSpeech(ctx, x, y, words, { max, cross, size: 14, weight: 600 });
 
 export function drawOffice(ctx, { office, character, job, view, t, uniformLook }) {
   officeRoom(ctx, view, t);

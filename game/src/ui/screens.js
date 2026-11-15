@@ -436,7 +436,8 @@ export function drawStreetHud(ctx, { stock, purse, reputation = 0, view, prompt,
   }
 
   if (!prompt) return;
-  const pw = 360, px = view.width / 2 - pw / 2;
+  ctx.font = '500 14px ui-sans-serif, system-ui, sans-serif';
+  const pw = Math.max(360, ctx.measureText(prompt).width + 40), px = view.width / 2 - pw / 2;
   panel(ctx, px, view.height - 62, pw, 40);
   ctx.textAlign = 'center';
   ctx.fillStyle = INK;

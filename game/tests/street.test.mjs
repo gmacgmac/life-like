@@ -4,6 +4,8 @@ import { getShop } from '../data/shops.js';
 import { catalogueFor } from '../src/engine/catalogue.js';
 import { rng, generateList } from '../src/engine/list.js';
 import { buildWorld } from '../src/engine/world.js';
+import { LETTER_SPOTS } from '../src/engine/post.js';
+import { REQUEST_SPOTS } from '../src/engine/requests.js';
 import { buildStreet, frontAt, placeRequesters, placeLetterPeople, nearestPerson } from '../src/engine/street.js';
 
 const world = (() => {
@@ -62,4 +64,16 @@ test('people with letters stand at their spots, are not doubled on a rebuild, an
   assert.deepEqual(withLetters.map((p) => p.letter.id), ['a']);
   street.people.push({ x: 1062, patience: 3 });
   assert.equal(nearestPerson(street, 1061).letter?.id, 'a');
+});
+
+test('nobody waiting with a letter or a request ever stands in a doorway', () => {
+  for (let seed = 1; seed <= 300; seed++) {
+    const street = buildStreet(world, rng(seed));
+    placeLetterPeople(street, LETTER_SPOTS.map((x, i) => ({ id: `l${i}`, x, look: i, carried: false })));
+    const product = catalogueFor(getShop('superdrug-easy'))[0];
+    placeRequesters(street, REQUEST_SPOTS.map((x, i) => ({ id: `r${i}`, x, look: i, productId: product.id, reward: 2 })), () => product);
+    for (const p of street.people.filter((q) => q.letter || q.request)) {
+      assert.equal(frontAt(street, p.x), null, `seed ${seed}: someone waits in a doorway at ${p.x}`);
+    }
+  }
 });

@@ -1,0 +1,198 @@
+// The office (choosing a job and the interview) and a shift at the till.
+// Installed by game.js, which owns the shared state and the frame loop.
+
+import { getShop } from '../../../data/shops.js';
+import { catalogueFor, money } from '../catalogue.js';
+import { rng } from '../list.js';
+import { scanBeep, tillDone, beep } from '../audio.js';
+import { JOBS, getJob } from '../../../data/jobs.js';
+import {
+  pickQuestions, interviewPassed, hire, addMistake, makeCustomer, rightChange, shiftPay, bellAfter, MAX_MISTAKES,
+} from '../office.js';
+import { newCalc, press, calcValue } from '../calculator.js';
+import { drawOffice, drawWork, calcButtons } from '../../ui/office.js';
+
+export function installWorkScene(core) {
+  const { g, ctx, input, VIEW, say, round2, digitTapped, uniformLook } = core;
+
+  // The office: pick a job on the screen, then answer the interviewer's questions.
+  function updateOffice() {
+    const o = g.office;
+    if (input.tapped('Escape') || input.tapped('Backspace')) { g.office = null; g.state = 'street'; return; }
+    if (o.mode === 'jobs') {
+      if (input.tapped('ArrowUp')) o.index = (o.index + JOBS.length - 1) % JOBS.length;
+      if (input.tapped('ArrowDown')) o.index = (o.index + 1) % JOBS.length;
+      if (!input.tapped('Enter') && !input.tapped('Space')) return;
+      const job = JOBS[o.index];
+      if (!job.open) say(`${job.name} is coming soon!`);
+      else if (g.job?.id === job.id) say(`You already work at ${job.name}. Go to its door on the street.`);
+      else startInterview(job);
+    } else if (o.mode === 'interview') {
+      const answers = o.questions[o.q].answers;
+      if (input.tapped('ArrowUp')) o.index = (o.index + answers.length - 1) % answers.length;
+      if (input.tapped('ArrowDown')) o.index = (o.index + 1) % answers.length;
+      const d = digitTapped();
+      if (d >= 1 && d <= answers.length) o.index = d - 1;
+      else if (!input.tapped('Enter') && !input.tapped('Space')) return;
+      o.chosen.push(answers[o.index]);
+      beep({ freq: 520, length: 0.06, type: 'sine', gain: 0.03 });
+      o.q += 1;
+      o.index = 0;
+      if (o.q < o.questions.length) return;
+      o.passed = interviewPassed(o.chosen);
+      o.mode = 'result';
+      if (o.passed) { g.job = hire(o.job); tillDone(); }
+      else beep({ freq: 200, length: 0.2, type: 'sawtooth', gain: 0.04 });
+    } else if (o.mode === 'result' && (input.tapped('Enter') || input.tapped('Space'))) {
+      if (o.passed) { g.office = null; g.state = 'street'; } else startInterview(o.job);
+    }
+  }
+
+  function startInterview(job) {
+    g.office = { mode: 'interview', job, questions: pickQuestions(job, rng(Date.now())), q: 0, index: 0, chosen: [] };
+  }
+
+  // A shift at the till: five customers, a bell for lunch and a bell for home (D74, D78).
+  function startShift() {
+    const job = getJob(g.job.id);
+    const workShop = getShop(job.shopId);
+    const random = rng(Date.now());
+    g.work = {
+      signColour: job.signColour, workShop, catalogue: catalogueFor(workShop), random,
+      served: 0, customer: null, phase: 'scan', scanned: 0, index: 0, calc: newCalc(),
+      seconds: 0, mistakesToday: 0, scold: null, bell: null, thanks: 0,
+    };
+    nextCustomer();
+    g.state = 'work';
+  }
+
+  function nextCustomer() {
+    const w = g.work;
+    w.customer = makeCustomer(w.catalogue, w.workShop, w.random, Math.floor(w.random() * 1e6));
+    w.phase = 'scan';
+    w.scanned = 0;
+    w.index = 0;
+    w.calc = newCalc();
+  }
+
+  function mistake(text) {
+    const w = g.work;
+    const out = addMistake(g.job);
+    g.job = out.job;
+    w.mistakesToday += 1;
+    w.scold = { text: `${text} That's ${g.job.mistakes} of ${MAX_MISTAKES}!`, t: 3 };
+    beep({ freq: 150, length: 0.25, type: 'sawtooth', gain: 0.05 });
+    if (out.fired) { w.bell = { kind: 'fired' }; w.scold = null; }
+  }
+
+  // The calculator's own keys: Q W E for times, add and take away (D76).
+  const CALC_KEYS = { KeyQ: '*', NumpadMultiply: '*', KeyW: '+', NumpadAdd: '+', KeyE: '-', NumpadSubtract: '-',
+    Enter: '=', NumpadEnter: '=', Backspace: 'C', Period: '.', NumpadDecimal: '.' };
+
+  function calcKey(key) {
+    const w = g.work;
+    if (key === 'give') { giveChange(); return; }
+    w.calc = press(w.calc, key);
+    beep({ freq: 900, length: 0.025, type: 'square', gain: 0.02 });
+  }
+
+  function giveChange() {
+    const w = g.work;
+    if (w.phase !== 'pay') return;
+    if (!rightChange(calcValue(w.calc), w.customer)) {
+      mistake('Wrong change! Count it again.');
+      w.calc = newCalc();
+      return;
+    }
+    tillDone();
+    w.served += 1;
+    const bell = bellAfter(w.served);
+    if (bell === 'home') {
+      w.customer = null;
+      w.bell = { kind: 'home', ...shiftPay({ mistakes: w.mistakesToday, seconds: w.seconds }) };
+    } else {
+      if (bell === 'lunch') w.bell = { kind: 'lunch' };
+      nextCustomer();
+    }
+  }
+
+  function updateWork(dt) {
+    const w = g.work;
+    if (w.bell) {
+      if (!input.tapped('Enter') && !input.tapped('Space')) return;
+      const { kind, pay } = w.bell;
+      w.bell = null;
+      if (kind === 'lunch') return;
+      if (kind === 'home') {
+        g.purse = round2(g.purse + pay);
+        g.job = { ...g.job, shifts: g.job.shifts + 1 };
+        say(`You earned ${money(pay)}!`, 3);
+      } else {
+        g.job = null;
+      }
+      g.work = null;
+      g.state = 'street';
+      return;
+    }
+    if (input.tapped('Escape')) {
+      g.confirm = {
+        title: 'Go home early?', body: 'You will not be paid for today.', back: 'work',
+        yes: () => { g.work = null; g.state = 'street'; },
+      };
+      g.state = 'confirm';
+      return;
+    }
+    w.seconds += dt;
+    if (w.scold) { w.scold.t -= dt; if (w.scold.t <= 0) w.scold = null; }
+    w.thanks = Math.max(0, w.thanks - dt);
+    const c = w.customer;
+
+    if (w.phase === 'scan' && input.tapped('Space')) {
+      w.scanned += 1;
+      scanBeep();
+      if (w.scanned >= c.items.length) w.phase = 'say';
+    } else if (w.phase === 'say') {
+      if (input.tapped('ArrowUp')) w.index = (w.index + c.saying.length - 1) % c.saying.length;
+      if (input.tapped('ArrowDown')) w.index = (w.index + 1) % c.saying.length;
+      const d = digitTapped();
+      if (d >= 1 && d <= c.saying.length) w.index = d - 1;
+      else if (!input.tapped('Enter') && !input.tapped('Space')) return;
+      if (c.saying[w.index].good) { w.thanks = 1.4; beep({ freq: 660, length: 0.08, type: 'sine', gain: 0.03 }); }
+      else mistake('Do not be rude to customers!');
+      w.phase = 'pay';
+    } else if (w.phase === 'pay') {
+      const d = digitTapped();
+      if (d !== null) calcKey(String(d));
+      for (const [code, key] of Object.entries(CALC_KEYS)) if (input.tapped(code)) calcKey(key);
+      if (input.tapped('Space')) giveChange();
+    }
+  }
+
+  function drawWorkScene() {
+    const job = getJob(g.job?.id) ?? JOBS[0];
+    drawWork(ctx, {
+      work: g.work, job: { name: job.name, mistakes: g.job?.mistakes ?? 0 },
+      look: uniformLook(job), view: VIEW, t: g.clock,
+    });
+  }
+
+  Object.assign(core, { startShift });
+
+  return {
+    update: { office: updateOffice, work: updateWork },
+    draw: {
+      office: () => drawOffice(ctx, {
+        office: g.office, character: g.character, job: g.job, view: VIEW, t: g.clock,
+        uniformLook: uniformLook(g.office.job),
+      }),
+      work: drawWorkScene,
+    },
+    click: {
+      work: (lx, ly) => {
+        if (g.work.phase !== 'pay' || g.work.bell) return;
+        const b = calcButtons().find((k) => lx >= k.x && lx <= k.x + k.w && ly >= k.y && ly <= k.y + k.h);
+        if (b) calcKey(b.key);
+      },
+    },
+  };
+}

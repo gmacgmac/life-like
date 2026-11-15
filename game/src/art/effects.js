@@ -178,16 +178,21 @@ export function drawGlowRing(ctx, x, y, t = 0) {
 
 // What someone says when you walk up to them. Words rather than a picture, because "I really
 // want" and "I'm looking for" are different customers.
-export function drawSpeech(ctx, x, y, text) {
+// Long sentences wrap onto more lines and the bubble grows upwards, so words never spill
+// out of it; it is also kept on screen. `y` is the bottom of the bubble, where the tail starts.
+export function drawSpeech(ctx, x, y, text, { max = 300, cross = false, size = 13, weight = 500 } = {}) {
   ctx.save();
-  ctx.font = '500 13px ui-sans-serif, system-ui, sans-serif';
-  const w = Math.min(300, ctx.measureText(text).width + 28);
-  const h = 34;
-  const left = Math.max(8, x - w / 2);
+  ctx.font = `${weight} ${size}px ui-sans-serif, system-ui, sans-serif`;
+  const lines = wrapWords(ctx, text, max - 28);
+  const w = Math.min(max, Math.max(...lines.map((l) => ctx.measureText(l).width)) + 28);
+  const step = size + 5;
+  const h = 16 + lines.length * step;
+  const screen = ctx.canvas.width / (ctx.getTransform().a || 1);
+  const left = Math.max(8, Math.min(x - w / 2, screen - 8 - w));
   const top = y - h;
-  ctx.fillStyle = '#FFFFFF';
-  ctx.strokeStyle = '#2B2620';
-  ctx.lineWidth = 2;
+  ctx.fillStyle = cross ? '#FFE3DF' : '#FFFFFF';
+  ctx.strokeStyle = cross ? '#B5392F' : '#2B2620';
+  ctx.lineWidth = cross ? 3 : 2;
   ctx.beginPath();
   ctx.moveTo(left + 10, top);
   ctx.arcTo(left + w, top, left + w, top + h, 10);
@@ -200,10 +205,23 @@ export function drawSpeech(ctx, x, y, text) {
   ctx.closePath();
   ctx.fill();
   ctx.stroke();
-  ctx.fillStyle = '#2B2620';
+  ctx.fillStyle = cross ? '#B5392F' : '#2B2620';
   ctx.textAlign = 'center';
-  ctx.fillText(text, left + w / 2, top + 22);
+  lines.forEach((l, i) => ctx.fillText(l, left + w / 2, top + 8 + step * (i + 1) - 4));
   ctx.restore();
+}
+
+// Splits text into lines no wider than `max` at the current font. A single word longer than
+// that keeps its own line rather than being cut.
+export function wrapWords(ctx, text, max) {
+  const lines = [];
+  let line = '';
+  for (const word of text.split(' ')) {
+    const next = line ? `${line} ${word}` : word;
+    if (ctx.measureText(next).width > max && line) { lines.push(line); line = word; } else line = next;
+  }
+  lines.push(line);
+  return lines;
 }
 
 // A yellow "!" over someone with a request, the way games mark a person with a job for you.

@@ -27,7 +27,9 @@ and losing the job. The drawing is not; it is checked by looking at it.
 | Path | Holds |
 |---|---|
 | `game/src/art/` | Code-drawn art: palette, part paths, the character rig |
-| `game/src/engine/` | Loop, input, world, crowd, pricing, trading |
+| `game/src/engine/` | The rules: world, crowd, pricing, trading, jobs, post, home, saving |
+| `game/src/engine/game.js` | The entry point: shared state, frame loop, saving; picks which scene runs |
+| `game/src/engine/scenes/` | One module per place: `shop`, `street`, `work` (office and till job), `post`, `home` (park, caravan, phone, taxi). Each returns its `update`, `draw` and `click` per game state |
 | `game/src/ui/` | Screens, HUD, shopping list, till, receipt |
 | `game/data/` | Shops, products, shopping lists, prices, character presets |
 | `game/tests/` | Tests for the shopping logic |

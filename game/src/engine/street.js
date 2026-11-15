@@ -53,6 +53,14 @@ export function buildStreet(world, random, fromShopId = 'superdrug-easy') {
 export const frontAt = (street, x, range = 70) =>
   street.fronts.find((f) => f.kind && Math.abs(f.doorX - x) < range) ?? null;
 
+// Someone waiting for you must not stand in a doorway: there Enter goes through the door,
+// so you could never take their letter or hear their request. They step to the side.
+export function clearOfDoors(street, x, gap = 100) {
+  const door = street.fronts.find((f) => f.kind && Math.abs(f.doorX - x) < gap);
+  if (!door) return x;
+  return x >= door.doorX ? door.doorX + gap : door.doorX - gap;
+}
+
 // People with a request stand still at their spot and wait for you. They are kept apart from
 // the ordinary crowd so a request survives going back into a shop.
 export function placeRequesters(street, requests, productById) {
@@ -60,11 +68,12 @@ export function placeRequesters(street, requests, productById) {
   for (const request of requests) {
     const product = productById(request.productId);
     if (!product) continue;
+    const x = clearOfDoors(street, request.x);
     street.people.push({
       look: request.look,
       request: { ...request, product },
       missing: [], wants: [],
-      x: request.x, home: request.x, target: request.x,
+      x, home: x, target: x,
       facing: -1, speed: 0,
       phase: 0, walk: 0, breath: 0,
       eagerness: 1, money: 0, patience: 3,
@@ -78,10 +87,11 @@ export function placeRequesters(street, requests, productById) {
 export function placeLetterPeople(street, letters) {
   street.people = street.people.filter((p) => !p.letter);
   for (const letter of letters.filter((l) => !l.carried)) {
+    const x = clearOfDoors(street, letter.x);
     street.people.push({
       look: letter.look, letter,
       missing: [], wants: [],
-      x: letter.x, home: letter.x, target: letter.x,
+      x, home: x, target: x,
       facing: -1, speed: 0,
       phase: 0, walk: 0, breath: 0,
       eagerness: 1, money: 0, patience: 3,
