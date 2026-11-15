@@ -1,0 +1,149 @@
+// Saving a run so a refresh puts you back where you were: in the shop or on the street,
+// with the same money, stock, list and trolley.
+//
+// The shop is not stored object by object. It is rebuilt from the seed it was made from,
+// then what has changed since (stock levels, the shoppers, the trolley) is laid over it.
+// Someone half way through reaching for a shelf will not resume mid-reach; everything that
+// matters to the game does.
+
+export const SAVE_KEY = 'life.save.v1';
+const VERSION = 1;
+
+// Missing entries are skipped rather than trusted: one bad item must not stop a save.
+const ids = (list) => (list ?? []).filter(Boolean).map((p) => p.id);
+const carried = (list) => (list ?? []).filter(Boolean).map((p) => ({ id: p.id, paid: p.paid }));
+const PLACE = { shop: 'shop', info: 'shop', putback: 'shop', scan: 'shop', receipt: 'shop',
+  street: 'street', trade: 'street', secondhand: 'street', office: 'street', work: 'street', post: 'street',
+  park: 'park', home: 'park' };
+
+export function snapshot(g) {
+  if (!g.character || !g.world) return null;
+  // A shift or an interview is not saved part-way: a refresh puts you back on the street.
+  // Over the phone or in a taxi, you are saved where you were, or where the taxi was going.
+  const at = { confirm: g.confirm?.back, phone: g.phone?.back, taxi: g.taxi?.to }[g.state] ?? g.state;
+  const place = g.state === 'select' ? null : PLACE[at] ?? 'street';
+  if (!place) return null;
+  return {
+    v: VERSION,
+    characterId: g.character.id,
+    shopId: g.shopId,
+    streetFrom: g.streetFrom ?? g.shopId,
+    reputation: g.reputation,
+    day: g.day ?? 1,
+    hunger: g.hunger ?? 100,
+    store: carried(g.store),
+    job: g.job ? { id: g.job.id, shopId: g.job.shopId, mistakes: g.job.mistakes, shifts: g.job.shifts } : null,
+    letters: (g.letters ?? []).map(({ id, x, distance, address, pay, look, carried, stamped }) =>
+      ({ id, x, distance, address, pay, look, carried, stamped })),
+    requests: (g.requests ?? []).map(({ id, productId, reward, look, x }) => ({ id, productId, reward, look, x })),
+    purse: g.purse,
+    budget: g.budget,
+    budgetAtStart: g.budgetAtStart,
+    shopSeed: g.shopSeed,
+    stock: carried(g.stock),
+    bag: carried(g.bag),
+    counts: g.world.slots.map((s) => s.count),
+    shoppers: g.world.shoppers.map((s) => ({
+      x: s.x, side: s.side, wants: ids(s.wants), got: ids(s.got), gaveUpOn: [...(s.gaveUpOn ?? [])],
+    })),
+    place,
+    player: { x: g.player.x, side: g.player.side, level: g.player.level, facing: g.player.facing },
+    streetSeed: g.streetSeed ?? null,
+    // Requesters are rebuilt from `requests`, so only the ordinary crowd is stored here.
+    people: place === 'street' && g.street ? g.street.people.filter((p) => !p.request).map((p) => ({
+      look: p.look, x: p.x, home: p.home, facing: p.facing, speed: p.speed,
+      missing: ids(p.missing), wants: ids(p.wants), bought: ids(p.bought),
+      eagerness: p.eagerness, money: p.money, patience: p.patience,
+    })) : null,
+  };
+}
+
+// Rebuilds a run from a snapshot. Everything that knows how to build a shop or a street is
+// passed in, so this module never has to import the drawing code.
+export function restore(saved, deps) {
+  if (!saved || saved.v !== VERSION) return null;
+  const {
+    characters, getShop, catalogueFor, allProducts,
+    generateList, buildWorld, buildStreet, placeRequesters, rng,
+  } = deps;
+  const character = characters.find((c) => c.id === saved.characterId);
+  if (!character) return null;
+  const shop = getShop(saved.shopId);
+  const catalogue = catalogueFor(shop);
+
+  // Stock and requests can come from any shop, so look products up across all of them.
+  const byId = new Map(allProducts.map((p) => [p.id, p]));
+  const product = (id) => byId.get(id);
+  const products = (list) => (list ?? []).map(product).filter(Boolean);
+  const withPaid = (list) => (list ?? [])
+    .filter((c) => byId.has(c.id))
+    .map((c) => ({ ...byId.get(c.id), paid: c.paid }));
+
+  const random = rng(saved.shopSeed);
+  const list = generateList(shop, catalogue, saved.budgetAtStart, random);
+  const world = buildWorld(shop, catalogue, list, random);
+  if (saved.counts?.length === world.slots.length) {
+    world.slots.forEach((s, i) => { s.count = saved.counts[i]; });
+  }
+  (saved.shoppers ?? []).forEach((d, i) => {
+    const s = world.shoppers[i];
+    if (!s) return;
+    Object.assign(s, {
+      x: d.x, side: d.side, wants: products(d.wants), got: products(d.got),
+      gaveUpOn: new Set(d.gaveUpOn ?? []), reach: null,
+    });
+  });
+
+  const requests = (saved.requests ?? []).filter((r) => byId.has(r.productId));
+  let street = null;
+  if (saved.place === 'street' && saved.streetSeed !== null) {
+    street = buildStreet(world, rng(saved.streetSeed), saved.streetFrom ?? shop.id);
+    if (saved.people) {
+      // Anything that moves a person must come back as a number: a missing speed made every
+      // position NaN after a reload, and a NaN position saves as null and vanishes.
+      street.people = saved.people.map((d) => ({
+        ...d,
+        x: Number.isFinite(d.x) ? d.x : d.home,
+        facing: d.facing === 1 || d.facing === -1 ? d.facing : 1,
+        speed: Number.isFinite(d.speed) ? d.speed : 24,
+        missing: products(d.missing), wants: products(d.wants), bought: products(d.bought),
+        phase: 0, walk: 0, breath: 0, mood: null, moodT: 0, target: undefined,
+      }));
+    }
+    placeRequesters(street, requests, product);
+  }
+
+  return {
+    character, list, world, street, shop, catalogue, requests,
+    reputation: Number.isFinite(saved.reputation) ? saved.reputation : character.reputation,
+    day: Number.isInteger(saved.day) && saved.day > 0 ? saved.day : 1,
+    hunger: Number.isFinite(saved.hunger) ? Math.max(0, Math.min(100, saved.hunger)) : 100,
+    store: withPaid(saved.store),
+    // A letter without an address or pay cannot be posted, so it is dropped.
+    letters: (saved.letters ?? []).filter((l) => l && typeof l.address === 'string' && Number.isFinite(l.pay)),
+    streetFrom: saved.streetFrom ?? shop.id,
+    purse: saved.purse,
+    budget: saved.budget,
+    budgetAtStart: saved.budgetAtStart,
+    shopSeed: saved.shopSeed,
+    streetSeed: saved.streetSeed,
+    stock: withPaid(saved.stock),
+    bag: withPaid(saved.bag),
+    place: saved.place,
+    player: saved.player,
+  };
+}
+
+// Browser storage can be missing or refuse writes (a private window, cleared site data).
+// Saving is a convenience, so both directions fail quietly and the game carries on.
+export function writeSave(data, storage = globalThis.localStorage) {
+  try { if (data) storage?.setItem(SAVE_KEY, JSON.stringify(data)); } catch { /* not saved */ }
+}
+
+export function readSave(storage = globalThis.localStorage) {
+  try { return JSON.parse(storage?.getItem(SAVE_KEY) ?? 'null'); } catch { return null; }
+}
+
+export function clearSave(storage = globalThis.localStorage) {
+  try { storage?.removeItem(SAVE_KEY); } catch { /* nothing to clear */ }
+}

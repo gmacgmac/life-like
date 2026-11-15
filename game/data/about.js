@@ -1,0 +1,45 @@
+// One line per product family, for the information card you get when you click a product
+// you cannot reach. Keyed by family id; anything missing falls back to a generic line.
+
+export const ABOUT = {
+  bathbomb: 'Drop it in the bath and it fizzes. Smells of whatever it says on the label.',
+  bubblebath: 'A capful under a running tap makes the whole bath foam.',
+  nailpolish: 'Paints your nails. Two coats and leave it alone for ten minutes.',
+  pampersocks: 'Socks lined with cream. You wear them overnight and wake up with soft feet.',
+  footspa: 'A tub that bubbles warm water around your feet. The big treat on this aisle.',
+  lipbalm: 'Stops your lips going dry and cracked in the cold.',
+  facemask: 'Spread it on, wait ten minutes, wash it off. Your face feels clean and tight.',
+  shampoo: 'Washes your hair. Pair it with the matching conditioner.',
+  conditioner: 'Goes on after shampoo so a brush actually gets through your hair.',
+  hairbrush: 'For brushing. The detangling one hurts the least.',
+  hairband: 'Little elastics for ponytails. You will lose them all within a week.',
+  headband: 'Keeps your hair off your face. Also just looks good.',
+  handcream: 'For hands that have been out in the cold too long.',
+  toothpaste: 'For your teeth, twice a day, and do not swallow it.',
+  vitaminc: 'A tablet a day. People take it when everyone around them has a cold.',
+  multivitamin: 'One tablet with a bit of everything in it. Check it is the right one for you.',
+  plasters: 'For cuts and blisters. The waterproof ones survive the bath.',
+  painkillers: 'For headaches. Ask the pharmacist if you are not sure.',
+  coughsyrup: 'Thick, sweet and for a cough. The honey one tastes the least awful.',
+  cottonpads: 'Round pads for taking makeup off.',
+  lipstick: 'Colour for your lips. Press your lips together after.',
+  mascara: 'Makes your eyelashes look longer. Do not rub your eyes.',
+  foundation: 'Evens out your skin tone. Match it to your neck, not your hand.',
+  eyeshadow: 'A palette of colours for your eyelids. Start light, build up.',
+  makeupbrush: 'A soft brush for putting makeup on properly instead of with your fingers.',
+  concealer: 'Covers up a spot or a dark patch under your eyes.',
+  babywipes: 'Damp wipes. Useful for a baby and for absolutely everything else.',
+  babylotion: 'Gentle cream for baby skin. The night one is meant to help them sleep.',
+  nappies: 'Sized by how big the baby is, not how old. Size 4 is the common one.',
+  water: 'Water in a bottle. Still is flat, sparkling has bubbles.',
+  juice: 'Fruit juice in a carton. Comes with a little straw.',
+  smoothie: 'Blended fruit in a bottle. Thicker than juice and counts as a snack.',
+  xmascandle: 'A scented candle. Lighting it makes the whole room smell of Christmas.',
+  giftset: 'A boxed set of nice things, ready wrapped. The easy present.',
+  advent: 'Twenty-four little doors, one for each day until Christmas.',
+  minitree: 'A small tree for a windowsill or a desk. Comes with a star on top.',
+  decorations: 'Things to hang on the tree. The fairy lights need batteries.',
+};
+
+export const aboutProduct = (product) =>
+  ABOUT[product.familyId] ?? `${product.noun} from the ${product.aisle} aisle.`;

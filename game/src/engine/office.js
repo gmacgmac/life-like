@@ -1,0 +1,75 @@
+// Getting a job and working a shift at the till. Pure, so every rule the designer set is
+// pinned by a test: the interview, the staff discount, the change, the pay and the sack.
+
+import { QUESTIONS, SAYINGS } from '../../data/jobs.js';
+import { shelfPrice } from './catalogue.js';
+
+export const SHIFT_CUSTOMERS = 5;
+export const LUNCH_AFTER = 2;
+export const MAX_MISTAKES = 10;        // across the whole job, not one day (D75)
+export const STAFF_DISCOUNT = 0.5;     // staff pay half price in their own shop (D72)
+export const PAY = { lazy: 10, good: 20, great: 30 };
+// Seconds per customer. Scanning, a polite word and working out change on the calculator
+// takes a child about half a minute; these leave room for that.
+export const FAST_SECONDS = 45;
+export const SLOW_SECONDS = 100;
+const NOTES = [5, 10, 20, 50];
+
+const round2 = (n) => Math.round(n * 100) / 100;
+
+function shuffled(list, random) {
+  const out = [...list];
+  for (let i = out.length - 1; i > 0; i--) {
+    const j = Math.floor(random() * (i + 1));
+    [out[i], out[j]] = [out[j], out[i]];
+  }
+  return out;
+}
+
+export const pickQuestions = (job, random) =>
+  shuffled(QUESTIONS, random).slice(0, job.questions)
+    .map((q) => ({ ask: q.ask, answers: shuffled(q.answers, random) }));
+
+// One silly answer is forgiven; two is not.
+export const interviewPassed = (chosen) => chosen.filter((a) => !a.good).length <= 1;
+
+export const hire = (job) => ({ id: job.id, shopId: job.shopId, mistakes: 0, shifts: 0 });
+
+// The same shop at half price, for when you work there.
+export const staffShop = (shop) =>
+  ({ ...shop, priceMultiplier: shop.priceMultiplier * STAFF_DISCOUNT, staff: true });
+
+export function addMistake(job) {
+  const next = { ...job, mistakes: job.mistakes + 1 };
+  return { job: next, fired: next.mistakes >= MAX_MISTAKES };
+}
+
+// A customer brings two to four things and pays with a note, sometimes a bigger one than
+// they need so the change is not always small.
+export function makeCustomer(catalogue, shop, random, look) {
+  const count = 2 + Math.floor(random() * 3);
+  const items = Array.from({ length: count }, () => {
+    const p = catalogue[Math.floor(random() * catalogue.length)];
+    return { product: p, price: shelfPrice(p, shop) };
+  });
+  const total = round2(items.reduce((n, i) => n + i.price, 0));
+  const fits = NOTES.findIndex((n) => n >= total);
+  const index = fits < 0 ? NOTES.length - 1 : Math.min(NOTES.length - 1, fits + (random() < 0.4 ? 1 : 0));
+  const saying = shuffled(SAYINGS[Math.floor(random() * SAYINGS.length)], random);
+  return { items, total, paidWith: Math.max(NOTES[index], Math.ceil(total)), saying, look };
+}
+
+export const changeDue = (customer) => round2(customer.paidWith - customer.total);
+export const rightChange = (given, customer) => Math.abs(given - changeDue(customer)) < 0.005;
+
+// Really well is fast with no mistakes at all; lazy is slow or careless (D78).
+export function shiftPay({ mistakes, seconds, customers = SHIFT_CUSTOMERS }) {
+  const each = seconds / Math.max(1, customers);
+  if (mistakes === 0 && each <= FAST_SECONDS) return { pay: PAY.great, rating: 'great' };
+  if (mistakes <= 2 && each <= SLOW_SECONDS) return { pay: PAY.good, rating: 'good' };
+  return { pay: PAY.lazy, rating: 'lazy' };
+}
+
+// What the bell means after this many customers.
+export const bellAfter = (served) =>
+  served >= SHIFT_CUSTOMERS ? 'home' : served === LUNCH_AFTER ? 'lunch' : null;

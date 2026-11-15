@@ -1,0 +1,621 @@
+---
+category: game-content
+last_updated: 2026-11-15
+status: draft
+scope: The agreed vision, mechanics and chapter plan for the shopping/life game
+keywords: [game, design, shopping, life-sim, chapters]
+---
+
+# Game Design Vision
+
+## Overview
+
+A side-on 2D life game. You start poor with a bad reputation, shop for an exact list in
+shops of differing difficulty, trade what you got wrong, furnish a home, and work your way
+up. It has no ending — there is always a better shop, a bigger house, a larger business.
+
+This document is a **design record**, not a description of built code. It states decisions
+taken in the design interview, so it makes no claims about symbols and carries no test
+obligations. Mechanism blocks with `Where` / `Proven by` are added per feature as it lands.
+
+## Context
+
+The design came from interviewing the young designer who owns the idea. Their prior tool is
+Scratch. Decisions below are theirs unless marked `[author]`; where a decision was a choice
+between options they picked, the reasoning they gave is kept, because it is the reason the
+mechanic works.
+
+## Decisions
+
+| # | Decision | Reason given |
+|---|---|---|
+| D1 | **Side-on camera**, not isometric or top-down | In a real shop the shelves are beside you — you turn and reach, you do not walk through an invisible wall |
+| D2 | Shopping list must match **exactly** | Name, flavour, size and pack count all count |
+| D3 | **No right/wrong feedback until the till** | The till is the reveal |
+| D4 | Items scan **one at a time** at the till | It is how a real till feels, and it is suspenseful |
+| D5 | **Wrong items are not a punishment** — you keep them and trade them later | Nothing is really "wrong", it is just wrong for this list |
+| D6 | **Difficulty belongs to the shop, not to a level number** | A posh shop is roomy and clear; a corner shop is cramped and crammed |
+| D7 | Posh shop = easy but expensive. Corner shop = cheap but hard | Creates a real choice every trip |
+| D8 | **Where you live sets travel cost and prices** | Living next to the corner shop means no fares; living near the posh shop means paying to travel |
+| D9 | Housing starts as a **shed / mobile home** and is furnished and relocated with money | You pay a moving truck when you move up |
+| D10 | **Local loyalty rewards** — shop daily at your corner shop and the staff know you: a free product each week, gifts at Christmas, Easter and your birthday | Rewards living local |
+| D11 | **10 preset characters, each with a story, all starting with a bad reputation** | Starting rough is what makes climbing worth it; reputation is repaired through play |
+| D12 | Plus a **custom creator** — face, hair, skin, body, age, outfit | Chose both options A and C |
+| D13 | **Outfits cost nothing** | — |
+| D14 | **Pets allowed; pets do not shop** | "Would you see a dog shopping for eggs, milk and bread? I don't think so" |
+| D15 | A game day is about **30 real minutes** | Long enough to do things, short enough that a day passes while you play |
+| D16 | Characters eventually **speak aloud**, not in speech bubbles | The designer wants to hear them |
+| D17 | Progression is **endless** — new shops, new products, eventually owning factories | — |
+| D18 | **You can only leave with what you can pay for.** Over budget at the till, the cashier makes you choose what goes back | Settles the open question below; the painful case is when the only thing dear enough was an item you got right |
+| D19 | **You can push past shoppers, and they push back** | "We are fighting for stuff." Being stuck behind someone with no way through was not difficulty, it was a wall |
+| D20 | **Click a product within reach to take it**, and the character visibly reaches for it | Pointing at what you want is faster than walking the hand along the shelf |
+| D21 | **Items are seen landing in the trolley**, and the trolley shows what is in it | You could not see what you had picked up |
+| D22 | **Seasonal dressing and seasonal stock** — Christmas first | A real shop at Christmas is covered in it, and there are things on the shelves you only get then |
+| D23 | **A key to shove**, not only a click | "They can hit us, but we can't hit them." Shoving must work while walking |
+| D24 | **Arms are jointed and a fixed length**, and shelving is built to human scale | The stretching arm looked wrong; the fix was the shelving, which was taller than the shopper and therefore unreachable |
+| D26 | **Seven sections**, makeup at the front, pharmacy at the back | How a chemist is actually laid out |
+| D27 | **Shelving on both sides of every aisle**; Shift turns you round | "You're in the middle of the aisles and you have to turn left to look one way and turn right to look the other way" |
+| D28 | **Brighter, with chandeliers** | It must never be so bleak you cannot see the products |
+| D29 | **You can fight back and still get through** — shoving is faster, patience is longer, and a shopper who has just shoved you backs off | "We can still get past them without them trying to hit us all the time" |
+| D48 | **The tills are by the door**, as in a real shop | The till used to be 5,000px from the door, which is why the player could not get out |
+| D49 | **C goes straight to the till** from anywhere, or out of the door with an empty trolley | "Once I've got my stuff, I should be able to just go" |
+| D50 | **The door never restarts the game.** Empty trolley: you walk out to the street. Full trolley: you are told to pay | It used to send an empty-handed player to character select, wiping the run |
+| D51 | **A refresh puts you back where you were**, in the shop or on the street | "If we've exited and we're on the street, it should know that we're on the street" |
+| D52 | **The panels look like the real thing**: the list is lined paper, the hand's panel is a shelf price tag, the trolley is a till receipt | "It looks a little bit too flat and boring" |
+| D53 | **A ? in the corner shows the keys** on hover, or pinned with H | — |
+| D54 | **The street measures everything against the shop's normal price**, never against what you paid | Paying over the odds for the last one should be able to lose you money |
+| D55 | **The asking price starts lower**, so a keen buyer says yes within three tries | Buyers used to walk off before you could reach their price |
+| D56 | **Everyone starts with £20** | "I'm not earning quite enough money" |
+| D57 | **N starts a new game**, after asking | With saving on, there was otherwise no way to start over |
+| D58 | **A glowing circle marks who you would be talking to** on the street | "I don't even know which person it's being offered to" |
+| D59 | **Everyone shows what they are after**; the person next to you says it in words | "Is there one specific person that is interested? Do I have to try different people?" |
+| D60 | **The selling box stars what this person would buy** and opens on one of them | "Not interested" with no way to tell why |
+| D61 | **A second-hand shop buys anything**, at half its normal price, no haggling | "I should be able to sell anything that I have" |
+| D62 | **The corner shop opens**: a quarter cheaper, three aisles, crowded, full of lookalikes | "Something that's kind of like cheap corner"; and with 90p nothing in Superdrug was affordable |
+| D63 | **The street values things at their normal price, whichever shop they came from** | So buying cheap in the corner shop and selling on the street can make money |
+| D64 | **Requests**: two people at a time ask for one exact thing for a reward, shown in red on your list | A reason to go shopping beyond your own list |
+| D65 | **Reputation changes**: delivering a request raises it, and it is shown on the street | It was only ever displayed on the first screen |
+| D66 | **Everyone in the crowd is a different person**, made from a number they carry, so they look the same after a refresh | The crowd was full of copies of the ten playable characters |
+| D67 | **The street looks lived in**: upstairs flats, awnings, window displays, OPEN signs, signposts to every shop, cars going past | "Make it look a little bit more lifelike" |
+| D68 | **An office tower on the street**: very tall, glass, with a lift. You go in to get a job | "A really long, tall building. It has an elevator in it"; with no money and no stock the player was stuck |
+| D69 | **A job screen** lists Superdrug, the corner shop, Waitrose, Sainsbury's, the bakery and the post office. Only places that exist yet are open | "Type on the screen... I would like to work in the corner shop or in Waitrose" |
+| D70 | **An interview**: an interviewer at a table asks questions and you choose an answer. Superdrug asks two, the corner shop three. One silly answer is forgiven; fail and you can try again | "They question me"; Superdrug "sending out offers" means less questioning |
+| D71 | **You play the job.** The till first, then stacking shelves, then selling | "You play the job... and get paid at the end" |
+| D72 | **Staff pay half price** in the shop they work in | "They can still shop, but they just have to pay half of the price" |
+| D73 | **The uniform is worn only at your workplace**. Superdrug's is a white t-shirt with a little tablet box on it | "Only when you're in the place that you work at" |
+| D74 | **At the till you scan each thing, choose what to say, and give the right change**. One of three lines is polite; the others are mistakes | "You can only choose one of the things that it gives" |
+| D75 | **The boss tells you off for each mistake; ten mistakes in a job and you lose it**. The boss is smart and gets quite angry, and has a bodyguard who carries the suitcases | "About ten mistakes and you lose the job" |
+| D76 | **A mini calculator at the till**: number keys, Q times, W add, E take away, Enter equals, Backspace clears. A key on top says which is which, and the buttons can be clicked | "Make sure that there's a little key at the top... in case I forget" |
+| D77 | **A work day is five customers**: a bell for lunch after two, a bell for home after five | "After two people it's lunch, then after three you go home" |
+| D78 | **Pay is £10, £20 or £30** for lazy, a good pace, or really well (fast with no mistakes at all) | "Fast with hardly any mistakes and not making any mistakes at all basically" |
+| D79 | **Waitrose will be a new shop, three times the size of Superdrug** (not built yet) | "Waitrose is three times bigger than Superdrug, not Superdrug made three times bigger" |
+| D80 | **The post office opens for posting letters.** Working there as a job comes later | Chosen next, ahead of the bakery |
+| D81 | **People on the street hand you a letter, with the address already on its sticker** | "I'm really bad at coming up with addresses" |
+| D82 | **You buy a 50p stamp at the counter and press 1 to stick it on** | "That probably costs about 50p" |
+| D83 | **Pay depends on how far it goes**: £2 nearby (the postie walks it), £6 or £7 by van, £10 to another country | "The van has to drive for quite a while" |
+| D84 | **You copy the address by typing it. Two tries**: the second wrong one loses the letter, with no pay, and its owner is cross and bonks you, but **reputation is not lost** | "People work really hard to get the reputation" |
+| D85 | **Each letter posted raises reputation by 5** | "Can we make the reputation go up quicker" |
+| D86 | **Bringing someone what they asked for raises reputation by 10**, up from 5 | The same: reputation was too slow |
+| D87 | **Next come the home, the phone and the taxi together**, then the car, car park and airport | The taxi needs a home to take you to |
+| D88 | **Waitrose opens**: posh and easy, three times the size of Superdrug, and it **sells food**. Its shopping list is a food list. You can get a job there; the uniform has a big green W | "Waitrose is three times bigger than Superdrug" |
+| D89 | **Home is a caravan on its own in the middle of a playground park**, through a gate at the end of the street. Inside: a bed, a cupboard for your things, a cooker. **A phone (P)** has a taxi (£4), a wallet and your things | "In the middle of a park where kids play" |
+| D90 | **You get hungry.** A tummy bar empties over about ten minutes; hungry, you walk slowly, so you have to buy food | "Otherwise what's the point of the game" |
+| D91 | **Sleeping starts a new day**: you wake a bit hungrier, and new people want things | Days were on the Still to come list |
+| D92 | **Dinners**: spaghetti (pasta + sauce), cheese sandwich (bread + cheese), beans on toast (bread + beans). Any kind of pasta or bread will do | "Make like spaghetti" |
+| D42 | The game is called **Life**, and it is one game, not two: you go to the shops in real life, where you both work a list and spot a bargain | The designer's correction to an earlier framing of mine |
+| D43 | **Every shopper has their own shopping list.** The crowd is the market, and the crowd is the clock — dawdle and they take your items | Demand has to come from somewhere real |
+| D44 | **You see what people take, never how much money they have** | "If you saw how much money they had you wouldn't sell to the rich people — they just want it cheaper" |
+| D45 | **Staff restock the specials.** A **red price** is a special; a **blue price** has gone up | The shop wants specials gone, so they never run out; scarce things do |
+| D46 | **The till refuses more than two of anything** | "If somebody's taken all of the stuff that I need, that'd be a bit unfair" |
+| D47 | **The receipt separates what the list cost from what the trading stock cost** | Stage two needs a cost basis to trade against |
+| D39 | **Prices rise as stock runs down** — the last one costs most | Scarcity is what makes a crowd racing you for something expensive as well as annoying. It also sets up selling and trading on the street |
+| D40 | **The look follows Toca Boca's direction**: flat bright colour, no outlines, no gradient shading, big round heads, bodies wide at the shoulders tapering to the waist, a face of two or three marks | Asked for by name. The direction only — the characters are our own |
+| D41 | **Three shelves, not four** | Four put the top shelf above head height, which is why the arm had to stretch |
+| D34 | **One product per variant** — no size choice, no multipacks | "There's only one ruby red lipstick. It doesn't matter how much the quantity is on the inside." The exactness that matters is the name |
+| D35 | **Arms are straight** — a limb lifts from the shoulder and comes back down, with no elbow | "It doesn't even need to have a bendy part of the arm, just straight up, straight back down and attached to the shoulder" |
+| D36 | **You see the whack** when you shove someone | "You should be able to see the arm whacking them" |
+| D37 | **Click a product out of reach to read about it** | "You can read about the product, get information" |
+| D38 | **You may leave the shop only with an empty basket** | You pay before you walk out |
+| D31 | **The room's own walls are painted**, a different colour behind every section and a shade apart on each side | "I didn't mean the shelving walls, I meant the walls you see all around" |
+| D32 | **Shelf labels and the list always say the whole name** | "It says Midnight and Coral and it doesn't say the full name" — and the whole game is reading the name exactly |
+| D33 | **Snow on the ground and in the air** | — |
+| D30 | **A proper entrance** — doors, an inflatable Santa, a dressed tree with presents, Merry Christmas banners | — |
+| D25 | **Everything moves and everything casts a shadow** — walk cycles, breathing, lit ceiling panels, light pooling on the floor, a tinted backboard per aisle | The shop read as dull because nothing moved and everything was one colour |
+
+## Chapters
+
+Each chapter must be fun on its own before the next begins. Nothing from the interview is
+dropped; it is ordered.
+
+| Chapter | Content |
+|---|---|
+| 1 | Character select (10 presets) → one Superdrug, easy difficulty → exact shopping list → shelves high and low → shoppers blocking the aisle → budget → till scan → receipt |
+| 2 | Home (shed/mobile home), furnishing it, and travel priced by distance (walk, bus, taxi, train, plane, helicopter) |
+| 3 | Trading — approach a shopper and ask for a swap |
+| 4 | Family and friends, controllable, with real spoken voices |
+| 5 | Fun fair — rides, games, and a stall to sell surplus stock |
+| 6+ | Illness and hospital, cooking and washing, parties, seasonal updates (Christmas, Halloween, Easter), businesses and factories |
+
+### Chapter 1 scope boundary
+
+In scope: character select, one shop interior, list generation, shelf browsing, crowd
+obstruction, money, till scan, receipt, surplus kept in the bag.
+
+Deliberately out of scope: home, travel, trading, voices, day clock, reputation, pets.
+
+## Shop difficulty model
+
+Difficulty is data on a shop, per D6. The axes a shop sets:
+
+| Axis | Easy (posh) | Hard (corner shop) |
+|---|---|---|
+| Aisle width | Wide — easy to pass | Narrow — you squeeze |
+| Label size | Large | Small |
+| Shoppers | Few | Many |
+| Decoy density | Few lookalikes per shelf | Many near-identical variants |
+| Price multiplier | High | Low |
+| Travel cost from home | Usually high | Usually low |
+
+## Technology
+
+- **Plain HTML, CSS and JavaScript ES modules. No build step, no framework.** It opens by
+  running one static server command; arrow keys work natively; it runs on a computer and an
+  iPad.
+- **Canvas 2D** for rendering, with art authored as SVG path strings drawn through `Path2D`.
+  This keeps art editable as readable path data while rendering through one canvas.
+- **All art is code** (`[author]`, ratified): no raster assets. Every draw goes through a
+  single sprite boundary so raster art can replace code art later without touching game logic.
+- **Content is data** — shops, products, lists, prices and character presets live in
+  `game/data/` as plain files, so adding a product or a shop is a data edit, not a code change.
+- Spoken dialogue in Chapter 4 uses the browser's built-in speech synthesis.
+
+## Chapter 1 mechanisms
+
+Each claim below names the symbol that implements it and the test that holds it. Drawing is
+not tested; it is checked by looking at it, and is marked as such.
+
+### Exact match
+
+**Property** — an item satisfies a list line only when variant, size and pack all match.
+**Where** — `game/src/engine/catalogue.js` (`expandFamily`, which builds the identity) and
+`game/src/engine/list.js` (`buildReceipt`).
+**Proven by** — `game/tests/list.test.mjs` (`an exact match is correct and a lookalike from
+the same family is not`).
+
+### The receipt names the near miss
+
+**Property** — a failed line shows the same-family item that was grabbed instead, so the
+receipt can say what should have been taken.
+**Where** — `game/src/engine/list.js` (`buildReceipt`, second claim pass).
+**Proven by** — `game/tests/list.test.mjs` (`a correct item is never spent on another line
+when a lookalike is also in the bag`).
+
+### Wrong items are kept, not lost
+
+**Property** — anything not matching a line exactly becomes surplus the player keeps.
+**Where** — `game/src/engine/list.js` (`buildReceipt`).
+**Proven by** — `game/tests/list.test.mjs` (`a wrong item is kept as surplus rather than
+lost`, `a lookalike adopted onto a line is still kept as tradeable surplus`).
+
+### The till cannot overdraw
+
+**Property** — an item that would take the player past their money is left at the till.
+**Where** — `game/src/engine/list.js` (`buildReceipt`).
+**Proven by** — `game/tests/list.test.mjs` (`an item that would overdraw the budget is left
+at the till, not charged`).
+
+### Every list is completable
+
+**Property** — a list is always the shop's list size and always affordable, even for the
+poorest character.
+**Where** — `game/src/engine/list.js` (`generateList`).
+**Proven by** — `game/tests/list.test.mjs` (`a list reaches the shop’s list size on the
+smallest starting budget`).
+
+### Difficulty is data on the shop
+
+**Property** — price, slot width, label size, crowd size and decoy rate are shop fields, not
+level numbers (D6).
+**Where** — `game/data/shops.js` (`SHOPS`).
+**Proven by** — `game/tests/catalogue.test.mjs` (`a shop multiplier changes the shelf price`).
+**Not covered** — `slotWidth`, `labelScale`, `shopperCount` and `decoyChance` change only how
+the shop feels; no test holds them.
+
+### You can always get past a shopper
+
+**Property** — leaning on a shopper moves both of you; after about a second they shove you
+back, but the net movement is still forward, so the aisle is never impassable (D19).
+**Where** — `game/src/engine/crowd.js` (`pushPast`, `nudge`).
+**Proven by** — `game/tests/crowd.test.mjs` (`leaning on someone still gets you past them,
+which is the point`, `pushing for too long gets you shoved back and staggered`).
+
+### A shopper's grab takes time and is visible
+
+**Property** — a shopper reaching for a slot takes about a second and removes exactly one
+item, and never takes from an empty slot, so you can see someone going for the last one and
+try to beat them to it.
+**Where** — `game/src/engine/crowd.js` (`updateShoppers`).
+**Proven by** — `game/tests/crowd.test.mjs` (`a shopper reaching for a slot takes exactly
+one item when the reach completes`, `a shopper never takes from an empty slot`).
+
+### Seasonal stock is data
+
+**Property** — a product family marked with a season is stocked only when the shop is
+running that season, so a Christmas update adds products without touching shop code (D22).
+**Where** — `game/data/products.js` (`FAMILIES`), `game/src/engine/catalogue.js`
+(`catalogueFor`).
+**Not covered** — no test; the seasonal filter is checked by looking at the shelves.
+
+### An arm cannot stretch
+
+**Property** — a reaching arm is one straight limb of fixed length that lifts from the
+shoulder, with no elbow (D35). It reaches as far as it reaches; the body rises on its toes for
+a high shelf.
+**Where** — `game/src/art/effects.js` (`drawReachArm`),
+`game/src/art/character.js` (`ARM_REACH`, `shoulderPoint`).
+**Not covered** — no test; geometry judged by eye.
+
+### Everything on a shelf is within reach
+
+**Property** — shelving stands just above head height, so all three levels can be reached
+from the floor (D24).
+**Where** — `game/src/engine/world.js` (`LAYOUT`).
+**Not covered** — no test; a change to `LAYOUT` or `ARM_REACH` can break it silently.
+
+### Leaving never loses the run
+
+**Property** — at the door an empty trolley walks out to the street and a full one is told to
+pay; leaving with nothing bought keeps money and stock exactly; the receipt ignores keys for a
+moment so it cannot be skipped unread; the street puts you clear of the shop door.
+**Where** — `game/src/engine/flow.js` (`doorAction`, `leaveShop`, `canLeaveReceipt`,
+`streetSpawnX`), `game/src/engine/game.js` (`useDoor`, `walkOutside`).
+**Proven by** — `game/tests/flow.test.mjs` (all seven).
+
+### A refresh resumes the run
+
+**Property** — a run is saved every moment and on leaving the page, and rebuilt from the
+seed it was made from with what has changed laid over it: shelves, shoppers, trolley, stock,
+money, and the street with its people. Saving fails quietly where the browser refuses it.
+**Where** — `game/src/engine/save.js` (`snapshot`, `restore`, `writeSave`, `readSave`).
+**Proven by** — `game/tests/save.test.mjs` (all nine).
+**Not covered** — a shopper or person mid-reach resumes standing, not mid-reach.
+
+### What the street will pay
+
+**Property** — interest is strongest for someone who missed out in the shop, weaker for
+someone still looking, and nil otherwise. Every ceiling is measured against the shop's normal
+price, never what you paid (D54). Nobody pays more than they have. An offer at or under
+their ceiling sells; above it costs patience, and three refusals end the conversation.
+**Where** — `game/src/engine/trade.js` (`interestIn`, `reservePrice`, `offerOutcome`,
+`streetBase`, `sellTo`), `game/src/engine/street.js` (`peopleOutside`).
+**Proven by** — `game/tests/trade.test.mjs` (`the street prices against the shop's normal
+price, so overpaying can lose money`, and the interest and ceiling tests).
+
+### Nothing you carry is worthless
+
+**Property** — the second-hand shop buys any item for half its normal price, always more than
+nothing and always less than someone who wants it would pay.
+**Where** — `game/src/engine/trade.js` (`secondhandOffer`, `SECONDHAND_RATE`).
+**Proven by** — `game/tests/trade.test.mjs` (`the second-hand shop buys anything, for something
+but less than a keen buyer`).
+
+### The corner shop is cheap enough to start again from
+
+**Property** — everything in the corner shop is cheaper than in Superdrug, and its cheapest
+thing costs under a pound; the street values it at its normal price.
+**Where** — `game/data/shops.js` (`SHOPS`), `game/src/engine/trade.js` (`streetBase`).
+**Proven by** — `game/tests/world.test.mjs` (`with under a pound there is still something to buy
+in the corner shop`, `the corner shop is cheaper than Superdrug for the same thing`),
+`game/tests/trade.test.mjs` (`something bought cheap in the corner shop is worth its normal
+price on the street`).
+
+### Requests
+
+**Property** — at most two requests at once, never two for the same thing, each paying more
+than its shop price; only the exact item is accepted, and delivering pays, takes the item,
+raises reputation and ends the request. Someone with a request is the person you talk to when
+they are in reach.
+**Where** — `game/src/engine/requests.js` (`topUpRequests`, `requestReward`, `deliver`),
+`game/src/engine/street.js` (`placeRequesters`, `nearestPerson`).
+**Proven by** — `game/tests/requests.test.mjs` (all six), `game/tests/street.test.mjs`
+(`someone with a request is the one you talk to when they are in reach`).
+
+### You can read the street
+
+**Property** — each person's most-wanted thing is what they missed out on, else what they are
+still looking for; the person next to you says it aloud, and the selling box marks which of
+your stock they would buy and opens on one of them.
+**Where** — `game/src/engine/trade.js` (`wantedItem`, `wantLine`, `buyableFrom`).
+**Proven by** — `game/tests/trade.test.mjs` (`what a person most wants is what they missed out
+on, before what they are still after`, `a person says what they want, and someone who wants
+nothing says so`, `the selling box knows which of your stock this person would buy`).
+
+### A keen buyer says yes within three tries
+
+**Property** — the asking price opens above anything a browser would pay, but low enough that
+anyone who missed out agrees within their three tries if the player comes down one step at a
+time. A step is about a twentieth of the price, never under 10p (D55).
+**Where** — `game/src/engine/trade.js` (`suggestedAsk`, `OPENING_MARKUP`, `priceStep`).
+**Proven by** — `game/tests/trade.test.mjs` (`anyone who missed out says yes within three
+tries, coming down a step at a time`, `the opening price is more than someone only browsing
+will ever pay`).
+
+### Profit is measured against what you actually paid
+
+**Property** — profit on a sale is the sale price less the price paid in the shop, so
+overpaying for a scarce item can lose money.
+**Where** — `game/src/engine/trade.js` (`profitOn`).
+**Proven by** — `game/tests/trade.test.mjs` (`profit is measured against what the shop
+charged, not the usual price`).
+
+### The crowd is the market
+
+**Property** — every shopper carries their own list, some of it overlapping the player's;
+demand for a product is the number of shoppers who still want it, and falls as they get it.
+**Where** — `game/src/engine/world.js` (`giveShoppersLists`, `demandFor`),
+`game/src/engine/crowd.js` (`nextWanted`, `updateShoppers`).
+**Proven by** — `game/tests/world.test.mjs` (`every shopper carries their own list, and
+some of it is the player's`, `demand counts the shoppers who still want a thing, and drops
+when they get it`).
+
+### Red is a special, blue has gone up
+
+**Property** — a price below the usual one is a special and prints red; a price pushed above
+it by scarcity prints blue. Staff keep the specials restocked, so they stay cheap.
+**Where** — `game/src/engine/world.js` (`priceState`, `livePrice`, `pickSpecials`),
+`game/src/engine/crowd.js` (`updateStaff`).
+**Proven by** — `game/tests/world.test.mjs` (`a special is cheaper than usual and shows red;
+scarcity shows blue`).
+
+### Two per customer
+
+**Property** — the till will not sell more than the shop's limit of any one product; the
+rest is refused and named on the receipt.
+**Where** — `game/src/engine/list.js` (`buildReceipt`), `game/data/shops.js`
+(`maxPerCustomer`).
+**Proven by** — `game/tests/world.test.mjs` (`the till refuses more than the shop allows of
+any one thing`).
+
+### What you pay is what the label said
+
+**Property** — a product gets dearer as its stock falls, up to the scarcity premium when it
+sells out; but the price is fixed at the moment you pick it up, so the till never reprices
+your trolley behind your back (D39).
+**Where** — `game/src/engine/world.js` (`scarcityOf`, `livePrice`),
+`game/src/engine/game.js` (`takeFrom`), `game/src/engine/list.js` (`buildReceipt`).
+**Proven by** — `game/tests/world.test.mjs` (`a product gets dearer as the shelves empty,
+and costs most when it is the last one`, `you pay what the label said when you picked it
+up, not what it costs later`).
+
+### A limb never detaches from its body
+
+**Property** — every part of a leg (shoe, shin, trouser) rotates about the same hip joint as
+the leg it belongs to, and each leg is drawn exactly once.
+**Where** — `game/src/art/character.js` (`characterLayers`, `JOINTS`).
+**Proven by** — nothing automated; checked on `game/rig.html`, which draws every character
+across the walk cycle and both reaches. The symptoms of this going wrong were a shoe moving
+without its leg, and a third leg from the back leg being drawn twice.
+
+### A name is never cut short
+
+**Property** — a shelf label shrinks its type and then wraps onto two lines rather than
+truncating, and the shopping list wraps instead of clipping. "Midnight…" is useless when
+Midnight Blue and Midnight Plum are both on the shelf (D32).
+**Where** — `game/src/art/shop.js` (`fitName`), `game/src/ui/hud.js` (`wrapLines`).
+**Not covered** — no test; checked by reading the shelf.
+
+### Both sides of an aisle are real
+
+**Property** — every aisle carries a full set of shelving on each side, both stocked, and the
+hand and the pointer only find stock on the side being faced (D27).
+**Where** — `game/src/engine/world.js` (`SIDES`, `buildWorld`, `slotUnderHand`,
+`slotAtPoint`).
+**Proven by** — `game/tests/world.test.mjs` (`every aisle is stocked on both sides`, `the
+hand only finds stock on the side you are facing`, `clicking a point finds the slot on the
+side you are facing`).
+
+### A list is always findable
+
+**Property** — every item on the list is stocked somewhere in the shop with at least one in
+stock at the start.
+**Where** — `game/src/engine/world.js` (`stockShelves`).
+**Proven by** — `game/tests/world.test.mjs` (`every item on the list is somewhere in the
+shop`).
+
+### No product takes over a shelf
+
+**Property** — filler stock is spread, so no single product occupies more than a third of a
+bay side. A small decoy pool used to fill an entire aisle with one repeated box.
+**Where** — `game/src/engine/world.js` (`stockShelves`).
+**Proven by** — `game/tests/list.test.mjs` (`no single product is allowed to take over a
+shelf`).
+
+### The hand follows the body
+
+**Property** — the slot the player can take from is the column they are standing at, on the
+level they have chosen; walking scans the shelf and there is no aiming control.
+**Where** — `game/src/engine/world.js` (`slotUnderHand`).
+**Not covered** — no test; checked by playing.
+
+## The office
+
+You walk into the tower, choose a job on the screen, and an interviewer asks you questions.
+Pass, and you work there: go to that shop's door and choose to work a shift or go shopping.
+
+| | |
+|---|---|
+| **Open jobs** | Superdrug (2 questions) and the corner shop (3). Waitrose, Sainsbury's, the bakery and the post office say "coming soon" |
+| **A shift** | Five customers. Each one: scan everything (Space), say something (1, 2 or 3), work out the change on the calculator and give it (Space) |
+| **Mistakes** | Being rude, or wrong change. Wrong change means you try again with the same customer. Mistakes add up over the whole job, not one day |
+| **Going home early** | Esc, and you are not paid for the day |
+| **Fired** | On the tenth mistake: the shift stops and there is no pay that day |
+| **Not saved part-way** | A refresh during a shift or an interview puts you back on the street; the job and its mistakes are kept |
+
+Choices I made where the designer did not say, to check with them: wrong change is tried again rather
+than the customer leaving; being fired loses that day's pay; good work does not change
+reputation yet.
+
+### The calculator works like a pocket one
+
+**Property** — a number, an operation, a number, equals; a second operation finishes the
+first; clear starts again; a second decimal point is ignored.
+**Where** — `game/src/engine/calculator.js` (`press`, `calcValue`).
+**Proven by** — `game/tests/office.test.mjs` (the three calculator tests).
+
+### Getting the job
+
+**Property** — Superdrug asks fewer questions than the corner shop and every question has a
+good answer; one silly answer passes, two fail; only jobs with a shop to work in are open.
+**Where** — `game/src/engine/office.js` (`pickQuestions`, `interviewPassed`, `hire`),
+`game/data/jobs.js` (`JOBS`, `QUESTIONS`).
+**Proven by** — `game/tests/office.test.mjs` (`superdrug asks fewer interview questions than
+the corner shop`, `one silly interview answer is forgiven, two fail`, `only jobs with a shop to
+work in are open`).
+
+### A shift at the till
+
+**Property** — staff prices are half; a customer always pays enough and only the exact change
+is right; exactly one thing to say is polite; the bell rings for lunch after two and home after
+five; pay is £30 for fast with no mistakes, £20 for a good pace, £10 otherwise; the tenth
+mistake loses the job and not before; the job and its mistakes are saved, a shift is not.
+**Where** — `game/src/engine/office.js` (`staffShop`, `makeCustomer`, `rightChange`,
+`bellAfter`, `shiftPay`, `addMistake`), `game/src/engine/save.js` (`snapshot`).
+**Proven by** — `game/tests/office.test.mjs` (the remaining five), `game/tests/save.test.mjs`
+(`your job and its mistakes are saved, and a shift is never resumed half way`).
+
+## The post office
+
+| | |
+|---|---|
+| **Getting a letter** | Up to two people stand on the street with an envelope sign. Press Enter by one to take their letter |
+| **Posting it** | At the post office: choose the letter, buy a stamp (50p), press 1 to stick it on, type the address from the sticker, press Enter |
+| **Copying** | Capitals, commas and extra spaces do not matter; the number and the words do |
+| **Saved** | Letters you carry keep their address and their stamp through a refresh |
+
+### Posting a letter
+
+**Property** — every letter already has an address, and far ones name a town or country; pay
+is £2, £6 or £7, or £10 by distance; a stamp needs 50p unless one is on; the address match
+ignores capitals, commas and spaces; a wrong address gets one more try and the second loses
+the letter; sending pays and raises reputation by 5; at most two people wait with letters, and
+a rebuild never doubles them; carried letters survive a save.
+**Where** — `game/src/engine/post.js` (`makeLetter`, `topUpLetters`, `sameAddress`, `attempt`,
+`canBuyStamp`, `sent`), `game/src/engine/street.js` (`placeLetterPeople`),
+`game/src/engine/save.js` (`snapshot`, `restore`).
+**Proven by** — `game/tests/post.test.mjs` (all seven), `game/tests/street.test.mjs` (`people
+with letters stand at their spots, are not doubled on a rebuild, and are talked to first`),
+`game/tests/save.test.mjs` (`letters you carry are saved with their address and stamp, and bad
+ones are dropped`).
+
+## Home
+
+| | |
+|---|---|
+| **Getting there** | Walk through the park gate at the end of the street (free), or take a taxi from the phone (£4) |
+| **The caravan** | Walk to the bed (sleep, new day), the cupboard (put things away or take them out) or the cooker (dinner) |
+| **Hunger** | The tummy bar shows on the street and in the park. Below 30% you walk at two thirds of your speed; at empty, under half |
+| **Saved** | The day, the tummy and the cupboard. Over the phone you are saved where you are; in a taxi, where it was going |
+
+Choices I made where the designer did not say, to check with them: the taxi costs £4; walking home is
+free, so nobody is stuck with no money; decorating waits for a furniture shop; cooking takes
+from the cupboard before what you carry.
+
+### Hunger, home and the day
+
+**Property** — a full tummy empties in about ten minutes; hungry walks slower and starving
+slower still, with one warning; every recipe can be made from Waitrose food, cooking uses one
+of each ingredient (cupboard first) and fills you up; moving a thing to the cupboard takes it
+out of your hands; a new day raises the day, takes 20 off the tummy and keeps only carried
+letters; a taxi needs the fare; Waitrose is three times Superdrug, sells food, and lists food;
+the day, tummy and cupboard are saved.
+**Where** — `game/src/engine/home.js` (`getHungrier`, `walkFactor`, `cook`, `moveItem`,
+`newDay`, `canTakeTaxi`, `spotAt`), `game/data/recipes.js` (`RECIPES`), `game/data/shops.js`
+(`waitrose`), `game/src/engine/list.js` (`generateList`), `game/src/engine/save.js`.
+**Proven by** — `game/tests/home.test.mjs` (all ten), `game/tests/save.test.mjs` (`the day,
+the tummy and the cupboard are saved, and home resumes in the park`).
+
+## Controls
+
+Keyboard first; the whole game is playable without a mouse. The ? in the corner lists these
+in the game, for wherever the player is (`game/src/ui/hud.js` (`HELP`)).
+
+| Input | Action |
+|---|---|
+| ← → | Walk. Into a shopper, this pushes them |
+| ↑ ↓ | Reach up and down the shelves |
+| Space | Take what your hand is on |
+| Shift | Turn round to the other side of the aisle |
+| X | Shove the nearest shopper aside |
+| I | Read the label |
+| C | Go straight to the till, or out of the door with an empty trolley |
+| Enter | Pay at the till; leave by the door; offer something on the street |
+| N | Start a new game, after asking |
+| H | Keep the key help open |
+| 1 2 3 | Choose an answer in the interview, or what to say at the till |
+| 0–9 . | Type on the till calculator |
+| Q W E | Times, add, take away on the calculator |
+| Enter | Equals on the calculator |
+| Backspace | Clear the calculator |
+| Space | At work: scan the next thing, then give the change |
+| S | At your workplace door: go shopping instead of working |
+| a–z 0–9 | At the post office: type the address from the sticker |
+| P | Your phone: taxi, wallet, your things (on the street, in the park, at home) |
+| Click a product | Take it if in reach, otherwise read about it |
+| Click a shopper | Nudge them aside |
+
+## Stage two: the street
+
+You pay at the till, walk out, and the people who missed out in the shop are standing there
+wanting what you are carrying.
+
+| | |
+|---|---|
+| **Who is outside** | Everyone from the shop who gave up on something or did not finish their list, plus a few passers-by |
+| **What they pay** | Up to 55% over the shop's normal price if they missed out; up to 20% if still looking; nothing if they never wanted it. Scaled by an eagerness the player never sees |
+| **Haggling** | Three refusals and they walk off |
+| **Money** | Carries between trips. Go back in the shop and your money is your budget |
+
+Swapping one item for another, rather than selling for money, is still to come.
+
+## Still to come
+
+Raised in playtesting and not yet built:
+
+- **More jobs**: stacking shelves, then selling and telling people about products (D71).
+- **Sainsbury's**, with a job there.
+- **Decorating the caravan** (a bed, a sofa, pictures), with a furniture shop to buy from.
+- The car, the car park and the airport; a bus stop and a train station.
+- A phone that pre-orders medicines from a pharmacy by the till, with a storeroom holding five of every medicine.
+- The **bakery**, and a **job at the post office**.
+- The **boss** sometimes giving you a holiday, an **airport**, and other lands to visit.
+- A **home** to go to after work, a **bus stop**, a **train station**, **taxis**, a **car
+  park**, and a **car shop** with fancy cars and very expensive flying cars. Each player buys
+  their own car.
+- **Clothes shops** selling ties, socks and sunglasses.
+- A **church**.
+- **Prettier, more detailed characters**, in our own style.
+- **Reputation doing things**: a cashier who watches you, staff who tell you about specials.
+- **Your character's goal**: a target to reach, with an ending.
+- **People selling to you** on the street.
+- **An end-of-day summary** at night.
+- **Swapping** on the street.
+- **Writing your own shopping list** at home, for a household with children, a partner and
+  a pet; or an online delivery you wait in for.
+- A **pet shop**, and pet food.
+- Seeing the **checkout straight ahead** with both sides of the aisle visible at once. This
+  needs a different projection and is the largest open item.
+- A **named makeup brand section**, once the brand is confirmed.
+
+## Related
+
+- [Game readme](../README.md)
+
+## Changelog
+
+| Date | Version | Change |
+| :--- | :--- | :--- |
+| 2026-11-14 | 1.0 | Initial creation from the design interview |
+| 2026-11-14 | 1.1 | Street, exit flow, saving, HUD; one controls table; stale opening-ask rule replaced |
+| 2026-11-15 | 1.2 | The office: interview, uniform, staff discount, the till job (D68–D79) |
+| 2026-11-15 | 1.3 | The post office: letters, stamps, copying addresses; faster reputation (D80–D87) |
+| 2026-11-15 | 1.4 | Home: Waitrose with food, the caravan in the park, phone, taxi, hunger, days, dinners (D88–D92) |

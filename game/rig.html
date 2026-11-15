@@ -1,0 +1,67 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<title>Rig</title>
+<style>
+  body { margin:0; padding:20px; background:#f4efe4; font:400 14px ui-sans-serif, system-ui, sans-serif; color:#2b2620; }
+  h1 { font-size:20px; font-weight:500; margin:0 0 4px; }
+  p { margin:0 0 18px; color:#6b6257; }
+  .row { display:flex; gap:8px; flex-wrap:wrap; margin-bottom:10px; align-items:flex-end; }
+  canvas { background:#ece3d2; border-radius:6px; }
+  .cap { font-size:12px; color:#6b6257; margin:0 0 4px; }
+</style>
+</head>
+<body>
+<h1>Character rig</h1>
+<p>Walk cycle frames and a reach, drawn large. Use this to check limbs stay attached.</p>
+<div id="out"></div>
+<script type="module">
+import { CHARACTERS } from './data/characters.js';
+import { drawCharacter, shoulderPoint } from './src/art/character.js';
+import { drawReachArm } from './src/art/effects.js';
+import { CLOTH } from './src/art/palette.js';
+
+const out = document.getElementById('out');
+const poses = [
+  { label: 'still', pose: { phase: 0, walk: 0, breath: 0 } },
+  { label: 'step 1', pose: { phase: 1.2, walk: 1, breath: 0 } },
+  { label: 'step 2', pose: { phase: 2.6, walk: 1, breath: 0 } },
+  { label: 'step 3', pose: { phase: 4.4, walk: 1, breath: 0 } },
+  { label: 'reach high', pose: { phase: 0, walk: 0, breath: 0 }, reach: [128, 54] },
+  { label: 'reach low', pose: { phase: 0, walk: 0, breath: 0 }, reach: [130, 286] },
+];
+
+for (const c of CHARACTERS) {
+  const head = document.createElement('p');
+  head.className = 'cap';
+  head.textContent = `${c.name} — ${c.look.legs}, ${c.look.shoes}`;
+  out.appendChild(head);
+
+  const row = document.createElement('div');
+  row.className = 'row';
+  out.appendChild(row);
+
+  for (const frame of poses) {
+    const cv = document.createElement('canvas');
+    const dpr = 2;
+    cv.width = 150 * dpr; cv.height = 330 * dpr;
+    cv.style.width = '150px'; cv.style.height = '330px';
+    const ctx = cv.getContext('2d');
+    ctx.scale(dpr, dpr);
+    drawCharacter(ctx, c.look, {
+      x: 75, y: 320, height: 290, facing: 1, pose: frame.pose, hideFrontArm: !!frame.reach,
+    });
+    if (frame.reach) {
+      const sh = shoulderPoint(75, 320, 290, c.look, 1);
+      drawReachArm(ctx, {
+        shoulder: sh, toX: frame.reach[0], toY: frame.reach[1], t: 1,
+        skin: c.look.skin, sleeve: CLOTH[c.look.topColour],
+      });
+    }
+    row.appendChild(cv);
+  }
+}
+</script>
+</body>
+</html>

@@ -1,0 +1,515 @@
+// The in-shop overlay: the list, the trolley, what the hand is on, and help.
+//
+// Each panel is drawn to look like the real object it stands for: a shopping list on lined
+// paper, a shelf-edge price tag, a till receipt. Flat panels read as a dashboard; these read
+// as being in a shop.
+
+import { money, productName, shelfPrice } from '../engine/catalogue.js';
+import { livePrice, priceState, demandFor } from '../engine/world.js';
+import { tillSummary } from '../engine/flow.js';
+import { drawProduct } from '../art/product.js';
+
+const INK = '#2B2620';
+const MUTED = '#6B6257';
+const HAND = "'Bradley Hand', 'Segoe Print', 'Chalkboard SE', 'Comic Sans MS', cursive";
+const MONO = "ui-monospace, 'SF Mono', Menlo, Consolas, monospace";
+const PRICE_TAG = { normal: '#FFD84A', special: '#D92B3A', risen: '#2F6FC0' };
+const PRICE_INK = { normal: '#3A2E10', special: '#FFFFFF', risen: '#FFFFFF' };
+
+export function panel(ctx, x, y, w, h, alpha = 0.94) {
+  ctx.globalAlpha = alpha;
+  ctx.fillStyle = '#FFFDF7';
+  ctx.fillRect(x, y, w, h);
+  ctx.globalAlpha = 1;
+  ctx.strokeStyle = '#DCD2BE';
+  ctx.lineWidth = 1;
+  ctx.strokeRect(x + 0.5, y + 0.5, w - 1, h - 1);
+}
+
+// The list never says right or wrong: that is the till's job (design decision D3). Crossing
+// a line off means something from that family is in the trolley, as on a real list.
+export function drawList(ctx, { list, bag, requests = [] }) {
+  const w = 256;
+  const x = 18;
+  const y = 14;
+  ctx.font = `400 15px ${HAND}`;
+  const rows = list.map((item) => wrapLines(ctx, productName(item), w - 52));
+  const asks = requests.filter((r) => r.product)
+    .map((r) => wrapLines(ctx, `${productName(r.product)} → ${money(r.reward)}`, w - 52));
+  const rule = 20;
+  const lines = rows.reduce((n, r) => n + r.length, 0)
+    + (asks.length ? 1 + asks.reduce((n, r) => n + r.length, 0) : 0);
+  const h = 62 + lines * rule + 24;
+
+  ctx.save();
+  ctx.translate(x, y);
+  ctx.rotate(-0.014);
+
+  ctx.fillStyle = 'rgba(40, 34, 26, 0.18)';
+  ctx.fillRect(4, 5, w, h);
+  ctx.fillStyle = '#FFFEF5';
+  ctx.fillRect(0, 0, w, h);
+
+  ctx.strokeStyle = '#C6DAEA';
+  ctx.lineWidth = 1;
+  for (let ry = 50; ry < h - 6; ry += rule) {
+    ctx.beginPath(); ctx.moveTo(0, ry); ctx.lineTo(w, ry); ctx.stroke();
+  }
+  ctx.strokeStyle = '#EBA3A3';
+  ctx.beginPath(); ctx.moveTo(30, 0); ctx.lineTo(30, h); ctx.stroke();
+
+  // A bit of tape holding it on.
+  ctx.fillStyle = 'rgba(250, 226, 150, 0.75)';
+  ctx.save();
+  ctx.translate(w / 2, -2);
+  ctx.rotate(0.05);
+  ctx.fillRect(-28, -7, 56, 16);
+  ctx.restore();
+
+  ctx.fillStyle = '#2A3A6E';
+  ctx.font = `700 20px ${HAND}`;
+  ctx.textAlign = 'left';
+  ctx.fillText('Shopping list', 38, 38);
+
+  ctx.font = `400 15px ${HAND}`;
+  let ry = 50 + rule - 5;
+  list.forEach((item, i) => {
+    const taken = bag.some((p) => p.familyId === item.familyId);
+    ctx.fillStyle = taken ? '#8E93A8' : '#22305E';
+    rows[i].forEach((line, n) => {
+      const ly = ry + n * rule;
+      ctx.fillText(line, 38, ly);
+      if (taken) {
+        ctx.strokeStyle = 'rgba(70, 70, 80, 0.7)';
+        ctx.lineWidth = 1.6;
+        ctx.beginPath();
+        ctx.moveTo(36, ly - 5);
+        ctx.lineTo(38 + ctx.measureText(line).width + 2, ly - 6);
+        ctx.stroke();
+      }
+    });
+    ry += rows[i].length * rule;
+  });
+
+  // Requests from people on the street, in red pen so they stand apart from your own list.
+  if (asks.length) {
+    ctx.fillStyle = '#B5392F';
+    ctx.font = `700 15px ${HAND}`;
+    ctx.fillText('Requests:', 38, ry);
+    ry += rule;
+    ctx.font = `400 15px ${HAND}`;
+    asks.forEach((lines) => {
+      lines.forEach((line, n) => ctx.fillText(line, 38, ry + n * rule));
+      ry += lines.length * rule;
+    });
+  }
+
+  ctx.fillStyle = '#9A8F7E';
+  ctx.font = `400 12px ${HAND}`;
+  ctx.fillText('the till decides!', 38, h - 10);
+  ctx.restore();
+}
+
+// The list must say the whole thing: reading the name exactly is the game, so it wraps
+// rather than clipping.
+function wrapLines(ctx, text, max) {
+  const words = text.split(' ');
+  const lines = [];
+  let line = '';
+  for (const word of words) {
+    const next = line ? `${line} ${word}` : word;
+    if (ctx.measureText(next).width > max && line) { lines.push(line); line = word; }
+    else line = next;
+  }
+  if (line) lines.push(line);
+  return lines;
+}
+
+// The trolley as a till receipt: what is in it, what it comes to, and what that leaves you.
+export function drawPurse(ctx, { budget, bag, shop, view }) {
+  const priced = bag.map((p) => ({ p, price: p.paid ?? shelfPrice(p, shop) }));
+  const total = priced.reduce((n, r) => n + r.price, 0);
+  const sum = tillSummary(budget, total);
+  const shown = priced.slice(-5);
+  const hidden = priced.length - shown.length;
+  const w = 200;
+  const x = view.width - w - 16;
+  const y = 12;
+  const line = 15;
+  const h = 64 + Math.max(1, shown.length + (hidden ? 1 : 0)) * line + 62;
+
+  ctx.save();
+  ctx.fillStyle = 'rgba(40, 34, 26, 0.16)';
+  ctx.fillRect(x + 3, y + 4, w, h);
+  ctx.fillStyle = '#FDFDFA';
+  ctx.beginPath();
+  ctx.moveTo(x, y);
+  ctx.lineTo(x + w, y);
+  ctx.lineTo(x + w, y + h);
+  // A torn, zigzag bottom edge, the way a receipt comes off the roll.
+  const teeth = 14;
+  for (let i = teeth; i >= 0; i--) {
+    ctx.lineTo(x + (w / teeth) * i, y + h + (i % 2 ? 6 : 0));
+  }
+  ctx.closePath();
+  ctx.fill();
+
+  ctx.fillStyle = INK;
+  ctx.textAlign = 'center';
+  ctx.font = `700 12px ${MONO}`;
+  ctx.fillText(shop.name.toUpperCase(), x + w / 2, y + 22);
+  ctx.font = `400 10px ${MONO}`;
+  ctx.fillStyle = MUTED;
+  ctx.fillText(shop.staff ? 'STAFF \u00B7 HALF PRICE' : 'YOUR TROLLEY', x + w / 2, y + 36);
+
+  ctx.textAlign = 'left';
+  ctx.font = `400 11px ${MONO}`;
+  let ly = y + 58;
+  if (!shown.length) {
+    ctx.fillStyle = MUTED;
+    ctx.fillText('nothing yet', x + 12, ly);
+    ly += line;
+  }
+  if (hidden) {
+    ctx.fillStyle = MUTED;
+    ctx.fillText(`+ ${hidden} more`, x + 12, ly);
+    ly += line;
+  }
+  for (const { p, price } of shown) {
+    ctx.fillStyle = INK;
+    ctx.fillText(fit(ctx, productName(p).toUpperCase(), w - 74), x + 12, ly);
+    ctx.textAlign = 'right';
+    ctx.fillText(money(price), x + w - 12, ly);
+    ctx.textAlign = 'left';
+    ly += line;
+  }
+
+  ctx.strokeStyle = '#BDB7AA';
+  ctx.setLineDash([3, 3]);
+  ctx.beginPath(); ctx.moveTo(x + 10, ly - 6); ctx.lineTo(x + w - 10, ly - 6); ctx.stroke();
+  ctx.setLineDash([]);
+
+  const row = (label, value, colour = INK, bold = false) => {
+    ctx.font = `${bold ? 700 : 400} 11px ${MONO}`;
+    ctx.fillStyle = colour;
+    ctx.fillText(label, x + 12, ly + 8);
+    ctx.textAlign = 'right';
+    ctx.fillText(value, x + w - 12, ly + 8);
+    ctx.textAlign = 'left';
+    ly += line;
+  };
+  row(`TOTAL  ${bag.length} item${bag.length === 1 ? '' : 's'}`, money(sum.total), INK, true);
+  row('MONEY', money(sum.had));
+  if (sum.over > 0) row('OVER BY', money(sum.over), '#B5392F', true);
+  else row('LEFT', money(sum.change), '#1F7A5A', true);
+  ctx.restore();
+}
+
+function fit(ctx, text, max) {
+  if (ctx.measureText(text).width <= max) return text;
+  let out = text;
+  while (out.length > 1 && ctx.measureText(`${out}…`).width > max) out = out.slice(0, -1);
+  return `${out}…`;
+}
+
+// What the hand is on, as a shelf-edge price tag. The tag is yellow normally, red when on
+// special, blue when the price has gone up.
+export const SIDE_NAME = ['Left side', 'Right side'];
+
+export function drawFocus(ctx, { slot, shop, world, view, canTake, side = 0, turning = false }) {
+  const w = 396, h = 78;
+  const x = view.width / 2 - w / 2;
+  const y = 14;
+
+  ctx.save();
+  ctx.fillStyle = 'rgba(40, 34, 26, 0.16)';
+  roundRect(ctx, x + 3, y + 4, w, h, 10); ctx.fill();
+  ctx.fillStyle = '#FFFFFF';
+  roundRect(ctx, x, y, w, h, 10); ctx.fill();
+
+  if (!slot) {
+    ctx.fillStyle = MUTED;
+    ctx.font = '400 13px ui-sans-serif, system-ui, sans-serif';
+    ctx.textAlign = 'center';
+    ctx.fillText('Walk along an aisle and reach for a shelf', x + w / 2, y + 36);
+    ctx.font = '400 11px ui-sans-serif, system-ui, sans-serif';
+    ctx.fillText('C takes you straight to the till  ·  hover ? for keys', x + w / 2, y + 56);
+    ctx.textAlign = 'left';
+    ctx.restore();
+    sideChip(ctx, view, side, turning);
+    return;
+  }
+
+  const state = world ? priceState(world, slot.product) : 'normal';
+  const wanted = world ? demandFor(world, slot.product.id) : 0;
+  const price = world ? livePrice(world, slot.product) : shelfPrice(slot.product, shop);
+
+  // The product, in a little window on the left of the tag.
+  ctx.fillStyle = '#F4F1EA';
+  roundRect(ctx, x + 10, y + 10, 58, 58, 8); ctx.fill();
+  drawProduct(ctx, slot.product, x + 39, y + 60, 1.45);
+
+  const tagW = 104;
+  const tx = x + w - tagW - 10;
+  ctx.fillStyle = PRICE_TAG[state];
+  roundRect(ctx, tx, y + 10, tagW, 58, 8); ctx.fill();
+  ctx.fillStyle = PRICE_INK[state];
+  ctx.textAlign = 'center';
+  ctx.font = '400 10px ui-sans-serif, system-ui, sans-serif';
+  ctx.fillText(state === 'special' ? 'ON SPECIAL' : state === 'risen' ? 'PRICE UP' : 'PRICE', tx + tagW / 2, y + 26);
+  ctx.font = '700 21px ui-sans-serif, system-ui, sans-serif';
+  ctx.fillText(money(price), tx + tagW / 2, y + 50);
+  ctx.font = '400 10px ui-sans-serif, system-ui, sans-serif';
+  ctx.fillText(canTake ? 'Space to take' : 'none left', tx + tagW / 2, y + 63);
+
+  ctx.textAlign = 'left';
+  ctx.fillStyle = INK;
+  ctx.font = '500 14px ui-sans-serif, system-ui, sans-serif';
+  const nameMax = tx - (x + 78) - 8;
+  const lines = wrapLines(ctx, productName(slot.product), nameMax).slice(0, 2);
+  lines.forEach((l, i) => ctx.fillText(l, x + 78, y + 28 + i * 17));
+
+  ctx.fillStyle = MUTED;
+  ctx.font = '400 11px ui-sans-serif, system-ui, sans-serif';
+  const stock = slot.count === 0 ? 'none left' : slot.count === 1 ? 'last one' : `${slot.count} on the shelf`;
+  const crowd = wanted > 1 ? `  ·  ${wanted} want it` : '';
+  ctx.fillText(`${stock}  ·  ${slot.aisle}${crowd}`, x + 78, y + 64);
+  ctx.restore();
+
+  sideChip(ctx, view, side, turning);
+}
+
+function roundRect(ctx, x, y, w, h, r) {
+  ctx.beginPath();
+  ctx.moveTo(x + r, y);
+  ctx.arcTo(x + w, y, x + w, y + h, r);
+  ctx.arcTo(x + w, y + h, x, y + h, r);
+  ctx.arcTo(x, y + h, x, y, r);
+  ctx.arcTo(x, y, x + w, y, r);
+  ctx.closePath();
+}
+
+// Which side of the aisle you face. Bottom-right, clear of the receipt, which now grows.
+function sideChip(ctx, view, side, turning) {
+  const w = 196, h = 24;
+  const tx = view.width - w - 16;
+  const ty = view.height - h - 14;
+  ctx.fillStyle = turning ? '#FFE9A8' : 'rgba(255, 253, 247, 0.95)';
+  roundRect(ctx, tx, ty, w, h, 12); ctx.fill();
+  ctx.fillStyle = '#4A4439';
+  ctx.font = '500 11px ui-sans-serif, system-ui, sans-serif';
+  ctx.textAlign = 'center';
+  ctx.fillText(`${SIDE_NAME[side] ?? 'Side'}  ·  Shift to turn round`, tx + w / 2, ty + 16);
+  ctx.textAlign = 'left';
+}
+
+export function drawTillPrompt(ctx, view, message = 'Press Enter to go through the till') {
+  const w = 320, h = 40;
+  const x = view.width / 2 - w / 2;
+  const y = view.height - 108;
+  ctx.fillStyle = 'rgba(31, 122, 79, 0.95)';
+  roundRect(ctx, x, y, w, h, 20); ctx.fill();
+  ctx.fillStyle = '#FFFFFF';
+  ctx.font = '500 14px ui-sans-serif, system-ui, sans-serif';
+  ctx.textAlign = 'center';
+  ctx.fillText(message, view.width / 2, y + 25);
+  ctx.textAlign = 'left';
+}
+
+// A message that comes and goes, for things like being told to pay before leaving.
+export function drawToast(ctx, view, toast) {
+  if (!toast) return;
+  ctx.save();
+  ctx.globalAlpha = Math.min(1, toast.t * 2);
+  ctx.font = '500 14px ui-sans-serif, system-ui, sans-serif';
+  const w = ctx.measureText(toast.text).width + 40;
+  const x = view.width / 2 - w / 2;
+  const y = view.height - 160;
+  ctx.fillStyle = 'rgba(38, 33, 26, 0.92)';
+  roundRect(ctx, x, y, w, 38, 19); ctx.fill();
+  ctx.fillStyle = '#FFFFFF';
+  ctx.textAlign = 'center';
+  ctx.fillText(toast.text, view.width / 2, y + 24);
+  ctx.restore();
+}
+
+export function drawConfirm(ctx, view, confirm) {
+  ctx.fillStyle = 'rgba(28, 24, 18, 0.5)';
+  ctx.fillRect(0, 0, view.width, view.height);
+  const w = 400, h = 150;
+  const x = view.width / 2 - w / 2;
+  const y = view.height / 2 - h / 2;
+  ctx.fillStyle = '#FFFDF7';
+  roundRect(ctx, x, y, w, h, 14); ctx.fill();
+  ctx.textAlign = 'center';
+  ctx.fillStyle = INK;
+  ctx.font = '500 19px ui-sans-serif, system-ui, sans-serif';
+  ctx.fillText(confirm.title, view.width / 2, y + 44);
+  ctx.fillStyle = MUTED;
+  ctx.font = '400 13px ui-sans-serif, system-ui, sans-serif';
+  ctx.fillText(confirm.body, view.width / 2, y + 74);
+  ctx.fillStyle = INK;
+  ctx.font = '500 13px ui-sans-serif, system-ui, sans-serif';
+  ctx.fillText(confirm.keys ?? 'Enter  yes          Esc  no', view.width / 2, y + 116);
+  ctx.textAlign = 'left';
+}
+
+// The moment you come out: tells you where you are and what this place is for.
+export function drawStreetBanner(ctx, view, t) {
+  if (!t) return;
+  ctx.save();
+  ctx.globalAlpha = Math.min(1, t);
+  // Narrow enough to clear the money box in the top-left corner.
+  const w = 380, h = 54;
+  const x = view.width / 2 - w / 2 + 40;
+  const y = 22;
+  ctx.fillStyle = 'rgba(31, 122, 79, 0.95)';
+  roundRect(ctx, x, y, w, h, 14); ctx.fill();
+  ctx.fillStyle = '#FFFFFF';
+  ctx.textAlign = 'center';
+  ctx.font = '500 16px ui-sans-serif, system-ui, sans-serif';
+  ctx.fillText("You're outside!", x + w / 2, y + 23);
+  ctx.font = '400 12px ui-sans-serif, system-ui, sans-serif';
+  ctx.fillText("Sell what you don't need. The shop door is behind you.", x + w / 2, y + 42);
+  ctx.restore();
+}
+
+// Key commands, behind a question mark in the bottom-left corner. Hover it, or press H.
+const HELP = {
+  shop: [
+    ['← →', 'walk (into people to push past)'],
+    ['↑ ↓', 'reach a higher or lower shelf'],
+    ['Space', 'take what your hand is on'],
+    ['Click', 'take a product, or read about one'],
+    ['I', 'read the label'],
+    ['Shift', 'turn round to the other side'],
+    ['X', 'shove the nearest shopper'],
+    ['C', 'go straight to the till'],
+    ['Enter', 'pay at the till, or leave by the door'],
+    ['N', 'start a new game'],
+  ],
+  street: [
+    ['← →', 'walk along the street'],
+    ['Enter', 'talk to the person with the yellow circle'],
+    ['Enter', 'at a door: go into that shop'],
+    ['!', 'someone with a request: bring it for a reward'],
+    ['P', 'your phone: taxi, wallet, your things'],
+    ['N', 'start a new game'],
+  ],
+  secondhand: [
+    ['↑ ↓', 'choose something'],
+    ['Enter', 'sell it for half price'],
+    ['Esc', 'leave the shop'],
+  ],
+  trade: [
+    ['← →', 'choose what to offer'],
+    ['↑ ↓', 'raise or lower your price'],
+    ['Enter', 'make the offer'],
+    ['Esc', 'walk away'],
+  ],
+  office: [
+    ['\u2191 \u2193', 'choose a job or an answer'],
+    ['1 2 3', 'pick an answer'],
+    ['Enter', 'apply, or answer'],
+    ['Esc', 'leave the office'],
+  ],
+  work: [
+    ['Space', 'scan the next thing'],
+    ['1 2 3', 'say something to the customer'],
+    ['0\u20139 .', 'type on the calculator'],
+    ['Q W E', 'times, add, take away'],
+    ['Enter', 'equals'],
+    ['\u232B', 'clear the calculator'],
+    ['Space', 'give the change'],
+    ['Esc', 'go home early'],
+  ],
+  park: [
+    ['\u2190 \u2192', 'walk around the park'],
+    ['Enter', 'at the caravan: go home; at the gate: the shops'],
+    ['P', 'your phone: taxi, wallet, your things'],
+  ],
+  home: [
+    ['\u2190 \u2192', 'walk to the bed, cupboard, cooker or door'],
+    ['Enter', 'use it'],
+    ['\u2191 \u2193', 'choose in the cupboard or a dinner'],
+    ['Esc', 'close the cupboard or the cooker'],
+    ['P', 'your phone'],
+  ],
+  phone: [
+    ['\u2191 \u2193', 'choose'],
+    ['Enter', 'open, or take the taxi'],
+    ['Esc', 'back'],
+    ['P', 'put the phone away'],
+  ],
+  post: [
+    ['\u2191 \u2193', 'choose a letter'],
+    ['Enter', 'take it to the counter, buy a stamp'],
+    ['1', 'stick the stamp on'],
+    ['a\u2013z 0\u20139', 'type the address from the sticker'],
+    ['Enter', 'send it'],
+    ['Esc', 'leave the post office'],
+  ],
+  till: [
+    ['Enter', 'speed up the scanner'],
+    ['Space', 'put an item back (if over budget)'],
+    ['Esc', 'keep shopping'],
+  ],
+};
+const HELP_FOR = {
+  shop: 'shop', info: 'shop', putback: 'till', scan: 'till', receipt: 'till',
+  street: 'street', confirm: 'street', trade: 'trade', secondhand: 'secondhand',
+  office: 'office', work: 'work', post: 'post', park: 'park', home: 'home', phone: 'phone', taxi: 'park',
+};
+
+export const HELP_BUTTON = { x: 30, y: -30, r: 15 };   // y is measured from the bottom
+
+export function drawHelp(ctx, { view, state, mouse, pinned }) {
+  const bx = HELP_BUTTON.x;
+  const by = view.height + HELP_BUTTON.y;
+  const hover = Math.hypot(mouse.x - bx, mouse.y - by) <= HELP_BUTTON.r + 4;
+
+  ctx.save();
+  ctx.fillStyle = hover || pinned ? '#1F7A4F' : 'rgba(255, 253, 247, 0.95)';
+  ctx.beginPath(); ctx.arc(bx, by, HELP_BUTTON.r, 0, Math.PI * 2); ctx.fill();
+  ctx.strokeStyle = hover || pinned ? '#1F7A4F' : '#CFC8B8';
+  ctx.lineWidth = 1.5;
+  ctx.stroke();
+  ctx.fillStyle = hover || pinned ? '#FFFFFF' : INK;
+  ctx.font = '700 16px ui-sans-serif, system-ui, sans-serif';
+  ctx.textAlign = 'center';
+  ctx.fillText('?', bx, by + 6);
+  ctx.textAlign = 'left';
+  ctx.restore();
+
+  if (!hover && !pinned) return;
+  const rows = HELP[HELP_FOR[state] ?? 'shop'];
+  const w = 330;
+  const h = 46 + rows.length * 22;
+  const x = 14;
+  const y = by - HELP_BUTTON.r - 10 - h;
+  ctx.save();
+  ctx.fillStyle = 'rgba(40, 34, 26, 0.16)';
+  roundRect(ctx, x + 3, y + 4, w, h, 12); ctx.fill();
+  ctx.fillStyle = '#FFFDF7';
+  roundRect(ctx, x, y, w, h, 12); ctx.fill();
+  ctx.fillStyle = INK;
+  ctx.font = '500 14px ui-sans-serif, system-ui, sans-serif';
+  ctx.fillText('Keys', x + 16, y + 26);
+  ctx.fillStyle = MUTED;
+  ctx.font = '400 11px ui-sans-serif, system-ui, sans-serif';
+  ctx.textAlign = 'right';
+  ctx.fillText('H to keep this open', x + w - 16, y + 26);
+  ctx.textAlign = 'left';
+  rows.forEach(([key, what], i) => {
+    const ry = y + 50 + i * 22;
+    ctx.font = `600 12px ${MONO}`;
+    const kw = ctx.measureText(key).width + 14;
+    ctx.fillStyle = '#EDE8DC';
+    roundRect(ctx, x + 16, ry - 13, kw, 18, 5); ctx.fill();
+    ctx.fillStyle = INK;
+    ctx.fillText(key, x + 23, ry);
+    ctx.font = '400 12px ui-sans-serif, system-ui, sans-serif';
+    ctx.fillText(what, x + 16 + kw + 10, ry);
+  });
+  ctx.restore();
+}

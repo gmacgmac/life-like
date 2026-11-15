@@ -1,0 +1,257 @@
+// Inside the caravan (bed, cupboard, cooker), the phone and the taxi ride. Drawing only:
+// the rules are in engine/home.js.
+
+import { drawCharacter } from '../art/character.js';
+import { drawProduct } from '../art/product.js';
+import { drawGroundShadow } from '../art/effects.js';
+import { money, productName } from '../engine/catalogue.js';
+import { HOME_SPOTS, TAXI_FARE, HUNGRY_BELOW } from '../engine/home.js';
+import { RECIPES } from '../../data/recipes.js';
+import { panel } from './hud.js';
+import { roundRect, text, choices } from './office.js';
+
+const INK = '#2B2620';
+const MUTED = '#6B6257';
+const GOOD = '#1F7A5A';
+const BAD = '#B5392F';
+const FLOOR = 440;
+
+function room(ctx, view) {
+  ctx.fillStyle = '#F6EEDD';
+  ctx.fillRect(0, 0, view.width, FLOOR);
+  ctx.fillStyle = '#D4537E';
+  ctx.fillRect(0, 150, view.width, 8);
+  ctx.fillStyle = '#B88A5A';
+  ctx.fillRect(0, FLOOR, view.width, view.height - FLOOR);
+  ctx.strokeStyle = 'rgba(0,0,0,0.08)';
+  for (let x = 0; x < view.width; x += 60) { ctx.beginPath(); ctx.moveTo(x, FLOOR); ctx.lineTo(x, view.height); ctx.stroke(); }
+  // A round-cornered caravan window with the park outside.
+  ctx.fillStyle = '#BFD8EA';
+  roundRect(ctx, 250, 40, 120, 80, 18); ctx.fill();
+  ctx.fillStyle = '#7FB06A';
+  ctx.fillRect(254, 96, 112, 20);
+}
+
+function bed(ctx, x) {
+  ctx.fillStyle = '#6B4A33';
+  ctx.fillRect(x - 110, FLOOR - 70, 220, 70);
+  ctx.fillStyle = '#7F77DD';
+  ctx.fillRect(x - 104, FLOOR - 88, 170, 30);
+  ctx.fillStyle = '#FFFFFF';
+  roundRect(ctx, x + 50, FLOOR - 96, 54, 30, 10); ctx.fill();
+}
+
+function cupboard(ctx, x) {
+  ctx.fillStyle = '#C9A06A';
+  ctx.fillRect(x - 60, FLOOR - 200, 120, 200);
+  ctx.strokeStyle = '#8C6A4A'; ctx.lineWidth = 3;
+  ctx.strokeRect(x - 56, FLOOR - 196, 56, 192);
+  ctx.strokeRect(x, FLOOR - 196, 56, 192);
+  ctx.fillStyle = '#D9B468';
+  ctx.beginPath(); ctx.arc(x - 8, FLOOR - 100, 4, 0, Math.PI * 2); ctx.arc(x + 8, FLOOR - 100, 4, 0, Math.PI * 2); ctx.fill();
+}
+
+function cooker(ctx, x, t, cooking) {
+  ctx.fillStyle = '#F2EFE8';
+  ctx.fillRect(x - 60, FLOOR - 110, 120, 110);
+  ctx.fillStyle = '#2B2B2E';
+  ctx.fillRect(x - 46, FLOOR - 80, 92, 60);
+  ctx.fillStyle = '#44464B';
+  for (const hx of [-28, 28]) { ctx.beginPath(); ctx.ellipse(x + hx, FLOOR - 112, 20, 5, 0, 0, Math.PI * 2); ctx.fill(); }
+  ctx.fillStyle = '#8A8D93';
+  ctx.fillRect(x - 46, FLOOR - 136, 52, 22);
+  if (cooking) {
+    ctx.fillStyle = 'rgba(255,255,255,0.7)';
+    for (let i = 0; i < 3; i++) {
+      ctx.beginPath(); ctx.arc(x - 20 + i * 10 + Math.sin(t * 3 + i) * 4, FLOOR - 150 - ((t * 30 + i * 12) % 40), 7, 0, Math.PI * 2); ctx.fill();
+    }
+  }
+}
+
+function door(ctx, x) {
+  ctx.fillStyle = '#8C6A4A';
+  ctx.fillRect(x - 36, FLOOR - 210, 72, 210);
+  ctx.fillStyle = '#BFD8EA';
+  ctx.fillRect(x - 24, FLOOR - 190, 48, 60);
+  ctx.fillStyle = '#D9B468';
+  ctx.beginPath(); ctx.arc(x + 24, FLOOR - 100, 4, 0, Math.PI * 2); ctx.fill();
+}
+
+export function drawHome(ctx, { ui, player, look, stock, store, hunger, day, view, t }) {
+  room(ctx, view);
+  const [b, c, k, d] = HOME_SPOTS;
+  bed(ctx, b.x);
+  cupboard(ctx, c.x);
+  cooker(ctx, k.x, t, ui.mode === 'cook');
+  door(ctx, d.x);
+  drawGroundShadow(ctx, player.x, FLOOR + 6, 27, 0.24);
+  drawCharacter(ctx, look, {
+    x: player.x, y: FLOOR + 6, height: 196, facing: player.facing,
+    pose: { phase: player.phase, walk: player.walk, breath: player.breath },
+  });
+  tummy(ctx, 16, 16, hunger, day);
+
+  if (ui.mode === 'cupboard') cupboardPanel(ctx, ui, stock, store, view);
+  else if (ui.mode === 'cook') cookPanel(ctx, ui, stock, store, view);
+  else if (ui.mode === 'morning') morning(ctx, view, day);
+}
+
+// The tummy bar and the day, shown at home and out and about.
+export function tummy(ctx, x, y, hunger, day) {
+  panel(ctx, x, y, 250, 52);
+  text(ctx, `Day ${day}`, x + 12, y + 20, { size: 13, weight: 600 });
+  text(ctx, hunger < HUNGRY_BELOW ? 'Tummy: hungry!' : 'Tummy', x + 238, y + 20, {
+    size: 12, weight: 600, colour: hunger < HUNGRY_BELOW ? BAD : MUTED, align: 'right',
+  });
+  ctx.fillStyle = '#E8E2D4';
+  ctx.fillRect(x + 12, y + 30, 226, 10);
+  ctx.fillStyle = hunger < HUNGRY_BELOW ? BAD : GOOD;
+  ctx.fillRect(x + 12, y + 30, 226 * (hunger / 100), 10);
+}
+
+const ROWS = 9;
+function column(ctx, title, items, x, y, w, on, index) {
+  text(ctx, title, x, y, { size: 14, weight: 700, colour: on ? INK : MUTED });
+  if (!items.length) { text(ctx, 'nothing', x, y + 30, { size: 13, colour: MUTED }); return; }
+  const first = on ? Math.max(0, Math.min(index - ROWS + 1, items.length - ROWS)) : 0;
+  items.slice(first, first + ROWS).forEach((p, i) => {
+    const ry = y + 14 + i * 28;
+    const hit = on && first + i === index;
+    ctx.fillStyle = hit ? '#FFF1C8' : 'rgba(255,255,255,0.6)';
+    roundRect(ctx, x - 6, ry, w, 24, 6); ctx.fill();
+    drawProduct(ctx, p, x + 8, ry + 21, 0.62);
+    text(ctx, productName(p), x + 24, ry + 17, { size: 12, weight: hit ? 600 : 400 });
+  });
+  if (items.length > ROWS) text(ctx, `${items.length} things`, x, y + 14 + ROWS * 28 + 14, { size: 11, colour: MUTED });
+}
+
+function cupboardPanel(ctx, ui, stock, store, view) {
+  panel(ctx, 120, 70, view.width - 240, 360);
+  column(ctx, 'Carrying', stock, 146, 100, 330, ui.col === 0, ui.index);
+  column(ctx, 'In the cupboard', store, 506, 100, 330, ui.col === 1, ui.index);
+  text(ctx, '← → choose a side  ·  ↑ ↓ choose  ·  Enter to move it  ·  Esc to close',
+    view.width / 2, 418, { size: 12, colour: MUTED, align: 'center' });
+}
+
+function cookPanel(ctx, ui, stock, store, view) {
+  const have = new Set([...stock, ...store].map((p) => p.familyId));
+  panel(ctx, 200, 60, view.width - 400, 70 + RECIPES.length * 40);
+  text(ctx, 'What shall we make for dinner?', 220, 88, { size: 16, weight: 700 });
+  choices(ctx, RECIPES, ui.index, 214, 100, view.width - 428, {
+    row: 40,
+    label: (r) => `${r.name}   ·   needs ${r.needs.map((f) => `${have.has(f) ? '✔' : '✖'} ${f === 'pastasauce' ? 'pasta sauce' : f}`).join(', ')}`,
+    muted: (r) => !r.needs.every((f) => have.has(f)),
+  });
+  text(ctx, 'Buy food at Waitrose  ·  Enter to cook  ·  Esc to close',
+    view.width / 2, 120 + RECIPES.length * 40, { size: 12, colour: MUTED, align: 'center' });
+}
+
+function morning(ctx, view, day) {
+  ctx.fillStyle = 'rgba(255, 236, 170, 0.5)';
+  ctx.fillRect(0, 0, view.width, view.height);
+  panel(ctx, view.width / 2 - 200, 150, 400, 130);
+  text(ctx, `☀️  Good morning! Day ${day}`, view.width / 2, 200, { size: 24, weight: 700, colour: GOOD, align: 'center' });
+  text(ctx, 'New people on the street want things today.', view.width / 2, 230, { size: 14, align: 'center' });
+  text(ctx, 'Press Enter', view.width / 2, 262, { size: 12, colour: MUTED, align: 'center' });
+}
+
+export const PHONE_APPS = [
+  { id: 'taxi', name: 'Taxi', icon: '🚕', colour: '#F2D04A' },
+  { id: 'wallet', name: 'Wallet', icon: '👛', colour: '#7FB06A' },
+  { id: 'things', name: 'My things', icon: '📝', colour: '#9CC4E8' },
+];
+export const TAXI_STOPS = [
+  { id: 'street', name: 'The shops' },
+  { id: 'park', name: 'Home (the park)' },
+];
+
+// The phone, held up on the right of the screen (D89).
+export function drawPhone(ctx, { phone, here, purse, reputation, day, hunger, job, stock, letters, view }) {
+  ctx.fillStyle = 'rgba(28, 24, 18, 0.35)';
+  ctx.fillRect(0, 0, view.width, view.height);
+  const x = view.width - 330, y = 30, w = 270, h = 480;
+  ctx.fillStyle = '#1E1E22';
+  roundRect(ctx, x, y, w, h, 34); ctx.fill();
+  ctx.fillStyle = '#F7F4EC';
+  roundRect(ctx, x + 12, y + 40, w - 24, h - 80, 16); ctx.fill();
+  ctx.fillStyle = '#44464B';
+  roundRect(ctx, x + w / 2 - 30, y + 16, 60, 8, 4); ctx.fill();
+  const ix = x + 28, iw = w - 56;
+  const title = (s) => text(ctx, s, x + w / 2, y + 74, { size: 17, weight: 700, align: 'center' });
+
+  if (!phone.app) {
+    title('My phone');
+    PHONE_APPS.forEach((a, i) => {
+      const ay = y + 100 + i * 96;
+      const on = i === phone.index;
+      ctx.fillStyle = a.colour;
+      roundRect(ctx, ix, ay, iw, 80, 18); ctx.fill();
+      if (on) { ctx.strokeStyle = INK; ctx.lineWidth = 3; ctx.stroke(); }
+      text(ctx, a.icon, ix + 40, ay + 52, { size: 34, align: 'center' });
+      text(ctx, a.name, ix + 80, ay + 47, { size: 18, weight: on ? 700 : 500 });
+    });
+  } else if (phone.app === 'taxi') {
+    title('🚕  Taxi');
+    text(ctx, `A ride costs ${money(TAXI_FARE)}. You have ${money(purse)}.`, x + w / 2, y + 100, { size: 12, colour: MUTED, align: 'center' });
+    TAXI_STOPS.forEach((s, i) => {
+      const sy = y + 120 + i * 60;
+      const on = i === phone.index;
+      ctx.fillStyle = on ? '#FFF1C8' : '#FFFFFF';
+      roundRect(ctx, ix, sy, iw, 48, 10); ctx.fill();
+      if (on) { ctx.strokeStyle = '#C89A2A'; ctx.lineWidth = 2; ctx.stroke(); }
+      text(ctx, s.name, ix + 14, sy + 22, { size: 15, weight: 600 });
+      text(ctx, s.id === here ? "You're here" : 'Enter to go', ix + 14, sy + 40, { size: 11, colour: MUTED });
+    });
+  } else if (phone.app === 'wallet') {
+    title('👛  Wallet');
+    const rows = [
+      ['Money', money(purse)], ['Reputation', String(reputation)], ['Day', String(day)],
+      ['Tummy', `${Math.round(hunger)}%`], ['Job', job ?? 'none yet'],
+    ];
+    rows.forEach(([k, v], i) => {
+      text(ctx, k, ix, y + 116 + i * 40, { size: 13, colour: MUTED });
+      text(ctx, v, ix + iw, y + 116 + i * 40, { size: 16, weight: 700, align: 'right' });
+    });
+    ctx.fillStyle = '#3A72B8';
+    roundRect(ctx, ix, y + 320, iw, 70, 10); ctx.fill();
+    text(ctx, 'BANK CARD', ix + 14, y + 344, { size: 11, weight: 700, colour: '#FFFFFF' });
+    text(ctx, '••••  ••••', ix + 14, y + 374, { size: 15, weight: 700, colour: '#FFFFFF' });
+  } else if (phone.app === 'things') {
+    title('📝  My things');
+    const lines = [
+      ...stock.slice(0, 9).map((p) => productName(p)),
+      ...(stock.length > 9 ? [`…and ${stock.length - 9} more`] : []),
+      ...letters.map((l) => `✉ ${l.address}`),
+    ];
+    if (!lines.length) text(ctx, 'Nothing yet', x + w / 2, y + 120, { size: 13, colour: MUTED, align: 'center' });
+    lines.slice(0, 13).forEach((s, i) => text(ctx, s, ix, y + 108 + i * 22, { size: 12 }));
+  }
+  if (phone.message) text(ctx, phone.message, x + w / 2, y + h - 68, { size: 12, weight: 600, colour: BAD, align: 'center' });
+  text(ctx, phone.app ? 'Esc: back' : '↑ ↓ Enter  ·  P to put away', x + w / 2, y + h - 18, { size: 11, colour: '#C8C8CC', align: 'center' });
+}
+
+// The taxi ride: a black cab driving across town.
+export function drawTaxiRide(ctx, { view, t, to }) {
+  ctx.fillStyle = '#9FC4DE';
+  ctx.fillRect(0, 0, view.width, view.height);
+  ctx.fillStyle = '#B4C6D2';
+  for (let i = 0; i < 12; i++) {
+    const bx = ((i * 140 - t * 400) % (view.width + 200) + view.width + 200) % (view.width + 200) - 100;
+    ctx.fillRect(bx, 200 - (i % 3) * 40, 110, 260 + (i % 3) * 40);
+  }
+  ctx.fillStyle = '#9A99A2';
+  ctx.fillRect(0, 430, view.width, view.height - 430);
+  const cx = view.width / 2;
+  ctx.fillStyle = '#1E1E22';
+  roundRect(ctx, cx - 90, 340, 180, 70, 16); ctx.fill();
+  roundRect(ctx, cx - 56, 300, 112, 50, 14); ctx.fill();
+  ctx.fillStyle = '#BFD8EA';
+  ctx.fillRect(cx - 46, 310, 40, 30); ctx.fillRect(cx + 4, 310, 40, 30);
+  ctx.fillStyle = '#F2D04A';
+  roundRect(ctx, cx - 22, 288, 44, 14, 4); ctx.fill();
+  text(ctx, 'TAXI', cx, 299, { size: 10, weight: 800, align: 'center' });
+  ctx.fillStyle = '#2B2B2E';
+  ctx.beginPath(); ctx.arc(cx - 52, 412, 20, 0, Math.PI * 2); ctx.arc(cx + 52, 412, 20, 0, Math.PI * 2); ctx.fill();
+  panel(ctx, cx - 180, 80, 360, 60);
+  text(ctx, `🚕  Off we go to ${to === 'park' ? 'home' : 'the shops'}!`, cx, 118, { size: 18, weight: 700, align: 'center' });
+}

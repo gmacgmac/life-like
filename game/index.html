@@ -1,0 +1,28 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Shop</title>
+<style>
+  html, body { margin:0; height:100%; background:#1E1B16; overflow:hidden; }
+  body { display:flex; align-items:center; justify-content:center;
+         font:400 15px/1.5 ui-sans-serif, system-ui, -apple-system, sans-serif; }
+  #stage { position:relative; width:min(100vw, 177.78vh); aspect-ratio:16/9; }
+  canvas { width:100%; height:100%; display:block; background:#EDE6D8; border-radius:4px; }
+  #keys { position:absolute; left:50%; bottom:-30px; transform:translateX(-50%);
+          color:#8A8070; font-size:12px; white-space:nowrap; }
+</style>
+</head>
+<body>
+<div id="stage">
+  <canvas id="game" width="1920" height="1080"></canvas>
+  <p id="keys">Hover the <b>?</b> in the corner for all the keys &middot; <b>C</b> goes straight to the till</p>
+</div>
+<script type="module">
+  import { createGame } from './src/engine/game.js';
+  // Exposed so the game state can be inspected from the console while developing.
+  window.game = createGame(document.getElementById('game'));
+</script>
+</body>
+</html>

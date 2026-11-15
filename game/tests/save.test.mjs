@@ -1,0 +1,212 @@
+import test from 'node:test';
+import assert from 'node:assert/strict';
+import { CHARACTERS } from '../data/characters.js';
+import { getShop, SHOPS } from '../data/shops.js';
+import { catalogueFor } from '../src/engine/catalogue.js';
+import { rng, generateList } from '../src/engine/list.js';
+import { buildWorld } from '../src/engine/world.js';
+import { buildStreet, updateStreet, placeRequesters } from '../src/engine/street.js';
+import { topUpRequests } from '../src/engine/requests.js';
+import { snapshot, restore, writeSave, readSave } from '../src/engine/save.js';
+
+const shop = getShop('superdrug-easy');
+const catalogue = catalogueFor(shop);
+const allProducts = [...new Map(SHOPS.flatMap(catalogueFor).map((p) => [p.id, p])).values()];
+const deps = {
+  characters: CHARACTERS, getShop, catalogueFor, allProducts,
+  generateList, buildWorld, buildStreet, placeRequesters, rng,
+};
+
+// A run part-way through, built the same way the game builds one.
+function midRun(place = 'shop') {
+  const seed = 4242;
+  const character = CHARACTERS[2];
+  const random = rng(seed);
+  const list = generateList(shop, catalogue, character.startMoney, random);
+  const world = buildWorld(shop, catalogue, list, random);
+  world.slots[3].count = 0;
+  world.slots[9].count = 1;
+  world.shoppers[0].gaveUpOn.add(list[0].id);
+  const bag = [{ ...list[0], paid: 2.5 }, { ...list[1], paid: 3.1 }];
+  const g = {
+    character, list, world, bag,
+    stock: [{ ...catalogue[5], paid: 1.2 }],
+    purse: 14.2, budget: character.startMoney, budgetAtStart: character.startMoney,
+    shopSeed: seed, shopId: shop.id, state: place,
+    reputation: -25,
+    requests: topUpRequests([], allProducts, rng(11), (() => { let n = 0; return () => `r${++n}`; })()),
+    player: { x: 812, side: 1, level: 2, facing: -1 },
+  };
+  if (place === 'street') {
+    g.streetSeed = 77;
+    g.street = buildStreet(world, rng(77), shop.id);
+    placeRequesters(g.street, g.requests, (id) => allProducts.find((p) => p.id === id));
+    g.street.people[0].patience = 1;
+    g.street.people[0].money = 4;
+  }
+  return g;
+}
+
+const roundTrip = (g) => restore(JSON.parse(JSON.stringify(snapshot(g))), deps);
+
+test('a refresh in the shop brings back the same character, list, money and trolley', () => {
+  const g = midRun('shop');
+  const r = roundTrip(g);
+  assert.equal(r.place, 'shop');
+  assert.equal(r.character.id, g.character.id);
+  assert.deepEqual(r.list.map((p) => p.id), g.list.map((p) => p.id));
+  assert.equal(r.purse, 14.2);
+  assert.deepEqual(r.bag.map((p) => [p.id, p.paid]), g.bag.map((p) => [p.id, p.paid]));
+  assert.deepEqual(r.stock.map((p) => [p.id, p.paid]), g.stock.map((p) => [p.id, p.paid]));
+  assert.deepEqual(r.player, g.player);
+});
+
+test('the shelves come back as they were left, not as they opened', () => {
+  const g = midRun('shop');
+  const r = roundTrip(g);
+  assert.deepEqual(r.world.slots.map((s) => s.count), g.world.slots.map((s) => s.count));
+  assert.deepEqual([...r.world.shoppers[0].gaveUpOn], [...g.world.shoppers[0].gaveUpOn]);
+});
+
+test('a refresh on the street brings you back on the street, with the same people', () => {
+  const g = midRun('street');
+  const r = roundTrip(g);
+  assert.equal(r.place, 'street');
+  assert.equal(r.street.people.length, g.street.people.length);
+  assert.equal(r.street.people.filter((p) => p.request).length, g.requests.length);
+  assert.equal(r.street.people[0].patience, 1);
+  assert.equal(r.street.people[0].money, 4);
+});
+
+test('a half-finished conversation is saved as the street, not lost', () => {
+  const g = midRun('street');
+  g.state = 'trade';
+  assert.equal(roundTrip(g).place, 'street');
+});
+
+test('a run at the character screen is not saved over the last one', () => {
+  const g = midRun('shop');
+  g.state = 'select';
+  assert.equal(snapshot(g), null);
+});
+
+test('saving fails quietly when the browser will not store anything', () => {
+  const broken = { setItem() { throw new Error('quota'); }, getItem() { throw new Error('blocked'); } };
+  assert.doesNotThrow(() => writeSave({ v: 1 }, broken));
+  assert.equal(readSave(broken), null);
+});
+
+test('a save from an older version is ignored rather than half-loaded', () => {
+  assert.equal(restore({ v: 0 }, deps), null);
+});
+
+test('people on a reloaded street keep moving and never lose their place', () => {
+  const g = midRun('street');
+  const r = roundTrip(g);
+  for (let i = 0; i < 120; i++) updateStreet(r.street, 1 / 60);
+  for (const p of r.street.people) {
+    assert.ok(Number.isFinite(p.x), `a person ended up at ${p.x}`);
+    assert.ok(p.facing === 1 || p.facing === -1);
+  }
+});
+
+test('a save written while someone was already lost is repaired on load', () => {
+  const g = midRun('street');
+  const saved = JSON.parse(JSON.stringify(snapshot(g)));
+  saved.people[0].x = null;
+  delete saved.people[0].speed;
+  const r = restore(saved, deps);
+  assert.equal(r.street.people[0].x, saved.people[0].home);
+  for (let i = 0; i < 60; i++) updateStreet(r.street, 1 / 60);
+  assert.ok(Number.isFinite(r.street.people[0].x));
+});
+
+test('reputation and requests survive a refresh', () => {
+  const g = midRun('shop');
+  const r = roundTrip(g);
+  assert.equal(r.reputation, -25);
+  assert.deepEqual(r.requests.map((q) => q.productId), g.requests.map((q) => q.productId));
+});
+
+test('a refresh in the corner shop puts you back in the corner shop', () => {
+  const corner = getShop('corner-shop');
+  const random = rng(31);
+  const character = CHARACTERS[0];
+  const list = generateList(corner, catalogueFor(corner), 20, random);
+  const world = buildWorld(corner, catalogueFor(corner), list, random);
+  const g = {
+    character, list, world, bag: [], stock: [], purse: 20, budget: 20, budgetAtStart: 20,
+    shopSeed: 31, shopId: corner.id, state: 'shop', reputation: -40, requests: [],
+    player: { x: 600, side: 0, level: 1, facing: 1 },
+  };
+  const r = roundTrip(g);
+  assert.equal(r.shop.id, 'corner-shop');
+  assert.deepEqual(r.list.map((p) => p.id), list.map((p) => p.id));
+});
+
+test('a save with a missing item in it still saves, skipping the missing one', () => {
+  const g = midRun('street');
+  g.street.people[0].missing = [undefined, g.list[0]];
+  g.stock = [undefined, ...g.stock];
+  const saved = snapshot(g);
+  assert.deepEqual(saved.people[0].missing, [g.list[0].id]);
+  assert.equal(saved.stock.length, g.stock.length - 1);
+});
+
+test('your job and its mistakes are saved, and a shift is never resumed half way', () => {
+  const random = rng(9);
+  const list = generateList(shop, catalogueFor(shop), 20, random);
+  const g = {
+    state: 'work', character: CHARACTERS[0], world: buildWorld(shop, catalogueFor(shop), list, random),
+    street: { people: [] }, shopId: shop.id, purse: 5, budget: 5, budgetAtStart: 20, shopSeed: 9,
+    stock: [], bag: [], player: { x: 1, side: 0, level: 1, facing: 1 },
+    job: { id: 'superdrug', shopId: 'superdrug-easy', mistakes: 4, shifts: 2 },
+  };
+  const saved = snapshot(g);
+  assert.equal(saved.place, 'street');
+  assert.deepEqual(saved.job, g.job);
+  g.state = 'confirm'; g.confirm = { back: 'work' };
+  assert.equal(snapshot(g).place, 'street');
+});
+
+test('letters you carry are saved with their address and stamp, and bad ones are dropped', () => {
+  const random = rng(11);
+  const list = generateList(shop, catalogueFor(shop), 20, random);
+  const g = {
+    state: 'post', character: CHARACTERS[0], world: buildWorld(shop, catalogueFor(shop), list, random),
+    street: { people: [] }, shopId: shop.id, purse: 5, budget: 5, budgetAtStart: 20, shopSeed: 11,
+    stock: [], bag: [], player: { x: 1, side: 0, level: 1, facing: 1 }, streetSeed: 3,
+    letters: [{ id: 'a', x: 1060, distance: 'van', address: '7 Mill Lane, Leeds', pay: 6, look: 4, carried: true, stamped: true }],
+  };
+  const saved = snapshot(g);
+  assert.equal(saved.place, 'street');
+  saved.letters.push({ id: 'broken' });
+  const r = restore(saved, {
+    characters: CHARACTERS, getShop, catalogueFor, allProducts: catalogueFor(shop),
+    generateList, buildWorld, buildStreet, placeRequesters, rng,
+  });
+  assert.deepEqual(r.letters, g.letters);
+});
+
+test('the day, the tummy and the cupboard are saved, and home resumes in the park', () => {
+  const random = rng(12);
+  const list = generateList(shop, catalogueFor(shop), 20, random);
+  const product = catalogueFor(shop)[0];
+  const g = {
+    state: 'phone', phone: { back: 'home' }, character: CHARACTERS[0],
+    world: buildWorld(shop, catalogueFor(shop), list, random),
+    shopId: shop.id, purse: 5, budget: 5, budgetAtStart: 20, shopSeed: 12,
+    stock: [], bag: [], player: { x: 1, side: 0, level: 1, facing: 1 },
+    day: 4, hunger: 37, store: [{ ...product, paid: 1.5 }],
+  };
+  const saved = snapshot(g);
+  assert.equal(saved.place, 'park');
+  const r = restore(saved, {
+    characters: CHARACTERS, getShop, catalogueFor, allProducts: catalogueFor(shop),
+    generateList, buildWorld, buildStreet, placeRequesters, rng,
+  });
+  assert.equal(r.day, 4);
+  assert.equal(r.hunger, 37);
+  assert.deepEqual(r.store.map((p) => [p.id, p.paid]), [[product.id, 1.5]]);
+  assert.equal(snapshot({ ...g, state: 'taxi', taxi: { to: 'street' } }).place, 'street');
+});

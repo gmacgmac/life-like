@@ -1,0 +1,222 @@
+// Products on the shelf. One drawing per shape key in data/products.js, sized to sit on a
+// shelf board with its base at (x, y). Like the character rig, these are the only place that
+// knows how a product looks.
+
+import { shadeOf } from './character.js';
+
+const round = (ctx, x, y, w, h, r) => {
+  ctx.beginPath();
+  ctx.moveTo(x + r, y);
+  ctx.arcTo(x + w, y, x + w, y + h, r);
+  ctx.arcTo(x + w, y + h, x, y + h, r);
+  ctx.arcTo(x, y + h, x, y, r);
+  ctx.arcTo(x, y, x + w, y, r);
+  ctx.closePath();
+};
+
+const SHAPES = {
+  ball(ctx, c, s) {
+    ctx.fillStyle = c; ctx.beginPath();
+    ctx.arc(0, -9 * s, 9 * s, 0, Math.PI * 2); ctx.fill();
+    ctx.fillStyle = shadeOf(c, 0.88);
+    ctx.beginPath(); ctx.arc(0, -4 * s, 9 * s, 0, Math.PI); ctx.fill();
+  },
+  bottle(ctx, c, s) {
+    ctx.fillStyle = c; round(ctx, -7 * s, -26 * s, 14 * s, 26 * s, 3 * s); ctx.fill();
+    ctx.fillStyle = shadeOf(c, 0.8); round(ctx, -3.5 * s, -33 * s, 7 * s, 8 * s, 2 * s); ctx.fill();
+    ctx.fillStyle = '#FFFFFF'; ctx.globalAlpha = 0.55;
+    round(ctx, -6 * s, -18 * s, 12 * s, 8 * s, 1.5 * s); ctx.fill(); ctx.globalAlpha = 1;
+  },
+  vial(ctx, c, s) {
+    ctx.fillStyle = c; round(ctx, -4.5 * s, -16 * s, 9 * s, 16 * s, 1.5 * s); ctx.fill();
+    ctx.fillStyle = '#2B2B2E'; round(ctx, -3 * s, -24 * s, 6 * s, 9 * s, 1.5 * s); ctx.fill();
+  },
+  tube(ctx, c, s) {
+    ctx.fillStyle = c; round(ctx, -5 * s, -22 * s, 10 * s, 22 * s, 4 * s); ctx.fill();
+    ctx.fillStyle = shadeOf(c, 0.78); round(ctx, -4 * s, -26 * s, 8 * s, 5 * s, 1.5 * s); ctx.fill();
+  },
+  box(ctx, c, s) {
+    ctx.fillStyle = c; round(ctx, -9 * s, -24 * s, 18 * s, 24 * s, 2 * s); ctx.fill();
+    ctx.fillStyle = shadeOf(c, 0.82); round(ctx, -9 * s, -24 * s, 18 * s, 6 * s, 2 * s); ctx.fill();
+  },
+  tub(ctx, c, s) {
+    ctx.fillStyle = c; round(ctx, -8 * s, -20 * s, 16 * s, 20 * s, 3 * s); ctx.fill();
+    ctx.fillStyle = shadeOf(c, 0.74); round(ctx, -9 * s, -24 * s, 18 * s, 5 * s, 2 * s); ctx.fill();
+  },
+  pouch(ctx, c, s) {
+    ctx.fillStyle = c; round(ctx, -10 * s, -20 * s, 20 * s, 20 * s, 4 * s); ctx.fill();
+    ctx.strokeStyle = shadeOf(c, 0.8); ctx.lineWidth = 1.2;
+    ctx.beginPath(); ctx.moveTo(-10 * s, -14 * s); ctx.lineTo(10 * s, -14 * s); ctx.stroke();
+  },
+  socks(ctx, c, s) {
+    ctx.fillStyle = c; round(ctx, -10 * s, -17 * s, 20 * s, 17 * s, 3 * s); ctx.fill();
+    ctx.fillStyle = shadeOf(c, 0.84);
+    round(ctx, -8 * s, -14 * s, 7 * s, 11 * s, 3 * s); ctx.fill();
+    round(ctx, 1 * s, -14 * s, 7 * s, 11 * s, 3 * s); ctx.fill();
+  },
+  footspa(ctx, c, s) {
+    ctx.fillStyle = shadeOf(c, 0.78);
+    ctx.beginPath();
+    ctx.moveTo(-14 * s, -22 * s); ctx.lineTo(14 * s, -22 * s);
+    ctx.lineTo(11 * s, 0); ctx.lineTo(-11 * s, 0); ctx.closePath(); ctx.fill();
+    ctx.fillStyle = c; round(ctx, -14 * s, -26 * s, 28 * s, 6 * s, 2 * s); ctx.fill();
+    ctx.fillStyle = '#FFFFFF'; ctx.globalAlpha = 0.5;
+    round(ctx, -8 * s, -19 * s, 16 * s, 4 * s, 2 * s); ctx.fill(); ctx.globalAlpha = 1;
+  },
+  carton(ctx, c, s) {
+    ctx.fillStyle = c; round(ctx, -6 * s, -28 * s, 12 * s, 28 * s, 1.5 * s); ctx.fill();
+    ctx.fillStyle = shadeOf(c, 0.8); round(ctx, -6 * s, -17 * s, 12 * s, 5 * s, 1 * s); ctx.fill();
+    ctx.fillStyle = '#FFFFFF'; ctx.globalAlpha = 0.6;
+    round(ctx, -4 * s, -25 * s, 8 * s, 4 * s, 1 * s); ctx.fill(); ctx.globalAlpha = 1;
+  },
+  plasterbox(ctx, c, s) {
+    ctx.fillStyle = c; round(ctx, -10 * s, -16 * s, 20 * s, 16 * s, 2 * s); ctx.fill();
+    ctx.fillStyle = '#F4F2EC';
+    ctx.fillRect(-1.6 * s, -13 * s, 3.2 * s, 10 * s);
+    ctx.fillRect(-5 * s, -9.6 * s, 10 * s, 3.2 * s);
+  },
+  candle(ctx, c, s) {
+    ctx.fillStyle = '#E8E2D4'; round(ctx, -8 * s, -22 * s, 16 * s, 22 * s, 2 * s); ctx.fill();
+    ctx.fillStyle = c; round(ctx, -8 * s, -15 * s, 16 * s, 9 * s, 1 * s); ctx.fill();
+    ctx.fillStyle = shadeOf(c, 0.7);
+    round(ctx, -8.6 * s, -25 * s, 17.2 * s, 4 * s, 1.5 * s); ctx.fill();
+    ctx.fillStyle = '#E8A33A';
+    ctx.beginPath(); ctx.ellipse(0, -28 * s, 2.2 * s, 4 * s, 0, 0, Math.PI * 2); ctx.fill();
+  },
+  giftbox(ctx, c, s) {
+    ctx.fillStyle = c; round(ctx, -11 * s, -20 * s, 22 * s, 20 * s, 2 * s); ctx.fill();
+    ctx.fillStyle = '#E8D9A8';
+    ctx.fillRect(-2 * s, -20 * s, 4 * s, 20 * s);
+    ctx.fillRect(-11 * s, -13 * s, 22 * s, 4 * s);
+    ctx.beginPath();
+    ctx.arc(-3.5 * s, -22 * s, 3.2 * s, 0, Math.PI * 2);
+    ctx.arc(3.5 * s, -22 * s, 3.2 * s, 0, Math.PI * 2);
+    ctx.fill();
+  },
+  calendar(ctx, c, s) {
+    ctx.fillStyle = c; round(ctx, -12 * s, -26 * s, 24 * s, 26 * s, 2 * s); ctx.fill();
+    ctx.fillStyle = shadeOf(c, 0.72);
+    for (let r = 0; r < 3; r++) {
+      for (let col = 0; col < 3; col++) {
+        ctx.fillRect(-9.5 * s + col * 7 * s, -23 * s + r * 7.5 * s, 5 * s, 5.5 * s);
+      }
+    }
+  },
+  lipstick(ctx, c, s) {
+    ctx.fillStyle = '#C8A24A'; round(ctx, -4 * s, -12 * s, 8 * s, 12 * s, 1 * s); ctx.fill();
+    ctx.fillStyle = c;
+    ctx.beginPath();
+    ctx.moveTo(-3 * s, -12 * s); ctx.lineTo(3 * s, -12 * s);
+    ctx.lineTo(3 * s, -21 * s); ctx.lineTo(-1 * s, -24 * s); ctx.lineTo(-3 * s, -20 * s);
+    ctx.closePath(); ctx.fill();
+  },
+  brush(ctx, c, s) {
+    ctx.fillStyle = c; round(ctx, -5 * s, -26 * s, 10 * s, 18 * s, 4 * s); ctx.fill();
+    round(ctx, -2.4 * s, -10 * s, 4.8 * s, 10 * s, 2 * s); ctx.fill();
+    ctx.strokeStyle = shadeOf(c, 0.7); ctx.lineWidth = 1;
+    for (let i = -3; i <= 3; i++) {
+      ctx.beginPath();
+      ctx.moveTo(i * 1.5 * s, -26 * s);
+      ctx.lineTo(i * 1.5 * s, -30 * s);
+      ctx.stroke();
+    }
+  },
+  bale(ctx, c, s) {
+    ctx.fillStyle = c; round(ctx, -13 * s, -24 * s, 26 * s, 24 * s, 5 * s); ctx.fill();
+    ctx.fillStyle = '#FFFFFF'; ctx.globalAlpha = 0.6;
+    round(ctx, -9 * s, -19 * s, 18 * s, 8 * s, 3 * s); ctx.fill(); ctx.globalAlpha = 1;
+    ctx.strokeStyle = shadeOf(c, 0.76); ctx.lineWidth = 1.2;
+    ctx.beginPath(); ctx.moveTo(-13 * s, -8 * s); ctx.lineTo(13 * s, -8 * s); ctx.stroke();
+  },
+  band(ctx, c, s) {
+    ctx.strokeStyle = c; ctx.lineWidth = 4.5 * s;
+    ctx.beginPath(); ctx.arc(0, -13 * s, 10 * s, Math.PI * 0.08, Math.PI * 0.92, true); ctx.stroke();
+    ctx.lineWidth = 2 * s; ctx.strokeStyle = shadeOf(c, 0.76);
+    ctx.beginPath(); ctx.arc(0, -13 * s, 10 * s, Math.PI * 0.08, Math.PI * 0.92, true); ctx.stroke();
+  },
+  minitree(ctx, c, s) {
+    ctx.fillStyle = '#8C6A4A'; ctx.fillRect(-2.5 * s, -6 * s, 5 * s, 6 * s);
+    ctx.fillStyle = c;
+    for (let i = 0; i < 3; i++) {
+      const w = 11 - i * 3;
+      const top = -10 * s - i * 7 * s;
+      ctx.beginPath();
+      ctx.moveTo(0, top - 7 * s);
+      ctx.lineTo(w * s, top);
+      ctx.lineTo(-w * s, top);
+      ctx.closePath(); ctx.fill();
+    }
+    ctx.fillStyle = '#D4A32A';
+    ctx.beginPath(); ctx.arc(0, -32 * s, 2.4 * s, 0, Math.PI * 2); ctx.fill();
+  },
+  baubles(ctx, c, s) {
+    ctx.fillStyle = '#E8E2D4'; round(ctx, -11 * s, -14 * s, 22 * s, 14 * s, 2 * s); ctx.fill();
+    const dots = [[-6, -16], [0, -19], [6, -16]];
+    for (const [dx, dy] of dots) {
+      ctx.fillStyle = c;
+      ctx.beginPath(); ctx.arc(dx * s, dy * s, 4.4 * s, 0, Math.PI * 2); ctx.fill();
+      ctx.fillStyle = 'rgba(255,255,255,0.6)';
+      ctx.beginPath(); ctx.arc((dx - 1.4) * s, (dy - 1.4) * s, 1.3 * s, 0, Math.PI * 2); ctx.fill();
+    }
+  },
+  tin(ctx, c, s) {
+    ctx.fillStyle = '#B8BCC2'; round(ctx, -8 * s, -22 * s, 16 * s, 22 * s, 2 * s); ctx.fill();
+    ctx.fillStyle = c; ctx.fillRect(-8 * s, -18 * s, 16 * s, 14 * s);
+    ctx.fillStyle = '#FFFFFF'; ctx.globalAlpha = 0.6; ctx.fillRect(-5 * s, -14 * s, 10 * s, 5 * s); ctx.globalAlpha = 1;
+  },
+  jar(ctx, c, s) {
+    ctx.fillStyle = c; round(ctx, -8 * s, -22 * s, 16 * s, 22 * s, 4 * s); ctx.fill();
+    ctx.fillStyle = '#D9B468'; round(ctx, -7 * s, -27 * s, 14 * s, 6 * s, 1.5 * s); ctx.fill();
+    ctx.fillStyle = '#FFFFFF'; ctx.globalAlpha = 0.7; ctx.fillRect(-6 * s, -15 * s, 12 * s, 7 * s); ctx.globalAlpha = 1;
+  },
+  loaf(ctx, c, s) {
+    ctx.fillStyle = c; ctx.beginPath();
+    ctx.moveTo(-12 * s, 0); ctx.lineTo(-12 * s, -12 * s);
+    ctx.quadraticCurveTo(-12 * s, -22 * s, 0, -22 * s); ctx.quadraticCurveTo(12 * s, -22 * s, 12 * s, -12 * s);
+    ctx.lineTo(12 * s, 0); ctx.closePath(); ctx.fill();
+    ctx.strokeStyle = shadeOf(c, 0.75); ctx.lineWidth = 1.2 * s;
+    for (const x of [-5, 0, 5]) { ctx.beginPath(); ctx.moveTo(x * s - 2 * s, -19 * s); ctx.lineTo(x * s + 2 * s, -14 * s); ctx.stroke(); }
+  },
+  cheese(ctx, c, s) {
+    ctx.fillStyle = c; ctx.beginPath();
+    ctx.moveTo(-11 * s, 0); ctx.lineTo(-11 * s, -10 * s); ctx.lineTo(11 * s, -16 * s); ctx.lineTo(11 * s, 0);
+    ctx.closePath(); ctx.fill();
+    ctx.fillStyle = shadeOf(c, 0.85);
+    for (const [x, y] of [[-4, -5], [4, -8], [6, -3]]) { ctx.beginPath(); ctx.arc(x * s, y * s, 1.6 * s, 0, Math.PI * 2); ctx.fill(); }
+  },
+  pastabag(ctx, c, s) {
+    ctx.fillStyle = 'rgba(255,255,255,0.75)'; round(ctx, -8 * s, -30 * s, 16 * s, 30 * s, 2 * s); ctx.fill();
+    ctx.strokeStyle = c; ctx.lineWidth = 1.4 * s;
+    for (let x = -6; x <= 6; x += 2) { ctx.beginPath(); ctx.moveTo(x * s, -27 * s); ctx.lineTo(x * s, -3 * s); ctx.stroke(); }
+    ctx.fillStyle = '#2F6B46'; ctx.fillRect(-8 * s, -14 * s, 16 * s, 6 * s);
+  },
+  fruit(ctx, c, s) {
+    ctx.fillStyle = c; ctx.beginPath(); ctx.arc(0, -8 * s, 8 * s, 0, Math.PI * 2); ctx.fill();
+    ctx.fillStyle = shadeOf(c, 0.85); ctx.beginPath(); ctx.arc(2 * s, -6 * s, 5 * s, 0, Math.PI * 2); ctx.fill();
+    ctx.strokeStyle = '#6B4A33'; ctx.lineWidth = 1.4 * s;
+    ctx.beginPath(); ctx.moveTo(0, -16 * s); ctx.lineTo(1.5 * s, -20 * s); ctx.stroke();
+  },
+  sachet(ctx, c, s) {
+    ctx.fillStyle = c; round(ctx, -8 * s, -15 * s, 16 * s, 15 * s, 1.5 * s); ctx.fill();
+    ctx.fillStyle = shadeOf(c, 0.82); round(ctx, -8 * s, -18 * s, 16 * s, 4 * s, 1 * s); ctx.fill();
+  },
+};
+
+export function drawProduct(ctx, product, x, y, scale = 1) {
+  const draw = SHAPES[product.shape] ?? SHAPES.box;
+  ctx.save();
+  ctx.translate(x, y);
+  draw(ctx, product.colour, scale);
+  ctx.restore();
+}
+
+// A full slot shows a row of stock; one left shows a single lonely item, which is the cue
+// that someone is about to take the last one.
+export function drawSlotStock(ctx, slot, scale = 1) {
+  const n = Math.min(slot.count, 3);
+  const step = 11 * scale;
+  const start = -((n - 1) * step) / 2;
+  for (let i = 0; i < n; i++) {
+    drawProduct(ctx, slot.product, slot.x + start + i * step, slot.y - 2, scale);
+  }
+}

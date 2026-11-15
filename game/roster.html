@@ -1,0 +1,65 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Characters</title>
+<style>
+  :root { --ink:#241f1a; --soft:#6b6257; --card:#fffdf8; --edge:#e2dacb; --bg:#f4efe4; }
+  * { box-sizing: border-box; }
+  body { margin:0; padding:28px 20px 48px; background:var(--bg); color:var(--ink);
+         font:400 16px/1.6 ui-sans-serif, system-ui, -apple-system, sans-serif; }
+  h1 { font-size:26px; font-weight:500; margin:0 0 4px; }
+  p.lede { margin:0 0 26px; color:var(--soft); max-width:60ch; }
+  .grid { display:grid; grid-template-columns:repeat(auto-fill, minmax(240px,1fr));
+          gap:16px; max-width:1180px; }
+  .card { background:var(--card); border:1px solid var(--edge); border-radius:14px;
+          padding:14px 16px 18px; display:flex; flex-direction:column; }
+  .stage { height:210px; display:flex; align-items:flex-end; justify-content:center;
+           background:linear-gradient(#efe7d8,#e6dcc8); border-radius:10px; margin-bottom:12px; }
+  canvas { display:block; }
+  .num { font-size:12px; color:var(--soft); letter-spacing:.08em; }
+  .name { font-size:20px; font-weight:500; margin:2px 0 0; }
+  .tag { font-size:14px; color:var(--soft); margin:0 0 8px; }
+  .story { font-size:14px; margin:0 0 10px; }
+  .goal { font-size:14px; margin:0; padding-top:10px; border-top:1px solid var(--edge); }
+  .goal b { font-weight:500; }
+  .meta { font-size:13px; color:var(--soft); margin:8px 0 0; }
+</style>
+</head>
+<body>
+<h1>The 10 starting characters</h1>
+<p class="lede">Everyone starts with a bad reputation and something to put right. Say which ones you like, which ones to change, and what to change about them.</p>
+<div class="grid" id="grid"></div>
+<script type="module">
+import { CHARACTERS } from './data/characters.js';
+import { drawCharacter } from './src/art/character.js';
+
+const grid = document.getElementById('grid');
+
+CHARACTERS.forEach((c, i) => {
+  const card = document.createElement('div');
+  card.className = 'card';
+  card.innerHTML = `
+    <div class="stage"><canvas width="180" height="210"></canvas></div>
+    <span class="num">${String(i + 1).padStart(2, '0')}</span>
+    <h2 class="name">${c.name}</h2>
+    <p class="tag">${c.age} &middot; ${c.tagline}</p>
+    <p class="story">${c.story}</p>
+    <p class="goal"><b>Wants:</b> ${c.goal}</p>
+    <p class="meta">Reputation ${c.reputation} &middot; starts with &pound;${c.startMoney}</p>`;
+  grid.appendChild(card);
+
+  const canvas = card.querySelector('canvas');
+  const dpr = window.devicePixelRatio || 1;
+  canvas.width = 180 * dpr;
+  canvas.height = 210 * dpr;
+  canvas.style.width = '180px';
+  canvas.style.height = '210px';
+  const ctx = canvas.getContext('2d');
+  ctx.scale(dpr, dpr);
+  drawCharacter(ctx, c.look, { x: 90, y: 202, height: 190, facing: 1 });
+});
+</script>
+</body>
+</html>

@@ -1,0 +1,67 @@
+import test from 'node:test';
+import assert from 'node:assert/strict';
+import { rng } from '../src/engine/list.js';
+import {
+  makeLetter, topUpLetters, sameAddress, attempt, canBuyStamp, sent,
+  MAX_LETTERS, REPUTATION_FOR_LETTER, STAMP_PRICE,
+} from '../src/engine/post.js';
+
+let n = 0;
+const makeId = () => `l${++n}`;
+
+test('a letter pays £2 nearby, £6 or £7 by van, £10 to another country', () => {
+  const seen = { near: new Set(), van: new Set(), abroad: new Set() };
+  for (let seed = 1; seed <= 300; seed++) {
+    const l = makeLetter(rng(seed), 'x', 0);
+    seen[l.distance].add(l.pay);
+  }
+  assert.deepEqual([...seen.near], [2]);
+  assert.deepEqual([...seen.van].sort(), [6, 7]);
+  assert.deepEqual([...seen.abroad], [10]);
+});
+
+test('every letter already has an address, and far ones name a town or country', () => {
+  for (let seed = 1; seed <= 100; seed++) {
+    const l = makeLetter(rng(seed), 'x', 0);
+    assert.match(l.address, /^\d+ \w+ \w+/);
+    assert.equal(l.address.includes(','), l.distance !== 'near', l.address);
+  }
+});
+
+test('copying the address ignores capitals, commas and extra spaces, but not the words', () => {
+  assert.ok(sameAddress('7 mill lane  leeds', '7 Mill Lane, Leeds'));
+  assert.ok(!sameAddress('7 Mill Lane', '7 Mill Lane, Leeds'));
+  assert.ok(!sameAddress('8 Mill Lane, Leeds', '7 Mill Lane, Leeds'));
+});
+
+test('a wrong address gets one more try, and the second wrong one loses the letter', () => {
+  const letter = { address: '3 Oak Road' };
+  assert.equal(attempt(letter, '3 oak road', 0), 'sent');
+  assert.equal(attempt(letter, '3 oak rod', 0), 'retry');
+  assert.equal(attempt(letter, '3 oak rod', 1), 'lost');
+});
+
+test('a stamp needs 50p, unless the letter already has one', () => {
+  assert.equal(canBuyStamp(STAMP_PRICE - 0.01, { stamped: false }), false);
+  assert.equal(canBuyStamp(STAMP_PRICE, { stamped: false }), true);
+  assert.equal(canBuyStamp(0, { stamped: true }), true);
+});
+
+test('sending pays and raises reputation; the letter is gone', () => {
+  const letters = [{ id: 'a', pay: 6 }, { id: 'b', pay: 2 }];
+  const out = sent({ purse: 1.5, reputation: -40, letters }, 'a');
+  assert.equal(out.purse, 7.5);
+  assert.equal(out.reputation, -40 + REPUTATION_FOR_LETTER);
+  assert.deepEqual(out.letters.map((l) => l.id), ['b']);
+  assert.equal(sent({ purse: 0, reputation: 98, letters }, 'b').reputation, 100);
+});
+
+test('there are never more people waiting with letters than the limit, and carried ones stay', () => {
+  let letters = topUpLetters([], rng(1), makeId);
+  assert.equal(letters.length, MAX_LETTERS);
+  assert.equal(new Set(letters.map((l) => l.x)).size, MAX_LETTERS);
+  letters[0] = { ...letters[0], carried: true };
+  letters = topUpLetters(letters, rng(2), makeId);
+  assert.equal(letters.filter((l) => !l.carried).length, MAX_LETTERS);
+  assert.equal(letters.filter((l) => l.carried).length, 1);
+});

@@ -1,0 +1,74 @@
+// Posting letters for people. Someone on the street hands you a letter with the address
+// already on its sticker; at the post office you buy a stamp, stick it on, and copy the
+// address for the counter to type in. Pure, so each rule is pinned by a test.
+
+export const STAMP_PRICE = 0.5;
+export const MAX_LETTERS = 2;               // people waiting with a letter at once
+export const REPUTATION_FOR_LETTER = 5;
+export const TRIES = 2;                     // a second wrong address loses the letter (D84)
+export const LETTER_SPOTS = [1060, 1960];   // clear of the request spots and the doors
+
+// How far it goes decides what you are paid (D83).
+export const DISTANCES = {
+  near: { label: 'Nearby: the postie walks it round', pay: () => 2 },
+  van: { label: 'Further away: the van drives it', pay: (random) => (random() < 0.5 ? 6 : 7) },
+  abroad: { label: 'Another country: it goes on a plane', pay: () => 10 },
+};
+
+// Short names, so a ten-year-old can copy an address without a typing marathon.
+const STREETS = ['Rose', 'Mill', 'Oak', 'Park', 'Church', 'Station', 'Bell', 'Apple', 'Fox', 'River'];
+const ROADS = ['Street', 'Lane', 'Road', 'Close', 'Way'];
+const TOWNS = ['Leeds', 'York', 'Bath', 'Hull', 'Derby', 'Ely', 'Wells', 'Ripon'];
+const COUNTRIES = ['Spain', 'France', 'Italy', 'Japan', 'Peru', 'Kenya', 'Canada', 'Greece'];
+const pick = (list, random) => list[Math.floor(random() * list.length)];
+
+export function makeAddress(distance, random) {
+  const first = `${1 + Math.floor(random() * 40)} ${pick(STREETS, random)} ${pick(ROADS, random)}`;
+  if (distance === 'van') return `${first}, ${pick(TOWNS, random)}`;
+  if (distance === 'abroad') return `${first}, ${pick(COUNTRIES, random)}`;
+  return first;
+}
+
+export function makeLetter(random, id, x) {
+  const roll = random();
+  const distance = roll < 0.45 ? 'near' : roll < 0.8 ? 'van' : 'abroad';
+  return {
+    id, x, distance,
+    address: makeAddress(distance, random),
+    pay: DISTANCES[distance].pay(random),
+    look: Math.floor(random() * 1e6),
+    carried: false, stamped: false,
+  };
+}
+
+// Someone with a letter stands at each free spot. Letters you are carrying keep their place.
+export function topUpLetters(letters, random, makeId) {
+  const out = [...letters];
+  for (const x of LETTER_SPOTS) {
+    if (out.filter((l) => !l.carried).length >= MAX_LETTERS) break;
+    if (!out.some((l) => !l.carried && l.x === x)) out.push(makeLetter(random, makeId(), x));
+  }
+  return out;
+}
+
+// Capitals, commas and extra spaces do not matter; the words and the number do.
+const plain = (s) => s.toLowerCase().replace(/[^a-z0-9 ]/g, ' ').replace(/\s+/g, ' ').trim();
+export const sameAddress = (typed, address) => plain(typed) === plain(address);
+
+// One go at the counter: sent, try again, or lost on the last try.
+export function attempt(letter, typed, triesSoFar) {
+  if (sameAddress(typed, letter.address)) return 'sent';
+  return triesSoFar + 1 >= TRIES ? 'lost' : 'retry';
+}
+
+export const canBuyStamp = (purse, letter) => letter.stamped || purse >= STAMP_PRICE;
+
+// What sending pays: the money, and reputation (capped like everywhere else).
+export function sent({ purse, reputation, letters }, letterId) {
+  const letter = letters.find((l) => l.id === letterId);
+  return {
+    purse: Math.round((purse + letter.pay) * 100) / 100,
+    reputation: Math.min(100, reputation + REPUTATION_FOR_LETTER),
+    letters: letters.filter((l) => l.id !== letterId),
+  };
+}

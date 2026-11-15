@@ -1,0 +1,196 @@
+// Who is standing outside, and what they are after. The street is populated from the shop
+// you just left: the people who did not get what they came for are your customers.
+
+import { STREET } from '../art/street.js';
+import { HAGGLE_TRIES } from './trade.js';
+import { pick } from './list.js';
+
+// `kind` says what a door does: a shop you can go into, the second-hand shop that buys your
+// stock, the office where you get a job, the post office, the park gate, or nothing yet (a front that is only scenery for now).
+const FRONTS = [
+  { name: 'Superdrug', colour: '#C4785E', signColour: '#1F7A5A', width: 220, height: 210,
+    kind: 'shop', shopId: 'superdrug-easy' },
+  // The office tower: a tall glass building with a lift, where you go to get a job (D68).
+  { name: 'Office', colour: '#8FB4CF', signColour: '#2C3E63', width: 210, height: 410,
+    kind: 'office' },
+  { name: 'Waitrose', colour: '#D8D2C2', signColour: '#5A8F29', width: 300, height: 220,
+    kind: 'shop', shopId: 'waitrose' },
+  { name: 'Bakery', colour: '#B49A6A', signColour: '#8C4A2A', width: 170, height: 190 },
+  { name: 'Corner shop', colour: '#7E93A4', signColour: '#1F5FA8', width: 170, height: 186,
+    kind: 'shop', shopId: 'corner-shop' },
+  { name: 'Cafe', colour: '#9C8A72', signColour: '#6E2435', width: 160, height: 186 },
+  { name: 'Second-hand', colour: '#8A9A7E', signColour: '#4A6B2A', width: 190, height: 192,
+    kind: 'secondhand' },
+  { name: 'Post office', colour: '#A4707E', signColour: '#A8232A', width: 180, height: 196,
+    kind: 'post' },
+];
+
+export function buildStreet(world, random, fromShopId = 'superdrug-easy') {
+  const fronts = [];
+  let x = STREET.doorX - FRONTS[0].width / 2;
+  for (let i = 0; i < FRONTS.length; i++) {
+    const front = { ...FRONTS[i], x };
+    front.doorX = x + front.width / 2;
+    fronts.push(front);
+    x += front.width + 110 + Math.floor(random() * 50);
+  }
+  // The park gate closes the street: you can always walk home, even with no taxi fare (D89).
+  fronts.push({ name: 'Park', kind: 'park', colour: '#4A8C4A', signColour: '#2F6B2F',
+    width: 200, height: 150, x, doorX: x + 100 });
+  x += 200;
+  // You come out of the door you went in by.
+  const from = fronts.find((f) => f.shopId === fromShopId) ?? fronts[0];
+
+  return {
+    fronts,
+    width: Math.max(STREET.width, x + 200),
+    doorX: from.doorX,
+    people: peopleOutside(world, random),
+  };
+}
+
+// The front whose door you are standing at, if any.
+export const frontAt = (street, x, range = 70) =>
+  street.fronts.find((f) => f.kind && Math.abs(f.doorX - x) < range) ?? null;
+
+// People with a request stand still at their spot and wait for you. They are kept apart from
+// the ordinary crowd so a request survives going back into a shop.
+export function placeRequesters(street, requests, productById) {
+  street.people = street.people.filter((p) => !p.request);
+  for (const request of requests) {
+    const product = productById(request.productId);
+    if (!product) continue;
+    street.people.push({
+      look: request.look,
+      request: { ...request, product },
+      missing: [], wants: [],
+      x: request.x, home: request.x, target: request.x,
+      facing: -1, speed: 0,
+      phase: 0, walk: 0, breath: 0,
+      eagerness: 1, money: 0, patience: 3,
+      mood: null, moodT: 0, bought: [],
+    });
+  }
+}
+
+// People waiting with a letter for you to post, like requesters: they stand still at their
+// spot, and a rebuild never doubles them up. Letters you already carry have no one waiting.
+export function placeLetterPeople(street, letters) {
+  street.people = street.people.filter((p) => !p.letter);
+  for (const letter of letters.filter((l) => !l.carried)) {
+    street.people.push({
+      look: letter.look, letter,
+      missing: [], wants: [],
+      x: letter.x, home: letter.x, target: letter.x,
+      facing: -1, speed: 0,
+      phase: 0, walk: 0, breath: 0,
+      eagerness: 1, money: 0, patience: 3,
+      mood: null, moodT: 0, bought: [],
+    });
+  }
+}
+
+// Everyone who gave up on something in the shop comes out wanting it. A few others are just
+// passing, and want whatever they want.
+function peopleOutside(world, random) {
+  const out = [];
+  const stocked = [...new Set(world.slots.map((s) => s.product).filter(Boolean))];
+  const byId = new Map(stocked.map((p) => [p.id, p]));
+
+  world.shoppers.forEach((shopper, i) => {
+    const missing = [...(shopper.gaveUpOn ?? [])].map((id) => byId.get(id)).filter(Boolean);
+    const stillWants = shopper.wants ?? [];
+    if (!missing.length && !stillWants.length) return;
+    out.push(makePerson({
+      look: shopper.look,
+      missing,
+      wants: stillWants,
+      x: STREET.doorX + 180 + i * 150 + random() * 90,
+      random,
+    }));
+  });
+
+  const passers = 3 + Math.floor(random() * 3);
+  for (let i = 0; i < passers; i++) {
+    out.push(makePerson({
+      look: Math.floor(random() * 1e6),
+      missing: [],
+      wants: [pick(stocked, random)].filter(Boolean),
+      x: STREET.doorX + 420 + i * 230 + random() * 140,
+      random,
+    }));
+  }
+  return out;
+}
+
+function makePerson({ look, missing, wants, x, random }) {
+  return {
+    look,
+    missing,
+    wants,
+    x,
+    home: x,
+    facing: random() < 0.5 ? -1 : 1,
+    speed: 14 + random() * 20,
+    phase: 0, walk: 0, breath: random() * 6,
+    // How hard they will push. Somebody who missed out is keener than somebody browsing.
+    eagerness: 0.7 + random() * 0.6,
+    money: 6 + Math.floor(random() * 26),
+    patience: HAGGLE_TRIES,
+    mood: null,
+    moodT: 0,
+    bought: [],
+  };
+}
+
+// People mill about near where they started rather than wandering off down the street.
+export function updateStreet(street, dt) {
+  for (const p of street.people) {
+    p.breath += dt * 2;
+    p.moodT = Math.max(0, p.moodT - dt);
+    if (p.moodT === 0) p.mood = null;
+
+    const delta = p.target === undefined ? 0 : p.target - p.x;
+    if (p.target === undefined || Math.abs(delta) < 4) {
+      p.target = p.home + (Math.random() - 0.5) * 120;
+      p.walk = Math.max(0, p.walk - dt * 3);
+    } else {
+      p.facing = Math.sign(delta);
+      p.x += Math.sign(delta) * p.speed * dt;
+      p.walk = Math.min(1, p.walk + dt * 4);
+      p.phase += dt * 5;
+    }
+  }
+}
+
+// The person you would talk to. Someone with a request or a letter wins if they are in reach
+// at all: they stand still and wait for you, and in a crowd they were being lost behind
+// passers-by.
+const waiting = (p) => (p.request || p.letter ? 1 : 0);
+export const nearestPerson = (street, x, range = 90) => {
+  const near = street.people
+    .filter((p) => Math.abs(p.x - x) < range && p.patience > 0)
+    .sort((a, b) => waiting(b) - waiting(a) || Math.abs(a.x - x) - Math.abs(b.x - x));
+  return near[0] ?? null;
+};
+
+// Traffic. Cars come every few seconds from either end and drive off the other. They are only
+// scenery, so they are not saved.
+const CAR_COLOURS = ['#C0392B', '#3A72B8', '#F2EFE8', '#2B2B2E', '#E8A33A', '#4A8C5E', '#8A8D93'];
+
+export function updateCars(street, dt, random = Math.random) {
+  street.cars ??= [];
+  street.carIn = (street.carIn ?? 1.5) - dt;
+  if (street.carIn <= 0) {
+    street.carIn = 4 + random() * 6;
+    const dir = random() < 0.5 ? 1 : -1;
+    street.cars.push({
+      dir,
+      x: dir > 0 ? -150 : street.width + 150,
+      speed: 150 + random() * 90,
+      colour: CAR_COLOURS[Math.floor(random() * CAR_COLOURS.length)],
+    });
+  }
+  for (const car of street.cars) car.x += car.dir * car.speed * dt;
+  street.cars = street.cars.filter((c) => c.x > -200 && c.x < street.width + 200);
+}
