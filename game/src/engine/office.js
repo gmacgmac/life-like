@@ -1,8 +1,9 @@
 // Getting a job and working a shift at the till. Pure, so every rule the designer set is
 // pinned by a test: the interview, the staff discount, the change, the pay and the sack.
 
-import { QUESTIONS, SAYINGS } from '../../data/jobs.js';
-import { shelfPrice } from './catalogue.js';
+import { QUESTIONS, SAYINGS, POST_COUNTER } from '../../data/jobs.js';
+import { getShop } from '../../data/shops.js';
+import { shelfPrice, catalogueFor } from './catalogue.js';
 
 export const SHIFT_CUSTOMERS = 5;
 export const LUNCH_AFTER = 2;
@@ -42,6 +43,14 @@ export const staffShop = (shop) =>
 export function addMistake(job) {
   const next = { ...job, mistakes: job.mistakes + 1 };
   return { job: next, fired: next.mistakes >= MAX_MISTAKES };
+}
+
+// Where a shift is worked and what customers bring. A counter sells its own things at its
+// own prices, so it stands in for a shop at full price.
+export function workPlace(job) {
+  if (job.counter) return { shop: { priceMultiplier: 1 }, catalogue: POST_COUNTER };
+  const shop = getShop(job.shopId);
+  return { shop, catalogue: catalogueFor(shop) };
 }
 
 // A customer brings two to four things and pays with a note, sometimes a bigger one than

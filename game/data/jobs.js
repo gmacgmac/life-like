@@ -1,5 +1,6 @@
 // Places you can apply to at the office, and what they ask. `shopId` ties a job to the shop
-// you work in; a job without one is listed but not open yet.
+// you work in, `counter` to a counter with its own things for sale; a job with neither is
+// listed but not open yet.
 
 export const JOBS = [
   {
@@ -24,8 +25,26 @@ export const JOBS = [
   },
   { id: 'sainsburys', name: "Sainsbury's", open: false, signColour: '#E07A2A' },
   { id: 'bakery', name: 'Bakery', open: false, signColour: '#8C4A2A' },
-  { id: 'postoffice', name: 'Post office', open: false, signColour: '#A8232A' },
+  {
+    id: 'postoffice', name: 'Post office', counter: 'post', open: true,
+    questions: 3,
+    // Red, with a little letter sealed in rose on the chest.
+    uniform: { top: 'tee', topColour: 'red', trimColour: 'white', badge: 'letter' },
+    signColour: '#A8232A',
+  },
 ];
+
+// What people buy over the post office counter. Prices are the counter's own, not a shop's.
+// The stamp matches the 50p one you buy to post a letter yourself.
+export const POST_COUNTER = [
+  { id: 'stamp', name: 'Stamp', price: 0.5, shape: 'stamp', colour: '#C0392B' },
+  { id: 'stamp-book', name: 'Book of stamps', price: 4, shape: 'stamp', colour: '#7A1F2B' },
+  { id: 'envelope', name: 'Envelope', price: 0.3, shape: 'envelope', colour: '#F4EEDF' },
+  { id: 'padded-envelope', name: 'Padded envelope', price: 1.2, shape: 'envelope', colour: '#D9B77E' },
+  { id: 'postcard', name: 'Postcard', price: 0.8, shape: 'envelope', colour: '#8EC3E0' },
+  { id: 'parcel', name: 'Parcel postage', price: 3.5, shape: 'box', colour: '#B88A5A' },
+];
+
 
 export const getJob = (id) => JOBS.find((j) => j.id === id) ?? null;
 export const jobForShop = (shopId) => JOBS.find((j) => j.shopId === shopId) ?? null;

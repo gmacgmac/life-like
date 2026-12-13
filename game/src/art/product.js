@@ -196,6 +196,16 @@ const SHAPES = {
     ctx.strokeStyle = '#6B4A33'; ctx.lineWidth = 1.4 * s;
     ctx.beginPath(); ctx.moveTo(0, -16 * s); ctx.lineTo(1.5 * s, -20 * s); ctx.stroke();
   },
+  // Pale paper with a coloured picture in the middle, so it reads as a stamp, not a box.
+  stamp(ctx, c, s) {
+    ctx.fillStyle = '#FBF7EC'; round(ctx, -8 * s, -20 * s, 16 * s, 20 * s, 1 * s); ctx.fill();
+    ctx.fillStyle = c; round(ctx, -5.5 * s, -17.5 * s, 11 * s, 15 * s, 1 * s); ctx.fill();
+  },
+  envelope(ctx, c, s) {
+    ctx.fillStyle = c; round(ctx, -12 * s, -16 * s, 24 * s, 16 * s, 1.5 * s); ctx.fill();
+    ctx.strokeStyle = shadeOf(c, 0.75); ctx.lineWidth = 1.2;
+    ctx.beginPath(); ctx.moveTo(-12 * s, -16 * s); ctx.lineTo(0, -7 * s); ctx.lineTo(12 * s, -16 * s); ctx.stroke();
+  },
   sachet(ctx, c, s) {
     ctx.fillStyle = c; round(ctx, -8 * s, -15 * s, 16 * s, 15 * s, 1.5 * s); ctx.fill();
     ctx.fillStyle = shadeOf(c, 0.82); round(ctx, -8 * s, -18 * s, 16 * s, 4 * s, 1 * s); ctx.fill();

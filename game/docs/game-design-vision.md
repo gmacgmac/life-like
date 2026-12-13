@@ -1,6 +1,6 @@
 ---
 category: game-content
-last_updated: 2026-11-15
+last_updated: 2026-12-13
 status: draft
 scope: The agreed vision, mechanics and chapter plan for the shopping/life game
 keywords: [game, design, shopping, life-sim, chapters]
@@ -109,6 +109,7 @@ mechanic works.
 | D97 | **A promotion comes after five good days**, any days at a good pace or better. A lazy day does not count, but does not wipe the others | Fair, and you always know how close you are |
 | D98 | **You can open any kind of shop**; your character's own is marked recommended and has a special story ending (Nella a nail salon, Dom a real trainer shop, Rae a parcel delivery shop) | "You can still choose any, but the recommended one is for your character" |
 | D99 | **Six story missions per character**: one on each move to the mobile home, small flat, bigger flat, posh flat and your own home, and a grand finale when the shop opens. Each gives +20 reputation and a story scene | "We need more missions"; six "sounds perfect" |
+| D100 | **The post office job has three parts, built one at a time: serving at the counter (stamps, envelopes, parcels), sorting letters into the right places, and driving a little red post van to deliver to houses.** The counter comes first | "You sort the letters into the right places and you serve people at the counters, you sell them stamps", and "a little red post van" |
 | D42 | The game is called **Life**, and it is one game, not two: you go to the shops in real life, where you both work a list and spot a bargain | The designer's correction to an earlier framing of mine |
 | D43 | **Every shopper has their own shopping list.** The crowd is the market, and the crowd is the clock — dawdle and they take your items | Demand has to come from somewhere real |
 | D44 | **You see what people take, never how much money they have** | "If you saw how much money they had you wouldn't sell to the rich people — they just want it cheaper" |
@@ -448,10 +449,12 @@ level they have chosen; walking scans the shelf and there is no aiming control.
 
 You walk into the tower, choose a job on the screen, and an interviewer asks you questions.
 Pass, and you work there: go to that shop's door and choose to work a shift or go shopping.
+At the post office door you choose to work a shift at the counter or post your letters.
 
 | | |
 |---|---|
-| **Open jobs** | Superdrug (2 questions) and the corner shop (3). Waitrose, Sainsbury's, the bakery and the post office say "coming soon" |
+| **Open jobs** | Superdrug (2 questions), the corner shop, Waitrose and the post office (3 each). Sainsbury's and the bakery say "coming soon" |
+| **The post office counter** | The same shift as a till, but customers buy stamps, books of stamps, envelopes, padded envelopes, postcards and parcel postage at the counter's own prices. The uniform is red with a letter badge. There is no staff discount, as there is nothing on shelves to buy |
 | **A shift** | Five customers. Each one: scan everything (Space), say something (1, 2 or 3), work out the change on the calculator and give it (Space) |
 | **Mistakes** | Being rude, or wrong change. Wrong change means you try again with the same customer. Mistakes add up over the whole job, not one day |
 | **Going home early** | Esc, and you are not paid for the day |
@@ -472,12 +475,13 @@ first; clear starts again; a second decimal point is ignored.
 ### Getting the job
 
 **Property** — Superdrug asks fewer questions than the corner shop and every question has a
-good answer; one silly answer passes, two fail; only jobs with a shop to work in are open.
+good answer; one silly answer passes, two fail; only jobs with a shop or a counter to work
+at are open.
 **Where** — `game/src/engine/office.js` (`pickQuestions`, `interviewPassed`, `hire`),
-`game/data/jobs.js` (`JOBS`, `QUESTIONS`).
+`game/data/jobs.js` (`JOBS`, `QUESTIONS`, `POST_COUNTER`).
 **Proven by** — `game/tests/office.test.mjs` (`superdrug asks fewer interview questions than
-the corner shop`, `one silly interview answer is forgiven, two fail`, `only jobs with a shop to
-work in are open`).
+the corner shop`, `one silly interview answer is forgiven, two fail`, `only jobs with a shop or a counter to
+work at are open`).
 
 ### A shift at the till
 
@@ -485,9 +489,12 @@ work in are open`).
 is right; exactly one thing to say is polite; the bell rings for lunch after two and home after
 five; pay is £30 for fast with no mistakes, £20 for a good pace, £10 otherwise; the tenth
 mistake loses the job and not before; the job and its mistakes are saved, a shift is not.
-**Where** — `game/src/engine/office.js` (`staffShop`, `makeCustomer`, `rightChange`,
+A post office customer buys only counter things, at the counter's price; a shop job still
+works in its own shop.
+**Where** — `game/src/engine/office.js` (`workPlace`, `staffShop`, `makeCustomer`, `rightChange`,
 `bellAfter`, `shiftPay`, `addMistake`), `game/src/engine/save.js` (`snapshot`).
-**Proven by** — `game/tests/office.test.mjs` (the remaining five), `game/tests/save.test.mjs`
+**Proven by** — `game/tests/office.test.mjs` (`post office customers buy only counter things,
+at the counter price`, `a shop job still works in its own shop`, and the remaining five), `game/tests/save.test.mjs`
 (`your job and its mistakes are saved, and a shift is never resumed half way`).
 
 ## The post office
@@ -655,7 +662,8 @@ Raised in playtesting and not yet built:
 - **Decorating the caravan** (a bed, a sofa, pictures), with a furniture shop to buy from.
 - The car, the car park and the airport; a bus stop and a train station.
 - A phone that pre-orders medicines from a pharmacy by the till, with a storeroom holding five of every medicine.
-- The **bakery**, and a **job at the post office**: a red uniform with a little rose-sealed letter on it, and a paper saying where each letter goes.
+- The **bakery**.
+- The rest of the **post office job** (D100): **sorting letters** into the right places, with a paper saying where each letter goes; then a **little red post van** you drive to deliver to houses.
 - The **boss** sometimes giving you a holiday, an **airport**, and other lands to visit.
 - A **home** to go to after work, a **bus stop**, a **train station**, **taxis**, a **car
   park**, and a **car shop** with fancy cars and very expensive flying cars. Each player buys
@@ -688,3 +696,4 @@ Raised in playtesting and not yet built:
 | 2026-11-15 | 1.3 | The post office: letters, stamps, copying addresses; faster reputation (D80–D87) |
 | 2026-11-15 | 1.4 | Home: Waitrose with food, the caravan in the park, phone, taxi, hunger, days, dinners (D88–D92) |
 | 2026-11-15 | 1.5 | The goal: home ladder, prices, own shop, promotions, story missions (D93–D99); not built yet |
+| 2026-12-13 | 1.6 | The post office job, part 1: the counter (D100) |

@@ -57,10 +57,18 @@ export function installStreetScene(core) {
     if (input.tapped('Enter')) {
       if (front?.kind === 'park') {
         goToPark(PARK.gateX + 140);
+      } else if (front?.kind === 'post' && g.job?.id === 'postoffice') {
+        g.confirm = {
+          title: 'Post office: you work here',
+          body: 'Work a shift at the counter, or post your letters?',
+          keys: 'Enter  work          P  post          Esc  back',
+          back: 'street',
+          yes: startShift,
+          alt: { code: 'KeyP', run: () => { g.state = 'street'; postLetters(); } },
+        };
+        g.state = 'confirm';
       } else if (front?.kind === 'post') {
-        if (carriedLetters().length) g.post = { mode: 'pick', index: 0, typed: '', tries: 0, t: 0 };
-        if (g.post) g.state = 'post';
-        else say('You have no letters to post. Find someone with an envelope \u2709');
+        postLetters();
       } else if (front?.kind === 'office') {
         g.office = { mode: 'jobs', index: 0 };
         g.state = 'office';
@@ -253,6 +261,12 @@ export function installStreetScene(core) {
     drawStreetBanner(ctx, view, street.bannerT ?? 0);
   }
 
+  function postLetters() {
+    if (carriedLetters().length) g.post = { mode: 'pick', index: 0, typed: '', tries: 0, t: 0 };
+    if (g.post) g.state = 'post';
+    else say('You have no letters to post. Find someone with an envelope \u2709');
+  }
+
   function speechFor(person) {
     if (person.thanked > 0) return 'Thank you so much!';
     if (person.letter) return `Can you post my letter? I'll pay ${money(person.letter.pay)}!`;
@@ -268,6 +282,7 @@ export function installStreetScene(core) {
     if (front?.kind === 'shop') return `Press Enter to go into the ${front.name}`;
     if (front?.kind === 'secondhand') return 'Second-hand shop: they buy anything. Press Enter';
     if (front?.kind === 'office') return 'The office: press Enter to get a job';
+    if (front?.kind === 'post' && g.job?.id === 'postoffice') return 'Your work! Press Enter to work or post letters';
     if (front?.kind === 'post') return 'Post office: press Enter to post your letters';
     if (front?.kind === 'park') return 'The park: press Enter to walk home';
     if (!target) return null;

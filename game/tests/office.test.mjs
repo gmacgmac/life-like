@@ -1,12 +1,12 @@
 import test from 'node:test';
 import assert from 'node:assert/strict';
 import { getShop } from '../data/shops.js';
-import { JOBS, getJob } from '../data/jobs.js';
+import { JOBS, getJob, POST_COUNTER } from '../data/jobs.js';
 import { catalogueFor, shelfPrice } from '../src/engine/catalogue.js';
 import { rng } from '../src/engine/list.js';
 import { newCalc, press, calcValue } from '../src/engine/calculator.js';
 import {
-  pickQuestions, interviewPassed, hire, staffShop, addMistake, makeCustomer, changeDue,
+  workPlace, pickQuestions, interviewPassed, hire, staffShop, addMistake, makeCustomer, changeDue,
   rightChange, shiftPay, bellAfter, MAX_MISTAKES, SHIFT_CUSTOMERS, PAY,
 } from '../src/engine/office.js';
 
@@ -40,8 +40,31 @@ test('one silly interview answer is forgiven, two fail', () => {
   assert.equal(interviewPassed([silly, good, silly]), false);
 });
 
-test('only jobs with a shop to work in are open', () => {
-  for (const j of JOBS) assert.equal(j.open, Boolean(j.shopId && getShop(j.shopId).id === j.shopId), j.id);
+test('only jobs with a shop or a counter to work at are open', () => {
+  for (const j of JOBS) {
+    const shop = Boolean(j.shopId && getShop(j.shopId).id === j.shopId);
+    assert.equal(j.open, shop || j.counter === 'post', j.id);
+  }
+  assert.equal(getJob('postoffice').open, true);
+});
+
+test('post office customers buy only counter things, at the counter price', () => {
+  const { shop, catalogue } = workPlace(getJob('postoffice'));
+  const ids = new Set(POST_COUNTER.map((p) => p.id));
+  for (let seed = 1; seed <= 100; seed++) {
+    const c = makeCustomer(catalogue, shop, rng(seed), seed);
+    for (const item of c.items) {
+      assert.ok(ids.has(item.product.id), item.product.id);
+      assert.equal(item.price, item.product.price);
+    }
+    assert.ok(c.paidWith >= c.total, `seed ${seed}`);
+  }
+});
+
+test('a shop job still works in its own shop', () => {
+  const { shop, catalogue } = workPlace(getJob('corner'));
+  assert.equal(shop.id, 'corner-shop');
+  assert.ok(catalogue.length > 0);
 });
 
 test('staff pay half price in their own shop', () => {

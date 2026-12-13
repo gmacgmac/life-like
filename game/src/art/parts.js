@@ -179,6 +179,12 @@ export const BADGE = {
   w: [
     ['M39 86H44.5L47 97L49.5 89H51.5L54 97L56.5 86H62L56 107H52.5L50.5 99L48.5 107H45Z', '#4A8C2A'],
   ],
+  // An envelope sealed with a rose-coloured blob: the post office uniform.
+  letter: [
+    ['M41 90H58V101H41Z', '#FFFFFF'],
+    ['M41 90L49.5 96.5L58 90Z', '#E3DCCB'],
+    ['M47.5 96.5A2 2 0 1 1 51.5 96.5A2 2 0 1 1 47.5 96.5Z', '#D4749A'],
+  ],
   tie: [
     ['M47 72H54L52.5 78H48.5Z', '#B5192F'],
     ['M48.5 78H52.5L55 104L50.5 110L46 104Z', '#B5192F'],

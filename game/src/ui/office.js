@@ -126,12 +126,14 @@ export function drawOffice(ctx, { office, character, job, view, t, uniformLook }
     choices(ctx, q.answers, office.index, 152, 60, 366);
     text(ctx, '↑ ↓ or a number to choose  ·  Enter to answer', 335, 76 + q.answers.length * 34, { size: 11, colour: MUTED, align: 'center' });
   } else if (office.mode === 'result') {
-    const name = office.job.name;
+    const { name, counter } = office.job;
+    // A counter has nothing on shelves, so there is no staff discount to mention.
+    const perk = counter ? 'Wear your uniform at work.' : 'Wear your uniform at work, and you pay half price there.';
     bubble(ctx, interviewerX + 40, FLOOR - 186, office.passed
-      ? `You're hired! Welcome to ${name}. Wear your uniform at work, and you pay half price there.`
+      ? `You're hired! Welcome to ${name}. ${perk}`
       : 'Sorry, not this time. You can try again!', { max: 360 });
     panel(ctx, view.width / 2 - 220, view.height - 74, 440, 52);
-    text(ctx, office.passed ? 'Enter: back to the street  ·  go to work at your shop door'
+    text(ctx, office.passed ? `Enter: back to the street  ·  go to work at the ${counter ? 'post office' : 'shop'} door`
       : 'Enter: try again  ·  Esc: leave', view.width / 2, view.height - 43, { size: 13, weight: 500, align: 'center' });
   }
 }

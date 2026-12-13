@@ -1,13 +1,12 @@
 // The office (choosing a job and the interview) and a shift at the till.
 // Installed by game.js, which owns the shared state and the frame loop.
 
-import { getShop } from '../../../data/shops.js';
-import { catalogueFor, money } from '../catalogue.js';
+import { money } from '../catalogue.js';
 import { rng } from '../list.js';
 import { scanBeep, tillDone, beep } from '../audio.js';
 import { JOBS, getJob } from '../../../data/jobs.js';
 import {
-  pickQuestions, interviewPassed, hire, addMistake, makeCustomer, rightChange, shiftPay, bellAfter, MAX_MISTAKES,
+  workPlace, pickQuestions, interviewPassed, hire, addMistake, makeCustomer, rightChange, shiftPay, bellAfter, MAX_MISTAKES,
 } from '../office.js';
 import { newCalc, press, calcValue } from '../calculator.js';
 import { drawOffice, drawWork, calcButtons } from '../../ui/office.js';
@@ -55,10 +54,10 @@ export function installWorkScene(core) {
   // A shift at the till: five customers, a bell for lunch and a bell for home (D74, D78).
   function startShift() {
     const job = getJob(g.job.id);
-    const workShop = getShop(job.shopId);
+    const { shop: workShop, catalogue } = workPlace(job);
     const random = rng(Date.now());
     g.work = {
-      signColour: job.signColour, workShop, catalogue: catalogueFor(workShop), random,
+      signColour: job.signColour, workShop, catalogue, random,
       served: 0, customer: null, phase: 'scan', scanned: 0, index: 0, calc: newCalc(),
       seconds: 0, mistakesToday: 0, scold: null, bell: null, thanks: 0,
     };
