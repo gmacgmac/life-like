@@ -116,6 +116,7 @@ mechanic works.
 | D104 | **Sorting letters is a post office shift** chosen at the door (S). Ten letters, each dropped into one of four sacks by its address, with a guide on the wall: round here, Yorkshire, rest of England, abroad. A wrong sack is a mistake. Lunch after five, home after ten, the same pay at a sorting pace | "You sort the letters into the right places" |
 | D105 | **The post van is a post office shift** chosen at the door (V). One street of twelve numbered houses; drive the red van along it with the arrows, stop at the right front door and press Space. Six deliveries, lunch after three; the wrong house is a mistake; paid at a driving pace | "There needs to be like this little red post van and you have to deliver it to little houses" |
 | D106 | **Every character has a bad habit from their own story**, done with B wherever it applies and shown on the choose-a-character screen. Each costs 10 reputation; the risky ones (Yemi's till, Oz's labels) are caught one time in three, which costs 5 more | "Yes, all nine" (to the list of nine habits) |
+| D107 | **Baz can pay back his tab.** The corner shop notebook is kept and saved; Baz starts owing £30 from his story. B at the corner shop till with an empty trolley pays back what you can afford, and reputation comes back in proportion. A new tab is worth exactly the reputation it cost, so paying it back cannot farm reputation; clearing the old £30 is worth 30 | "Now do paying back the tab" |
 | D42 | The game is called **Life**, and it is one game, not two: you go to the shops in real life, where you both work a list and spot a bargain | The designer's correction to an earlier framing of mine |
 | D43 | **Every shopper has their own shopping list.** The crowd is the market, and the crowd is the clock — dawdle and they take your items | Demand has to come from somewhere real |
 | D44 | **You see what people take, never how much money they have** | "If you saw how much money they had you wouldn't sell to the rich people — they just want it cheaper" |
@@ -566,7 +567,8 @@ Every character starts with a bad name (D11). Doing bad things makes it worse (D
 | **Rae's habit** | Keeping letters: see the post office (K) |
 | **Dom** | On the street, next to someone who wants something: B sells them a fake of it at its normal price |
 | **Nella** | In the phone's taxi: B rides without paying the fare |
-| **Baz** | At the corner shop till: B puts the trolley on his tab, up to £10, and he walks out with it unpaid |
+| **Baz** | At the corner shop till: B puts the trolley on his tab, up to £10, and he walks out with it unpaid. The notebook remembers: he starts owing £30, and each tab adds to it |
+| **Paying back the tab** | At the corner shop till with an empty trolley, B pays back as much of the tab as you can afford. Reputation comes back in proportion: a tab you ran up wins back the 10 it cost; the old £30 wins 30. Clearing it all: "The notebook is clear!" |
 | **Yemi** | At home time after a till or counter shift: B slips £10 out of the till. Caught one time in three: no money, a mistake, -15 reputation |
 | **Kit** | At a shop door on the street: B tags the whole shop front, big, by the roofline. One tag per front |
 | **Marla** | On the street, next to anyone without a request or a letter: B sells them "magic vitamins" (really sugar) for £4, once each |
@@ -598,12 +600,16 @@ reputation and being caught costs more; only the risky habits can be caught, abo
 three; a swapped label costs a fifth, to the nearest 5p; the tab is only at the corner shop and
 only up to its limit; grabbing them all needs an offer with more than one left; fakes and
 vitamins are never sold to someone with a request or a letter, and only once each; a shop front
-takes one tag, only at its door, never the park gate; tags on shop fronts are saved.
+takes one tag, only at its door, never the park gate; tags on shop fronts are saved. Baz alone
+starts owing £30; a tab grows by what it cost and the reputation it lost; paying back wins
+reputation in proportion, so a new tab paid back wins back exactly its cost; the tab is saved.
 **Where** — `game/src/engine/habits.js` (`HABITS`, `doHabit`, `swappedPrice`, `canPutOnTab`,
-`canGrabAll`, `fakeFor`, `canSellVitamins`, `canTagFront`, `tagFront`), `game/data/characters.js`
-(`habit`), `game/src/engine/save.js` (`snapshot`, `restore`).
-**Proven by** — `game/tests/habits.test.mjs` (all seven), `game/tests/save.test.mjs`
-(`graffiti is saved with its wall or shop front, and tags missing both are dropped`).
+`canGrabAll`, `fakeFor`, `canSellVitamins`, `canTagFront`, `tagFront`, `newTab`, `addToTab`,
+`payTab`), `game/data/characters.js` (`habit`, `tab`), `game/src/engine/save.js` (`snapshot`, `restore`).
+**Proven by** — `game/tests/habits.test.mjs` (all eleven, including `a new tab paid back wins
+back exactly what it cost, so it cannot farm reputation`), `game/tests/save.test.mjs`
+(`graffiti is saved with its wall or shop front, and tags missing both are dropped`, `the tab
+is saved, and a tab with nothing owed or bad numbers is dropped`).
 
 ## Home
 
@@ -787,3 +793,4 @@ Raised in playtesting and not yet built:
 | 2026-12-13 | 1.11 | The post office job, part 2: sorting letters (D104) |
 | 2026-12-13 | 1.12 | The post office job, part 3: the red post van (D105) |
 | 2026-12-13 | 1.13 | Every character's own bad habit (D106) |
+| 2026-12-13 | 1.14 | Baz pays back his tab (D107) |

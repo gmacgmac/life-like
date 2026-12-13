@@ -5,7 +5,7 @@ import { rng } from '../src/engine/list.js';
 import { buildStreet } from '../src/engine/street.js';
 import {
   HABITS, doHabit, swappedPrice, canPutOnTab, canGrabAll, fakeFor, canSellVitamins, canTagFront, tagFront,
-  REPUTATION_FOR_HABIT, REPUTATION_FOR_CAUGHT, TAB_LIMIT,
+  REPUTATION_FOR_HABIT, REPUTATION_FOR_CAUGHT, TAB_LIMIT, newTab, addToTab, payTab,
 } from '../src/engine/habits.js';
 
 test('every character has one bad habit of their own, and no two share one', () => {
@@ -68,4 +68,29 @@ test('a shop front takes one tag, only at its door, and not the park gate', () =
   const tags = tagFront(street, [], shop.doorX, 'Kit', '#E0457B');
   assert.deepEqual(tags, [{ front: shop.name, word: 'Kit', colour: '#E0457B' }]);
   assert.equal(canTagFront(street, tags, shop.doorX), false);
+});
+
+test('Baz starts owing £30 on the notebook, and nobody else owes anything', () => {
+  for (const c of CHARACTERS) assert.equal(c.tab ?? 0, c.id === 'baz' ? 30 : 0, c.name);
+  assert.deepEqual(newTab(30), { owed: 30, reputation: 30 });
+});
+
+test('putting it on the tab adds what it cost and the reputation it lost', () => {
+  const tab = addToTab(newTab(30), 4.25);
+  assert.deepEqual(tab, { owed: 34.25, reputation: 30 + REPUTATION_FOR_HABIT });
+  assert.deepEqual(addToTab(null, 2), { owed: 2, reputation: REPUTATION_FOR_HABIT });
+});
+
+test('a new tab paid back wins back exactly what it cost, so it cannot farm reputation', () => {
+  const tab = addToTab(null, 8);
+  const out = payTab(tab, 50);
+  assert.deepEqual(out, { paid: 8, gained: REPUTATION_FOR_HABIT, tab: null });
+});
+
+test('paying back what you can afford: the rest stays owed, reputation in proportion', () => {
+  const half = payTab(newTab(30), 15);
+  assert.deepEqual(half, { paid: 15, gained: 15, tab: { owed: 15, reputation: 15 } });
+  const rest = payTab(half.tab, 100);
+  assert.deepEqual(rest, { paid: 15, gained: 15, tab: null });
+  assert.deepEqual(payTab(newTab(30), 0), { paid: 0, gained: 0, tab: newTab(30) });
 });

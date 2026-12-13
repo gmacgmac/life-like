@@ -79,6 +79,8 @@ export const CHARACTERS = [
     goal: 'Clear the notebook.',
     reputation: -30,
     habit: 'tab',
+    // What the corner shop notebook says he owes on day one.
+    tab: 30,
     startMoney: 20,
     startHome: 'shed',
     look: {

@@ -62,3 +62,22 @@ export function canTagFront(street, tags, x) {
 export function tagFront(street, tags, x, word, colour) {
   return [...tags, { front: frontAt(street, x).name, word, colour }];
 }
+
+// The notebook behind the corner shop till: what is owed, and the reputation paying all of it
+// back wins. A new tab is worth exactly what it cost, so paying it back cannot farm reputation;
+// Baz's old tab from his story is worth a pound of reputation for every pound.
+export const newTab = (owed = 0) => ({ owed, reputation: owed });
+
+export const addToTab = (tab, total) => ({
+  owed: Math.round(((tab?.owed ?? 0) + total) * 100) / 100,
+  reputation: (tab?.reputation ?? 0) + REPUTATION_FOR_HABIT,
+});
+
+// Paying back as much as you can afford: the reputation comes back in proportion.
+export function payTab(tab, purse) {
+  const paid = Math.round(Math.min(Math.max(0, purse), tab?.owed ?? 0) * 100) / 100;
+  if (paid <= 0) return { paid: 0, gained: 0, tab };
+  const gained = Math.round(tab.reputation * paid / tab.owed);
+  const owed = Math.round((tab.owed - paid) * 100) / 100;
+  return { paid, gained, tab: owed > 0 ? { owed, reputation: tab.reputation - gained } : null };
+}

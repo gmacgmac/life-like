@@ -224,3 +224,10 @@ test('graffiti is saved with its wall or shop front, and tags missing both are d
     { front: 'Waitrose', word: 'Kit', colour: '#3FA7D6' },
   ]);
 });
+
+test('the tab is saved, and a tab with nothing owed or bad numbers is dropped', () => {
+  const g = midRun('street');
+  assert.deepEqual(roundTrip({ ...g, tab: { owed: 34.25, reputation: 40 } }).tab, { owed: 34.25, reputation: 40 });
+  assert.equal(roundTrip({ ...g, tab: null }).tab, null);
+  assert.equal(roundTrip({ ...g, tab: { owed: 0, reputation: 10 } }).tab, null);
+});

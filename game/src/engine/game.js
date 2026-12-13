@@ -47,7 +47,7 @@ export function createGame(canvas) {
     reputation: 0, requests: [], shopId: 'superdrug-easy', streetFrom: null,
     toast: null, confirm: null, receiptAt: 0, mouse: { x: -99, y: -99 }, helpPinned: false,
     job: null, office: null, work: null, letters: [], post: null,
-    day: 1, hunger: 100, store: [], homeUi: null, phone: null, taxi: null, graffiti: [],
+    day: 1, hunger: 100, store: [], homeUi: null, phone: null, taxi: null, graffiti: [], tab: null,
     clock: 0,
     view: { ...VIEW, camera: 0 },
   };
@@ -218,7 +218,7 @@ export function createGame(canvas) {
       stock: r.stock, bag: r.bag, flyers: [],
       player: { ...newPlayer(), ...r.player },
       state: r.place, camera: 0,
-      day: r.day, hunger: r.hunger, store: r.store, graffiti: r.graffiti,
+      day: r.day, hunger: r.hunger, store: r.store, graffiti: r.graffiti, tab: r.tab,
     });
     if (g.state === 'park') g.street = null;
     else if (g.state === 'street' && !g.street) core.arriveStreet(g.player.x);

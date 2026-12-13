@@ -24,7 +24,8 @@ import { doorAction, canLeaveReceipt, streetSpawnX, leaveShop } from '../flow.js
 import { topUpLetters } from '../post.js';
 import { steal, REPUTATION_FOR_STEALING } from '../reputation.js';
 import {
-  doHabit, swappedPrice, canPutOnTab, canGrabAll, REPUTATION_FOR_HABIT, REPUTATION_FOR_CAUGHT, TAB_SHOP, TAB_LIMIT,
+  doHabit, swappedPrice, canPutOnTab, canGrabAll, addToTab, payTab, newTab,
+  REPUTATION_FOR_HABIT, REPUTATION_FOR_CAUGHT, TAB_SHOP, TAB_LIMIT,
 } from '../habits.js';
 
 const SCAN_INTERVAL = 0.42;
@@ -65,7 +66,7 @@ export function installShopScene(core) {
       g.reputation = character.reputation;
       g.requests = [];
       g.letters = [];
-      Object.assign(g, { day: 1, hunger: 100, store: [], graffiti: [] });
+      Object.assign(g, { day: 1, hunger: 100, store: [], graffiti: [], tab: character.tab ? newTab(character.tab) : null });
     }
     g.budget = g.purse;
     // Kept so a saved run can rebuild exactly this shop and this list.
@@ -243,7 +244,8 @@ export function installShopScene(core) {
 
   function shopHabit() {
     const slot = slotHere();
-    if (habit() === 'tab' && atTill() && g.bag.length) putOnTab();
+    if (atTill() && !g.bag.length && owesHere()) payBack();
+    else if (habit() === 'tab' && atTill() && g.bag.length) putOnTab();
     else if (habit() === 'swapLabels' && slot?.count > 0 && !slot.swapped) swapLabel(slot);
     else if (habit() === 'grabOffers' && canGrabAll(slot, isSpecial(g.world, slot?.product.id))) grabAll(slot);
     else {
@@ -287,10 +289,27 @@ export function installShopScene(core) {
       return;
     }
     g.reputation = doHabit('tab', g.reputation, Math.random).reputation;
+    g.tab = addToTab(g.tab, total);
     g.stock = [...g.stock, ...g.bag.map((p) => ({ ...p, paid: 0 }))];
     g.bag = [];
     walkOutside(null);
-    say(`"Put it on my tab!" You walk out without paying. ${lose(false)}`, 3.5);
+    say(`"Put it on my tab!" You now owe ${money(g.tab.owed)}. ${lose(false)}`, 3.5);
+  }
+
+  // Paying back the notebook at the corner shop till, as much as you can afford.
+  const owesHere = () => core.shop.id === TAB_SHOP && g.tab?.owed > 0;
+
+  function payBack() {
+    const out = payTab(g.tab, g.purse);
+    if (!out.paid) { say('You have no money to pay back with', 2.5); return; }
+    g.purse = Math.round((g.purse - out.paid) * 100) / 100;
+    g.budget = g.purse;
+    g.reputation = Math.min(100, g.reputation + out.gained);
+    g.tab = out.tab;
+    tillDone();
+    say(g.tab
+      ? `You paid back ${money(out.paid)}. Still owe ${money(g.tab.owed)}. +${out.gained} reputation`
+      : `You paid back ${money(out.paid)}. The notebook is clear! +${out.gained} reputation`, 4);
   }
 
   // What B would do here, if anything, for the prompt.
@@ -502,7 +521,8 @@ export function installShopScene(core) {
       drawTillPrompt(ctx, view, tab ? `Press Enter to pay, or B to put it on your tab (${lose(false)})` : 'Press Enter to pay at the till');
     }
     else if (atDoor() || atTill()) {
-      drawTillPrompt(ctx, view, !g.bag.length ? 'Press Enter to leave the shop'
+      drawTillPrompt(ctx, view, !g.bag.length && atTill() && owesHere() ? `Press Enter to leave, or B to pay back your tab (${money(g.tab.owed)} owed)`
+        : !g.bag.length ? 'Press Enter to leave the shop'
         : atDoor() ? `Pay at the till first, or S to sneak out without paying (\u2212${REPUTATION_FOR_STEALING} reputation)`
           : 'Pay at the till first');
     } else if (hint) drawTillPrompt(ctx, view, hint);
