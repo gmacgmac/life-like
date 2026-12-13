@@ -24,7 +24,7 @@ import { doorAction, canLeaveReceipt, streetSpawnX, leaveShop } from '../flow.js
 import { topUpLetters } from '../post.js';
 import { steal, REPUTATION_FOR_STEALING } from '../reputation.js';
 import {
-  doHabit, swappedPrice, canPutOnTab, canGrabAll, addToTab, payTab, newTab,
+  doHabit, swappedPrice, canPutOnTab, canGrabAll, addToTab, payTab, newTab, payBackHere, differenceOwed,
   REPUTATION_FOR_HABIT, REPUTATION_FOR_CAUGHT, TAB_SHOP, TAB_LIMIT,
 } from '../habits.js';
 
@@ -66,7 +66,7 @@ export function installShopScene(core) {
       g.reputation = character.reputation;
       g.requests = [];
       g.letters = [];
-      Object.assign(g, { day: 1, hunger: 100, store: [], graffiti: [], tab: character.tab ? newTab(character.tab) : null });
+      Object.assign(g, { day: 1, hunger: 100, store: [], graffiti: [], tab: character.owes ? newTab(character.owes) : null });
     }
     g.budget = g.purse;
     // Kept so a saved run can rebuild exactly this shop and this list.
@@ -109,7 +109,9 @@ export function installShopScene(core) {
     // The price is taken before the count drops, so you pay what the label said, even a
     // label Oz swapped.
     const price = livePrice(g.world, slot.product);
-    const taken = { ...slot.product, paid: slot.swapped ? swappedPrice(price) : price };
+    const taken = slot.swapped
+      ? { ...slot.product, paid: swappedPrice(price), full: price }
+      : { ...slot.product, paid: price };
     slot.count -= 1;
     player.reach = { slot, t: 0 };
     player.facing = slot.x >= player.x ? 1 : -1;
@@ -268,6 +270,7 @@ export function installShopScene(core) {
       return;
     }
     slot.swapped = true;
+    g.tab = addToTab(g.tab, 0);
     beep({ freq: 900, length: 0.06, type: 'square', gain: 0.03 });
     say(`You swapped the label: now ${money(swappedPrice(livePrice(g.world, slot.product)))}. ${lose(false)}`, 3.5);
   }
@@ -297,7 +300,7 @@ export function installShopScene(core) {
   }
 
   // Paying back the notebook at the corner shop till, as much as you can afford.
-  const owesHere = () => core.shop.id === TAB_SHOP && g.tab?.owed > 0;
+  const owesHere = () => payBackHere(habit(), core.shop.id) && g.tab?.owed > 0;
 
   function payBack() {
     const out = payTab(g.tab, g.purse);
@@ -307,9 +310,10 @@ export function installShopScene(core) {
     g.reputation = Math.min(100, g.reputation + out.gained);
     g.tab = out.tab;
     tillDone();
-    say(g.tab
+    const done = habit() === 'tab' ? 'The notebook is clear!' : 'Every penny of the difference is paid back!';
+    say(g.tab?.owed > 0
       ? `You paid back ${money(out.paid)}. Still owe ${money(g.tab.owed)}. +${out.gained} reputation`
-      : `You paid back ${money(out.paid)}. The notebook is clear! +${out.gained} reputation`, 4);
+      : `You paid back ${money(out.paid)}. ${done} +${out.gained} reputation`, 4);
   }
 
   // What B would do here, if anything, for the prompt.
@@ -386,6 +390,9 @@ export function installShopScene(core) {
   // Out of the shop with the change in your pocket and the surplus in your bag. With no
   // receipt you bought nothing, and your money and stock are untouched.
   function walkOutside(receipt) {
+    // Paying for swapped-label things at the till is when Oz comes to owe the difference.
+    const difference = receipt ? differenceOwed(receipt.scanned) : 0;
+    if (difference > 0) g.tab = addToTab(g.tab, difference, 0);
     const out = leaveShop({ purse: g.purse, stock: g.stock }, receipt);
     g.purse = out.purse;
     g.stock = out.stock;
@@ -521,7 +528,7 @@ export function installShopScene(core) {
       drawTillPrompt(ctx, view, tab ? `Press Enter to pay, or B to put it on your tab (${lose(false)})` : 'Press Enter to pay at the till');
     }
     else if (atDoor() || atTill()) {
-      drawTillPrompt(ctx, view, !g.bag.length && atTill() && owesHere() ? `Press Enter to leave, or B to pay back your tab (${money(g.tab.owed)} owed)`
+      drawTillPrompt(ctx, view, !g.bag.length && atTill() && owesHere() ? `Press Enter to leave, or B to pay back ${habit() === 'tab' ? 'your tab' : 'the difference'} (${money(g.tab.owed)} owed)`
         : !g.bag.length ? 'Press Enter to leave the shop'
         : atDoor() ? `Pay at the till first, or S to sneak out without paying (\u2212${REPUTATION_FOR_STEALING} reputation)`
           : 'Pay at the till first');

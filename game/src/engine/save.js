@@ -121,8 +121,11 @@ export function restore(saved, deps) {
     day: Number.isInteger(saved.day) && saved.day > 0 ? saved.day : 1,
     hunger: Number.isFinite(saved.hunger) ? Math.max(0, Math.min(100, saved.hunger)) : 100,
     store: withPaid(saved.store),
-    tab: saved.tab && Number.isFinite(saved.tab.owed) && saved.tab.owed > 0 && Number.isFinite(saved.tab.reputation)
-      ? { owed: saved.tab.owed, reputation: saved.tab.reputation } : null,
+    // A debt with nothing owed is kept while it still carries reputation: Oz swapped a label
+    // and has not bought the thing yet.
+    tab: saved.tab && Number.isFinite(saved.tab.owed) && Number.isFinite(saved.tab.reputation)
+      && (saved.tab.owed > 0 || saved.tab.reputation > 0)
+      ? { owed: Math.max(0, saved.tab.owed), reputation: Math.max(0, saved.tab.reputation) } : null,
     // A tag that does not say which wall it is on, or where, cannot be drawn, so it is dropped.
     // A tag is on a wall (after a shop, and how far along) or on a shop front (by its name).
     graffiti: (saved.graffiti ?? []).filter((t) => t && typeof t.word === 'string' && typeof t.colour === 'string'

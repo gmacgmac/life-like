@@ -63,15 +63,24 @@ export function tagFront(street, tags, x, word, colour) {
   return [...tags, { front: frontAt(street, x).name, word, colour }];
 }
 
-// The notebook behind the corner shop till: what is owed, and the reputation paying all of it
-// back wins. A new tab is worth exactly what it cost, so paying it back cannot farm reputation;
-// Baz's old tab from his story is worth a pound of reputation for every pound.
+// What you owe the shops (`g.tab`): Baz's notebook behind the corner shop till, or the
+// difference Oz's swapped labels saved him. It keeps what is owed and the reputation paying
+// all of it back wins. A new debt is worth exactly the reputation it cost, so paying it back
+// cannot farm reputation; the old debt from a story is worth a pound of reputation a pound.
 export const newTab = (owed = 0) => ({ owed, reputation: owed });
 
-export const addToTab = (tab, total) => ({
+export const addToTab = (tab, total, reputation = REPUTATION_FOR_HABIT) => ({
   owed: Math.round(((tab?.owed ?? 0) + total) * 100) / 100,
-  reputation: (tab?.reputation ?? 0) + REPUTATION_FOR_HABIT,
+  reputation: (tab?.reputation ?? 0) + reputation,
 });
+
+// Baz pays back where the notebook is; Oz at any shop he swapped labels in.
+export const payBackHere = (habit, shopId) => habit !== 'tab' || shopId === TAB_SHOP;
+
+// What a paid receipt adds to Oz's debt: the real price of each swapped-label thing, less what
+// he paid for it.
+export const differenceOwed = (scanned) => Math.round(scanned
+  .reduce((n, { product, price }) => n + (product.full ? product.full - price : 0), 0) * 100) / 100;
 
 // Paying back as much as you can afford: the reputation comes back in proportion.
 export function payTab(tab, purse) {

@@ -5,7 +5,7 @@ import { rng } from '../src/engine/list.js';
 import { buildStreet } from '../src/engine/street.js';
 import {
   HABITS, doHabit, swappedPrice, canPutOnTab, canGrabAll, fakeFor, canSellVitamins, canTagFront, tagFront,
-  REPUTATION_FOR_HABIT, REPUTATION_FOR_CAUGHT, TAB_LIMIT, newTab, addToTab, payTab,
+  REPUTATION_FOR_HABIT, REPUTATION_FOR_CAUGHT, TAB_LIMIT, newTab, addToTab, payTab, payBackHere, differenceOwed,
 } from '../src/engine/habits.js';
 
 test('every character has one bad habit of their own, and no two share one', () => {
@@ -70,8 +70,8 @@ test('a shop front takes one tag, only at its door, and not the park gate', () =
   assert.equal(canTagFront(street, tags, shop.doorX), false);
 });
 
-test('Baz starts owing £30 on the notebook, and nobody else owes anything', () => {
-  for (const c of CHARACTERS) assert.equal(c.tab ?? 0, c.id === 'baz' ? 30 : 0, c.name);
+test('Baz and Oz each start owing £30 from their stories, and nobody else owes anything', () => {
+  for (const c of CHARACTERS) assert.equal(c.owes ?? 0, ['baz', 'oz'].includes(c.id) ? 30 : 0, c.name);
   assert.deepEqual(newTab(30), { owed: 30, reputation: 30 });
 });
 
@@ -93,4 +93,28 @@ test('paying back what you can afford: the rest stays owed, reputation in propor
   const rest = payTab(half.tab, 100);
   assert.deepEqual(rest, { paid: 15, gained: 15, tab: null });
   assert.deepEqual(payTab(newTab(30), 0), { paid: 0, gained: 0, tab: newTab(30) });
+});
+
+test('Baz pays back only at the corner shop; Oz at any shop', () => {
+  assert.equal(payBackHere('tab', 'corner-shop'), true);
+  assert.equal(payBackHere('tab', 'waitrose'), false);
+  assert.equal(payBackHere('swapLabels', 'waitrose'), true);
+  assert.equal(payBackHere('swapLabels', 'corner-shop'), true);
+});
+
+test('Oz owes the difference on swapped-label things he paid for, and nothing on the rest', () => {
+  const scanned = [
+    { product: { id: 'a', full: 7 }, price: 1.4 },
+    { product: { id: 'b' }, price: 3 },
+    { product: { id: 'c', full: 2.99 }, price: 0.6 },
+  ];
+  assert.equal(differenceOwed(scanned), 7.99);
+  assert.equal(differenceOwed([]), 0);
+});
+
+test('a swapped label costs 10 reputation, and paying back what it saved wins it back', () => {
+  let tab = addToTab(null, 0);                  // the swap
+  tab = addToTab(tab, 5.6, 0);                  // the difference, at the till
+  assert.deepEqual(tab, { owed: 5.6, reputation: REPUTATION_FOR_HABIT });
+  assert.deepEqual(payTab(tab, 20), { paid: 5.6, gained: REPUTATION_FOR_HABIT, tab: null });
 });

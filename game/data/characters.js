@@ -79,8 +79,8 @@ export const CHARACTERS = [
     goal: 'Clear the notebook.',
     reputation: -30,
     habit: 'tab',
-    // What the corner shop notebook says he owes on day one.
-    tab: 30,
+    // What he owes the shops on day one, from his story: the corner shop notebook.
+    owes: 30,
     startMoney: 20,
     startHome: 'shed',
     look: {
@@ -201,6 +201,8 @@ export const CHARACTERS = [
     goal: 'Pay the difference back.',
     reputation: -48,
     habit: 'swapLabels',
+    // The difference his swapped labels saved him, owed from day one.
+    owes: 30,
     startMoney: 20,
     startHome: 'shed',
     look: {

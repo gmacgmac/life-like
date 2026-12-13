@@ -117,6 +117,7 @@ mechanic works.
 | D105 | **The post van is a post office shift** chosen at the door (V). One street of twelve numbered houses; drive the red van along it with the arrows, stop at the right front door and press Space. Six deliveries, lunch after three; the wrong house is a mistake; paid at a driving pace | "There needs to be like this little red post van and you have to deliver it to little houses" |
 | D106 | **Every character has a bad habit from their own story**, done with B wherever it applies and shown on the choose-a-character screen. Each costs 10 reputation; the risky ones (Yemi's till, Oz's labels) are caught one time in three, which costs 5 more | "Yes, all nine" (to the list of nine habits) |
 | D107 | **Baz can pay back his tab.** The corner shop notebook is kept and saved; Baz starts owing £30 from his story. B at the corner shop till with an empty trolley pays back what you can afford, and reputation comes back in proportion. A new tab is worth exactly the reputation it cost, so paying it back cannot farm reputation; clearing the old £30 is worth 30 | "Now do paying back the tab" |
+| D108 | **Oz can pay back the difference**, the same way as Baz's tab and on the same record. He starts owing £30 from his story. A swapped label adds the 10 reputation it cost; buying the thing adds the difference between its real price and what he paid. B at any shop till with an empty trolley pays back what he can afford, reputation in proportion | "Now do Oz paying back" |
 | D42 | The game is called **Life**, and it is one game, not two: you go to the shops in real life, where you both work a list and spot a bargain | The designer's correction to an earlier framing of mine |
 | D43 | **Every shopper has their own shopping list.** The crowd is the market, and the crowd is the clock — dawdle and they take your items | Demand has to come from somewhere real |
 | D44 | **You see what people take, never how much money they have** | "If you saw how much money they had you wouldn't sell to the rich people — they just want it cheaper" |
@@ -568,6 +569,7 @@ Every character starts with a bad name (D11). Doing bad things makes it worse (D
 | **Dom** | On the street, next to someone who wants something: B sells them a fake of it at its normal price |
 | **Nella** | In the phone's taxi: B rides without paying the fare |
 | **Baz** | At the corner shop till: B puts the trolley on his tab, up to £10, and he walks out with it unpaid. The notebook remembers: he starts owing £30, and each tab adds to it |
+| **Oz paying back the difference** | Oz starts owing £30 from his story. Each swapped label adds the 10 reputation it cost, and buying the thing at the till adds the difference between its real price and what he paid. At any shop till with an empty trolley, B pays back what he can afford, reputation in proportion. All paid: "Every penny of the difference is paid back!" |
 | **Paying back the tab** | At the corner shop till with an empty trolley, B pays back as much of the tab as you can afford. Reputation comes back in proportion: a tab you ran up wins back the 10 it cost; the old £30 wins 30. Clearing it all: "The notebook is clear!" |
 | **Yemi** | At home time after a till or counter shift: B slips £10 out of the till. Caught one time in three: no money, a mistake, -15 reputation |
 | **Kit** | At a shop door on the street: B tags the whole shop front, big, by the roofline. One tag per front |
@@ -601,15 +603,19 @@ three; a swapped label costs a fifth, to the nearest 5p; the tab is only at the 
 only up to its limit; grabbing them all needs an offer with more than one left; fakes and
 vitamins are never sold to someone with a request or a letter, and only once each; a shop front
 takes one tag, only at its door, never the park gate; tags on shop fronts are saved. Baz alone
-starts owing £30; a tab grows by what it cost and the reputation it lost; paying back wins
-reputation in proportion, so a new tab paid back wins back exactly its cost; the tab is saved.
+starts owing £30 on his tab and Oz £30 in the difference; a tab grows by what it cost and the
+reputation it lost; paying back wins reputation in proportion, so a new debt paid back wins
+back exactly its cost; Baz pays back only at the corner shop, Oz at any shop; Oz owes the
+difference only on swapped-label things he paid for; the debt is saved, even with nothing yet
+owed while it still carries reputation.
 **Where** — `game/src/engine/habits.js` (`HABITS`, `doHabit`, `swappedPrice`, `canPutOnTab`,
 `canGrabAll`, `fakeFor`, `canSellVitamins`, `canTagFront`, `tagFront`, `newTab`, `addToTab`,
-`payTab`), `game/data/characters.js` (`habit`, `tab`), `game/src/engine/save.js` (`snapshot`, `restore`).
-**Proven by** — `game/tests/habits.test.mjs` (all eleven, including `a new tab paid back wins
-back exactly what it cost, so it cannot farm reputation`), `game/tests/save.test.mjs`
+`payTab`, `payBackHere`, `differenceOwed`), `game/data/characters.js` (`habit`, `owes`), `game/src/engine/save.js` (`snapshot`, `restore`).
+**Proven by** — `game/tests/habits.test.mjs` (all fourteen, including `a new tab paid back wins
+back exactly what it cost, so it cannot farm reputation`, `Oz owes the difference on
+swapped-label things he paid for, and nothing on the rest`), `game/tests/save.test.mjs`
 (`graffiti is saved with its wall or shop front, and tags missing both are dropped`, `the tab
-is saved, and a tab with nothing owed or bad numbers is dropped`).
+is saved, and one with nothing owed and no reputation, or bad numbers, is dropped`).
 
 ## Home
 
@@ -794,3 +800,4 @@ Raised in playtesting and not yet built:
 | 2026-12-13 | 1.12 | The post office job, part 3: the red post van (D105) |
 | 2026-12-13 | 1.13 | Every character's own bad habit (D106) |
 | 2026-12-13 | 1.14 | Baz pays back his tab (D107) |
+| 2026-12-13 | 1.15 | Oz pays back the difference (D108) |
