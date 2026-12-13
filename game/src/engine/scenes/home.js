@@ -108,6 +108,8 @@ export function installHomeScene(core) {
   // Sleeping starts a new day: new people with requests and letters, a new crowd (D91).
   function sleep() {
     Object.assign(g, newDay({ day: g.day, hunger: g.hunger, letters: g.letters ?? [] }));
+    // The council scrubs the walls overnight, so each day starts clean.
+    g.graffiti = [];
     const seed = Date.now() & 0xffff;
     g.requests = topUpRequests([], ALL_PRODUCTS, rng(seed + 1), makeRequestId);
     g.letters = topUpLetters(g.letters, rng(seed + 2), makeLetterId);

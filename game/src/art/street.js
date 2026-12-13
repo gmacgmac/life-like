@@ -17,7 +17,17 @@ const C = {
   window: '#FFE9B8', door: '#5E4634', sign: '#1F7A5A',
 };
 
-export function drawStreet(ctx, street, view, t = 0) {
+// The low walls in the gaps between shopfronts, left to right. Graffiti goes on these.
+export function wallGaps(street) {
+  const out = [];
+  for (let i = 0; i + 1 < street.fronts.length; i++) {
+    const a = street.fronts[i];
+    out.push({ after: a.name, left: a.x + a.width, right: street.fronts[i + 1].x });
+  }
+  return out;
+}
+
+export function drawStreet(ctx, street, view, t = 0, tags = []) {
   const sky = ctx.createLinearGradient(0, 0, 0, STREET.groundY);
   sky.addColorStop(0, C.skyTop);
   sky.addColorStop(1, C.skyLow);
@@ -25,12 +35,60 @@ export function drawStreet(ctx, street, view, t = 0) {
   ctx.fillRect(0, 0, view.width, STREET.groundY);
 
   skyline(ctx, view);
+  lowWalls(ctx, street, view, tags);
   shopfronts(ctx, street, view, t);
   ground(ctx, view);
   cars(ctx, street, view);
   signposts(ctx, street, view);
   lamps(ctx, view);
   snowfall(ctx, view, t);
+}
+
+const WALL_HEIGHT = 74;
+
+// A brick wall between each pair of shops, with any tags sprayed on it.
+function lowWalls(ctx, street, view, tags) {
+  for (const wall of wallGaps(street)) {
+    const x = wall.left - view.camera;
+    const w = wall.right - wall.left;
+    if (x + w < 0 || x > view.width) continue;
+    const top = STREET.groundY - WALL_HEIGHT;
+    ctx.fillStyle = '#B49A82';
+    ctx.fillRect(x, top, w, WALL_HEIGHT);
+    ctx.strokeStyle = 'rgba(0, 0, 0, 0.08)';
+    ctx.lineWidth = 1;
+    for (let row = 0; row * 12 < WALL_HEIGHT; row++) {
+      const by = top + row * 12;
+      ctx.beginPath(); ctx.moveTo(x, by); ctx.lineTo(x + w, by); ctx.stroke();
+      for (let bx = (row % 2) * 12; bx < w; bx += 24) {
+        ctx.beginPath(); ctx.moveTo(x + bx, by); ctx.lineTo(x + bx, by + 12); ctx.stroke();
+      }
+    }
+    ctx.fillStyle = C.snow;
+    ctx.fillRect(x - 2, top - 5, w + 4, 5);
+    const tag = tags.find((g) => g.after === wall.after);
+    if (tag) graffiti(ctx, tag, x + tag.at * w, top + WALL_HEIGHT / 2);
+  }
+}
+
+// A spray-painted name: fat letters with a dark outline and a drip or two.
+function graffiti(ctx, tag, cx, cy) {
+  ctx.save();
+  ctx.translate(cx, cy);
+  ctx.rotate(-0.08);
+  ctx.font = `900 italic 22px ui-rounded, 'Arial Rounded MT Bold', system-ui, sans-serif`;
+  ctx.textAlign = 'center';
+  ctx.textBaseline = 'middle';
+  ctx.lineJoin = 'round';
+  ctx.lineWidth = 5;
+  ctx.strokeStyle = '#2B2620';
+  ctx.strokeText(tag.word.toUpperCase(), 0, 0);
+  ctx.fillStyle = tag.colour;
+  ctx.fillText(tag.word.toUpperCase(), 0, 0);
+  const half = ctx.measureText(tag.word).width / 2;
+  ctx.fillRect(-half * 0.5, 8, 2.5, 10);
+  ctx.fillRect(half * 0.4, 8, 2.5, 6);
+  ctx.restore();
 }
 
 // A low roofline in the haze, so the street has somewhere to be.

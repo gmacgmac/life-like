@@ -210,3 +210,13 @@ test('the day, the tummy and the cupboard are saved, and home resumes in the par
   assert.deepEqual(r.store.map((p) => [p.id, p.paid]), [[product.id, 1.5]]);
   assert.equal(snapshot({ ...g, state: 'taxi', taxi: { to: 'street' } }).place, 'street');
 });
+
+test('graffiti is saved with its wall, and tags missing their wall are dropped', () => {
+  const g = midRun('street');
+  g.graffiti = [
+    { after: 'Superdrug', at: 0.4, word: 'Nella', colour: '#E0457B' },
+    { at: 0.5, word: 'lost', colour: '#000' },
+  ];
+  const r = roundTrip(g);
+  assert.deepEqual(r.graffiti, [{ after: 'Superdrug', at: 0.4, word: 'Nella', colour: '#E0457B' }]);
+});

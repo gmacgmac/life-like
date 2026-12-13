@@ -16,6 +16,7 @@ import {
 } from '../street.js';
 import { deliver, deliverableIndex } from '../requests.js';
 import { trustsYou } from '../post.js';
+import { canSpray, spray, wallAt, loseReputation, REPUTATION_FOR_GRAFFITI } from '../reputation.js';
 import { drawStreet, STREET } from '../../art/street.js';
 import {
   sellTo, suggestedAsk, priceStep, streetBase, profitOn, wantedItem, wantLine, buyableFrom, secondhandOffer,
@@ -55,6 +56,7 @@ export function installStreetScene(core) {
     street.bannerT = Math.max(0, (street.bannerT ?? 0) - dt);
     const person = nearestPerson(street, player.x);
     const front = frontAt(street, player.x);
+    if (input.tapped('KeyG')) sprayHere();
     if (input.tapped('Enter')) {
       if (front?.kind === 'park') {
         goToPark(PARK.gateX + 140);
@@ -225,7 +227,7 @@ export function installStreetScene(core) {
   function drawStreetScene() {
     const view = g.view;
     const { player, street } = g;
-    drawStreet(ctx, street, view, g.clock);
+    drawStreet(ctx, street, view, g.clock, g.graffiti ?? []);
     const front = frontAt(street, player.x);
     const target = g.state === 'trade' ? g.trade.person : front ? null : nearestPerson(street, player.x);
 
@@ -269,6 +271,17 @@ export function installStreetScene(core) {
     drawStreetBanner(ctx, view, street.bannerT ?? 0);
   }
 
+  // Graffiti: your name on the wall you are standing at, and a little less reputation (D103).
+  function sprayHere() {
+    const tags = g.graffiti ?? [];
+    if (!wallAt(g.street, g.player.x)) { say('Stand by one of the brick walls between the shops to spray it'); return; }
+    if (!canSpray(g.street, tags, g.player.x)) { say('That wall already has a tag on it'); return; }
+    g.graffiti = spray(g.street, tags, g.player.x, g.character.name, Math.random);
+    g.reputation = loseReputation(g.reputation, REPUTATION_FOR_GRAFFITI);
+    beep({ freq: 1400, length: 0.35, type: 'sawtooth', gain: 0.012 });
+    say(`Psssht! You sprayed your name on the wall. \u2212${REPUTATION_FOR_GRAFFITI} reputation`, 3);
+  }
+
   function postLetters() {
     if (carriedLetters().length) g.post = { mode: 'pick', index: 0, typed: '', tries: 0, t: 0 };
     if (g.post) g.state = 'post';
@@ -297,6 +310,9 @@ export function installStreetScene(core) {
     if (front?.kind === 'post' && g.job?.id === 'postoffice') return 'Your work! Press Enter to work or post letters';
     if (front?.kind === 'post') return 'Post office: press Enter to post your letters';
     if (front?.kind === 'park') return 'The park: press Enter to walk home';
+    if (!target && canSpray(g.street, g.graffiti ?? [], g.player.x)) {
+      return `G: spray your name on this wall (\u2212${REPUTATION_FOR_GRAFFITI} reputation)`;
+    }
     if (!target) return null;
     if (target.letter) return trustsYou(g.reputation) ? 'Press Enter to take their letter' : 'They do not trust you with their letter';
     if (target.request) {

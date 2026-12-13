@@ -22,6 +22,7 @@ import { buildStreet, placeRequesters, placeLetterPeople } from '../street.js';
 import { topUpRequests } from '../requests.js';
 import { doorAction, canLeaveReceipt, streetSpawnX, leaveShop } from '../flow.js';
 import { topUpLetters } from '../post.js';
+import { steal, REPUTATION_FOR_STEALING } from '../reputation.js';
 
 const SCAN_INTERVAL = 0.42;
 const REACH_TIME = 0.44;
@@ -61,7 +62,7 @@ export function installShopScene(core) {
       g.reputation = character.reputation;
       g.requests = [];
       g.letters = [];
-      Object.assign(g, { day: 1, hunger: 100, store: [] });
+      Object.assign(g, { day: 1, hunger: 100, store: [], graffiti: [] });
     }
     g.budget = g.purse;
     // Kept so a saved run can rebuild exactly this shop and this list.
@@ -191,6 +192,7 @@ export function installShopScene(core) {
     // The tills are by the door: with a trolley Enter pays, without one it walks you out.
     if (input.tapped('Enter') && atTill() && g.bag.length) goToTill();
     else if (input.tapped('Enter') && (atDoor() || atTill())) useDoor();
+    if (input.tapped('KeyS') && atDoor() && g.bag.length) sneakOut();
     // C is checkout: straight to the till from anywhere, or out of the door if the trolley
     // is empty. Walking back the length of the shop was most of what made leaving hard.
     if (input.tapped('KeyC')) {
@@ -205,6 +207,28 @@ export function installShopScene(core) {
   const atTill = () => Math.abs(g.player.x - g.world.tillX) < 150;
 
   const atDoor = () => g.player.x < 150;
+
+  // Stealing: out of the door without paying (D103). Caught, the staff take it all back and
+  // you stay in the shop; not caught, it is all yours. Reputation drops either way.
+  function sneakOut() {
+    const out = steal({ stock: g.stock, reputation: g.reputation, bag: g.bag }, Math.random);
+    g.reputation = out.reputation;
+    if (out.caught) {
+      // What the staff take back goes back on its shelf.
+      for (const item of g.bag) {
+        const slot = g.world.slots.find((sl) => sl.product.id === item.id);
+        if (slot) slot.count += 1;
+      }
+      g.bag = [];
+      beep({ freq: 150, length: 0.35, type: 'sawtooth', gain: 0.06 });
+      say(`Stop, thief! The staff take it all back. \u2212${REPUTATION_FOR_STEALING} reputation`, 3.5);
+      return;
+    }
+    g.stock = out.stock;
+    g.bag = [];
+    walkOutside(null);
+    say(`You got away with it... but people saw. \u2212${REPUTATION_FOR_STEALING} reputation`, 3.5);
+  }
 
   function useDoor() {
     if (doorAction(g.bag.length) === 'walk-out') walkOutside(null);
@@ -400,7 +424,9 @@ export function installShopScene(core) {
     drawPurse(ctx, { budget: g.budget, bag: g.bag, shop: core.shop, view });
     if (atTill() && g.bag.length) drawTillPrompt(ctx, view, 'Press Enter to pay at the till');
     else if (atDoor() || atTill()) {
-      drawTillPrompt(ctx, view, g.bag.length ? 'Pay at the till first' : 'Press Enter to leave the shop');
+      drawTillPrompt(ctx, view, !g.bag.length ? 'Press Enter to leave the shop'
+        : atDoor() ? `Pay at the till first, or S to sneak out without paying (\u2212${REPUTATION_FOR_STEALING} reputation)`
+          : 'Pay at the till first');
     }
     drawFocus(ctx, { slot, shop: core.shop, world, view, canTake: !!slot && slot.count > 0, side: player.side, turning: player.turn > 0 });
   }

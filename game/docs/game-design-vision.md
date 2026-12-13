@@ -539,6 +539,31 @@ with letters stand at their spots, are not doubled on a rebuild, and are talked 
 `game/tests/save.test.mjs` (`letters you carry are saved with their address and stamp, and bad
 ones are dropped`).
 
+## Bad things
+
+Every character starts with a bad name (D11). Doing bad things makes it worse (D103).
+
+| | |
+|---|---|
+| **Graffiti** | On the street, stand by one of the low brick walls between the shops and press G to spray your name on it. -5 reputation. One tag per wall. Tags are saved, and the walls are scrubbed clean each new day |
+| **Stealing** | In a shop, stand at the door with a full trolley and press S to sneak out without paying. -15 reputation either way. One time in three the staff catch you and take it all back, and it goes back on the shelves; otherwise it is all yours, as stock that cost nothing |
+| **Rae's habit** | Keeping letters: see the post office |
+
+Choices I made where the designer did not say, to check with them: the tag is your
+character's name; getting caught keeps you in the shop; walls are cleaned overnight.
+
+### Graffiti and stealing
+
+**Property** — reputation never falls below -100; you can only spray a wall between shops,
+never a shopfront or its door; one tag per wall, and a tag stays on its wall when the street is
+rebuilt; stealing is caught about one time in three, and caught means it all goes back while
+not caught means it is all yours for free; graffiti is saved with its wall.
+**Where** — `game/src/engine/reputation.js` (`loseReputation`, `wallAt`, `canSpray`, `spray`,
+`steal`), `game/src/art/street.js` (`wallGaps`), `game/src/engine/save.js` (`snapshot`,
+`restore`).
+**Proven by** — `game/tests/reputation.test.mjs` (all four), `game/tests/save.test.mjs`
+(`graffiti is saved with its wall, and tags missing their wall are dropped`).
+
 ## Home
 
 | | |
@@ -682,7 +707,7 @@ Raised in playtesting and not yet built:
 - A phone that pre-orders medicines from a pharmacy by the till, with a storeroom holding five of every medicine.
 - The **bakery**.
 - The rest of the **post office job** (D100): **sorting letters** into the right places, with a paper saying where each letter goes; then a **little red post van** you drive to deliver to houses.
-- More **bad things** (D103): **graffiti** on walls (-5 reputation) and **stealing** from shops (-15), then each other character's own habit from their story.
+- More **bad things** (D103): each other character's own habit from their story.
 - The **boss** sometimes giving you a holiday, an **airport**, and other lands to visit.
 - A **home** to go to after work, a **bus stop**, a **train station**, **taxis**, a **car
   park**, and a **car shop** with fancy cars and very expensive flying cars. Each player buys
@@ -719,3 +744,4 @@ Raised in playtesting and not yet built:
 | 2026-12-13 | 1.7 | A ringing bell and the staff cafeteria at lunch (D101) |
 | 2026-12-13 | 1.8 | Going home early pays half (D102) |
 | 2026-12-13 | 1.9 | Bad things: Rae keeps letters; trust in letters (D103) |
+| 2026-12-13 | 1.10 | Bad things: graffiti and stealing (D103) |
