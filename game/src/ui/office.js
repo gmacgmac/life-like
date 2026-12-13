@@ -11,6 +11,7 @@ import { JOBS, BOSS_LOOK, BODYGUARD_LOOK, INTERVIEWER_LOOK, LUNCH_MENU } from '.
 import { panel } from './hud.js';
 import { tummy } from './home.js';
 import { drawSorting } from './sorting.js';
+import { drawVanRound } from './van.js';
 
 const INK = '#2B2620';
 const MUTED = '#6B6257';
@@ -222,8 +223,8 @@ const BELT = 366;
 
 export function drawWork(ctx, { work, job, look, view, t, hunger, day }) {
   if (work.lunch) { drawLunch(ctx, { lunch: work.lunch, look, view, t, hunger, day }); return; }
-  if (work.kind === 'sort') {
-    drawSorting(ctx, { work, job, look, view, t });
+  if (work.kind === 'sort' || work.kind === 'van') {
+    (work.kind === 'sort' ? drawSorting : drawVanRound)(ctx, { work, job, look, view, t });
     if (work.bell) bellPanel(ctx, work.bell, view);
     return;
   }

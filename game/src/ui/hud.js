@@ -425,6 +425,8 @@ const HELP = {
     ['\u232B', 'clear the calculator'],
     ['Space', 'give the change'],
     ['1 2 3 4', 'sorting letters: drop it in that sack'],
+    ['\u2190 \u2192', 'post van: drive along the street'],
+    ['Space', 'post van: deliver at this door'],
     ['Esc', 'go home early'],
   ],
   park: [

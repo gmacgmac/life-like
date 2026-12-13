@@ -11,6 +11,7 @@ import {
 } from '../office.js';
 import { newCalc, press, calcValue } from '../calculator.js';
 import { makeSortLetter, SORT_SACKS } from '../post.js';
+import { makeRound, deliver, drive } from '../van.js';
 import { drawOffice, drawWork, calcButtons } from '../../ui/office.js';
 
 export function installWorkScene(core) {
@@ -57,6 +58,15 @@ export function installWorkScene(core) {
   // At the post office the shift can instead be sorting letters into sacks (D100).
   function startShift(kind = 'counter') {
     const job = getJob(g.job.id);
+    if (kind === 'van') {
+      const random = rng(Date.now());
+      g.work = {
+        kind, signColour: job.signColour, random, served: 0, round: makeRound(random, SHIFTS.van.size),
+        vanX: 160, facing: 1, moving: false, seconds: 0, mistakesToday: 0, scold: null, bell: null, thanks: null,
+      };
+      g.state = 'work';
+      return;
+    }
     if (kind === 'sort') {
       const random = rng(Date.now());
       g.work = {
@@ -130,9 +140,30 @@ export function installWorkScene(core) {
     if (bell === 'home') {
       w.bell = { kind: 'home', ...shiftPay({ mistakes: w.mistakesToday, seconds: w.seconds, customers: shift.size, pace: shift }) };
     } else if (bell === 'lunch') {
-      w.bell = { kind: 'lunch', left: shift.size - w.served, noun: w.kind === 'sort' ? 'letters' : 'customers' };
+      const noun = { sort: 'letters', van: 'deliveries' }[w.kind] ?? 'customers';
+      w.bell = { kind: 'lunch', left: shift.size - w.served, noun };
     }
     return bell;
+  }
+
+  // The van: drive along the street with the arrow keys, stop at the right door and press
+  // Space. The wrong door is a mistake; nowhere near a door is just a reminder.
+  function updateVan(dt) {
+    const w = g.work;
+    if (w.thanks) { w.thanks.t -= dt; if (w.thanks.t <= 0) w.thanks = null; }
+    const dir = (input.down('ArrowRight') ? 1 : 0) - (input.down('ArrowLeft') ? 1 : 0);
+    w.moving = dir !== 0;
+    if (dir) w.facing = dir;
+    w.vanX = drive(w.vanX, dir, dt);
+    if (!input.tapped('Space')) return;
+    const number = w.round.drops[w.served];
+    const result = deliver(w.round, w.vanX, number);
+    if (result === 'none') { say('Stop the van outside a front door first', 2); return; }
+    if (result === 'wrong') { mistake(`Wrong house! It is for number ${number}.`); return; }
+    w.thanks = { x: w.vanX, t: 1.6 };
+    w.scold = null;
+    tillDone();
+    finishOne();
   }
 
   // Sorting: read the address, press 1-4 for its sack. A wrong sack is a mistake and the same
@@ -194,6 +225,7 @@ export function installWorkScene(core) {
     w.seconds += dt;
     if (w.scold) { w.scold.t -= dt; if (w.scold.t <= 0) w.scold = null; }
     if (w.kind === 'sort') { updateSort(dt); return; }
+    if (w.kind === 'van') { updateVan(dt); return; }
     w.thanks = Math.max(0, w.thanks - dt);
     const c = w.customer;
 

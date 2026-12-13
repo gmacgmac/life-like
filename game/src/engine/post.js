@@ -20,8 +20,8 @@ export const DISTANCES = {
 };
 
 // Short names, so a ten-year-old can copy an address without a typing marathon.
-const STREETS = ['Rose', 'Mill', 'Oak', 'Park', 'Church', 'Station', 'Bell', 'Apple', 'Fox', 'River'];
-const ROADS = ['Street', 'Lane', 'Road', 'Close', 'Way'];
+export const STREETS = ['Rose', 'Mill', 'Oak', 'Park', 'Church', 'Station', 'Bell', 'Apple', 'Fox', 'River'];
+export const ROADS = ['Street', 'Lane', 'Road', 'Close', 'Way'];
 export const TOWNS = ['Leeds', 'York', 'Bath', 'Hull', 'Derby', 'Ely', 'Wells', 'Ripon'];
 const COUNTRIES = ['Spain', 'France', 'Italy', 'Japan', 'Peru', 'Kenya', 'Canada', 'Greece'];
 const pick = (list, random) => list[Math.floor(random() * list.length)];

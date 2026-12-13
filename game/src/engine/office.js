@@ -78,6 +78,7 @@ export const rightChange = (given, customer) => Math.abs(given - changeDue(custo
 export const SHIFTS = {
   counter: { size: SHIFT_CUSTOMERS, lunch: LUNCH_AFTER, fast: FAST_SECONDS, slow: SLOW_SECONDS },
   sort: { size: 10, lunch: 5, fast: 6, slow: 15 },
+  van: { size: 6, lunch: 3, fast: 12, slow: 30 },
 };
 
 export function shiftPay({ mistakes, seconds, customers = SHIFT_CUSTOMERS, pace = SHIFTS.counter }) {
