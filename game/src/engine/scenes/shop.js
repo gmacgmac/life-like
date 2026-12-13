@@ -23,6 +23,7 @@ import { topUpRequests } from '../requests.js';
 import { doorAction, canLeaveReceipt, streetSpawnX, leaveShop } from '../flow.js';
 import { topUpLetters } from '../post.js';
 import { WAKE, FULL_ENERGY } from '../daytime.js';
+import { emptyHands, listForShop } from '../lists.js';
 import { steal, REPUTATION_FOR_STEALING } from '../reputation.js';
 import {
   doHabit, swappedPrice, canPutOnTab, canGrabAll, addToTab, payTab, newTab, payBackHere, differenceOwed, DEBTS,
@@ -54,7 +55,10 @@ const CASHIER = {
 export function installShopScene(core) {
   const { g, ctx, input, VIEW, say, newPlayer, clamp, walkSpeed, productById, ALL_PRODUCTS, makeRequestId, makeLetterId, npcLook, shopFor, playerLook } = core;
 
-  function startRun(character, seed = Date.now(), keepPurse = false, shopId = 'superdrug-easy') {
+  // `hand` is the list you wrote at the desk (D114), or null for a new random one. Your own
+  // list goes into the shop with you and is used up; the random draw still happens first, so
+  // a saved trip rebuilds the same shelves either way.
+  function startRun(character, seed = Date.now(), keepPurse = false, shopId = 'superdrug-easy', hand = null) {
     const random = rng(seed);
     if (!keepPurse) g.job = null;
     core.shop = shopFor(shopId);
@@ -69,7 +73,7 @@ export function installShopScene(core) {
       g.letters = [];
       Object.assign(g, {
         day: 1, hunger: 100, time: WAKE, energy: FULL_ENERGY, store: [], graffiti: [],
-        tab: character.owes ? newTab(character.owes) : null,
+        tab: character.owes ? newTab(character.owes) : null, lists: emptyHands(),
       });
     }
     g.budget = g.purse;
@@ -77,6 +81,11 @@ export function installShopScene(core) {
     g.shopSeed = seed;
     g.budgetAtStart = g.budget;
     g.list = generateList(core.shop, core.catalogue, g.budget, random);
+    g.ownList = hand === null ? null : g.lists[hand];
+    if (g.ownList) {
+      g.list = listForShop(g.ownList, core.catalogue).list;
+      const h = [...g.lists]; h[hand] = null; g.lists = h;
+    }
     g.world = buildWorld(core.shop, core.catalogue, g.list, random);
     g.bag = [];
     g.flyers = [];

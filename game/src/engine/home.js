@@ -59,5 +59,6 @@ export const HOME_SPOTS = [
   { id: 'cupboard', x: 420, label: 'Cupboard: press Enter to put things away' },
   { id: 'cooker', x: 650, label: 'Cooker: press Enter to make dinner' },
   { id: 'door', x: 870, label: 'Door: press Enter to go outside' },
+  { id: 'desk', x: 765, label: 'Desk: press Enter to write a shopping list' },
 ];
 export const spotAt = (x) => HOME_SPOTS.find((s) => Math.abs(s.x - x) < 70) ?? null;

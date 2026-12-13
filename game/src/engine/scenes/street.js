@@ -1,7 +1,9 @@
 // Out on the street: people to sell to, requests and letters to take, doors to go in by.
 // Installed by game.js, which owns the shared state and the frame loop.
 
-import { money, productName } from '../catalogue.js';
+import { money, productName, catalogueFor } from '../catalogue.js';
+import { listForShop, LIST_NAMES } from '../lists.js';
+import { describeList } from '../../ui/desk.js';
 import { rng } from '../list.js';
 import { scanBeep, takeBeep, tillDone, beep } from '../audio.js';
 import { drawCharacter } from '../../art/character.js';
@@ -95,9 +97,11 @@ export function installStreetScene(core) {
           keys: 'Enter  work          S  shop          Esc  back',
           back: 'street',
           yes: startShift,
-          alt: { code: 'KeyS', run: () => startRun(g.character, Date.now(), true, front.shopId) },
+          alt: { code: 'KeyS', run: () => shopWith(front) },
         };
         g.state = 'confirm';
+      } else if (front?.kind === 'shop' && (g.lists ?? []).some(Boolean)) {
+        shopWith(front);
       } else if (front?.kind === 'shop') {
         g.confirm = {
           title: `Go into the ${front.name}?`,
@@ -130,6 +134,34 @@ export function installStreetScene(core) {
   }
 
   const atShopDoor = () => isAtDoor(g.player.x, g.street.doorX);
+
+  // Which list to shop with (D114): one you wrote at the desk, or a new random one.
+  function shopWith(front) {
+    const held = (g.lists ?? []).map((list, i) => ({ list, i })).filter((h) => h.list);
+    if (!held.length) { startRun(g.character, Date.now(), true, front.shopId); return; }
+    const letter = (i) => 'AB'[i];
+    g.confirm = {
+      title: `Go into the ${front.name}: which list?`,
+      body: held.map(({ list, i }) => `${LIST_NAMES[i]}: ${describeList(list)}`).join('   \u00b7   '),
+      keys: `Enter  random list     ${held.map(({ i }) => `${letter(i)}  ${LIST_NAMES[i]}`).join('     ')}     Esc  back`,
+      back: 'street',
+      yes: () => startRun(g.character, Date.now(), true, front.shopId),
+      alt: held.map(({ i }) => ({ code: `Key${letter(i)}`, run: () => shopWithList(front, i) })),
+    };
+    g.state = 'confirm';
+  }
+
+  function shopWithList(front, hand) {
+    const own = g.lists[hand];
+    const { list, notSold } = listForShop(own, catalogueFor(core.shopFor(front.shopId)));
+    if (!list.length) {
+      g.state = 'street';
+      say(own.ids.length ? `The ${front.name} doesn't sell anything on ${LIST_NAMES[hand]}` : `${LIST_NAMES[hand]} is empty. Write on it at your desk`, 3);
+      return;
+    }
+    startRun(g.character, Date.now(), true, front.shopId, hand);
+    if (notSold) say(`${notSold} thing${notSold === 1 ? '' : 's'} on ${LIST_NAMES[hand]} ${notSold === 1 ? "isn't" : "aren't"} sold here`, 3);
+  }
 
   // At night everyone has gone home and every door but the park gate is shut (D110); worn
   // out, you are too sleepy to shop or work.

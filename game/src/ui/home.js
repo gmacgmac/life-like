@@ -10,6 +10,7 @@ import { HOME_SPOTS, TAXI_FARE, HUNGRY_BELOW } from '../engine/home.js';
 import { RECIPES } from '../../data/recipes.js';
 import { panel } from './hud.js';
 import { roundRect, text, choices } from './office.js';
+import { drawDesk, deskArt } from './desk.js';
 
 const INK = '#2B2620';
 const MUTED = '#6B6257';
@@ -78,9 +79,10 @@ function door(ctx, x) {
   ctx.beginPath(); ctx.arc(x + 24, FLOOR - 100, 4, 0, Math.PI * 2); ctx.fill();
 }
 
-export function drawHome(ctx, { ui, player, look, stock, store, hunger, day, energy, time, view, t }) {
+export function drawHome(ctx, { ui, player, look, stock, store, hunger, day, energy, time, view, t, hands, shown, chosen }) {
   room(ctx, view);
-  const [b, c, k, d] = HOME_SPOTS;
+  const [b, c, k, d, desk] = HOME_SPOTS;
+  deskArt(ctx, desk.x, FLOOR);
   bed(ctx, b.x);
   cupboard(ctx, c.x);
   cooker(ctx, k.x, t, ui.mode === 'cook');
@@ -95,6 +97,7 @@ export function drawHome(ctx, { ui, player, look, stock, store, hunger, day, ene
   if (ui.mode === 'cupboard') cupboardPanel(ctx, ui, stock, store, view);
   else if (ui.mode === 'cook') cookPanel(ctx, ui, stock, store, view);
   else if (ui.mode === 'morning') morning(ctx, view, day, ui.fellAsleep);
+  else if (ui.mode === 'desk') drawDesk(ctx, { ui, hands, shown, chosen, view });
 }
 
 // The tummy bar and the day, shown at home and out and about.

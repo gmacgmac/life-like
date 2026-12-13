@@ -243,3 +243,15 @@ test('the time and how tired you are are saved; an old save starts the morning r
   assert.equal(old.time, 8 * 60);
   assert.equal(old.energy, 100);
 });
+
+test('the lists in your hands are saved, a trip on your own list comes back on it, and bad lists are dropped', () => {
+  const g = midRun('shop');
+  const own = { shopId: shop.id, ids: [catalogue[0].id, catalogue[7].id] };
+  const held = { shopId: 'bakery', ids: ['bread|White|400g|1'] };
+  const r = roundTrip({ ...g, lists: [null, held], ownList: own });
+  assert.deepEqual(r.lists, [null, held]);
+  assert.deepEqual(r.list.map((p) => p.id), own.ids);
+  const bad = roundTrip({ ...g, lists: [{ shopId: 5 }, 'nope'], ownList: { ids: 'x' } });
+  assert.deepEqual(bad.lists, [null, null]);
+  assert.deepEqual(bad.list.map((p) => p.id), g.list.map((p) => p.id));
+});

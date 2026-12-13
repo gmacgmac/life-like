@@ -95,6 +95,9 @@ export function installPostScene(core) {
     }
   }
 
+  // The caravan desk types a search the same way (D114).
+  core.typedChar = typedChar;
+
   return {
     update: { post: updatePost },
     draw: {

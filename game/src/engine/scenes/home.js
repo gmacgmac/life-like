@@ -16,6 +16,10 @@ import { doHabit, addToTab, REPUTATION_FOR_HABIT } from '../habits.js';
 import { WAKE, FULL_ENERGY, WOKEN_OUTSIDE, canSleep, darkness, clockText } from '../daytime.js';
 import { drawNight } from '../../art/night.js';
 import { RECIPES } from '../../../data/recipes.js';
+import { SHOPS, getShop } from '../../../data/shops.js';
+import { catalogueFor } from '../catalogue.js';
+import { emptyHands, aislesOf, pickable, startWriting, toggleItem, MAX_ITEMS } from '../lists.js';
+import { DESK_COLS } from '../../ui/desk.js';
 import { drawPark, PARK } from '../../art/park.js';
 import { drawHome, tummy, drawPhone, drawTaxiRide, PHONE_APPS, TAXI_STOPS } from '../../ui/home.js';
 
@@ -80,6 +84,7 @@ export function installHomeScene(core) {
       else if (spot?.id === 'cupboard') Object.assign(ui, { mode: 'cupboard', col: 0, index: 0 });
       else if (spot?.id === 'cooker') Object.assign(ui, { mode: 'cook', index: 0 });
       else if (spot?.id === 'door') goToPark(PARK.caravanX + 60);
+      else if (spot?.id === 'desk') Object.assign(ui, { mode: 'desk', step: 'hand', index: 0 });
     } else if (ui.mode === 'cupboard') {
       if (back) { ui.mode = 'walk'; return; }
       if (input.tapped('ArrowLeft') || input.tapped('ArrowRight')) { ui.col = 1 - ui.col; ui.index = 0; }
@@ -104,8 +109,67 @@ export function installHomeScene(core) {
       tillDone();
       say(`Yum! ${recipe.name}. Your tummy is full.`, 3);
       ui.mode = 'walk';
+    } else if (ui.mode === 'desk') {
+      updateDesk(ui);
     } else if (ui.mode === 'morning' && enter) {
       ui.mode = 'walk';
+    }
+  }
+
+  // The desk (D114): choose List A or B, then its shop, then tick things from pictures. Space
+  // types a space in the search, so only Enter ticks.
+  const hands = () => g.lists ?? emptyHands();
+  const setHand = (i, list) => { const h = [...hands()]; h[i] = list; g.lists = h; };
+  const deskShown = (ui) => pickable(ui.catalogue, ui.aisles[ui.aisle], ui.search);
+
+  function updateDesk(ui) {
+    const enter = input.tapped('Enter');
+    const esc = input.tapped('Escape');
+    if (ui.step === 'hand') {
+      if (esc) { ui.mode = 'walk'; return; }
+      if (input.tapped('ArrowUp') || input.tapped('ArrowDown')) ui.index = 1 - ui.index;
+      if (input.tapped('KeyX') && hands()[ui.index]) { setHand(ui.index, null); say('You tore up the list'); }
+      if (!enter) return;
+      ui.hand = ui.index;
+      ui.shops = SHOPS;
+      ui.index = Math.max(0, SHOPS.findIndex((s) => s.id === hands()[ui.hand]?.shopId));
+      ui.step = 'shop';
+    } else if (ui.step === 'shop') {
+      if (esc) { Object.assign(ui, { step: 'hand', index: ui.hand }); return; }
+      if (input.tapped('ArrowUp')) ui.index = (ui.index + SHOPS.length - 1) % SHOPS.length;
+      if (input.tapped('ArrowDown')) ui.index = (ui.index + 1) % SHOPS.length;
+      if (!enter) return;
+      const shop = SHOPS[ui.index];
+      setHand(ui.hand, startWriting(hands()[ui.hand], shop.id));
+      const catalogue = catalogueFor(getShop(shop.id));
+      Object.assign(ui, { step: 'pick', catalogue, aisles: aislesOf(catalogue), aisle: 0, search: '', cursor: 0, focus: 'grid' });
+    } else {
+      if (esc) { Object.assign(ui, { step: 'hand', index: ui.hand }); return; }
+      const typed = core.typedChar?.();
+      if (typed) { ui.search = (ui.search + typed).slice(0, 24); ui.cursor = 0; ui.focus = 'grid'; }
+      if (input.tapped('Backspace')) { ui.search = ui.search.slice(0, -1); ui.cursor = 0; }
+      const shown = deskShown(ui);
+      if (ui.focus === 'aisles') {
+        const step = (input.tapped('ArrowRight') ? 1 : 0) - (input.tapped('ArrowLeft') ? 1 : 0);
+        if (step) { ui.aisle = (ui.aisle + step + ui.aisles.length) % ui.aisles.length; ui.cursor = 0; }
+        if (input.tapped('ArrowDown') || enter) ui.focus = 'grid';
+        return;
+      }
+      const last = Math.max(0, shown.length - 1);
+      if (input.tapped('ArrowRight')) ui.cursor = Math.min(last, ui.cursor + 1);
+      if (input.tapped('ArrowLeft')) ui.cursor = Math.max(0, ui.cursor - 1);
+      if (input.tapped('ArrowDown')) ui.cursor = Math.min(last, ui.cursor + DESK_COLS);
+      if (input.tapped('ArrowUp')) {
+        if (ui.cursor < DESK_COLS) ui.focus = 'aisles';
+        else ui.cursor -= DESK_COLS;
+      }
+      const p = shown[ui.cursor];
+      if (!enter || !p) return;
+      const before = hands()[ui.hand];
+      const after = toggleItem(before, p.id);
+      if (after === before) { say(`Your list is full: ${MAX_ITEMS} things is the most`, 2.5); return; }
+      setHand(ui.hand, after);
+      takeBeep();
     }
   }
 
@@ -199,10 +263,13 @@ export function installHomeScene(core) {
     drawHome(ctx, {
       ui: g.homeUi, player: g.player, look: g.character.look, stock: g.stock, store: g.store,
       hunger: g.hunger, day: g.day, energy: g.energy, time: g.time, view: VIEW, t: g.clock,
+      hands: hands(),
+      shown: g.homeUi.step === 'pick' ? deskShown(g.homeUi) : [],
+      chosen: new Set(g.homeUi.step === 'pick' ? hands()[g.homeUi.hand]?.ids ?? [] : []),
     });
     if (g.homeUi.mode !== 'walk') return;
     const spot = spotAt(g.player.x);
-    drawTillPrompt(ctx, VIEW, spot?.label ?? 'Walk to the bed, cupboard or cooker  \u00B7  P for your phone');
+    drawTillPrompt(ctx, VIEW, spot?.label ?? 'Walk to the bed, cupboard, cooker or desk  \u00B7  P for your phone');
   }
 
   function drawParkScene() {

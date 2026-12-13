@@ -123,6 +123,7 @@ mechanic works.
 | D111 | **Nella can pay back her bills**, on the same record as Baz, Oz and Yemi. She starts owing £30 from her story (the salon's suppliers); each taxi fare she skips adds the £4 and the 10 reputation it cost. At any shop till with an empty trolley, B pays back what she can afford, reputation in proportion | "Now do Nella paying back" |
 | D112 | **Marla can pay back the vitamin money**, on the same record as the others. She starts owing £30 from her story (eleven thousand followers sold sugar); each "magic vitamins" sale adds the £4 and the 10 reputation it cost. At any shop till with an empty trolley, B pays back what she can afford, reputation in proportion | "Now do Marla paying back" |
 | D113 | **The bakery opens** as a shop with shelves and a till, like the others. It sells bread loaves £1.20, rolls (4) £1.00, croissants 80p, doughnuts 90p, sausage rolls £1.10, cupcakes £1.50, pies £2.50 and birthday cakes £12.00, each in flavours. Without a list of your own you get a random bakery list. Working there comes next | "Build the bakery shop", "Shelves like other shops", "Those prices are good" |
+| D114 | **Write your own shopping list** at a desk in the caravan, for any shop: choose the shop, narrow by aisle buttons and by typing, tick up to 8 things from pictures. You carry up to two lists, List A and List B; at a shop door you choose List A, List B or a random list as before, and the receipt checks your list | "Write your own list... take your list with you to the shops", "Every shop", "B, keep both", "Pick from pictures", "Carry two lists", "Aisle buttons or type to search", "8 is good" |
 | D42 | The game is called **Life**, and it is one game, not two: you go to the shops in real life, where you both work a list and spot a bargain | The designer's correction to an earlier framing of mine |
 | D43 | **Every shopper has their own shopping list.** The crowd is the market, and the crowd is the clock — dawdle and they take your items | Demand has to come from somewhere real |
 | D44 | **You see what people take, never how much money they have** | "If you saw how much money they had you wouldn't sell to the rich people — they just want it cheaper" |
@@ -329,6 +330,27 @@ thing costs under a pound; the street values it at its normal price.
 in the corner shop`, `the corner shop is cheaper than Superdrug for the same thing`),
 `game/tests/trade.test.mjs` (`something bought cheap in the corner shop is worth its normal
 price on the street`).
+
+### Your own shopping lists
+
+**Property** — the desk shows each thing a shop sells once, by aisle, narrowed by every word
+typed; a list holds up to eight things, each once, and ticking again takes it off; you carry
+two, and writing for the same shop carries on while another shop starts afresh; in a shop a
+list keeps only what that shop sells and says how many it does not; the lists in your hands are
+saved, and a trip on your own list comes back on it.
+**Where** — `game/src/engine/lists.js` (`MAX_ITEMS`, `pickable`, `aislesOf`, `startWriting`,
+`toggleItem`, `listForShop`), `game/src/engine/home.js` (`HOME_SPOTS`),
+`game/src/engine/scenes/home.js` (`updateDesk`), `game/src/ui/desk.js` (`drawDesk`),
+`game/src/engine/scenes/street.js` (`shopWith`, `shopWithList`),
+`game/src/engine/scenes/shop.js` (`startRun`), `game/src/engine/save.js` (`snapshot`, `restore`).
+**Proven by** — `game/tests/lists.test.mjs` (all four), `game/tests/save.test.mjs` (`the lists
+in your hands are saved, a trip on your own list comes back on it, and bad lists are dropped`).
+
+Choices I made where the designer did not say, to check with them: a list goes into the shop
+with you and is used up there, while the other stays in your hand; a list for a shop that sells
+none of it, or an empty one, is turned away at the door; things a shop does not sell are left
+off for that trip and you are told how many; X at the desk tears a list up; at your own
+workplace, "shop" offers the same choice.
 
 ### The bakery
 
@@ -843,3 +865,4 @@ Raised in playtesting and not yet built:
 | 2026-12-14 | 1.18 | Nella pays back her bills (D111) |
 | 2026-12-14 | 1.19 | Marla pays back the vitamin money (D112); Kit told when a front is already tagged |
 | 2026-12-14 | 1.20 | The bakery shop opens (D113) |
+| 2026-12-14 | 1.21 | Write your own shopping list (D114) |

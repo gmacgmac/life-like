@@ -7,6 +7,7 @@
 // matters to the game does.
 
 import { WAKE, MIDNIGHT, FULL_ENERGY } from './daytime.js';
+import { listForShop } from './lists.js';
 
 export const SAVE_KEY = 'life.save.v1';
 const VERSION = 1;
@@ -46,6 +47,8 @@ export function snapshot(g) {
     budget: g.budget,
     budgetAtStart: g.budgetAtStart,
     shopSeed: g.shopSeed,
+    lists: g.lists ?? [null, null],
+    ownList: g.ownList ?? null,
     stock: carried(g.stock),
     bag: carried(g.bag),
     counts: g.world.slots.map((s) => s.count),
@@ -63,6 +66,10 @@ export function snapshot(g) {
     })) : null,
   };
 }
+
+// A list from the desk (D114) is a shop and the things on it; anything else is dropped.
+const ownListOk = (l) => !!l && typeof l.shopId === 'string' && Array.isArray(l.ids)
+  && l.ids.every((id) => typeof id === 'string');
 
 // Rebuilds a run from a snapshot. Everything that knows how to build a shop or a street is
 // passed in, so this module never has to import the drawing code.
@@ -86,7 +93,10 @@ export function restore(saved, deps) {
     .map((c) => ({ ...byId.get(c.id), paid: c.paid }));
 
   const random = rng(saved.shopSeed);
-  const list = generateList(shop, catalogue, saved.budgetAtStart, random);
+  const ownList = ownListOk(saved.ownList) ? saved.ownList : null;
+  // A trip on your own list draws the random list too and drops it, as the trip did.
+  const drawn = generateList(shop, catalogue, saved.budgetAtStart, random);
+  const list = ownList ? listForShop(ownList, catalogue).list : drawn;
   const world = buildWorld(shop, catalogue, list, random);
   if (saved.counts?.length === world.slots.length) {
     world.slots.forEach((s, i) => { s.count = saved.counts[i]; });
@@ -147,6 +157,8 @@ export function restore(saved, deps) {
     streetSeed: saved.streetSeed,
     stock: withPaid(saved.stock),
     bag: withPaid(saved.bag),
+    lists: [0, 1].map((i) => (ownListOk(saved.lists?.[i]) ? saved.lists[i] : null)),
+    ownList,
     place: saved.place,
     player: saved.player,
   };
