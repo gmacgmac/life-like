@@ -3,6 +3,7 @@
 
 import { QUESTIONS, SAYINGS, POST_COUNTER } from '../../data/jobs.js';
 import { getShop } from '../../data/shops.js';
+import { FULL } from './home.js';
 import { shelfPrice, catalogueFor } from './catalogue.js';
 
 export const SHIFT_CUSTOMERS = 5;
@@ -78,6 +79,15 @@ export function shiftPay({ mistakes, seconds, customers = SHIFT_CUSTOMERS }) {
   if (mistakes <= 2 && each <= SLOW_SECONDS) return { pay: PAY.good, rating: 'good' };
   return { pay: PAY.lazy, rating: 'lazy' };
 }
+
+// Lunch is 15 minutes on the cafeteria clock, played in LUNCH_SECONDS so it is a break and
+// not a wait.
+export const LUNCH_MINUTES = 15;
+export const LUNCH_SECONDS = 45;
+export const lunchMinutesLeft = (secondsLeft) =>
+  Math.max(0, Math.ceil((secondsLeft / LUNCH_SECONDS) * LUNCH_MINUTES));
+
+export const eatLunch = (hunger, food) => Math.min(FULL, hunger + food.fill);
 
 // What the bell means after this many customers.
 export const bellAfter = (served) =>

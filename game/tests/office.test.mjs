@@ -1,12 +1,12 @@
 import test from 'node:test';
 import assert from 'node:assert/strict';
 import { getShop } from '../data/shops.js';
-import { JOBS, getJob, POST_COUNTER } from '../data/jobs.js';
+import { JOBS, getJob, POST_COUNTER, LUNCH_MENU } from '../data/jobs.js';
 import { catalogueFor, shelfPrice } from '../src/engine/catalogue.js';
 import { rng } from '../src/engine/list.js';
 import { newCalc, press, calcValue } from '../src/engine/calculator.js';
 import {
-  workPlace, pickQuestions, interviewPassed, hire, staffShop, addMistake, makeCustomer, changeDue,
+  workPlace, lunchMinutesLeft, eatLunch, LUNCH_SECONDS, LUNCH_MINUTES, pickQuestions, interviewPassed, hire, staffShop, addMistake, makeCustomer, changeDue,
   rightChange, shiftPay, bellAfter, MAX_MISTAKES, SHIFT_CUSTOMERS, PAY,
 } from '../src/engine/office.js';
 
@@ -108,4 +108,20 @@ test('pay: fast with no mistakes is £30, a good pace is £20, slow or careless 
 
 test('the bell rings for lunch after two customers and for home after five', () => {
   assert.deepEqual([1, 2, 3, 4, 5].map(bellAfter), [null, 'lunch', null, null, 'home']);
+});
+
+test('the lunch clock starts at 15 minutes and counts down to 0', () => {
+  assert.equal(lunchMinutesLeft(LUNCH_SECONDS), LUNCH_MINUTES);
+  assert.equal(LUNCH_MINUTES, 15);
+  assert.equal(lunchMinutesLeft(LUNCH_SECONDS / 3), 5);
+  assert.equal(lunchMinutesLeft(0.01), 1);
+  assert.equal(lunchMinutesLeft(0), 0);
+  assert.equal(lunchMinutesLeft(-2), 0);
+});
+
+test('lunch fills the tummy by the food, never past full', () => {
+  const soup = LUNCH_MENU.find((f) => f.id === 'soup');
+  assert.equal(eatLunch(40, soup), 40 + soup.fill);
+  assert.equal(eatLunch(95, soup), 100);
+  for (const f of LUNCH_MENU) assert.ok(f.fill > 0, f.id);
 });

@@ -133,6 +133,14 @@ export const SAYINGS = [
   ],
 ];
 
+// The staff cafeteria at lunch. Free, because the boss pays; each fills the tummy by `fill`.
+export const LUNCH_MENU = [
+  { id: 'sandwich', name: 'Cheese sandwich', fill: 35, shape: 'cheese', colour: '#E6CF98' },
+  { id: 'soup', name: 'Tomato soup', fill: 30, shape: 'tub', colour: '#D9603A' },
+  { id: 'potato', name: 'Jacket potato', fill: 45, shape: 'loaf', colour: '#B98A4E' },
+  { id: 'apple', name: 'Apple', fill: 15, shape: 'fruit', colour: '#C0392B' },
+];
+
 // The boss dresses smartly and never goes anywhere without a bodyguard, who carries the
 // suitcases (D76). Interviewers are ordinary office staff.
 export const BOSS_LOOK = {

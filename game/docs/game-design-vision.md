@@ -110,6 +110,7 @@ mechanic works.
 | D98 | **You can open any kind of shop**; your character's own is marked recommended and has a special story ending (Nella a nail salon, Dom a real trainer shop, Rae a parcel delivery shop) | "You can still choose any, but the recommended one is for your character" |
 | D99 | **Six story missions per character**: one on each move to the mobile home, small flat, bigger flat, posh flat and your own home, and a grand finale when the shop opens. Each gives +20 reputation and a story scene | "We need more missions"; six "sounds perfect" |
 | D100 | **The post office job has three parts, built one at a time: serving at the counter (stamps, envelopes, parcels), sorting letters into the right places, and driving a little red post van to deliver to houses.** The counter comes first | "You sort the letters into the right places and you serve people at the counters, you sell them stamps", and "a little red post van" |
+| D101 | **A real bell rings for lunch and home time**, and **lunch is in a staff cafeteria**: choose some food, have a 15-minute break, then go straight back to work. Lunch is free and fills the tummy; you can skip it. Co-workers eat there with you | "There needs to be like a cafeteria", "15 minutes for a lunch break", "why don't you actually make a bell", "other people in the cafeteria with you" |
 | D42 | The game is called **Life**, and it is one game, not two: you go to the shops in real life, where you both work a list and spot a bargain | The designer's correction to an earlier framing of mine |
 | D43 | **Every shopper has their own shopping list.** The crowd is the market, and the crowd is the clock — dawdle and they take your items | Demand has to come from somewhere real |
 | D44 | **You see what people take, never how much money they have** | "If you saw how much money they had you wouldn't sell to the rich people — they just want it cheaper" |
@@ -456,6 +457,7 @@ At the post office door you choose to work a shift at the counter or post your l
 | **Open jobs** | Superdrug (2 questions), the corner shop, Waitrose and the post office (3 each). Sainsbury's and the bakery say "coming soon" |
 | **The post office counter** | The same shift as a till, but customers buy stamps, books of stamps, envelopes, padded envelopes, postcards and parcel postage at the counter's own prices. The uniform is red with a letter badge. There is no staff discount, as there is nothing on shelves to buy |
 | **A shift** | Five customers. Each one: scan everything (Space), say something (1, 2 or 3), work out the change on the calculator and give it (Space) |
+| **Lunch** | A gold bell swings and rings ding-ding. In the staff cafeteria, choose a free cheese sandwich, tomato soup, jacket potato or apple to fill your tummy, or go straight back. A wall clock counts down 15 minutes (45 seconds of play), then you are back at the till. Co-workers eat and chat at the tables. The break does not count towards the shift's speed |
 | **Mistakes** | Being rude, or wrong change. Wrong change means you try again with the same customer. Mistakes add up over the whole job, not one day |
 | **Going home early** | Esc, and you are not paid for the day |
 | **Fired** | On the tenth mistake: the shift stops and there is no pay that day |
@@ -490,11 +492,15 @@ is right; exactly one thing to say is polite; the bell rings for lunch after two
 five; pay is £30 for fast with no mistakes, £20 for a good pace, £10 otherwise; the tenth
 mistake loses the job and not before; the job and its mistakes are saved, a shift is not.
 A post office customer buys only counter things, at the counter's price; a shop job still
-works in its own shop.
+works in its own shop. The lunch clock shows 15 minutes and counts down to 0; lunch fills the
+tummy by the food, never past full.
 **Where** — `game/src/engine/office.js` (`workPlace`, `staffShop`, `makeCustomer`, `rightChange`,
-`bellAfter`, `shiftPay`, `addMistake`), `game/src/engine/save.js` (`snapshot`).
+`bellAfter`, `shiftPay`, `addMistake`, `lunchMinutesLeft`, `eatLunch`), `game/data/jobs.js`
+(`LUNCH_MENU`), `game/src/engine/save.js` (`snapshot`).
 **Proven by** — `game/tests/office.test.mjs` (`post office customers buy only counter things,
-at the counter price`, `a shop job still works in its own shop`, and the remaining five), `game/tests/save.test.mjs`
+at the counter price`, `a shop job still works in its own shop`, `the lunch clock starts at 15
+minutes and counts down to 0`, `lunch fills the tummy by the food, never past full`, and the
+remaining five), `game/tests/save.test.mjs`
 (`your job and its mistakes are saved, and a shift is never resumed half way`).
 
 ## The post office
@@ -697,3 +703,4 @@ Raised in playtesting and not yet built:
 | 2026-11-15 | 1.4 | Home: Waitrose with food, the caravan in the park, phone, taxi, hunger, days, dinners (D88–D92) |
 | 2026-11-15 | 1.5 | The goal: home ladder, prices, own shop, promotions, story missions (D93–D99); not built yet |
 | 2026-12-13 | 1.6 | The post office job, part 1: the counter (D100) |
+| 2026-12-13 | 1.7 | A ringing bell and the staff cafeteria at lunch (D101) |

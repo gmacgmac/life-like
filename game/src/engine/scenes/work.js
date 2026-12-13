@@ -3,10 +3,11 @@
 
 import { money } from '../catalogue.js';
 import { rng } from '../list.js';
-import { scanBeep, tillDone, beep } from '../audio.js';
-import { JOBS, getJob } from '../../../data/jobs.js';
+import { scanBeep, tillDone, beep, bellRing } from '../audio.js';
+import { JOBS, getJob, LUNCH_MENU } from '../../../data/jobs.js';
 import {
   workPlace, pickQuestions, interviewPassed, hire, addMistake, makeCustomer, rightChange, shiftPay, bellAfter, MAX_MISTAKES,
+  LUNCH_SECONDS, eatLunch,
 } from '../office.js';
 import { newCalc, press, calcValue } from '../calculator.js';
 import { drawOffice, drawWork, calcButtons } from '../../ui/office.js';
@@ -106,6 +107,7 @@ export function installWorkScene(core) {
     tillDone();
     w.served += 1;
     const bell = bellAfter(w.served);
+    if (bell) bellRing();
     if (bell === 'home') {
       w.customer = null;
       w.bell = { kind: 'home', ...shiftPay({ mistakes: w.mistakesToday, seconds: w.seconds }) };
@@ -118,10 +120,11 @@ export function installWorkScene(core) {
   function updateWork(dt) {
     const w = g.work;
     if (w.bell) {
+      w.bell.t = (w.bell.t ?? 0) + dt;
       if (!input.tapped('Enter') && !input.tapped('Space')) return;
       const { kind, pay } = w.bell;
       w.bell = null;
-      if (kind === 'lunch') return;
+      if (kind === 'lunch') { w.lunch = { left: LUNCH_SECONDS, index: 0, ate: null }; return; }
       if (kind === 'home') {
         g.purse = round2(g.purse + pay);
         g.job = { ...g.job, shifts: g.job.shifts + 1 };
@@ -141,6 +144,8 @@ export function installWorkScene(core) {
       g.state = 'confirm';
       return;
     }
+    // The break is not counted in the shift's time, so lunch never lowers the pay.
+    if (w.lunch) { updateLunch(dt); return; }
     w.seconds += dt;
     if (w.scold) { w.scold.t -= dt; if (w.scold.t <= 0) w.scold = null; }
     w.thanks = Math.max(0, w.thanks - dt);
@@ -167,10 +172,34 @@ export function installWorkScene(core) {
     }
   }
 
+  // The cafeteria: pick something to eat, or go back early; when the clock runs out you are
+  // back at the till.
+  function updateLunch(dt) {
+    const l = g.work.lunch;
+    l.left -= dt;
+    if (l.left <= 0) { g.work.lunch = null; say('Lunch is over. Back to work!', 2.5); return; }
+    if (l.ate) {
+      if (input.tapped('Enter') || input.tapped('Space')) g.work.lunch = null;
+      return;
+    }
+    const count = LUNCH_MENU.length + 1;   // the foods, then "back to work"
+    if (input.tapped('ArrowUp')) l.index = (l.index + count - 1) % count;
+    if (input.tapped('ArrowDown')) l.index = (l.index + 1) % count;
+    const d = digitTapped();
+    if (d >= 1 && d <= count) l.index = d - 1;
+    else if (!input.tapped('Enter') && !input.tapped('Space')) return;
+    const food = LUNCH_MENU[l.index];
+    if (!food) { g.work.lunch = null; return; }
+    g.hunger = eatLunch(g.hunger, food);
+    l.ate = food;
+    beep({ freq: 330, length: 0.08, type: 'triangle', gain: 0.04 });
+    setTimeout(() => beep({ freq: 392, length: 0.1, type: 'triangle', gain: 0.04 }), 110);
+  }
+
   function drawWorkScene() {
     const job = getJob(g.job?.id) ?? JOBS[0];
     drawWork(ctx, {
-      work: g.work, job: { name: job.name, mistakes: g.job?.mistakes ?? 0 },
+      work: g.work, job: { name: job.name, mistakes: g.job?.mistakes ?? 0 }, hunger: g.hunger, day: g.day,
       look: uniformLook(job), view: VIEW, t: g.clock,
     });
   }

@@ -26,3 +26,12 @@ export const tillDone = () => {
   beep({ freq: 523, length: 0.12, type: 'sine', gain: 0.06 });
   setTimeout(() => beep({ freq: 784, length: 0.18, type: 'sine', gain: 0.06 }), 120);
 };
+
+// A handbell: a long sine with two shorter, out-of-tune partials on top, which is what makes
+// metal ring rather than beep. Struck twice: ding-ding.
+const strike = () => {
+  beep({ freq: 1046, length: 1.4, type: 'sine', gain: 0.08 });
+  beep({ freq: 2770, length: 0.5, type: 'sine', gain: 0.025 });
+  beep({ freq: 5600, length: 0.15, type: 'sine', gain: 0.01 });
+};
+export const bellRing = () => { strike(); setTimeout(strike, 380); };

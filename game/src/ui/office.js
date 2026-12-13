@@ -6,9 +6,10 @@ import { drawProduct } from '../art/product.js';
 import { lookFromSeed } from '../art/looks.js';
 import { drawSpeech, drawGroundShadow } from '../art/effects.js';
 import { money } from '../engine/catalogue.js';
-import { MAX_MISTAKES, SHIFT_CUSTOMERS } from '../engine/office.js';
-import { JOBS, BOSS_LOOK, BODYGUARD_LOOK, INTERVIEWER_LOOK } from '../../data/jobs.js';
+import { MAX_MISTAKES, SHIFT_CUSTOMERS, LUNCH_SECONDS, lunchMinutesLeft } from '../engine/office.js';
+import { JOBS, BOSS_LOOK, BODYGUARD_LOOK, INTERVIEWER_LOOK, LUNCH_MENU } from '../../data/jobs.js';
 import { panel } from './hud.js';
+import { tummy } from './home.js';
 
 const INK = '#2B2620';
 const MUTED = '#6B6257';
@@ -218,7 +219,8 @@ function suitcase(ctx, x, y) {
 
 const BELT = 366;
 
-export function drawWork(ctx, { work, job, look, view, t }) {
+export function drawWork(ctx, { work, job, look, view, t, hunger, day }) {
+  if (work.lunch) { drawLunch(ctx, { lunch: work.lunch, look, view, t, hunger, day }); return; }
   const c = work.customer;
   shopWall(ctx, view, work.signColour);
 
@@ -292,19 +294,146 @@ function workPrompt(ctx, work, view) {
 function bellPanel(ctx, bell, view) {
   ctx.fillStyle = 'rgba(28, 24, 18, 0.45)';
   ctx.fillRect(0, 0, view.width, view.height);
-  const w = 460, h = 190;
+  const w = 460, h = 250;
   const x = view.width / 2 - w / 2, y = view.height / 2 - h / 2;
   ctx.fillStyle = '#FFFDF7';
   roundRect(ctx, x, y, w, h, 16); ctx.fill();
   // Only the home bell carries pay, so each set of lines is built only for its own bell.
   const lines = {
-    lunch: () => ['🔔  Ding! Lunch time!', 'You have a sandwich and a rest.', 'Three more customers after lunch.'],
-    home: () => ['🔔  Ding! Home time!', `You worked ${bell.rating === 'great' ? 'really well' : bell.rating === 'good' ? 'at a good pace' : 'lazily'}.`,
+    lunch: () => ['Ding ding! Lunch time!', 'Off to the cafeteria for 15 minutes.', 'Three more customers after lunch.'],
+    home: () => ['Ding ding! Home time!', `You worked ${bell.rating === 'great' ? 'really well' : bell.rating === 'good' ? 'at a good pace' : 'lazily'}.`,
       `You get paid ${money(bell.pay)}.`],
     fired: () => ['You lost the job!', 'That was ten mistakes. The boss is very cross.', 'No pay today. Try the office for another job.'],
   }[bell.kind]();
-  text(ctx, lines[0], view.width / 2, y + 50, { size: 24, weight: 700, colour: bell.kind === 'fired' ? BAD : GOOD, align: 'center' });
-  text(ctx, lines[1], view.width / 2, y + 88, { size: 15, align: 'center' });
-  text(ctx, lines[2], view.width / 2, y + 114, { size: 16, weight: 600, align: 'center' });
-  text(ctx, 'Press Enter', view.width / 2, y + 160, { size: 13, colour: MUTED, align: 'center' });
+  if (bell.kind !== 'fired') handbell(ctx, view.width / 2, y + 14, bell.t ?? 0);
+  const top = bell.kind === 'fired' ? y + 50 : y + 110;
+  text(ctx, lines[0], view.width / 2, top, { size: 24, weight: 700, colour: bell.kind === 'fired' ? BAD : GOOD, align: 'center' });
+  text(ctx, lines[1], view.width / 2, top + 38, { size: 15, align: 'center' });
+  text(ctx, lines[2], view.width / 2, top + 64, { size: 16, weight: 600, align: 'center' });
+  text(ctx, 'Press Enter', view.width / 2, y + h - 22, { size: 13, colour: MUTED, align: 'center' });
+}
+
+// A gold handbell hung from its handle, swinging hard when rung and settling to a sway.
+function handbell(ctx, cx, top, since) {
+  const swing = Math.sin(since * 11) * (0.08 + 0.45 * Math.exp(-since * 1.6));
+  ctx.save();
+  ctx.translate(cx, top);
+  ctx.rotate(swing);
+  ctx.fillStyle = '#6B4A33';
+  roundRect(ctx, -5, 0, 10, 18, 4); ctx.fill();
+  ctx.fillStyle = '#E2AE3A';
+  ctx.beginPath();
+  ctx.moveTo(-6, 18);
+  ctx.bezierCurveTo(-22, 20, -22, 52, -30, 62);
+  ctx.lineTo(30, 62);
+  ctx.bezierCurveTo(22, 52, 22, 20, 6, 18);
+  ctx.closePath(); ctx.fill();
+  ctx.fillStyle = '#C98F22';
+  roundRect(ctx, -32, 60, 64, 7, 3); ctx.fill();
+  ctx.fillStyle = '#F5D27A';
+  ctx.fillRect(-12, 26, 4, 26);
+  // The clapper lags the bell, so it shows below the rim on the swing.
+  ctx.fillStyle = '#7A5A1E';
+  ctx.beginPath(); ctx.arc(-swing * 18, 72, 5, 0, Math.PI * 2); ctx.fill();
+  ctx.restore();
+}
+
+// The staff cafeteria at lunch: tables, a serving counter with today's food, and a wall clock
+// counting down the break.
+const SERVER_LOOK = 70417;
+const DINERS = [
+  { seed: 5113, x: 76, facing: 1, food: 0 },
+  { seed: 90211, x: 164, facing: -1, food: 1 },
+  { seed: 33870, x: 256, facing: 1, food: 2 },
+  { seed: 61442, x: 344, facing: -1, food: 3 },
+];
+const CHATTER = ['Busy morning?', 'This soup is yummy!', 'Only three more customers!', 'Love your uniform!', 'The boss is cross today.'];
+function drawLunch(ctx, { lunch, look, view, t, hunger, day }) {
+  ctx.fillStyle = '#F3E9D6';
+  ctx.fillRect(0, 0, view.width, FLOOR);
+  for (let i = 0; i * 40 < view.width; i++) {
+    for (let j = 0; FLOOR + j * 40 < view.height; j++) {
+      ctx.fillStyle = (i + j) % 2 ? '#E2D6BF' : '#D3C4A8';
+      ctx.fillRect(i * 40, FLOOR + j * 40, 40, 40);
+    }
+  }
+  ctx.fillStyle = '#C9563C';
+  ctx.fillRect(0, 0, view.width, 8);
+  text(ctx, 'STAFF CAFETERIA', 480, 52, { size: 22, weight: 800, colour: '#C9563C', align: 'center' });
+
+  lunchClock(ctx, 480, 136, lunch.left);
+
+  // Co-workers on lunch too, drawn before the tables so the table tops hide their laps.
+  for (const d of DINERS) {
+    drawCharacter(ctx, lookFromSeed(d.seed), { x: d.x, y: FLOOR + 6, height: 150, facing: d.facing, pose: { breath: t * 2 + d.x } });
+  }
+  // Round tables with a stool each side.
+  for (const tx of [120, 300]) {
+    ctx.fillStyle = '#8C6A4A';
+    for (const sx of [-44, 44]) ctx.fillRect(tx + sx - 12, FLOOR - 34, 24, 34);
+    ctx.fillStyle = '#6E523A';
+    ctx.fillRect(tx - 5, FLOOR - 70, 10, 70);
+    ctx.fillStyle = '#B88A5A';
+    ctx.beginPath(); ctx.ellipse(tx, FLOOR - 72, 56, 12, 0, 0, Math.PI * 2); ctx.fill();
+  }
+
+  for (const d of DINERS) drawProduct(ctx, LUNCH_MENU[d.food], d.x + d.facing * 22, FLOOR - 78, 1.1);
+
+  // The server stands behind the counter, so the counter is drawn over her.
+  drawCharacter(ctx, lookFromSeed(SERVER_LOOK), { x: 880, y: FLOOR - 10, height: 180, facing: -1, pose: { breath: t * 2 } });
+  ctx.fillStyle = '#B9BFC4';
+  ctx.fillRect(600, FLOOR - 100, 340, 14);
+  ctx.fillStyle = '#9AA1A7';
+  ctx.fillRect(606, FLOOR - 86, 328, 86);
+  LUNCH_MENU.forEach((food, i) => drawProduct(ctx, food, 640 + i * 60, FLOOR - 100, 1.8));
+
+  drawGroundShadow(ctx, 540, FLOOR + 4, 26, 0.22);
+  drawCharacter(ctx, look, { x: 540, y: FLOOR + 4, height: 190, facing: 1, pose: { breath: t * 2 } });
+
+  tummy(ctx, 16, 16, hunger, day);
+
+  if (lunch.ate) {
+    // With the menu put away there is room for the co-workers to chat, a new line every few
+    // seconds.
+    const n = Math.floor(t / 3);
+    if (n % 2 === 0) bubble(ctx, DINERS[n % DINERS.length].x, FLOOR - 170, CHATTER[n % CHATTER.length], { max: 170 });
+    bubble(ctx, 540, FLOOR - 196, `Yum! Lovely ${lunch.ate.name.toLowerCase()}!`, { max: 260 });
+    panel(ctx, 280, FLOOR + 20, 400, 44);
+    text(ctx, 'Rest until the clock runs out, or press Enter to go back early', 480, FLOOR + 47, { size: 13, weight: 600, align: 'center' });
+    return;
+  }
+  bubble(ctx, 860, FLOOR - 206, 'What would you like? It is free for staff!', { max: 200 });
+  const options = [
+    ...LUNCH_MENU.map((f) => ({ text: `${f.name}   ·   tummy +${f.fill}` })),
+    { text: 'No thanks, back to work' },
+  ];
+  panel(ctx, 16, 84, 330, 196);
+  text(ctx, 'Lunch menu', 30, 108, { size: 14, weight: 700 });
+  choices(ctx, options, lunch.index, 24, 118, 314, { row: 30 });
+  text(ctx, '↑ ↓ or a number  ·  Enter to choose', 181, 272, { size: 11, colour: MUTED, align: 'center' });
+}
+
+// A wall clock: the red slice is the lunch break left, a quarter of the clock face for 15
+// minutes, shrinking as the minutes go.
+function lunchClock(ctx, cx, cy, secondsLeft) {
+  const r = 44;
+  const minutes = lunchMinutesLeft(secondsLeft);
+  const share = Math.max(0, secondsLeft) / LUNCH_SECONDS;
+  ctx.fillStyle = '#FFFFFF';
+  ctx.beginPath(); ctx.arc(cx, cy, r, 0, Math.PI * 2); ctx.fill();
+  ctx.strokeStyle = '#2B2620'; ctx.lineWidth = 5; ctx.stroke();
+  ctx.fillStyle = 'rgba(201, 86, 60, 0.35)';
+  ctx.beginPath(); ctx.moveTo(cx, cy);
+  ctx.arc(cx, cy, r - 6, -Math.PI / 2, -Math.PI / 2 + share * (Math.PI / 2));
+  ctx.closePath(); ctx.fill();
+  for (let i = 0; i < 12; i++) {
+    const a = (i / 12) * Math.PI * 2;
+    ctx.fillStyle = '#2B2620';
+    ctx.beginPath(); ctx.arc(cx + Math.sin(a) * (r - 10), cy - Math.cos(a) * (r - 10), 2.5, 0, Math.PI * 2); ctx.fill();
+  }
+  const hand = -Math.PI / 2 + share * (Math.PI / 2);
+  ctx.strokeStyle = '#2B2620'; ctx.lineWidth = 4; ctx.lineCap = 'round';
+  ctx.beginPath(); ctx.moveTo(cx, cy); ctx.lineTo(cx + Math.cos(hand) * (r - 14), cy + Math.sin(hand) * (r - 14)); ctx.stroke();
+  ctx.lineCap = 'butt';
+  text(ctx, `${minutes} minute${minutes === 1 ? '' : 's'} of lunch left`, cx, cy - r - 10, { size: 15, weight: 700, align: 'center' });
 }
