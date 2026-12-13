@@ -32,7 +32,7 @@ export function snapshot(g) {
     day: g.day ?? 1,
     hunger: g.hunger ?? 100,
     store: carried(g.store),
-    graffiti: (g.graffiti ?? []).map(({ after, at, word, colour }) => ({ after, at, word, colour })),
+    graffiti: (g.graffiti ?? []).map(({ after, at, front, word, colour }) => ({ after, at, front, word, colour })),
     job: g.job ? { id: g.job.id, shopId: g.job.shopId, mistakes: g.job.mistakes, shifts: g.job.shifts } : null,
     letters: (g.letters ?? []).map(({ id, x, distance, address, pay, look, carried, stamped }) =>
       ({ id, x, distance, address, pay, look, carried, stamped })),
@@ -121,8 +121,9 @@ export function restore(saved, deps) {
     hunger: Number.isFinite(saved.hunger) ? Math.max(0, Math.min(100, saved.hunger)) : 100,
     store: withPaid(saved.store),
     // A tag that does not say which wall it is on, or where, cannot be drawn, so it is dropped.
-    graffiti: (saved.graffiti ?? []).filter((t) => t && typeof t.after === 'string' && Number.isFinite(t.at)
-      && typeof t.word === 'string' && typeof t.colour === 'string'),
+    // A tag is on a wall (after a shop, and how far along) or on a shop front (by its name).
+    graffiti: (saved.graffiti ?? []).filter((t) => t && typeof t.word === 'string' && typeof t.colour === 'string'
+      && ((typeof t.after === 'string' && Number.isFinite(t.at)) || typeof t.front === 'string')),
     // A letter without an address or pay cannot be posted, so it is dropped.
     letters: (saved.letters ?? []).filter((l) => l && typeof l.address === 'string' && Number.isFinite(l.pay)),
     streetFrom: saved.streetFrom ?? shop.id,

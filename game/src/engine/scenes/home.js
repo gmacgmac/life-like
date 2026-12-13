@@ -11,6 +11,7 @@ import { topUpRequests } from '../requests.js';
 import { getJob } from '../../../data/jobs.js';
 import { topUpLetters } from '../post.js';
 import { moveItem, cook, newDay, canTakeTaxi, spotAt, TAXI_FARE } from '../home.js';
+import { doHabit, REPUTATION_FOR_HABIT } from '../habits.js';
 import { RECIPES } from '../../../data/recipes.js';
 import { drawPark, PARK } from '../../art/park.js';
 import { drawHome, tummy, drawPhone, drawTaxiRide, PHONE_APPS, TAXI_STOPS } from '../../ui/home.js';
@@ -129,15 +130,25 @@ export function installHomeScene(core) {
       if (input.tapped('ArrowUp')) ph.index = (ph.index + PHONE_APPS.length - 1) % PHONE_APPS.length;
       if (input.tapped('ArrowDown')) ph.index = (ph.index + 1) % PHONE_APPS.length;
       if (enter) Object.assign(ph, { app: PHONE_APPS[ph.index].id, index: 0, message: null });
+      if (enter && ph.app === 'taxi' && skipsFares()) ph.message = `B: ride without paying (\u2212${REPUTATION_FOR_HABIT} reputation)`;
       return;
     }
     if (input.tapped('Escape') || input.tapped('Backspace')) { Object.assign(ph, { app: null, index: 0, message: null }); return; }
     if (input.tapped('KeyP')) { close(); return; }
     if (ph.app !== 'taxi') { if (enter) Object.assign(ph, { app: null, index: 0 }); return; }
     if (input.tapped('ArrowUp') || input.tapped('ArrowDown')) ph.index = 1 - ph.index;
-    if (!enter) return;
+    const skip = input.tapped('KeyB') && skipsFares();
+    if (!enter && !skip) return;
     const stop = TAXI_STOPS[ph.index];
     if (stop.id === phoneHere()) ph.message = "You're already here!";
+    else if (skip) {
+      // Nella's habit (D106): the ride, and no fare.
+      g.reputation = doHabit('skipFares', g.reputation, Math.random).reputation;
+      g.taxi = { to: stop.id, t: 0 };
+      g.phone = null;
+      g.state = 'taxi';
+      say(`You jumped out without paying the driver. \u2212${REPUTATION_FOR_HABIT} reputation`, 3.5);
+    }
     else if (!canTakeTaxi(g.purse)) ph.message = 'Not enough money. You can walk!';
     else {
       g.purse = round2(g.purse - TAXI_FARE);
@@ -147,6 +158,8 @@ export function installHomeScene(core) {
       beep({ freq: 520, length: 0.12, type: 'square', gain: 0.03 });
     }
   }
+
+  const skipsFares = () => g.character.habit === 'skipFares';
 
   function updateTaxi(dt) {
     g.taxi.t += dt;

@@ -11,7 +11,7 @@ const EDGE = 30;                      // keep a tag off the very ends of a wall
 
 export const loseReputation = (reputation, n) => Math.max(-100, reputation - n);
 
-const SPRAY_COLOURS = ['#E0457B', '#3FA7D6', '#59C36A', '#F2A93B', '#9B5DE5'];
+export const SPRAY_COLOURS = ['#E0457B', '#3FA7D6', '#59C36A', '#F2A93B', '#9B5DE5'];
 
 // The wall you are standing at, if any: the low walls between the shops.
 export function wallAt(street, x) {

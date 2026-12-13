@@ -211,12 +211,16 @@ test('the day, the tummy and the cupboard are saved, and home resumes in the par
   assert.equal(snapshot({ ...g, state: 'taxi', taxi: { to: 'street' } }).place, 'street');
 });
 
-test('graffiti is saved with its wall, and tags missing their wall are dropped', () => {
+test('graffiti is saved with its wall or shop front, and tags missing both are dropped', () => {
   const g = midRun('street');
   g.graffiti = [
     { after: 'Superdrug', at: 0.4, word: 'Nella', colour: '#E0457B' },
+    { front: 'Waitrose', word: 'Kit', colour: '#3FA7D6' },
     { at: 0.5, word: 'lost', colour: '#000' },
   ];
   const r = roundTrip(g);
-  assert.deepEqual(r.graffiti, [{ after: 'Superdrug', at: 0.4, word: 'Nella', colour: '#E0457B' }]);
+  assert.deepEqual(r.graffiti, [
+    { after: 'Superdrug', at: 0.4, word: 'Nella', colour: '#E0457B' },
+    { front: 'Waitrose', word: 'Kit', colour: '#3FA7D6' },
+  ]);
 });

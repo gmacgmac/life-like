@@ -2,9 +2,9 @@
 // Installed by game.js, which owns the shared state and the frame loop.
 
 import { CHARACTERS } from '../../../data/characters.js';
-import { catalogueFor, shelfPrice } from '../catalogue.js';
+import { catalogueFor, shelfPrice, money } from '../catalogue.js';
 import { rng, generateList, buildReceipt } from '../list.js';
-import { buildWorld, slotUnderHand, slotAtPoint, livePrice, LAYOUT, SIDES } from '../world.js';
+import { buildWorld, slotUnderHand, slotAtPoint, livePrice, isSpecial, LAYOUT, SIDES } from '../world.js';
 import { updateShoppers, updateStaff, shopperAt, pushPast, nudge, REACH_RANGE } from '../crowd.js';
 import { scanBeep, takeBeep, tillDone, beep } from '../audio.js';
 import { drawCharacter, shoulderPoint } from '../../art/character.js';
@@ -23,6 +23,9 @@ import { topUpRequests } from '../requests.js';
 import { doorAction, canLeaveReceipt, streetSpawnX, leaveShop } from '../flow.js';
 import { topUpLetters } from '../post.js';
 import { steal, REPUTATION_FOR_STEALING } from '../reputation.js';
+import {
+  doHabit, swappedPrice, canPutOnTab, canGrabAll, REPUTATION_FOR_HABIT, REPUTATION_FOR_CAUGHT, TAB_SHOP, TAB_LIMIT,
+} from '../habits.js';
 
 const SCAN_INTERVAL = 0.42;
 const REACH_TIME = 0.44;
@@ -102,8 +105,10 @@ export function installShopScene(core) {
   function takeFrom(slot) {
     const { player } = g;
     if (!slot || slot.count <= 0 || player.stagger > 0) return;
-    // The price is taken before the count drops, so you pay what the label said.
-    const taken = { ...slot.product, paid: livePrice(g.world, slot.product) };
+    // The price is taken before the count drops, so you pay what the label said, even a
+    // label Oz swapped.
+    const price = livePrice(g.world, slot.product);
+    const taken = { ...slot.product, paid: slot.swapped ? swappedPrice(price) : price };
     slot.count -= 1;
     player.reach = { slot, t: 0 };
     player.facing = slot.x >= player.x ? 1 : -1;
@@ -193,6 +198,7 @@ export function installShopScene(core) {
     if (input.tapped('Enter') && atTill() && g.bag.length) goToTill();
     else if (input.tapped('Enter') && (atDoor() || atTill())) useDoor();
     if (input.tapped('KeyS') && atDoor() && g.bag.length) sneakOut();
+    if (input.tapped('KeyB')) shopHabit();
     // C is checkout: straight to the till from anywhere, or out of the door if the trolley
     // is empty. Walking back the length of the shop was most of what made leaving hard.
     if (input.tapped('KeyC')) {
@@ -228,6 +234,74 @@ export function installShopScene(core) {
     g.bag = [];
     walkOutside(null);
     say(`You got away with it... but people saw. \u2212${REPUTATION_FOR_STEALING} reputation`, 3.5);
+  }
+
+  // B: the habits that happen in a shop (D106).
+  const habit = () => g.character.habit;
+  const slotHere = () => slotUnderHand(g.world, g.player.x, g.player.level, g.player.side);
+  const lose = (caught) => `\u2212${REPUTATION_FOR_HABIT + (caught ? REPUTATION_FOR_CAUGHT : 0)} reputation`;
+
+  function shopHabit() {
+    const slot = slotHere();
+    if (habit() === 'tab' && atTill() && g.bag.length) putOnTab();
+    else if (habit() === 'swapLabels' && slot?.count > 0 && !slot.swapped) swapLabel(slot);
+    else if (habit() === 'grabOffers' && canGrabAll(slot, isSpecial(g.world, slot?.product.id))) grabAll(slot);
+    else {
+      const how = {
+        tab: 'Bring your trolley to the corner shop till to put it on your tab',
+        swapLabels: 'Reach a shelf to swap its price label',
+        grabOffers: 'Reach a shelf that is on offer, with more than one left',
+      }[habit()];
+      if (how) say(how, 2.5);
+    }
+  }
+
+  // Oz: the label goes down to a fifth, unless a worker sees and puts it back.
+  function swapLabel(slot) {
+    const out = doHabit('swapLabels', g.reputation, Math.random);
+    g.reputation = out.reputation;
+    if (out.caught) {
+      beep({ freq: 150, length: 0.35, type: 'sawtooth', gain: 0.06 });
+      say(`Oi! A worker saw you swap the label and put it back. ${lose(true)}`, 3.5);
+      return;
+    }
+    slot.swapped = true;
+    beep({ freq: 900, length: 0.06, type: 'square', gain: 0.03 });
+    say(`You swapped the label: now ${money(swappedPrice(livePrice(g.world, slot.product)))}. ${lose(false)}`, 3.5);
+  }
+
+  // Prim: every one left on an offer shelf, so nobody else gets any.
+  function grabAll(slot) {
+    const n = slot.count;
+    g.reputation = doHabit('grabOffers', g.reputation, Math.random).reputation;
+    for (let i = 0; i < n; i++) takeFrom(slot);
+    say(`You grabbed all ${n}! Nobody else gets any. ${lose(false)}`, 3.5);
+  }
+
+  // Baz: "put it on my tab" at the corner shop, and out of the door without paying.
+  function putOnTab() {
+    const total = spent();
+    if (!canPutOnTab(core.shop.id, total)) {
+      say(core.shop.id === TAB_SHOP ? `Your tab only goes up to ${money(TAB_LIMIT)}. Put something back.`
+        : 'Only the corner shop keeps a tab for you', 3);
+      return;
+    }
+    g.reputation = doHabit('tab', g.reputation, Math.random).reputation;
+    g.stock = [...g.stock, ...g.bag.map((p) => ({ ...p, paid: 0 }))];
+    g.bag = [];
+    walkOutside(null);
+    say(`"Put it on my tab!" You walk out without paying. ${lose(false)}`, 3.5);
+  }
+
+  // What B would do here, if anything, for the prompt.
+  function habitHint(slot) {
+    if (habit() === 'swapLabels' && slot?.count > 0 && !slot.swapped) {
+      return `B: swap the price label (${lose(false)}, and you might get caught)`;
+    }
+    if (habit() === 'grabOffers' && canGrabAll(slot, isSpecial(g.world, slot?.product.id))) {
+      return `B: grab every one on offer (${lose(false)})`;
+    }
+    return null;
   }
 
   function useDoor() {
@@ -422,12 +496,16 @@ export function installShopScene(core) {
       requests: (g.requests ?? []).map((r) => ({ ...r, product: productById(r.productId) })),
     });
     drawPurse(ctx, { budget: g.budget, bag: g.bag, shop: core.shop, view });
-    if (atTill() && g.bag.length) drawTillPrompt(ctx, view, 'Press Enter to pay at the till');
+    const tab = habit() === 'tab' && core.shop.id === TAB_SHOP;
+    const hint = habitHint(slot);
+    if (atTill() && g.bag.length) {
+      drawTillPrompt(ctx, view, tab ? `Press Enter to pay, or B to put it on your tab (${lose(false)})` : 'Press Enter to pay at the till');
+    }
     else if (atDoor() || atTill()) {
       drawTillPrompt(ctx, view, !g.bag.length ? 'Press Enter to leave the shop'
         : atDoor() ? `Pay at the till first, or S to sneak out without paying (\u2212${REPUTATION_FOR_STEALING} reputation)`
           : 'Pay at the till first');
-    }
+    } else if (hint) drawTillPrompt(ctx, view, hint);
     drawFocus(ctx, { slot, shop: core.shop, world, view, canTake: !!slot && slot.count > 0, side: player.side, turning: player.turn > 0 });
   }
 

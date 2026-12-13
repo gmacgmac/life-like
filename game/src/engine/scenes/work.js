@@ -12,6 +12,7 @@ import {
 import { newCalc, press, calcValue } from '../calculator.js';
 import { makeSortLetter, SORT_SACKS } from '../post.js';
 import { makeRound, deliver, drive } from '../van.js';
+import { doHabit, FLOAT, BOX_PAY, REPUTATION_FOR_HABIT, REPUTATION_FOR_CAUGHT } from '../habits.js';
 import { drawOffice, drawWork, calcButtons } from '../../ui/office.js';
 
 export function installWorkScene(core) {
@@ -139,11 +140,51 @@ export function installWorkScene(core) {
     if (bell) bellRing();
     if (bell === 'home') {
       w.bell = { kind: 'home', ...shiftPay({ mistakes: w.mistakesToday, seconds: w.seconds, customers: shift.size, pace: shift }) };
+      w.bell.hint = shiftHabitHint();
     } else if (bell === 'lunch') {
       const noun = { sort: 'letters', van: 'deliveries' }[w.kind] ?? 'customers';
       w.bell = { kind: 'lunch', left: shift.size - w.served, noun };
     }
     return bell;
+  }
+
+  // B at home time: Yemi takes from the till after a till or counter shift, Tev drops off a
+  // secret box after a van round (D106).
+  function shiftHabitKind() {
+    const kind = g.work.kind ?? 'counter';
+    const habit = g.character.habit;
+    if (habit === 'tillFloat' && kind === 'counter') return habit;
+    if (habit === 'noQuestions' && kind === 'van') return habit;
+    return null;
+  }
+
+  function shiftHabitHint() {
+    const habit = shiftHabitKind();
+    if (habit === 'tillFloat') return `B: slip ${money(FLOAT)} out of the till (\u2212${REPUTATION_FOR_HABIT} reputation, you might get caught)`;
+    if (habit === 'noQuestions') return `A stranger has a box for you. B: deliver it, no questions (+${money(BOX_PAY)}, \u2212${REPUTATION_FOR_HABIT} reputation)`;
+    return null;
+  }
+
+  function shiftHabit() {
+    const w = g.work;
+    const habit = shiftHabitKind();
+    if (!habit || !w.bell.hint) return;
+    const out = doHabit(habit, g.reputation, Math.random);
+    g.reputation = out.reputation;
+    w.bell.hint = null;
+    if (habit === 'noQuestions') {
+      g.purse = round2(g.purse + BOX_PAY);
+      w.bell.note = `You dropped off the box. +${money(BOX_PAY)}`;
+    } else if (out.caught) {
+      w.bell.note = `The boss saw you! \u2212${REPUTATION_FOR_HABIT + REPUTATION_FOR_CAUGHT} reputation, and a mistake.`;
+      const pay = w.bell;
+      mistake('Hands off the till!');
+      if (w.bell === pay) w.scold = null;
+    } else {
+      g.purse = round2(g.purse + FLOAT);
+      w.bell.note = `Nobody saw. +${money(FLOAT)} in your pocket.`;
+    }
+    beep({ freq: out.caught ? 150 : 700, length: 0.2, type: out.caught ? 'sawtooth' : 'triangle', gain: 0.04 });
   }
 
   // The van: drive along the street with the arrow keys, stop at the right door and press
@@ -189,6 +230,7 @@ export function installWorkScene(core) {
     const w = g.work;
     if (w.bell) {
       w.bell.t = (w.bell.t ?? 0) + dt;
+      if (w.bell.kind === 'home' && input.tapped('KeyB')) { shiftHabit(); return; }
       if (!input.tapped('Enter') && !input.tapped('Space')) return;
       const { kind, pay } = w.bell;
       w.bell = null;

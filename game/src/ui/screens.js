@@ -1,5 +1,6 @@
 // Full-screen states: choosing a character, the till scanning, and the receipt.
 
+import { HABITS } from '../engine/habits.js';
 import { drawCharacter } from '../art/character.js';
 import { drawProduct } from '../art/product.js';
 import { money, productName, shelfPrice } from '../engine/catalogue.js';
@@ -69,6 +70,12 @@ export function drawSelect(ctx, { characters, index, view }) {
   ctx.fillStyle = INK;
   ctx.font = '400 14px ui-sans-serif, system-ui, sans-serif';
   wrap(ctx, c.story, view.width - 420).forEach((line, i) => ctx.fillText(line, 62, 432 + i * 20));
+  if (HABITS[c.habit]) {
+    ctx.fillStyle = BAD;
+    ctx.font = '600 13px ui-sans-serif, system-ui, sans-serif';
+    const key = c.habit === 'keepLetters' ? 'K at the post office' : 'B';
+    ctx.fillText(`Bad habit: ${HABITS[c.habit]} (${key})`, 62, 494);
+  }
 
   const rx = view.width - 320;
   ctx.fillStyle = MUTED;

@@ -115,6 +115,7 @@ mechanic works.
 | D103 | **Characters can do bad things that lose reputation**, each with their own habit from their story, plus graffiti and stealing for anyone. **Rae can keep a letter instead of posting it** (-10 reputation, and whatever is inside is hers). **Below -75 reputation nobody trusts you with a letter**; that is under every starting reputation, so only more bad things lose trust | "You can do bad things... whatever your character was bad", "they wouldn't really trust you to send their letters safely" |
 | D104 | **Sorting letters is a post office shift** chosen at the door (S). Ten letters, each dropped into one of four sacks by its address, with a guide on the wall: round here, Yorkshire, rest of England, abroad. A wrong sack is a mistake. Lunch after five, home after ten, the same pay at a sorting pace | "You sort the letters into the right places" |
 | D105 | **The post van is a post office shift** chosen at the door (V). One street of twelve numbered houses; drive the red van along it with the arrows, stop at the right front door and press Space. Six deliveries, lunch after three; the wrong house is a mistake; paid at a driving pace | "There needs to be like this little red post van and you have to deliver it to little houses" |
+| D106 | **Every character has a bad habit from their own story**, done with B wherever it applies and shown on the choose-a-character screen. Each costs 10 reputation; the risky ones (Yemi's till, Oz's labels) are caught one time in three, which costs 5 more | "Yes, all nine" (to the list of nine habits) |
 | D42 | The game is called **Life**, and it is one game, not two: you go to the shops in real life, where you both work a list and spot a bargain | The designer's correction to an earlier framing of mine |
 | D43 | **Every shopper has their own shopping list.** The crowd is the market, and the crowd is the clock — dawdle and they take your items | Demand has to come from somewhere real |
 | D44 | **You see what people take, never how much money they have** | "If you saw how much money they had you wouldn't sell to the rich people — they just want it cheaper" |
@@ -562,7 +563,18 @@ Every character starts with a bad name (D11). Doing bad things makes it worse (D
 |---|---|
 | **Graffiti** | On the street, stand by one of the low brick walls between the shops and press G to spray your name on it. -5 reputation. One tag per wall. Tags are saved, and the walls are scrubbed clean each new day |
 | **Stealing** | In a shop, stand at the door with a full trolley and press S to sneak out without paying. -15 reputation either way. One time in three the staff catch you and take it all back, and it goes back on the shelves; otherwise it is all yours, as stock that cost nothing |
-| **Rae's habit** | Keeping letters: see the post office |
+| **Rae's habit** | Keeping letters: see the post office (K) |
+| **Dom** | On the street, next to someone who wants something: B sells them a fake of it at its normal price |
+| **Nella** | In the phone's taxi: B rides without paying the fare |
+| **Baz** | At the corner shop till: B puts the trolley on his tab, up to £10, and he walks out with it unpaid |
+| **Yemi** | At home time after a till or counter shift: B slips £10 out of the till. Caught one time in three: no money, a mistake, -15 reputation |
+| **Kit** | At a shop door on the street: B tags the whole shop front, big, by the roofline. One tag per front |
+| **Marla** | On the street, next to anyone without a request or a letter: B sells them "magic vitamins" (really sugar) for £4, once each |
+| **Tev** | At home time after a van round: B delivers a stranger's box, no questions, for £15 |
+| **Prim** | In a shop, at an offer shelf with more than one left: B grabs every one |
+| **Oz** | In a shop, at any shelf: B swaps its price label, so it costs a fifth. Caught one time in three: the label goes back, -15 reputation |
+
+Every habit but Rae's costs 10 reputation. Where B does nothing, it says how to use the habit.
 
 Choices I made where the designer did not say, to check with them: the tag is your
 character's name; getting caught keeps you in the shop; walls are cleaned overnight.
@@ -571,13 +583,27 @@ character's name; getting caught keeps you in the shop; walls are cleaned overni
 
 **Property** — reputation never falls below -100; you can only spray a wall between shops,
 never a shopfront or its door; one tag per wall, and a tag stays on its wall when the street is
-rebuilt; stealing is caught about one time in three, and caught means it all goes back while
+rebuilt (Kit's habit tags shop fronts; see below); stealing is caught about one time in three, and caught means it all goes back while
 not caught means it is all yours for free; graffiti is saved with its wall.
 **Where** — `game/src/engine/reputation.js` (`loseReputation`, `wallAt`, `canSpray`, `spray`,
 `steal`), `game/src/art/street.js` (`wallGaps`), `game/src/engine/save.js` (`snapshot`,
 `restore`).
 **Proven by** — `game/tests/reputation.test.mjs` (all four), `game/tests/save.test.mjs`
-(`graffiti is saved with its wall, and tags missing their wall are dropped`).
+(`graffiti is saved with its wall or shop front, and tags missing both are dropped`).
+
+### Each character's habit
+
+**Property** — every character has exactly one habit and no two share one; a habit always costs
+reputation and being caught costs more; only the risky habits can be caught, about one time in
+three; a swapped label costs a fifth, to the nearest 5p; the tab is only at the corner shop and
+only up to its limit; grabbing them all needs an offer with more than one left; fakes and
+vitamins are never sold to someone with a request or a letter, and only once each; a shop front
+takes one tag, only at its door, never the park gate; tags on shop fronts are saved.
+**Where** — `game/src/engine/habits.js` (`HABITS`, `doHabit`, `swappedPrice`, `canPutOnTab`,
+`canGrabAll`, `fakeFor`, `canSellVitamins`, `canTagFront`, `tagFront`), `game/data/characters.js`
+(`habit`), `game/src/engine/save.js` (`snapshot`, `restore`).
+**Proven by** — `game/tests/habits.test.mjs` (all seven), `game/tests/save.test.mjs`
+(`graffiti is saved with its wall or shop front, and tags missing both are dropped`).
 
 ## Home
 
@@ -721,7 +747,6 @@ Raised in playtesting and not yet built:
 - The car, the car park and the airport; a bus stop and a train station.
 - A phone that pre-orders medicines from a pharmacy by the till, with a storeroom holding five of every medicine.
 - The **bakery**.
-- More **bad things** (D103): each other character's own habit from their story.
 - The **boss** sometimes giving you a holiday, an **airport**, and other lands to visit.
 - A **home** to go to after work, a **bus stop**, a **train station**, **taxis**, a **car
   park**, and a **car shop** with fancy cars and very expensive flying cars. Each player buys
@@ -761,3 +786,4 @@ Raised in playtesting and not yet built:
 | 2026-12-13 | 1.10 | Bad things: graffiti and stealing (D103) |
 | 2026-12-13 | 1.11 | The post office job, part 2: sorting letters (D104) |
 | 2026-12-13 | 1.12 | The post office job, part 3: the red post van (D105) |
+| 2026-12-13 | 1.13 | Every character's own bad habit (D106) |

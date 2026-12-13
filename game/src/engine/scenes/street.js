@@ -16,7 +16,10 @@ import {
 } from '../street.js';
 import { deliver, deliverableIndex } from '../requests.js';
 import { trustsYou } from '../post.js';
-import { canSpray, spray, wallAt, loseReputation, REPUTATION_FOR_GRAFFITI } from '../reputation.js';
+import { canSpray, spray, wallAt, loseReputation, REPUTATION_FOR_GRAFFITI, SPRAY_COLOURS } from '../reputation.js';
+import {
+  doHabit, fakeFor, canSellVitamins, canTagFront, tagFront, VITAMIN_PRICE, REPUTATION_FOR_HABIT,
+} from '../habits.js';
 import { drawStreet, STREET } from '../../art/street.js';
 import {
   sellTo, suggestedAsk, priceStep, streetBase, profitOn, wantedItem, wantLine, buyableFrom, secondhandOffer,
@@ -57,6 +60,7 @@ export function installStreetScene(core) {
     const person = nearestPerson(street, player.x);
     const front = frontAt(street, player.x);
     if (input.tapped('KeyG')) sprayHere();
+    if (input.tapped('KeyB')) streetHabit(person);
     if (input.tapped('Enter')) {
       if (front?.kind === 'park') {
         goToPark(PARK.gateX + 140);
@@ -286,6 +290,63 @@ export function installStreetScene(core) {
     say(`Psssht! You sprayed your name on the wall. \u2212${REPUTATION_FOR_GRAFFITI} reputation`, 3);
   }
 
+  // B on the street (D106): Dom sells a fake of what someone wants, Marla sells "magic
+  // vitamins" to anyone, Kit tags the shop front he is standing at.
+  const habitCost = `\u2212${REPUTATION_FOR_HABIT} reputation`;
+
+  function streetHabitHere(person) {
+    const habit = g.character.habit;
+    const front = frontAt(g.street, g.player.x);
+    if (habit === 'tagFronts' && canTagFront(g.street, g.graffiti ?? [], g.player.x)) return 'tag';
+    if (front) return null;
+    if (habit === 'fakes' && fakeFor(person, wantedItem(person))) return 'fake';
+    if (habit === 'sugarPills' && canSellVitamins(person)) return 'vitamins';
+    return null;
+  }
+
+  function streetHabit(person) {
+    const what = streetHabitHere(person);
+    if (!what) {
+      const how = {
+        fakes: 'Stand by someone who wants something (not someone with a request) to sell them a fake',
+        sugarPills: 'Stand by someone (not someone with a request or a letter) to sell them "magic vitamins"',
+        tagFronts: 'Stand at a shop door to tag the shop front',
+      }[g.character.habit];
+      if (how) say(how, 2.5);
+      return;
+    }
+    g.reputation = doHabit(g.character.habit, g.reputation, Math.random).reputation;
+    if (what === 'tag') {
+      const colour = SPRAY_COLOURS[Math.floor(Math.random() * SPRAY_COLOURS.length)];
+      g.graffiti = tagFront(g.street, g.graffiti ?? [], g.player.x, g.character.name, colour);
+      beep({ freq: 1400, length: 0.35, type: 'sawtooth', gain: 0.012 });
+      say(`Psssht! You tagged the whole shop front. ${habitCost}`, 3);
+      return;
+    }
+    const want = wantedItem(person);
+    const price = what === 'fake' ? fakeFor(person, want) : VITAMIN_PRICE;
+    g.purse = round2(g.purse + price);
+    person.fooled = true;
+    if (what === 'fake') {
+      person.missing = person.missing.filter((p) => p.id !== want.id);
+      person.wants = person.wants.filter((p) => p.id !== want.id);
+    }
+    person.mood = 'happy';
+    person.moodT = 2;
+    tillDone();
+    say(what === 'fake'
+      ? `You sold them a fake ${productName(want)} for ${money(price)}. ${habitCost}`
+      : `You sold them "magic vitamins" (really sugar) for ${money(price)}. ${habitCost}`, 3.5);
+  }
+
+  function habitPrompt(person) {
+    const what = streetHabitHere(person);
+    if (what === 'tag') return `B: tag this shop front (${habitCost})`;
+    if (what === 'fake') return `B: sell them a fake for ${money(fakeFor(person, wantedItem(person)))} (${habitCost})`;
+    if (what === 'vitamins') return `B: sell them "magic vitamins" for ${money(VITAMIN_PRICE)} (${habitCost})`;
+    return null;
+  }
+
   function postLetters() {
     if (carriedLetters().length) g.post = { mode: 'pick', index: 0, typed: '', tries: 0, t: 0 };
     if (g.post) g.state = 'post';
@@ -307,6 +368,12 @@ export function installStreetScene(core) {
   }
 
   function streetPrompt(front, target) {
+    const habit = habitPrompt(target);
+    const main = mainPrompt(front, target);
+    return habit && main ? `${main}  \u00b7  ${habit}` : habit ?? main;
+  }
+
+  function mainPrompt(front, target) {
     if (front?.kind === 'shop' && g.job?.shopId === front.shopId) return `Your work! Press Enter to work or shop at ${front.name}`;
     if (front?.kind === 'shop') return `Press Enter to go into the ${front.name}`;
     if (front?.kind === 'secondhand') return 'Second-hand shop: they buy anything. Press Enter';

@@ -4,6 +4,7 @@
 // paper, a shelf-edge price tag, a till receipt. Flat panels read as a dashboard; these read
 // as being in a shop.
 
+import { swappedPrice } from '../engine/habits.js';
 import { money, productName, shelfPrice } from '../engine/catalogue.js';
 import { livePrice, priceState, demandFor } from '../engine/world.js';
 import { tillSummary } from '../engine/flow.js';
@@ -242,7 +243,9 @@ export function drawFocus(ctx, { slot, shop, world, view, canTake, side = 0, tur
 
   const state = world ? priceState(world, slot.product) : 'normal';
   const wanted = world ? demandFor(world, slot.product.id) : 0;
-  const price = world ? livePrice(world, slot.product) : shelfPrice(slot.product, shop);
+  const live = world ? livePrice(world, slot.product) : shelfPrice(slot.product, shop);
+  // A label Oz swapped shows the swapped price, which is what the till charges.
+  const price = slot.swapped ? swappedPrice(live) : live;
 
   // The product, in a little window on the left of the tag.
   ctx.fillStyle = '#F4F1EA';
@@ -388,6 +391,7 @@ const HELP = {
     ['C', 'go straight to the till'],
     ['Enter', 'pay at the till, or leave by the door'],
     ['S', 'at the door: sneak out without paying (bad!)'],
+    ['B', 'your bad habit, where you can do it (bad!)'],
     ['N', 'start a new game'],
   ],
   street: [
@@ -397,6 +401,7 @@ const HELP = {
     ['!', 'someone with a request: bring it for a reward'],
     ['P', 'your phone: taxi, wallet, your things'],
     ['G', 'by a brick wall: spray your name (bad!)'],
+    ['B', 'your bad habit, where you can do it (bad!)'],
     ['N', 'start a new game'],
   ],
   secondhand: [
@@ -427,6 +432,7 @@ const HELP = {
     ['1 2 3 4', 'sorting letters: drop it in that sack'],
     ['\u2190 \u2192', 'post van: drive along the street'],
     ['Space', 'post van: deliver at this door'],
+    ['B', 'at home time: your bad habit, if it is a work one'],
     ['Esc', 'go home early'],
   ],
   park: [

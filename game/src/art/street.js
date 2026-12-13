@@ -37,6 +37,7 @@ export function drawStreet(ctx, street, view, t = 0, tags = []) {
   skyline(ctx, view);
   lowWalls(ctx, street, view, tags);
   shopfronts(ctx, street, view, t);
+  frontTags(ctx, street, view, tags);
   ground(ctx, view);
   cars(ctx, street, view);
   signposts(ctx, street, view);
@@ -71,12 +72,23 @@ function lowWalls(ctx, street, view, tags) {
   }
 }
 
+// Kit's tags on the shop fronts themselves: big, up by the roofline, so the crowd standing
+// outside does not hide them.
+function frontTags(ctx, street, view, tags) {
+  for (const tag of tags) {
+    const front = tag.front && street.fronts.find((f) => f.name === tag.front);
+    if (!front) continue;
+    const y = STREET.groundY - Math.min(front.height, 220) + 24;
+    graffiti(ctx, tag, front.x + front.width / 2 - view.camera, y, 32);
+  }
+}
+
 // A spray-painted name: fat letters with a dark outline and a drip or two.
-function graffiti(ctx, tag, cx, cy) {
+function graffiti(ctx, tag, cx, cy, size = 22) {
   ctx.save();
   ctx.translate(cx, cy);
   ctx.rotate(-0.08);
-  ctx.font = `900 italic 22px ui-rounded, 'Arial Rounded MT Bold', system-ui, sans-serif`;
+  ctx.font = `900 italic ${size}px ui-rounded, 'Arial Rounded MT Bold', system-ui, sans-serif`;
   ctx.textAlign = 'center';
   ctx.textBaseline = 'middle';
   ctx.lineJoin = 'round';

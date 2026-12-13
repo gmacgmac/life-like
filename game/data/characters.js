@@ -38,6 +38,7 @@ export const CHARACTERS = [
     story: 'Ran a stall for a year selling trainers with the logo stitched on slightly wrong. Made good money until everyone noticed.',
     goal: 'Build a stall that sells something real.',
     reputation: -55,
+    habit: 'fakes',
     startMoney: 20,
     startHome: 'shed',
     look: {
@@ -57,6 +58,7 @@ export const CHARACTERS = [
     story: 'Her nail salon was the best in town and owed money to every supplier in it. One morning the shutters stayed down.',
     goal: 'Reopen, properly, with nothing owing.',
     reputation: -35,
+    habit: 'skipFares',
     startMoney: 20,
     startHome: 'shed',
     look: {
@@ -76,6 +78,7 @@ export const CHARACTERS = [
     story: 'Shopped at the same corner shop every day for eleven years and paid for about half of it. The notebook behind the till still has his name in it.',
     goal: 'Clear the notebook.',
     reputation: -30,
+    habit: 'tab',
     startMoney: 20,
     startHome: 'shed',
     look: {
@@ -95,6 +98,7 @@ export const CHARACTERS = [
     story: 'Worked Saturdays at the chemist and took the float home "just for the weekend". It was a long weekend.',
     goal: 'Get trusted with a till again.',
     reputation: -45,
+    habit: 'tillFloat',
     startMoney: 20,
     startHome: 'shed',
     look: {
@@ -114,6 +118,7 @@ export const CHARACTERS = [
     story: 'Can draw better than anyone in town and chose to prove it at 3am on other people’s shop fronts. Forty-one shutters, all signed.',
     goal: 'Get paid to paint something instead.',
     reputation: -50,
+    habit: 'tagFronts',
     startMoney: 20,
     startHome: 'shed',
     look: {
@@ -133,6 +138,7 @@ export const CHARACTERS = [
     story: 'Built a following of eleven thousand people and sold them capsules she pressed in her kitchen. The reviews were glowing and written by her.',
     goal: 'Sell something that actually works.',
     reputation: -65,
+    habit: 'sugarPills',
     startMoney: 20,
     startHome: 'shed',
     look: {
@@ -152,6 +158,7 @@ export const CHARACTERS = [
     story: 'Best driver in the county. Moved boxes at odd hours for people who paid cash and did not say what was inside.',
     goal: 'Own a van with his own name on it.',
     reputation: -60,
+    habit: 'noQuestions',
     startMoney: 20,
     startHome: 'shed',
     look: {
@@ -171,6 +178,7 @@ export const CHARACTERS = [
     story: 'Nobody fills a trolley faster. Nobody has been escorted out of more shops for taking the last of everything on offer.',
     goal: 'Get the bans lifted.',
     reputation: -25,
+    habit: 'grabOffers',
     startMoney: 20,
     startHome: 'shed',
     look: {
@@ -190,6 +198,7 @@ export const CHARACTERS = [
     story: 'Worked out that nobody checks a shelf edge label. Did the weekly shop for two years at about a fifth of the price.',
     goal: 'Pay the difference back.',
     reputation: -48,
+    habit: 'swapLabels',
     startMoney: 20,
     startHome: 'shed',
     look: {

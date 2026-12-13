@@ -301,7 +301,7 @@ function workPrompt(ctx, work, view) {
 function bellPanel(ctx, bell, view) {
   ctx.fillStyle = 'rgba(28, 24, 18, 0.45)';
   ctx.fillRect(0, 0, view.width, view.height);
-  const w = 460, h = 250;
+  const w = 580, h = 250;
   const x = view.width / 2 - w / 2, y = view.height / 2 - h / 2;
   ctx.fillStyle = '#FFFDF7';
   roundRect(ctx, x, y, w, h, 16); ctx.fill();
@@ -317,6 +317,8 @@ function bellPanel(ctx, bell, view) {
   text(ctx, lines[0], view.width / 2, top, { size: 24, weight: 700, colour: bell.kind === 'fired' ? BAD : GOOD, align: 'center' });
   text(ctx, lines[1], view.width / 2, top + 38, { size: 15, align: 'center' });
   text(ctx, lines[2], view.width / 2, top + 64, { size: 16, weight: 600, align: 'center' });
+  const extra = bell.note ?? bell.hint;
+  if (extra) text(ctx, extra, view.width / 2, y + h - 48, { size: 12, weight: 600, colour: BAD, align: 'center' });
   text(ctx, 'Press Enter', view.width / 2, y + h - 22, { size: 13, colour: MUTED, align: 'center' });
 }
 
