@@ -145,6 +145,8 @@ export const CHARACTERS = [
     goal: 'Sell something that actually works.',
     reputation: -65,
     habit: 'sugarPills',
+    // What the eleven thousand people paid for sugar, from day one.
+    owes: 30,
     startMoney: 20,
     startHome: 'shed',
     look: {

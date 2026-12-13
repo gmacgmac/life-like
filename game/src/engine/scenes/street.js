@@ -18,7 +18,7 @@ import { deliver, deliverableIndex } from '../requests.js';
 import { trustsYou } from '../post.js';
 import { canSpray, spray, wallAt, loseReputation, REPUTATION_FOR_GRAFFITI, SPRAY_COLOURS } from '../reputation.js';
 import {
-  doHabit, fakeFor, canSellVitamins, canTagFront, tagFront, VITAMIN_PRICE, REPUTATION_FOR_HABIT,
+  doHabit, fakeFor, canSellVitamins, canTagFront, tagFront, addToTab, VITAMIN_PRICE, REPUTATION_FOR_HABIT,
 } from '../habits.js';
 import { drawStreet, STREET, lampXs, LAMP_HEAD } from '../../art/street.js';
 import {
@@ -322,11 +322,14 @@ export function installStreetScene(core) {
 
   function streetHabit(person) {
     const what = streetHabitHere(person);
+    const front = frontAt(g.street, g.player.x);
     if (!what) {
       const how = {
         fakes: 'Stand by someone who wants something (not someone with a request) to sell them a fake',
         sugarPills: 'Stand by someone (not someone with a request or a letter) to sell them "magic vitamins"',
-        tagFronts: 'Stand at a shop door to tag the shop front',
+        tagFronts: front && front.kind !== 'park'
+          ? 'You already tagged this front. Find one without your tag'
+          : 'Stand at a shop door to tag the shop front',
       }[g.character.habit];
       if (how) say(how, 2.5);
       return;
@@ -343,6 +346,7 @@ export function installStreetScene(core) {
     const price = what === 'fake' ? fakeFor(person, want) : VITAMIN_PRICE;
     g.purse = round2(g.purse + price);
     person.fooled = true;
+    if (what === 'vitamins') g.tab = addToTab(g.tab, price);
     if (what === 'fake') {
       person.missing = person.missing.filter((p) => p.id !== want.id);
       person.wants = person.wants.filter((p) => p.id !== want.id);
