@@ -3,6 +3,7 @@
 //
 // `look` is a character spec for the rig in game/src/art/character.js.
 // `reputation` runs -100 (notorious) to 100 (trusted). Everyone starts negative.
+// `habit` is the bad thing from their story they can slip back into; it loses reputation.
 // `pronouns` is here so the characters can be spoken about correctly when they get voices;
 // the roster is deliberately five girls and five boys.
 
@@ -16,6 +17,8 @@ export const CHARACTERS = [
     story: 'Delivered on a scooter for two years, then started keeping the nicest parcels for herself. The whole high street knows her face.',
     goal: 'Pay back every parcel, one shop at a time.',
     reputation: -40,
+    // Her old bad habit: she can keep a letter instead of posting it.
+    habit: 'keepLetters',
     startMoney: 20,
     startHome: 'shed',
     look: {

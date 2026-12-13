@@ -15,6 +15,7 @@ import {
   buildStreet, updateStreet, updateCars, nearestPerson, frontAt, placeRequesters, placeLetterPeople,
 } from '../street.js';
 import { deliver, deliverableIndex } from '../requests.js';
+import { trustsYou } from '../post.js';
 import { drawStreet, STREET } from '../../art/street.js';
 import {
   sellTo, suggestedAsk, priceStep, streetBase, profitOn, wantedItem, wantLine, buyableFrom, secondhandOffer,
@@ -135,6 +136,13 @@ export function installStreetScene(core) {
 
   // They hand you their letter; it is posted at the post office, which is where you are paid.
   function takeLetter(person) {
+    if (!trustsYou(g.reputation)) {
+      person.mood = 'cross';
+      person.moodT = 2;
+      beep({ freq: 200, length: 0.15, type: 'sawtooth', gain: 0.04 });
+      say("I don't trust you with my letter! Your reputation is too low.", 3);
+      return;
+    }
     const { id, pay } = person.letter;
     g.letters = g.letters.map((l) => (l.id === id ? { ...l, carried: true } : l));
     person.letter = null;
@@ -269,7 +277,11 @@ export function installStreetScene(core) {
 
   function speechFor(person) {
     if (person.thanked > 0) return 'Thank you so much!';
-    if (person.letter) return `Can you post my letter? I'll pay ${money(person.letter.pay)}!`;
+    if (person.letter) {
+      return trustsYou(g.reputation)
+        ? `Can you post my letter? I'll pay ${money(person.letter.pay)}!`
+        : "I need this posted... but not by you.";
+    }
     const req = person.request;
     if (!req) return wantLine(person, productName);
     return deliverableIndex(req, g.stock) >= 0
@@ -286,7 +298,7 @@ export function installStreetScene(core) {
     if (front?.kind === 'post') return 'Post office: press Enter to post your letters';
     if (front?.kind === 'park') return 'The park: press Enter to walk home';
     if (!target) return null;
-    if (target.letter) return 'Press Enter to take their letter';
+    if (target.letter) return trustsYou(g.reputation) ? 'Press Enter to take their letter' : 'They do not trust you with their letter';
     if (target.request) {
       return deliverableIndex(target.request, g.stock) >= 0
         ? 'Press Enter to give it to them' : 'Get this from a shop for them';

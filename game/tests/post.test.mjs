@@ -2,9 +2,10 @@ import test from 'node:test';
 import assert from 'node:assert/strict';
 import { rng } from '../src/engine/list.js';
 import {
-  makeLetter, topUpLetters, sameAddress, attempt, canBuyStamp, sent,
-  MAX_LETTERS, REPUTATION_FOR_LETTER, STAMP_PRICE,
+  makeLetter, topUpLetters, sameAddress, attempt, canBuyStamp, sent, keepLetter, trustsYou,
+  MAX_LETTERS, REPUTATION_FOR_LETTER, REPUTATION_FOR_KEEPING, STAMP_PRICE, TRUST_BELOW, LETTER_INSIDES,
 } from '../src/engine/post.js';
+import { CHARACTERS } from '../data/characters.js';
 
 let n = 0;
 const makeId = () => `l${++n}`;
@@ -64,4 +65,26 @@ test('there are never more people waiting with letters than the limit, and carri
   letters = topUpLetters(letters, rng(2), makeId);
   assert.equal(letters.filter((l) => !l.carried).length, MAX_LETTERS);
   assert.equal(letters.filter((l) => l.carried).length, 1);
+});
+
+test('keeping a letter: the letter goes, what is inside is yours, reputation drops', () => {
+  const letters = [makeLetter(rng(1), 'a', 0), makeLetter(rng(2), 'b', 0)];
+  for (let seed = 1; seed <= 30; seed++) {
+    const out = keepLetter({ purse: 10, reputation: -40, letters }, 'a', rng(seed));
+    assert.ok(LETTER_INSIDES.includes(out.inside));
+    assert.equal(out.purse, 10 + out.inside.money);
+    assert.equal(out.reputation, -40 - REPUTATION_FOR_KEEPING);
+    assert.deepEqual(out.letters.map((l) => l.id), ['b']);
+  }
+  assert.equal(keepLetter({ purse: 0, reputation: -95, letters }, 'a', rng(1)).reputation, -100);
+});
+
+test('people trust you with letters at every starting reputation, but not below -75', () => {
+  for (const c of CHARACTERS) assert.ok(trustsYou(c.reputation), c.id);
+  assert.equal(trustsYou(TRUST_BELOW), true);
+  assert.equal(trustsYou(TRUST_BELOW - 1), false);
+});
+
+test('only Rae has the habit of keeping letters', () => {
+  assert.deepEqual(CHARACTERS.filter((c) => c.habit === 'keepLetters').map((c) => c.id), ['rae']);
 });

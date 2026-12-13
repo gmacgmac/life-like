@@ -112,6 +112,7 @@ mechanic works.
 | D100 | **The post office job has three parts, built one at a time: serving at the counter (stamps, envelopes, parcels), sorting letters into the right places, and driving a little red post van to deliver to houses.** The counter comes first | "You sort the letters into the right places and you serve people at the counters, you sell them stamps", and "a little red post van" |
 | D101 | **A real bell rings for lunch and home time**, and **lunch is in a staff cafeteria**: choose some food, have a 15-minute break, then go straight back to work. Lunch is free and fills the tummy; you can skip it. Co-workers eat there with you | "There needs to be like a cafeteria", "15 minutes for a lunch break", "why don't you actually make a bell", "other people in the cafeteria with you" |
 | D102 | **Going home early pays half** of what the day so far would earn. Before the first customer there is nothing to pay for | "If you go home early, you only get half of the pay that you normally get" |
+| D103 | **Characters can do bad things that lose reputation**, each with their own habit from their story, plus graffiti and stealing for anyone. **Rae can keep a letter instead of posting it** (-10 reputation, and whatever is inside is hers). **Below -75 reputation nobody trusts you with a letter**; that is under every starting reputation, so only more bad things lose trust | "You can do bad things... whatever your character was bad", "they wouldn't really trust you to send their letters safely" |
 | D42 | The game is called **Life**, and it is one game, not two: you go to the shops in real life, where you both work a list and spot a bargain | The designer's correction to an earlier framing of mine |
 | D43 | **Every shopper has their own shopping list.** The crowd is the market, and the crowd is the clock — dawdle and they take your items | Demand has to come from somewhere real |
 | D44 | **You see what people take, never how much money they have** | "If you saw how much money they had you wouldn't sell to the rich people — they just want it cheaper" |
@@ -514,6 +515,8 @@ remaining five), `game/tests/save.test.mjs`
 | **Posting it** | At the post office: choose the letter, buy a stamp (50p), press 1 to stick it on, type the address from the sticker, press Enter |
 | **Copying** | Capitals, commas and extra spaces do not matter; the number and the words do |
 | **Saved** | Letters you carry keep their address and their stamp through a refresh |
+| **Keeping it (Rae only)** | On the letter list, K keeps the letter instead. It is opened: a birthday card with £5, a £4 voucher, a thank-you card and £2, or nothing worth having. -10 reputation, and its owner never gets it |
+| **Trust** | Below -75 reputation, people with letters will not give you one: "I need this posted... but not by you" |
 
 ### Posting a letter
 
@@ -522,10 +525,16 @@ is £2, £6 or £7, or £10 by distance; a stamp needs 50p unless one is on; the
 ignores capitals, commas and spaces; a wrong address gets one more try and the second loses
 the letter; sending pays and raises reputation by 5; at most two people wait with letters, and
 a rebuild never doubles them; nobody waiting for you stands in a doorway; carried letters survive a save.
+Keeping a letter removes it, adds what was inside, and lowers reputation by 10, never below
+-100; every character's starting reputation is trusted, and below -75 is not; only Rae has
+the habit.
 **Where** — `game/src/engine/post.js` (`makeLetter`, `topUpLetters`, `sameAddress`, `attempt`,
-`canBuyStamp`, `sent`), `game/src/engine/street.js` (`placeLetterPeople`),
+`canBuyStamp`, `sent`, `keepLetter`, `trustsYou`, `LETTER_INSIDES`), `game/data/characters.js`
+(`habit`), `game/src/engine/street.js` (`placeLetterPeople`),
 `game/src/engine/save.js` (`snapshot`, `restore`).
-**Proven by** — `game/tests/post.test.mjs` (all seven), `game/tests/street.test.mjs` (`people
+**Proven by** — `game/tests/post.test.mjs` (all ten, including `keeping a letter: the letter
+goes, what is inside is yours, reputation drops`, `people trust you with letters at every
+starting reputation, but not below -75`, `only Rae has the habit of keeping letters`), `game/tests/street.test.mjs` (`people
 with letters stand at their spots, are not doubled on a rebuild, and are talked to first`, `nobody waiting with a letter or a request ever stands in a doorway`),
 `game/tests/save.test.mjs` (`letters you carry are saved with their address and stamp, and bad
 ones are dropped`).
@@ -673,6 +682,7 @@ Raised in playtesting and not yet built:
 - A phone that pre-orders medicines from a pharmacy by the till, with a storeroom holding five of every medicine.
 - The **bakery**.
 - The rest of the **post office job** (D100): **sorting letters** into the right places, with a paper saying where each letter goes; then a **little red post van** you drive to deliver to houses.
+- More **bad things** (D103): **graffiti** on walls (-5 reputation) and **stealing** from shops (-15), then each other character's own habit from their story.
 - The **boss** sometimes giving you a holiday, an **airport**, and other lands to visit.
 - A **home** to go to after work, a **bus stop**, a **train station**, **taxis**, a **car
   park**, and a **car shop** with fancy cars and very expensive flying cars. Each player buys
@@ -708,3 +718,4 @@ Raised in playtesting and not yet built:
 | 2026-12-13 | 1.6 | The post office job, part 1: the counter (D100) |
 | 2026-12-13 | 1.7 | A ringing bell and the staff cafeteria at lunch (D101) |
 | 2026-12-13 | 1.8 | Going home early pays half (D102) |
+| 2026-12-13 | 1.9 | Bad things: Rae keeps letters; trust in letters (D103) |

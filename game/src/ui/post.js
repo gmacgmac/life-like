@@ -5,7 +5,7 @@ import { drawCharacter } from '../art/character.js';
 import { lookFromSeed } from '../art/looks.js';
 import { drawGroundShadow, drawShoveMark } from '../art/effects.js';
 import { money } from '../engine/catalogue.js';
-import { DISTANCES, STAMP_PRICE, REPUTATION_FOR_LETTER } from '../engine/post.js';
+import { DISTANCES, STAMP_PRICE, REPUTATION_FOR_LETTER, REPUTATION_FOR_KEEPING } from '../engine/post.js';
 import { panel } from './hud.js';
 import { roundRect, text, choices, bubble } from './office.js';
 
@@ -120,14 +120,17 @@ export function drawPost(ctx, { post, carried, character, purse, view, t }) {
     bubble(ctx, PLAYER_X - 90, FLOOR - 200, 'You lost my letter! *bonk*', { max: 240, cross: true });
   }
 
-  if (post.letter && !lost) letterCard(ctx, post.letter);
+  if (post.mode === 'kept') openedLetter(ctx, post.inside);
+  else if (post.letter && !lost) letterCard(ctx, post.letter);
   const say = (words, cross = false) => bubble(ctx, CLERK_X - 10, FLOOR - 206, words, { max: 300, cross });
 
   if (post.mode === 'pick') {
     panel(ctx, 400, 24, 530, 64 + carried.length * 34);
     text(ctx, 'Which letter are you posting?', 416, 50, { size: 15, weight: 600 });
     choices(ctx, carried, post.index, 412, 62, 506, { label });
-    hint(ctx, view, '↑ ↓ to choose  ·  Enter to take it to the counter  ·  Esc to leave');
+    hint(ctx, view, character.habit === 'keepLetters'
+      ? `↑ ↓ choose  ·  Enter: post it  ·  K: keep it for yourself (−${REPUTATION_FOR_KEEPING} reputation)  ·  Esc: leave`
+      : '↑ ↓ to choose  ·  Enter to take it to the counter  ·  Esc to leave');
   } else if (post.mode === 'stamp') {
     say(`Hello! A stamp is ${money(STAMP_PRICE)}. You have ${money(purse)}.`);
     hint(ctx, view, post.message ?? 'Enter: buy a stamp  ·  Esc: leave');
@@ -140,6 +143,9 @@ export function drawPost(ctx, { post, carried, character, purse, view, t }) {
   } else if (post.mode === 'done') {
     say('Thank you! It is on its way.');
     hint(ctx, view, `Sent! You earned ${money(post.letter.pay)} and +${REPUTATION_FOR_LETTER} reputation.  Press Enter`);
+  } else if (post.mode === 'kept') {
+    say('Hmm. Was that letter not for posting?', true);
+    hint(ctx, view, `You kept it. −${REPUTATION_FOR_KEEPING} reputation. Its owner will never get it.  Press Enter`);
   } else if (lost) {
     hint(ctx, view, 'The letter is lost. No pay this time.  Press Enter');
   }
@@ -165,4 +171,29 @@ function typingBox(ctx, view, typed, t) {
     ctx.fillRect(cx, y + 16, 2, 22);
   }
   text(ctx, 'Copy the address from the sticker  ·  Enter to send  ·  Backspace to rub out', view.width / 2, y + 64, { size: 12, colour: MUTED, align: 'center' });
+}
+
+// The letter you kept, torn open, and what was inside it.
+function openedLetter(ctx, inside) {
+  const x = 30, y = 30, w = 340, h = 200;
+  ctx.fillStyle = 'rgba(40, 34, 26, 0.15)';
+  roundRect(ctx, x + 4, y + 5, w, h, 8); ctx.fill();
+  ctx.fillStyle = '#FFFDF4';
+  roundRect(ctx, x, y, w, h, 8); ctx.fill();
+  // The torn flap along the top.
+  ctx.fillStyle = '#E8DCC4';
+  ctx.beginPath();
+  ctx.moveTo(x, y + 30);
+  for (let i = 0; i <= 12; i++) ctx.lineTo(x + (w / 12) * i, y + (i % 2 ? 18 : 30));
+  ctx.lineTo(x + w, y); ctx.lineTo(x, y); ctx.closePath(); ctx.fill();
+  text(ctx, 'Inside the letter:', x + w / 2, y + 80, { size: 14, colour: MUTED, align: 'center' });
+  ctx.font = `700 20px ${HAND}`;
+  ctx.fillStyle = INK;
+  ctx.textAlign = 'center';
+  const words = inside.text.split(' ');
+  const half = Math.ceil(words.length / 2);
+  ctx.fillText(words.slice(0, half).join(' '), x + w / 2, y + 120);
+  ctx.fillText(words.slice(half).join(' '), x + w / 2, y + 148);
+  ctx.textAlign = 'left';
+  if (inside.money) text(ctx, `+${money(inside.money)}`, x + w / 2, y + 184, { size: 16, weight: 700, colour: '#1F7A5A', align: 'center' });
 }

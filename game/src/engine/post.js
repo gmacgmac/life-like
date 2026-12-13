@@ -7,6 +7,10 @@ export const MAX_LETTERS = 2;               // people waiting with a letter at o
 export const REPUTATION_FOR_LETTER = 5;
 export const TRIES = 2;                     // a second wrong address loses the letter (D84)
 export const LETTER_SPOTS = [1060, 1960];   // clear of the request spots and the doors
+export const REPUTATION_FOR_KEEPING = 10;   // keeping a letter is a bad thing, and costs this
+// Below this nobody trusts you with a letter. It sits under every character's starting
+// reputation, so only doing more bad things loses people's trust.
+export const TRUST_BELOW = -75;
 
 // How far it goes decides what you are paid (D83).
 export const DISTANCES = {
@@ -69,6 +73,29 @@ export function sent({ purse, reputation, letters }, letterId) {
   return {
     purse: Math.round((purse + letter.pay) * 100) / 100,
     reputation: Math.min(100, reputation + REPUTATION_FOR_LETTER),
+    letters: letters.filter((l) => l.id !== letterId),
+  };
+}
+
+export const trustsYou = (reputation) => reputation >= TRUST_BELOW;
+
+// What can be inside a letter you open instead of posting. Sometimes nothing worth having.
+export const LETTER_INSIDES = [
+  { text: 'A birthday card with £5 inside', money: 5 },
+  { text: 'A gift voucher worth £4', money: 4 },
+  { text: 'A thank-you card and £2', money: 2 },
+  { text: 'Just a boring bill. Nothing for you!', money: 0 },
+  { text: 'A drawing of a cat. Nothing for you!', money: 0 },
+];
+
+// Keeping a letter instead of posting it: what is inside is yours, the letter is gone, and
+// reputation drops (never below -100). Paid for a stamp already? That money is gone too.
+export function keepLetter({ purse, reputation, letters }, letterId, random) {
+  const inside = LETTER_INSIDES[Math.floor(random() * LETTER_INSIDES.length)];
+  return {
+    inside,
+    purse: Math.round((purse + inside.money) * 100) / 100,
+    reputation: Math.max(-100, reputation - REPUTATION_FOR_KEEPING),
     letters: letters.filter((l) => l.id !== letterId),
   };
 }

@@ -2,7 +2,7 @@
 // Installed by game.js, which owns the shared state and the frame loop.
 
 import { scanBeep, takeBeep, tillDone, beep } from '../audio.js';
-import { attempt, canBuyStamp, sent, topUpLetters, STAMP_PRICE } from '../post.js';
+import { attempt, canBuyStamp, sent, keepLetter, topUpLetters, STAMP_PRICE } from '../post.js';
 import { rng } from '../list.js';
 import { placeLetterPeople } from '../street.js';
 import { drawPost } from '../../ui/post.js';
@@ -42,6 +42,15 @@ export function installPostScene(core) {
       if (!carried.length) { leave(); return; }
       if (input.tapped('ArrowUp')) p.index = (p.index + carried.length - 1) % carried.length;
       if (input.tapped('ArrowDown')) p.index = (p.index + 1) % carried.length;
+      // A character whose bad habit this is can keep the letter instead (Rae kept parcels).
+      if (g.character.habit === 'keepLetters' && input.tapped('KeyK')) {
+        const letter = carried[p.index];
+        const out = keepLetter({ purse: g.purse, reputation: g.reputation, letters: g.letters }, letter.id, Math.random);
+        Object.assign(g, { purse: out.purse, reputation: out.reputation, letters: out.letters });
+        Object.assign(p, { mode: 'kept', letter, inside: out.inside, t: 0 });
+        beep({ freq: 180, length: 0.25, type: 'triangle', gain: 0.05 });
+        return;
+      }
       if (enter) {
         p.letter = carried[p.index];
         p.tries = 0;
@@ -80,7 +89,7 @@ export function installPostScene(core) {
         p.t = 0;
         beep({ freq: 140, length: 0.3, type: 'sawtooth', gain: 0.06 });
       }
-    } else if ((p.mode === 'done' || p.mode === 'lost') && enter) {
+    } else if (['done', 'lost', 'kept'].includes(p.mode) && enter) {
       if (carried.length) Object.assign(p, { mode: 'pick', index: 0, letter: null, typed: '', tries: 0 });
       else leave();
     }
