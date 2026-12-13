@@ -89,6 +89,13 @@ export const lunchMinutesLeft = (secondsLeft) =>
 
 export const eatLunch = (hunger, food) => Math.min(FULL, hunger + food.fill);
 
+// Going home early pays half of what the day so far would earn. Nobody served yet means
+// nothing to pay for, so walking in and straight out earns nothing.
+export function earlyPay({ mistakes, seconds, served }) {
+  if (served <= 0) return 0;
+  return Math.round(shiftPay({ mistakes, seconds, customers: served }).pay / 2 * 100) / 100;
+}
+
 // What the bell means after this many customers.
 export const bellAfter = (served) =>
   served >= SHIFT_CUSTOMERS ? 'home' : served === LUNCH_AFTER ? 'lunch' : null;

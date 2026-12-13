@@ -269,7 +269,7 @@ export function drawWork(ctx, { work, job, look, view, t, hunger, day }) {
   text(ctx, `Mistakes: ${job.mistakes} of ${MAX_MISTAKES}`, 32, 64, { size: 13, weight: 600, colour: job.mistakes >= 7 ? BAD : MUTED });
   const s = Math.floor(work.seconds);
   text(ctx, `Time: ${Math.floor(s / 60)}:${String(s % 60).padStart(2, '0')}`, 32, 86, { size: 13, colour: MUTED });
-  text(ctx, 'Esc: go home early (no pay)', 32, 106, { size: 11, colour: MUTED });
+  text(ctx, 'Esc: go home early (half pay)', 32, 106, { size: 11, colour: MUTED });
 
   workPrompt(ctx, work, view);
   if (work.bell) bellPanel(ctx, work.bell, view);

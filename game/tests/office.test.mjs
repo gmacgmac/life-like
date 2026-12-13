@@ -6,7 +6,7 @@ import { catalogueFor, shelfPrice } from '../src/engine/catalogue.js';
 import { rng } from '../src/engine/list.js';
 import { newCalc, press, calcValue } from '../src/engine/calculator.js';
 import {
-  workPlace, lunchMinutesLeft, eatLunch, LUNCH_SECONDS, LUNCH_MINUTES, pickQuestions, interviewPassed, hire, staffShop, addMistake, makeCustomer, changeDue,
+  workPlace, earlyPay, lunchMinutesLeft, eatLunch, LUNCH_SECONDS, LUNCH_MINUTES, pickQuestions, interviewPassed, hire, staffShop, addMistake, makeCustomer, changeDue,
   rightChange, shiftPay, bellAfter, MAX_MISTAKES, SHIFT_CUSTOMERS, PAY,
 } from '../src/engine/office.js';
 
@@ -124,4 +124,11 @@ test('lunch fills the tummy by the food, never past full', () => {
   assert.equal(eatLunch(40, soup), 40 + soup.fill);
   assert.equal(eatLunch(95, soup), 100);
   for (const f of LUNCH_MENU) assert.ok(f.fill > 0, f.id);
+});
+
+test('going home early pays half, and nothing before the first customer', () => {
+  assert.equal(earlyPay({ mistakes: 0, seconds: 30, served: 2 }), PAY.great / 2);
+  assert.equal(earlyPay({ mistakes: 1, seconds: 120, served: 2 }), PAY.good / 2);
+  assert.equal(earlyPay({ mistakes: 5, seconds: 60, served: 3 }), PAY.lazy / 2);
+  assert.equal(earlyPay({ mistakes: 0, seconds: 5, served: 0 }), 0);
 });

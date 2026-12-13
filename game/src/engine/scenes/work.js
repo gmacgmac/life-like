@@ -7,7 +7,7 @@ import { scanBeep, tillDone, beep, bellRing } from '../audio.js';
 import { JOBS, getJob, LUNCH_MENU } from '../../../data/jobs.js';
 import {
   workPlace, pickQuestions, interviewPassed, hire, addMistake, makeCustomer, rightChange, shiftPay, bellAfter, MAX_MISTAKES,
-  LUNCH_SECONDS, eatLunch,
+  LUNCH_SECONDS, eatLunch, earlyPay,
 } from '../office.js';
 import { newCalc, press, calcValue } from '../calculator.js';
 import { drawOffice, drawWork, calcButtons } from '../../ui/office.js';
@@ -137,9 +137,17 @@ export function installWorkScene(core) {
       return;
     }
     if (input.tapped('Escape')) {
+      const pay = earlyPay({ mistakes: w.mistakesToday, seconds: w.seconds, served: w.served });
       g.confirm = {
-        title: 'Go home early?', body: 'You will not be paid for today.', back: 'work',
-        yes: () => { g.work = null; g.state = 'street'; },
+        title: 'Go home early?',
+        body: pay > 0 ? `You get half pay: ${money(pay)}.` : 'You have not served anyone yet, so there is no pay.',
+        back: 'work',
+        yes: () => {
+          g.purse = round2(g.purse + pay);
+          if (pay > 0) say(`You earned ${money(pay)}. Half pay for going home early.`, 3);
+          g.work = null;
+          g.state = 'street';
+        },
       };
       g.state = 'confirm';
       return;
