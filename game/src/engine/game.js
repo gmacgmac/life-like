@@ -16,6 +16,9 @@ import { snapshot, restore, readSave, writeSave } from './save.js';
 import { staffShop } from './office.js';
 import { topUpLetters } from './post.js';
 import { getHungrier, walkFactor, justGotHungry } from './home.js';
+import {
+  WAKE, NIGHT, VERY_LATE, MIDNIGHT, FULL_ENERGY, TIRED_BELOW, advanceTime, crossed, getTireder, tiredFactor,
+} from './daytime.js';
 import { installShopScene } from './scenes/shop.js';
 import { installStreetScene } from './scenes/street.js';
 import { installWorkScene } from './scenes/work.js';
@@ -48,6 +51,7 @@ export function createGame(canvas) {
     toast: null, confirm: null, receiptAt: 0, mouse: { x: -99, y: -99 }, helpPinned: false,
     job: null, office: null, work: null, letters: [], post: null,
     day: 1, hunger: 100, store: [], homeUi: null, phone: null, taxi: null, graffiti: [], tab: null,
+    time: WAKE, energy: FULL_ENERGY,
     clock: 0,
     view: { ...VIEW, camera: 0 },
   };
@@ -70,8 +74,8 @@ export function createGame(canvas) {
     makeLetterId: () => `let${Date.now().toString(36)}${idCount++}`,
     carriedLetters: () => (g.letters ?? []).filter((l) => l.carried),
     say: (text, seconds = 2.6) => { g.toast = { text, t: seconds }; },
-    // Hungry and you walk slowly (D90).
-    walkSpeed: () => WALK_SPEED * walkFactor(g.hunger),
+    // Hungry or tired and you walk slowly (D90, D110).
+    walkSpeed: () => WALK_SPEED * Math.min(walkFactor(g.hunger), tiredFactor(g.energy)),
     // Everyone else gets a look of their own, made from a number they carry, so the crowd is
     // full of different people and nobody is a copy of you.
     npcLook: (i) => lookFromSeed(i),
@@ -104,12 +108,25 @@ export function createGame(canvas) {
     try { writeSave(snapshot(g)); } catch (e) { console.warn('save skipped:', e.message); }
   };
 
+  // The day goes by and you get tired (D110): a warning at night and when very late, and at
+  // midnight anyone still up falls asleep where they are. In a shift or a ride, that waits.
+  function passTime(dt) {
+    const was = { time: g.time, energy: g.energy };
+    g.time = advanceTime(g.time, dt);
+    g.energy = getTireder(g.energy, g.time - was.time);
+    if (crossed(was.time, g.time, NIGHT)) core.say("It's getting dark! The shops are closing. Go home to bed.", 4);
+    else if (crossed(was.time, g.time, VERY_LATE)) core.say("It's very late! Go to bed, or you'll fall asleep where you are.", 4);
+    else if (was.energy >= TIRED_BELOW && g.energy < TIRED_BELOW) core.say("You're getting sleepy. Bedtime soon!", 3.5);
+    if (g.time >= MIDNIGHT && ['street', 'park', 'home', 'shop'].includes(g.state)) core.fallAsleep();
+  }
+
   function update(dt) {
     g.clock += dt;
     if (g.state !== 'select') {
       const before = g.hunger;
       g.hunger = getHungrier(g.hunger, dt);
       if (justGotHungry(before, g.hunger)) core.say('Your tummy is rumbling! Go home and make dinner', 3.5);
+      passTime(dt);
     }
     if (input.tapped('KeyP') && (['street', 'park'].includes(g.state)
       || (g.state === 'home' && g.homeUi?.mode === 'walk'))) {
@@ -218,7 +235,7 @@ export function createGame(canvas) {
       stock: r.stock, bag: r.bag, flyers: [],
       player: { ...newPlayer(), ...r.player },
       state: r.place, camera: 0,
-      day: r.day, hunger: r.hunger, store: r.store, graffiti: r.graffiti, tab: r.tab,
+      day: r.day, hunger: r.hunger, store: r.store, graffiti: r.graffiti, tab: r.tab, time: r.time, energy: r.energy,
     });
     if (g.state === 'park') g.street = null;
     else if (g.state === 'street' && !g.street) core.arriveStreet(g.player.x);

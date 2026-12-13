@@ -12,6 +12,8 @@ import { getJob } from '../../../data/jobs.js';
 import { topUpLetters } from '../post.js';
 import { moveItem, cook, newDay, canTakeTaxi, spotAt, TAXI_FARE } from '../home.js';
 import { doHabit, REPUTATION_FOR_HABIT } from '../habits.js';
+import { WAKE, FULL_ENERGY, WOKEN_OUTSIDE, canSleep, darkness, clockText } from '../daytime.js';
+import { drawNight } from '../../art/night.js';
 import { RECIPES } from '../../../data/recipes.js';
 import { drawPark, PARK } from '../../art/park.js';
 import { drawHome, tummy, drawPhone, drawTaxiRide, PHONE_APPS, TAXI_STOPS } from '../../ui/home.js';
@@ -73,7 +75,7 @@ export function installHomeScene(core) {
       walk(dt, 60, 900);
       if (!enter) return;
       const spot = spotAt(g.player.x);
-      if (spot?.id === 'bed') sleep();
+      if (spot?.id === 'bed') goToBed();
       else if (spot?.id === 'cupboard') Object.assign(ui, { mode: 'cupboard', col: 0, index: 0 });
       else if (spot?.id === 'cooker') Object.assign(ui, { mode: 'cook', index: 0 });
       else if (spot?.id === 'door') goToPark(PARK.caravanX + 60);
@@ -106,8 +108,29 @@ export function installHomeScene(core) {
     }
   }
 
-  // Sleeping starts a new day: new people with requests and letters, a new crowd (D91).
-  function sleep() {
+  // Bed only in the evening, or when you are worn out (D110).
+  function goToBed() {
+    if (canSleep(g.time, g.energy)) { sleep(FULL_ENERGY); return; }
+    say(`It's ${clockText(g.time)}, still daytime! You're not sleepy. Bed is from 7:00 pm.`, 3);
+  }
+
+  // Still up at midnight: you fall asleep where you are and wake at home, not quite rested.
+  function fallAsleep() {
+    g.bag = [];
+    g.trade = null;
+    g.player = { ...newPlayer(), x: 170, facing: 1 };
+    g.homeUi = { mode: 'walk' };
+    g.state = 'home';
+    sleep(WOKEN_OUTSIDE);
+    g.homeUi.fellAsleep = true;
+  }
+
+  // Sleeping starts a new day at 8:00 am: new people with requests and letters, a new crowd
+  // (D91), and as rested as the night allowed.
+  function sleep(energy) {
+    g.toast = null;
+    g.time = WAKE;
+    g.energy = energy;
     Object.assign(g, newDay({ day: g.day, hunger: g.hunger, letters: g.letters ?? [] }));
     // The council scrubs the walls overnight, so each day starts clean.
     g.graffiti = [];
@@ -173,7 +196,7 @@ export function installHomeScene(core) {
   function drawHomeScene() {
     drawHome(ctx, {
       ui: g.homeUi, player: g.player, look: g.character.look, stock: g.stock, store: g.store,
-      hunger: g.hunger, day: g.day, view: VIEW, t: g.clock,
+      hunger: g.hunger, day: g.day, energy: g.energy, time: g.time, view: VIEW, t: g.clock,
     });
     if (g.homeUi.mode !== 'walk') return;
     const spot = spotAt(g.player.x);
@@ -189,14 +212,15 @@ export function installHomeScene(core) {
       x: px, y: PARK.groundY + 14, height: 196, facing: g.player.facing,
       pose: { phase: g.player.phase, walk: g.player.walk, breath: g.player.breath },
     });
+    drawNight(ctx, view, darkness(g.time));
     drawStreetHud(ctx, {
       stock: g.stock, purse: g.purse, reputation: g.reputation, view,
       prompt: parkPrompt(), letters: carriedLetters().length,
     });
-    tummy(ctx, 16, carriedLetters().length ? 162 : 128, g.hunger, g.day);
+    tummy(ctx, 16, carriedLetters().length ? 162 : 128, g.hunger, g.day, g.energy, g.time);
   }
 
-  Object.assign(core, { goToPark });
+  Object.assign(core, { goToPark, fallAsleep });
 
   // The phone is drawn over wherever you took it out.
   function drawPhoneScene() {

@@ -20,13 +20,15 @@ import { canSpray, spray, wallAt, loseReputation, REPUTATION_FOR_GRAFFITI, SPRAY
 import {
   doHabit, fakeFor, canSellVitamins, canTagFront, tagFront, VITAMIN_PRICE, REPUTATION_FOR_HABIT,
 } from '../habits.js';
-import { drawStreet, STREET } from '../../art/street.js';
+import { drawStreet, STREET, lampXs, LAMP_HEAD } from '../../art/street.js';
 import {
   sellTo, suggestedAsk, priceStep, streetBase, profitOn, wantedItem, wantLine, buyableFrom, secondhandOffer,
 } from '../trade.js';
 import { streetSpawnX, isAtDoor } from '../flow.js';
 import { PARK } from '../../art/park.js';
 import { tummy } from '../../ui/home.js';
+import { isNight, tooSleepy, darkness } from '../daytime.js';
+import { drawNight } from '../../art/night.js';
 
 export function installStreetScene(core) {
   const { g, ctx, input, VIEW, say, newPlayer, clamp, round2, walkSpeed, carriedLetters, productById, npcLook } = core;
@@ -57,12 +59,15 @@ export function installStreetScene(core) {
     street.people = street.people.filter((p) => !(p.thanked !== undefined && p.thanked <= 0));
 
     street.bannerT = Math.max(0, (street.bannerT ?? 0) - dt);
-    const person = nearestPerson(street, player.x);
+    const person = peopleOut() ? nearestPerson(street, player.x) : null;
     const front = frontAt(street, player.x);
     if (input.tapped('KeyG')) sprayHere();
     if (input.tapped('KeyB')) streetHabit(person);
     if (input.tapped('Enter')) {
-      if (front?.kind === 'park') {
+      const shut = front && front.kind !== 'park' && closedWhy(front);
+      if (shut) {
+        say(shut, 3);
+      } else if (front?.kind === 'park') {
         goToPark(PARK.gateX + 140);
       } else if (front?.kind === 'post' && g.job?.id === 'postoffice') {
         g.confirm = {
@@ -125,6 +130,15 @@ export function installStreetScene(core) {
   }
 
   const atShopDoor = () => isAtDoor(g.player.x, g.street.doorX);
+
+  // At night everyone has gone home and every door but the park gate is shut (D110); worn
+  // out, you are too sleepy to shop or work.
+  const peopleOut = () => !isNight(g.time);
+  function closedWhy(front) {
+    if (isNight(g.time)) return `The ${front.name} is closed for the night. Go home to bed!`;
+    if (tooSleepy(g.energy)) return "You're too sleepy to shop or work. Go home to bed!";
+    return null;
+  }
 
   // A request is delivered only with the exact thing; otherwise they remind you what it is.
   function handOver(person) {
@@ -237,9 +251,9 @@ export function installStreetScene(core) {
     const { player, street } = g;
     drawStreet(ctx, street, view, g.clock, g.graffiti ?? []);
     const front = frontAt(street, player.x);
-    const target = g.state === 'trade' ? g.trade.person : front ? null : nearestPerson(street, player.x);
+    const target = g.state === 'trade' ? g.trade.person : front || !peopleOut() ? null : nearestPerson(street, player.x);
 
-    for (const p of street.people) {
+    for (const p of peopleOut() ? street.people : []) {
       const px = p.x - view.camera;
       if (px < -80 || px > view.width + 80) continue;
       const look = npcLook(p.look);
@@ -267,6 +281,8 @@ export function installStreetScene(core) {
     drawTrolley(ctx, px, STREET.groundY + 14, player.facing);
     drawTrolleyLoad(ctx, g.stock, px, STREET.groundY + 14, player.facing);
 
+    // Dark over the street and everyone in it, but not over what is said or the panels.
+    drawNight(ctx, view, darkness(g.time), lampXs(view), LAMP_HEAD);
     if (target && g.state !== 'trade') {
       drawSpeech(ctx, target.x - view.camera, STREET.groundY - 200, speechFor(target));
     }
@@ -275,7 +291,7 @@ export function installStreetScene(core) {
       stock: g.stock, purse: g.purse, reputation: g.reputation, view,
       prompt: streetPrompt(front, target), letters: carriedLetters().length,
     });
-    tummy(ctx, 16, carriedLetters().length ? 162 : 128, g.hunger, g.day);
+    tummy(ctx, 16, carriedLetters().length ? 162 : 128, g.hunger, g.day, g.energy, g.time);
     drawStreetBanner(ctx, view, street.bannerT ?? 0);
   }
 
@@ -374,6 +390,8 @@ export function installStreetScene(core) {
   }
 
   function mainPrompt(front, target) {
+    const shut = front && front.kind !== 'park' && closedWhy(front);
+    if (shut) return shut;
     if (front?.kind === 'shop' && g.job?.shopId === front.shopId) return `Your work! Press Enter to work or shop at ${front.name}`;
     if (front?.kind === 'shop') return `Press Enter to go into the ${front.name}`;
     if (front?.kind === 'secondhand') return 'Second-hand shop: they buy anything. Press Enter';

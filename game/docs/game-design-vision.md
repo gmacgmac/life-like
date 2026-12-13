@@ -118,6 +118,8 @@ mechanic works.
 | D106 | **Every character has a bad habit from their own story**, done with B wherever it applies and shown on the choose-a-character screen. Each costs 10 reputation; the risky ones (Yemi's till, Oz's labels) are caught one time in three, which costs 5 more | "Yes, all nine" (to the list of nine habits) |
 | D107 | **Baz can pay back his tab.** The corner shop notebook is kept and saved; Baz starts owing £30 from his story. B at the corner shop till with an empty trolley pays back what you can afford, and reputation comes back in proportion. A new tab is worth exactly the reputation it cost, so paying it back cannot farm reputation; clearing the old £30 is worth 30 | "Now do paying back the tab" |
 | D108 | **Oz can pay back the difference**, the same way as Baz's tab and on the same record. He starts owing £30 from his story. A swapped label adds the 10 reputation it cost; buying the thing adds the difference between its real price and what he paid. B at any shop till with an empty trolley pays back what he can afford, reputation in proportion | "Now do Oz paying back" |
+| D109 | **Yemi can pay back the till money**, on the same record as Baz and Oz. She starts owing £30 from her story; each £10 she slips out unseen adds £10 and the 10 reputation it cost (caught, she got nothing, so nothing is added). B at any shop till with an empty trolley pays back what she can afford, reputation in proportion | "Now do Yemi paying back" |
+| D110 | **Day and night, and being tired.** A clock runs each day from 8:00 am; it gets dark in the evening and is night from 9:00 pm, when the shops shut and the street empties. A tiredness bar sits beside the tummy: tired, you walk slower; empty, you are too sleepy to shop or work. Bed only from 7:00 pm or when tired; still up at midnight, you fall asleep where you are and wake at home a bit tired | "When it's night it should go dark and you have to go to bed", "Yes, build it" |
 | D42 | The game is called **Life**, and it is one game, not two: you go to the shops in real life, where you both work a list and spot a bargain | The designer's correction to an earlier framing of mine |
 | D43 | **Every shopper has their own shopping list.** The crowd is the market, and the crowd is the clock — dawdle and they take your items | Demand has to come from somewhere real |
 | D44 | **You see what people take, never how much money they have** | "If you saw how much money they had you wouldn't sell to the rich people — they just want it cheaper" |
@@ -570,6 +572,7 @@ Every character starts with a bad name (D11). Doing bad things makes it worse (D
 | **Nella** | In the phone's taxi: B rides without paying the fare |
 | **Baz** | At the corner shop till: B puts the trolley on his tab, up to £10, and he walks out with it unpaid. The notebook remembers: he starts owing £30, and each tab adds to it |
 | **Oz paying back the difference** | Oz starts owing £30 from his story. Each swapped label adds the 10 reputation it cost, and buying the thing at the till adds the difference between its real price and what he paid. At any shop till with an empty trolley, B pays back what he can afford, reputation in proportion. All paid: "Every penny of the difference is paid back!" |
+| **Yemi paying back the till money** | Yemi starts owing £30 from her story. Each £10 she slips out of the till unseen adds £10 to what she owes, and the 10 reputation it cost. At any shop till with an empty trolley, B pays back what she can afford, reputation in proportion. All paid: "Every penny of the till money is paid back!" |
 | **Paying back the tab** | At the corner shop till with an empty trolley, B pays back as much of the tab as you can afford. Reputation comes back in proportion: a tab you ran up wins back the 10 it cost; the old £30 wins 30. Clearing it all: "The notebook is clear!" |
 | **Yemi** | At home time after a till or counter shift: B slips £10 out of the till. Caught one time in three: no money, a mistake, -15 reputation |
 | **Kit** | At a shop door on the street: B tags the whole shop front, big, by the roofline. One tag per front |
@@ -603,14 +606,15 @@ three; a swapped label costs a fifth, to the nearest 5p; the tab is only at the 
 only up to its limit; grabbing them all needs an offer with more than one left; fakes and
 vitamins are never sold to someone with a request or a letter, and only once each; a shop front
 takes one tag, only at its door, never the park gate; tags on shop fronts are saved. Baz alone
-starts owing £30 on his tab and Oz £30 in the difference; a tab grows by what it cost and the
+starts owing £30 on his tab, Oz £30 in the difference and Yemi £30 in till money, and every
+debt has its own words; a tab grows by what it cost and the
 reputation it lost; paying back wins reputation in proportion, so a new debt paid back wins
-back exactly its cost; Baz pays back only at the corner shop, Oz at any shop; Oz owes the
+back exactly its cost; Baz pays back only at the corner shop, Oz and Yemi at any shop; Oz owes the
 difference only on swapped-label things he paid for; the debt is saved, even with nothing yet
 owed while it still carries reputation.
 **Where** — `game/src/engine/habits.js` (`HABITS`, `doHabit`, `swappedPrice`, `canPutOnTab`,
 `canGrabAll`, `fakeFor`, `canSellVitamins`, `canTagFront`, `tagFront`, `newTab`, `addToTab`,
-`payTab`, `payBackHere`, `differenceOwed`), `game/data/characters.js` (`habit`, `owes`), `game/src/engine/save.js` (`snapshot`, `restore`).
+`payTab`, `payBackHere`, `differenceOwed`, `DEBTS`), `game/data/characters.js` (`habit`, `owes`), `game/src/engine/save.js` (`snapshot`, `restore`).
 **Proven by** — `game/tests/habits.test.mjs` (all fourteen, including `a new tab paid back wins
 back exactly what it cost, so it cannot farm reputation`, `Oz owes the difference on
 swapped-label things he paid for, and nothing on the rest`), `game/tests/save.test.mjs`
@@ -622,9 +626,13 @@ is saved, and one with nothing owed and no reputation, or bad numbers, is droppe
 | | |
 |---|---|
 | **Getting there** | Walk through the park gate at the end of the street (free), or take a taxi from the phone (£4) |
-| **The caravan** | Walk to the bed (sleep, new day), the cupboard (put things away or take them out) or the cooker (dinner) |
+| **The caravan** | Walk to the bed (sleep, new day: only from 7:00 pm, or when you are tired), the cupboard (put things away or take them out) or the cooker (dinner) |
 | **Hunger** | The tummy bar shows on the street and in the park. Below 30% you walk at two thirds of your speed; at empty, under half |
-| **Saved** | The day, the tummy and the cupboard. Over the phone you are saved where you are; in a taxi, where it was going |
+| **The clock** | Each day starts at 8:00 am and reaches 10:00 pm in about ten minutes of play. The time shows beside the day |
+| **Night** | From 5:30 pm the street and the park get darker; from 9:00 pm it is night: dark, with the street lamps glowing. Every shop, the office and the post office are closed, and nobody is on the street. A warning at 9:00 pm and again at 11:00 pm |
+| **Tiredness** | A second bar under the tummy, full when you wake. It drains through the day and you get sleepy at about 8:15 pm. Tired, you walk at two thirds of your speed; empty, under half, and you are too sleepy to shop or work |
+| **Midnight** | Still up at midnight, on the street, in the park, in a shop or not yet in bed: you fall asleep where you are and wake at home the next morning with the tiredness bar only part full. In a shift or a taxi, it waits until you are out |
+| **Saved** | The day, the time, the tummy, how tired you are and the cupboard. Over the phone you are saved where you are; in a taxi, where it was going |
 
 Choices I made where the designer did not say, to check with them: the taxi costs £4; walking home is
 free, so nobody is stuck with no money; decorating waits for a furniture shop; cooking takes
@@ -637,12 +645,19 @@ slower still, with one warning; every recipe can be made from Waitrose food, coo
 of each ingredient (cupboard first) and fills you up; moving a thing to the cupboard takes it
 out of your hands; a new day raises the day, takes 20 off the tummy and keeps only carried
 letters; a taxi needs the fare; Waitrose is three times Superdrug, sells food, and lists food;
-the day, tummy and cupboard are saved.
+the day, tummy and cupboard are saved. A day runs from 8 am to 10 pm in about ten minutes and
+the clock stops at midnight; the clock reads like a real one; it is light all day, darker from
+dusk and darkest from night; each warning is said once; you are rested all day and tired by the
+evening, slower when tired; no bed in the daytime unless tired, any bed from 7 pm; the time and
+tiredness are saved, and an old save starts the morning rested.
 **Where** — `game/src/engine/home.js` (`getHungrier`, `walkFactor`, `cook`, `moveItem`,
-`newDay`, `canTakeTaxi`, `spotAt`), `game/data/recipes.js` (`RECIPES`), `game/data/shops.js`
+`newDay`, `canTakeTaxi`, `spotAt`), `game/src/engine/daytime.js` (`advanceTime`, `isNight`,
+`crossed`, `darkness`, `clockText`, `getTireder`, `isTired`, `tooSleepy`, `tiredFactor`,
+`canSleep`), `game/data/recipes.js` (`RECIPES`), `game/data/shops.js`
 (`waitrose`), `game/src/engine/list.js` (`generateList`), `game/src/engine/save.js`.
-**Proven by** — `game/tests/home.test.mjs` (all ten), `game/tests/save.test.mjs` (`the day,
-the tummy and the cupboard are saved, and home resumes in the park`).
+**Proven by** — `game/tests/home.test.mjs` (all ten), `game/tests/daytime.test.mjs` (all six),
+`game/tests/save.test.mjs` (`the day, the tummy and the cupboard are saved, and home resumes in
+the park`, `the time and how tired you are are saved; an old save starts the morning rested`).
 
 ## The goal (agreed, not built yet)
 
@@ -801,3 +816,5 @@ Raised in playtesting and not yet built:
 | 2026-12-13 | 1.13 | Every character's own bad habit (D106) |
 | 2026-12-13 | 1.14 | Baz pays back his tab (D107) |
 | 2026-12-13 | 1.15 | Oz pays back the difference (D108) |
+| 2026-12-13 | 1.16 | Yemi pays back the till money (D109) |
+| 2026-12-13 | 1.17 | Day and night, tiredness and bedtime (D110) |

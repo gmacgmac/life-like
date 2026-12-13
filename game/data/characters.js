@@ -101,6 +101,8 @@ export const CHARACTERS = [
     goal: 'Get trusted with a till again.',
     reputation: -45,
     habit: 'tillFloat',
+    // The till float she "borrowed", owed from day one.
+    owes: 30,
     startMoney: 20,
     startHome: 'shed',
     look: {

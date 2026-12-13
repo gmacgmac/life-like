@@ -74,7 +74,14 @@ export const addToTab = (tab, total, reputation = REPUTATION_FOR_HABIT) => ({
   reputation: (tab?.reputation ?? 0) + reputation,
 });
 
-// Baz pays back where the notebook is; Oz at any shop he swapped labels in.
+// What each debt is called, and what paying the last of it back says.
+export const DEBTS = {
+  tab: { name: 'your tab', done: 'The notebook is clear!' },
+  swapLabels: { name: 'the difference', done: 'Every penny of the difference is paid back!' },
+  tillFloat: { name: 'the till money', done: 'Every penny of the till money is paid back!' },
+};
+
+// Baz pays back where the notebook is; anyone else who owes, at any shop.
 export const payBackHere = (habit, shopId) => habit !== 'tab' || shopId === TAB_SHOP;
 
 // What a paid receipt adds to Oz's debt: the real price of each swapped-label thing, less what

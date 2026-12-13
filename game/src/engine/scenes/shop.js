@@ -22,9 +22,10 @@ import { buildStreet, placeRequesters, placeLetterPeople } from '../street.js';
 import { topUpRequests } from '../requests.js';
 import { doorAction, canLeaveReceipt, streetSpawnX, leaveShop } from '../flow.js';
 import { topUpLetters } from '../post.js';
+import { WAKE, FULL_ENERGY } from '../daytime.js';
 import { steal, REPUTATION_FOR_STEALING } from '../reputation.js';
 import {
-  doHabit, swappedPrice, canPutOnTab, canGrabAll, addToTab, payTab, newTab, payBackHere, differenceOwed,
+  doHabit, swappedPrice, canPutOnTab, canGrabAll, addToTab, payTab, newTab, payBackHere, differenceOwed, DEBTS,
   REPUTATION_FOR_HABIT, REPUTATION_FOR_CAUGHT, TAB_SHOP, TAB_LIMIT,
 } from '../habits.js';
 
@@ -66,7 +67,10 @@ export function installShopScene(core) {
       g.reputation = character.reputation;
       g.requests = [];
       g.letters = [];
-      Object.assign(g, { day: 1, hunger: 100, store: [], graffiti: [], tab: character.owes ? newTab(character.owes) : null });
+      Object.assign(g, {
+        day: 1, hunger: 100, time: WAKE, energy: FULL_ENERGY, store: [], graffiti: [],
+        tab: character.owes ? newTab(character.owes) : null,
+      });
     }
     g.budget = g.purse;
     // Kept so a saved run can rebuild exactly this shop and this list.
@@ -310,7 +314,7 @@ export function installShopScene(core) {
     g.reputation = Math.min(100, g.reputation + out.gained);
     g.tab = out.tab;
     tillDone();
-    const done = habit() === 'tab' ? 'The notebook is clear!' : 'Every penny of the difference is paid back!';
+    const done = DEBTS[habit()]?.done ?? 'It is all paid back!';
     say(g.tab?.owed > 0
       ? `You paid back ${money(out.paid)}. Still owe ${money(g.tab.owed)}. +${out.gained} reputation`
       : `You paid back ${money(out.paid)}. ${done} +${out.gained} reputation`, 4);
@@ -528,7 +532,7 @@ export function installShopScene(core) {
       drawTillPrompt(ctx, view, tab ? `Press Enter to pay, or B to put it on your tab (${lose(false)})` : 'Press Enter to pay at the till');
     }
     else if (atDoor() || atTill()) {
-      drawTillPrompt(ctx, view, !g.bag.length && atTill() && owesHere() ? `Press Enter to leave, or B to pay back ${habit() === 'tab' ? 'your tab' : 'the difference'} (${money(g.tab.owed)} owed)`
+      drawTillPrompt(ctx, view, !g.bag.length && atTill() && owesHere() ? `Press Enter to leave, or B to pay back ${DEBTS[habit()]?.name ?? 'what you owe'} (${money(g.tab.owed)} owed)`
         : !g.bag.length ? 'Press Enter to leave the shop'
         : atDoor() ? `Pay at the till first, or S to sneak out without paying (\u2212${REPUTATION_FOR_STEALING} reputation)`
           : 'Pay at the till first');

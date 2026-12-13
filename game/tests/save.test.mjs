@@ -233,3 +233,13 @@ test('the tab is saved, and one with nothing owed and no reputation, or bad numb
   assert.equal(roundTrip({ ...g, tab: { owed: 0, reputation: 0 } }).tab, null);
   assert.equal(roundTrip({ ...g, tab: { owed: 'lots', reputation: 10 } }).tab, null);
 });
+
+test('the time and how tired you are are saved; an old save starts the morning rested', () => {
+  const g = midRun('street');
+  const r = roundTrip({ ...g, time: 20 * 60 + 15, energy: 27.5 });
+  assert.equal(r.time, 20 * 60 + 15);
+  assert.equal(r.energy, 27.5);
+  const old = roundTrip({ ...g, time: undefined, energy: undefined });
+  assert.equal(old.time, 8 * 60);
+  assert.equal(old.energy, 100);
+});

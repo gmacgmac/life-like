@@ -6,6 +6,8 @@
 // Someone half way through reaching for a shelf will not resume mid-reach; everything that
 // matters to the game does.
 
+import { WAKE, MIDNIGHT, FULL_ENERGY } from './daytime.js';
+
 export const SAVE_KEY = 'life.save.v1';
 const VERSION = 1;
 
@@ -31,6 +33,8 @@ export function snapshot(g) {
     reputation: g.reputation,
     day: g.day ?? 1,
     hunger: g.hunger ?? 100,
+    time: g.time,
+    energy: g.energy,
     store: carried(g.store),
     tab: g.tab ? { owed: g.tab.owed, reputation: g.tab.reputation } : null,
     graffiti: (g.graffiti ?? []).map(({ after, at, front, word, colour }) => ({ after, at, front, word, colour })),
@@ -120,6 +124,9 @@ export function restore(saved, deps) {
     reputation: Number.isFinite(saved.reputation) ? saved.reputation : character.reputation,
     day: Number.isInteger(saved.day) && saved.day > 0 ? saved.day : 1,
     hunger: Number.isFinite(saved.hunger) ? Math.max(0, Math.min(100, saved.hunger)) : 100,
+    // A save from before there was a clock starts the morning, rested.
+    time: Number.isFinite(saved.time) ? Math.max(WAKE, Math.min(MIDNIGHT, saved.time)) : WAKE,
+    energy: Number.isFinite(saved.energy) ? Math.max(0, Math.min(FULL_ENERGY, saved.energy)) : FULL_ENERGY,
     store: withPaid(saved.store),
     // A debt with nothing owed is kept while it still carries reputation: Oz swapped a label
     // and has not bought the thing yet.

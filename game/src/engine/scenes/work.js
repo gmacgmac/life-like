@@ -12,7 +12,7 @@ import {
 import { newCalc, press, calcValue } from '../calculator.js';
 import { makeSortLetter, SORT_SACKS } from '../post.js';
 import { makeRound, deliver, drive } from '../van.js';
-import { doHabit, FLOAT, BOX_PAY, REPUTATION_FOR_HABIT, REPUTATION_FOR_CAUGHT } from '../habits.js';
+import { doHabit, addToTab, FLOAT, BOX_PAY, REPUTATION_FOR_HABIT, REPUTATION_FOR_CAUGHT } from '../habits.js';
 import { drawOffice, drawWork, calcButtons } from '../../ui/office.js';
 
 export function installWorkScene(core) {
@@ -182,7 +182,8 @@ export function installWorkScene(core) {
       if (w.bell === pay) w.scold = null;
     } else {
       g.purse = round2(g.purse + FLOAT);
-      w.bell.note = `Nobody saw. +${money(FLOAT)} in your pocket.`;
+      g.tab = addToTab(g.tab, FLOAT);
+      w.bell.note = `Nobody saw. +${money(FLOAT)} in your pocket. You owe it back.`;
     }
     beep({ freq: out.caught ? 150 : 700, length: 0.2, type: out.caught ? 'sawtooth' : 'triangle', gain: 0.04 });
   }
@@ -319,7 +320,7 @@ export function installWorkScene(core) {
   function drawWorkScene() {
     const job = getJob(g.job?.id) ?? JOBS[0];
     drawWork(ctx, {
-      work: g.work, job: { name: job.name, mistakes: g.job?.mistakes ?? 0 }, hunger: g.hunger, day: g.day,
+      work: g.work, job: { name: job.name, mistakes: g.job?.mistakes ?? 0 }, hunger: g.hunger, day: g.day, energy: g.energy, time: g.time,
       look: uniformLook(job), view: VIEW, t: g.clock,
     });
   }

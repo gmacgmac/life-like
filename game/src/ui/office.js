@@ -221,8 +221,8 @@ function suitcase(ctx, x, y) {
 
 const BELT = 366;
 
-export function drawWork(ctx, { work, job, look, view, t, hunger, day }) {
-  if (work.lunch) { drawLunch(ctx, { lunch: work.lunch, look, view, t, hunger, day }); return; }
+export function drawWork(ctx, { work, job, look, view, t, hunger, day, energy, time }) {
+  if (work.lunch) { drawLunch(ctx, { lunch: work.lunch, look, view, t, hunger, day, energy, time }); return; }
   if (work.kind === 'sort' || work.kind === 'van') {
     (work.kind === 'sort' ? drawSorting : drawVanRound)(ctx, { work, job, look, view, t });
     if (work.bell) bellPanel(ctx, work.bell, view);
@@ -357,7 +357,7 @@ const DINERS = [
   { seed: 61442, x: 344, facing: -1, food: 3 },
 ];
 const CHATTER = ['Busy morning?', 'This soup is yummy!', 'Only three more customers!', 'Love your uniform!', 'The boss is cross today.'];
-function drawLunch(ctx, { lunch, look, view, t, hunger, day }) {
+function drawLunch(ctx, { lunch, look, view, t, hunger, day, energy, time }) {
   ctx.fillStyle = '#F3E9D6';
   ctx.fillRect(0, 0, view.width, FLOOR);
   for (let i = 0; i * 40 < view.width; i++) {
@@ -399,7 +399,7 @@ function drawLunch(ctx, { lunch, look, view, t, hunger, day }) {
   drawGroundShadow(ctx, 540, FLOOR + 4, 26, 0.22);
   drawCharacter(ctx, look, { x: 540, y: FLOOR + 4, height: 190, facing: 1, pose: { breath: t * 2 } });
 
-  tummy(ctx, 16, 16, hunger, day);
+  tummy(ctx, 16, 16, hunger, day, energy, time);
 
   if (lunch.ate) {
     // With the menu put away there is room for the co-workers to chat, a new line every few

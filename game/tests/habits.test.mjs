@@ -5,7 +5,7 @@ import { rng } from '../src/engine/list.js';
 import { buildStreet } from '../src/engine/street.js';
 import {
   HABITS, doHabit, swappedPrice, canPutOnTab, canGrabAll, fakeFor, canSellVitamins, canTagFront, tagFront,
-  REPUTATION_FOR_HABIT, REPUTATION_FOR_CAUGHT, TAB_LIMIT, newTab, addToTab, payTab, payBackHere, differenceOwed,
+  REPUTATION_FOR_HABIT, REPUTATION_FOR_CAUGHT, TAB_LIMIT, newTab, addToTab, payTab, payBackHere, differenceOwed, DEBTS,
 } from '../src/engine/habits.js';
 
 test('every character has one bad habit of their own, and no two share one', () => {
@@ -70,8 +70,9 @@ test('a shop front takes one tag, only at its door, and not the park gate', () =
   assert.equal(canTagFront(street, tags, shop.doorX), false);
 });
 
-test('Baz and Oz each start owing £30 from their stories, and nobody else owes anything', () => {
-  for (const c of CHARACTERS) assert.equal(c.owes ?? 0, ['baz', 'oz'].includes(c.id) ? 30 : 0, c.name);
+test('Baz, Oz and Yemi each start owing £30 from their stories, and nobody else owes anything', () => {
+  for (const c of CHARACTERS) assert.equal(c.owes ?? 0, ['baz', 'oz', 'yemi'].includes(c.id) ? 30 : 0, c.name);
+  for (const c of CHARACTERS) if (c.owes) assert.ok(DEBTS[c.habit], `${c.name}'s debt has no words`);
   assert.deepEqual(newTab(30), { owed: 30, reputation: 30 });
 });
 
@@ -95,11 +96,12 @@ test('paying back what you can afford: the rest stays owed, reputation in propor
   assert.deepEqual(payTab(newTab(30), 0), { paid: 0, gained: 0, tab: newTab(30) });
 });
 
-test('Baz pays back only at the corner shop; Oz at any shop', () => {
+test('Baz pays back only at the corner shop; Oz and Yemi at any shop', () => {
   assert.equal(payBackHere('tab', 'corner-shop'), true);
   assert.equal(payBackHere('tab', 'waitrose'), false);
   assert.equal(payBackHere('swapLabels', 'waitrose'), true);
   assert.equal(payBackHere('swapLabels', 'corner-shop'), true);
+  assert.equal(payBackHere('tillFloat', 'waitrose'), true);
 });
 
 test('Oz owes the difference on swapped-label things he paid for, and nothing on the rest', () => {

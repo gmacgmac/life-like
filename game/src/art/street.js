@@ -420,11 +420,18 @@ function ground(ctx, view) {
   ctx.setLineDash([]);
 }
 
-function lamps(ctx, view) {
+// Where the street lamps stand on screen, one every 320px of street. The night lights them.
+export const LAMP_HEAD = STREET.groundY - 150;
+export function lampXs(view) {
   const step = 320;
   const first = Math.floor(view.camera / step) * step;
-  for (let wx = first; wx < first + view.width + step; wx += step) {
-    const x = wx - view.camera;
+  const xs = [];
+  for (let wx = first; wx < first + view.width + step; wx += step) xs.push(wx - view.camera);
+  return xs;
+}
+
+function lamps(ctx, view) {
+  for (const x of lampXs(view)) {
     ctx.fillStyle = C.lamp;
     ctx.fillRect(x - 3, STREET.groundY - 150, 6, 150);
     ctx.fillRect(x - 14, STREET.groundY - 158, 28, 10);

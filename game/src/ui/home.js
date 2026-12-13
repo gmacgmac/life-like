@@ -1,6 +1,7 @@
 // Inside the caravan (bed, cupboard, cooker), the phone and the taxi ride. Drawing only:
 // the rules are in engine/home.js.
 
+import { FULL_ENERGY, isTired, clockText } from '../engine/daytime.js';
 import { drawCharacter } from '../art/character.js';
 import { drawProduct } from '../art/product.js';
 import { drawGroundShadow } from '../art/effects.js';
@@ -77,7 +78,7 @@ function door(ctx, x) {
   ctx.beginPath(); ctx.arc(x + 24, FLOOR - 100, 4, 0, Math.PI * 2); ctx.fill();
 }
 
-export function drawHome(ctx, { ui, player, look, stock, store, hunger, day, view, t }) {
+export function drawHome(ctx, { ui, player, look, stock, store, hunger, day, energy, time, view, t }) {
   room(ctx, view);
   const [b, c, k, d] = HOME_SPOTS;
   bed(ctx, b.x);
@@ -89,17 +90,18 @@ export function drawHome(ctx, { ui, player, look, stock, store, hunger, day, vie
     x: player.x, y: FLOOR + 6, height: 196, facing: player.facing,
     pose: { phase: player.phase, walk: player.walk, breath: player.breath },
   });
-  tummy(ctx, 16, 16, hunger, day);
+  tummy(ctx, 16, 16, hunger, day, energy, time);
 
   if (ui.mode === 'cupboard') cupboardPanel(ctx, ui, stock, store, view);
   else if (ui.mode === 'cook') cookPanel(ctx, ui, stock, store, view);
-  else if (ui.mode === 'morning') morning(ctx, view, day);
+  else if (ui.mode === 'morning') morning(ctx, view, day, ui.fellAsleep);
 }
 
 // The tummy bar and the day, shown at home and out and about.
-export function tummy(ctx, x, y, hunger, day) {
-  panel(ctx, x, y, 250, 52);
-  text(ctx, `Day ${day}`, x + 12, y + 20, { size: 13, weight: 600 });
+// The day, the time, the tummy and how tired you are (D90, D110).
+export function tummy(ctx, x, y, hunger, day, energy = FULL_ENERGY, time = null) {
+  panel(ctx, x, y, 250, 80);
+  text(ctx, time === null ? `Day ${day}` : `Day ${day}  \u00b7  ${clockText(time)}`, x + 12, y + 20, { size: 13, weight: 600 });
   text(ctx, hunger < HUNGRY_BELOW ? 'Tummy: hungry!' : 'Tummy', x + 238, y + 20, {
     size: 12, weight: 600, colour: hunger < HUNGRY_BELOW ? BAD : MUTED, align: 'right',
   });
@@ -107,6 +109,14 @@ export function tummy(ctx, x, y, hunger, day) {
   ctx.fillRect(x + 12, y + 30, 226, 10);
   ctx.fillStyle = hunger < HUNGRY_BELOW ? BAD : GOOD;
   ctx.fillRect(x + 12, y + 30, 226 * (hunger / 100), 10);
+  const tired = isTired(energy);
+  text(ctx, tired ? 'Sleepy: go to bed!' : 'Awake', x + 238, y + 58, {
+    size: 12, weight: 600, colour: tired ? BAD : MUTED, align: 'right',
+  });
+  ctx.fillStyle = '#E8E2D4';
+  ctx.fillRect(x + 12, y + 64, 226, 8);
+  ctx.fillStyle = tired ? BAD : '#4A6FA5';
+  ctx.fillRect(x + 12, y + 64, 226 * (energy / FULL_ENERGY), 8);
 }
 
 const ROWS = 9;
@@ -146,12 +156,13 @@ function cookPanel(ctx, ui, stock, store, view) {
     view.width / 2, 120 + RECIPES.length * 40, { size: 12, colour: MUTED, align: 'center' });
 }
 
-function morning(ctx, view, day) {
+function morning(ctx, view, day, fellAsleep) {
   ctx.fillStyle = 'rgba(255, 236, 170, 0.5)';
   ctx.fillRect(0, 0, view.width, view.height);
   panel(ctx, view.width / 2 - 200, 150, 400, 130);
   text(ctx, `☀️  Good morning! Day ${day}`, view.width / 2, 200, { size: 24, weight: 700, colour: GOOD, align: 'center' });
-  text(ctx, 'New people on the street want things today.', view.width / 2, 230, { size: 14, align: 'center' });
+  text(ctx, fellAsleep ? 'You fell asleep where you were! Still a bit tired.'
+    : 'New people on the street want things today.', view.width / 2, 230, { size: 14, align: 'center', colour: fellAsleep ? BAD : INK });
   text(ctx, 'Press Enter', view.width / 2, 262, { size: 12, colour: MUTED, align: 'center' });
 }
 
