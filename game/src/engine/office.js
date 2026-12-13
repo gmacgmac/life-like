@@ -73,10 +73,17 @@ export const changeDue = (customer) => round2(customer.paidWith - customer.total
 export const rightChange = (given, customer) => Math.abs(given - changeDue(customer)) < 0.005;
 
 // Really well is fast with no mistakes at all; lazy is slow or careless (D78).
-export function shiftPay({ mistakes, seconds, customers = SHIFT_CUSTOMERS }) {
+// Each kind of shift: how many it is (customers or letters), when lunch is, and the pace that
+// counts as fast or slow for one of them. Sorting a letter is quicker than serving someone.
+export const SHIFTS = {
+  counter: { size: SHIFT_CUSTOMERS, lunch: LUNCH_AFTER, fast: FAST_SECONDS, slow: SLOW_SECONDS },
+  sort: { size: 10, lunch: 5, fast: 6, slow: 15 },
+};
+
+export function shiftPay({ mistakes, seconds, customers = SHIFT_CUSTOMERS, pace = SHIFTS.counter }) {
   const each = seconds / Math.max(1, customers);
-  if (mistakes === 0 && each <= FAST_SECONDS) return { pay: PAY.great, rating: 'great' };
-  if (mistakes <= 2 && each <= SLOW_SECONDS) return { pay: PAY.good, rating: 'good' };
+  if (mistakes === 0 && each <= pace.fast) return { pay: PAY.great, rating: 'great' };
+  if (mistakes <= 2 && each <= pace.slow) return { pay: PAY.good, rating: 'good' };
   return { pay: PAY.lazy, rating: 'lazy' };
 }
 
@@ -91,11 +98,11 @@ export const eatLunch = (hunger, food) => Math.min(FULL, hunger + food.fill);
 
 // Going home early pays half of what the day so far would earn. Nobody served yet means
 // nothing to pay for, so walking in and straight out earns nothing.
-export function earlyPay({ mistakes, seconds, served }) {
+export function earlyPay({ mistakes, seconds, served, pace = SHIFTS.counter }) {
   if (served <= 0) return 0;
-  return Math.round(shiftPay({ mistakes, seconds, customers: served }).pay / 2 * 100) / 100;
+  return Math.round(shiftPay({ mistakes, seconds, customers: served, pace }).pay / 2 * 100) / 100;
 }
 
 // What the bell means after this many customers.
-export const bellAfter = (served) =>
-  served >= SHIFT_CUSTOMERS ? 'home' : served === LUNCH_AFTER ? 'lunch' : null;
+export const bellAfter = (served, shift = SHIFTS.counter) =>
+  served >= shift.size ? 'home' : served === shift.lunch ? 'lunch' : null;

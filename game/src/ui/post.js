@@ -11,7 +11,7 @@ import { roundRect, text, choices, bubble } from './office.js';
 
 const INK = '#2B2620';
 const MUTED = '#6B6257';
-const HAND = "'Bradley Hand', 'Segoe Print', 'Chalkboard SE', 'Comic Sans MS', cursive";
+export const HAND = "'Bradley Hand', 'Segoe Print', 'Chalkboard SE', 'Comic Sans MS', cursive";
 const FLOOR = 430;
 const CLERK_X = 790;
 const PLAYER_X = 420;

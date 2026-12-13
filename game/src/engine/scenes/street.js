@@ -63,11 +63,14 @@ export function installStreetScene(core) {
       } else if (front?.kind === 'post' && g.job?.id === 'postoffice') {
         g.confirm = {
           title: 'Post office: you work here',
-          body: 'Work a shift at the counter, or post your letters?',
-          keys: 'Enter  work          P  post          Esc  back',
+          body: 'Serve at the counter, sort letters, or post your own letters?',
+          keys: 'Enter  counter       S  sorting       P  post       Esc  back',
           back: 'street',
-          yes: startShift,
-          alt: { code: 'KeyP', run: () => { g.state = 'street'; postLetters(); } },
+          yes: () => startShift('counter'),
+          alt: [
+            { code: 'KeyS', run: () => startShift('sort') },
+            { code: 'KeyP', run: () => { g.state = 'street'; postLetters(); } },
+          ],
         };
         g.state = 'confirm';
       } else if (front?.kind === 'post') {

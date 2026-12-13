@@ -140,9 +140,11 @@ export function createGame(canvas) {
     input.endFrame();
   }
 
-  // A yes/no question asked from any scene. `alt` is a third answer on its own key.
+  // A yes/no question asked from any scene. `alt` is another answer on its own key, or a list
+  // of them.
   function updateConfirm() {
-    if (g.confirm.alt && input.tapped(g.confirm.alt.code)) { const { run } = g.confirm.alt; g.confirm = null; run(); }
+    const alt = [].concat(g.confirm.alt ?? []).find((a) => input.tapped(a.code));
+    if (alt) { g.confirm = null; alt.run(); }
     else if (input.tapped('Enter') || input.tapped('Space')) { const yes = g.confirm.yes; g.confirm = null; yes(); }
     else if (input.tapped('Escape') || input.tapped('Backspace')) { g.state = g.confirm.back; g.confirm = null; }
   }

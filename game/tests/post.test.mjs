@@ -2,7 +2,7 @@ import test from 'node:test';
 import assert from 'node:assert/strict';
 import { rng } from '../src/engine/list.js';
 import {
-  makeLetter, topUpLetters, sameAddress, attempt, canBuyStamp, sent, keepLetter, trustsYou,
+  makeLetter, makeSortLetter, sackFor, SORT_SACKS, TOWNS, topUpLetters, sameAddress, attempt, canBuyStamp, sent, keepLetter, trustsYou,
   MAX_LETTERS, REPUTATION_FOR_LETTER, REPUTATION_FOR_KEEPING, STAMP_PRICE, TRUST_BELOW, LETTER_INSIDES,
 } from '../src/engine/post.js';
 import { CHARACTERS } from '../data/characters.js';
@@ -87,4 +87,30 @@ test('people trust you with letters at every starting reputation, but not below 
 
 test('only Rae has the habit of keeping letters', () => {
   assert.deepEqual(CHARACTERS.filter((c) => c.habit === 'keepLetters').map((c) => c.id), ['rae']);
+});
+
+test('every town is in exactly one sack, and every country goes abroad', () => {
+  for (const town of TOWNS) {
+    assert.equal(SORT_SACKS.filter((s) => s.places.includes(town)).length, 1, town);
+  }
+  assert.equal(sackFor('12 Oak Lane'), 'local');
+  assert.equal(sackFor('3 Mill Road, Leeds'), 'yorkshire');
+  assert.equal(sackFor('3 Mill Road, Bath'), 'england');
+  assert.equal(sackFor('3 Mill Road, Japan'), 'abroad');
+});
+
+test('a letter to sort always says where it goes, and all four sacks get letters', () => {
+  const random = rng(5);
+  const seen = new Set();
+  for (let i = 0; i < 200; i++) {
+    const l = makeSortLetter(random);
+    assert.equal(sackFor(l.address), l.sack, l.address);
+    seen.add(l.sack);
+  }
+  assert.deepEqual([...seen].sort(), ['abroad', 'england', 'local', 'yorkshire']);
+});
+
+test('letters people hand you on the street also fit a sack', () => {
+  const random = rng(8);
+  for (let i = 0; i < 100; i++) assert.ok(sackFor(makeLetter(random, `x${i}`, 0).address), 'no sack');
 });

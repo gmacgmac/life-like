@@ -387,6 +387,7 @@ const HELP = {
     ['X', 'shove the nearest shopper'],
     ['C', 'go straight to the till'],
     ['Enter', 'pay at the till, or leave by the door'],
+    ['S', 'at the door: sneak out without paying (bad!)'],
     ['N', 'start a new game'],
   ],
   street: [
@@ -395,6 +396,7 @@ const HELP = {
     ['Enter', 'at a door: go into that shop'],
     ['!', 'someone with a request: bring it for a reward'],
     ['P', 'your phone: taxi, wallet, your things'],
+    ['G', 'by a brick wall: spray your name (bad!)'],
     ['N', 'start a new game'],
   ],
   secondhand: [
@@ -422,6 +424,7 @@ const HELP = {
     ['Enter', 'equals'],
     ['\u232B', 'clear the calculator'],
     ['Space', 'give the change'],
+    ['1 2 3 4', 'sorting letters: drop it in that sack'],
     ['Esc', 'go home early'],
   ],
   park: [

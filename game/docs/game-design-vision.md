@@ -113,6 +113,7 @@ mechanic works.
 | D101 | **A real bell rings for lunch and home time**, and **lunch is in a staff cafeteria**: choose some food, have a 15-minute break, then go straight back to work. Lunch is free and fills the tummy; you can skip it. Co-workers eat there with you | "There needs to be like a cafeteria", "15 minutes for a lunch break", "why don't you actually make a bell", "other people in the cafeteria with you" |
 | D102 | **Going home early pays half** of what the day so far would earn. Before the first customer there is nothing to pay for | "If you go home early, you only get half of the pay that you normally get" |
 | D103 | **Characters can do bad things that lose reputation**, each with their own habit from their story, plus graffiti and stealing for anyone. **Rae can keep a letter instead of posting it** (-10 reputation, and whatever is inside is hers). **Below -75 reputation nobody trusts you with a letter**; that is under every starting reputation, so only more bad things lose trust | "You can do bad things... whatever your character was bad", "they wouldn't really trust you to send their letters safely" |
+| D104 | **Sorting letters is a post office shift** chosen at the door (S). Ten letters, each dropped into one of four sacks by its address, with a guide on the wall: round here, Yorkshire, rest of England, abroad. A wrong sack is a mistake. Lunch after five, home after ten, the same pay at a sorting pace | "You sort the letters into the right places" |
 | D42 | The game is called **Life**, and it is one game, not two: you go to the shops in real life, where you both work a list and spot a bargain | The designer's correction to an earlier framing of mine |
 | D43 | **Every shopper has their own shopping list.** The crowd is the market, and the crowd is the clock — dawdle and they take your items | Demand has to come from somewhere real |
 | D44 | **You see what people take, never how much money they have** | "If you saw how much money they had you wouldn't sell to the rich people — they just want it cheaper" |
@@ -457,6 +458,7 @@ At the post office door you choose to work a shift at the counter or post your l
 | | |
 |---|---|
 | **Open jobs** | Superdrug (2 questions), the corner shop, Waitrose and the post office (3 each). Sainsbury's and the bakery say "coming soon" |
+| **Sorting letters** | At the post office door, S starts a sorting shift. Ten letters, one at a time: read the address and press 1 to 4 for its sack, using the guide on the wall (1 round here, no town; 2 Yorkshire: Leeds, York, Hull, Ripon; 3 rest of England: Bath, Derby, Ely, Wells; 4 abroad). A wrong sack is a mistake and the same letter comes back. Lunch after five letters, home after ten. Pay is £30, £20 or £10 as at the till, but fast means about 6 seconds a letter and slow over 15 |
 | **The post office counter** | The same shift as a till, but customers buy stamps, books of stamps, envelopes, padded envelopes, postcards and parcel postage at the counter's own prices. The uniform is red with a letter badge. There is no staff discount, as there is nothing on shelves to buy |
 | **A shift** | Five customers. Each one: scan everything (Space), say something (1, 2 or 3), work out the change on the calculator and give it (Space) |
 | **Lunch** | A gold bell swings and rings ding-ding. In the staff cafeteria, choose a free cheese sandwich, tomato soup, jacket potato or apple to fill your tummy, or go straight back. A wall clock counts down 15 minutes (45 seconds of play), then you are back at the till. Co-workers eat and chat at the tables. The break does not count towards the shift's speed |
@@ -496,13 +498,15 @@ mistake loses the job and not before; the job and its mistakes are saved, a shif
 A post office customer buys only counter things, at the counter's price; a shop job still
 works in its own shop. The lunch clock shows 15 minutes and counts down to 0; lunch fills the
 tummy by the food, never past full. Going home early pays half, and nothing before the first
-customer.
+customer. Sorting rings for lunch after five letters and home after ten, and is paid at its
+own quicker pace.
 **Where** — `game/src/engine/office.js` (`workPlace`, `staffShop`, `makeCustomer`, `rightChange`,
-`bellAfter`, `shiftPay`, `earlyPay`, `addMistake`, `lunchMinutesLeft`, `eatLunch`), `game/data/jobs.js`
+`SHIFTS`, `bellAfter`, `shiftPay`, `earlyPay`, `addMistake`, `lunchMinutesLeft`, `eatLunch`), `game/data/jobs.js`
 (`LUNCH_MENU`), `game/src/engine/save.js` (`snapshot`).
 **Proven by** — `game/tests/office.test.mjs` (`post office customers buy only counter things,
 at the counter price`, `a shop job still works in its own shop`, `the lunch clock starts at 15
-minutes and counts down to 0`, `lunch fills the tummy by the food, never past full`, `going home early pays half, and
+minutes and counts down to 0`, `lunch fills the tummy by the food, never past full`, `sorting: lunch after five letters and
+home after ten, at a quicker pace per letter`, `going home early pays half, and
 nothing before the first customer`, and the
 remaining five), `game/tests/save.test.mjs`
 (`your job and its mistakes are saved, and a shift is never resumed half way`).
@@ -527,12 +531,16 @@ the letter; sending pays and raises reputation by 5; at most two people wait wit
 a rebuild never doubles them; nobody waiting for you stands in a doorway; carried letters survive a save.
 Keeping a letter removes it, adds what was inside, and lowers reputation by 10, never below
 -100; every character's starting reputation is trusted, and below -75 is not; only Rae has
-the habit.
-**Where** — `game/src/engine/post.js` (`makeLetter`, `topUpLetters`, `sameAddress`, `attempt`,
+the habit. Every town is in exactly one sorting sack and every country goes abroad; a letter
+to sort always says where it goes, all four sacks get letters, and letters from the street fit
+a sack too.
+**Where** — `game/src/engine/post.js` (`SORT_SACKS`, `sackFor`, `makeSortLetter`, `makeLetter`, `topUpLetters`, `sameAddress`, `attempt`,
 `canBuyStamp`, `sent`, `keepLetter`, `trustsYou`, `LETTER_INSIDES`), `game/data/characters.js`
 (`habit`), `game/src/engine/street.js` (`placeLetterPeople`),
 `game/src/engine/save.js` (`snapshot`, `restore`).
-**Proven by** — `game/tests/post.test.mjs` (all ten, including `keeping a letter: the letter
+**Proven by** — `game/tests/post.test.mjs` (all thirteen, including `every town is in exactly
+one sack, and every country goes abroad`, `a letter to sort always says where it goes, and all
+four sacks get letters`, `keeping a letter: the letter
 goes, what is inside is yours, reputation drops`, `people trust you with letters at every
 starting reputation, but not below -75`, `only Rae has the habit of keeping letters`), `game/tests/street.test.mjs` (`people
 with letters stand at their spots, are not doubled on a rebuild, and are talked to first`, `nobody waiting with a letter or a request ever stands in a doorway`),
@@ -706,7 +714,7 @@ Raised in playtesting and not yet built:
 - The car, the car park and the airport; a bus stop and a train station.
 - A phone that pre-orders medicines from a pharmacy by the till, with a storeroom holding five of every medicine.
 - The **bakery**.
-- The rest of the **post office job** (D100): **sorting letters** into the right places, with a paper saying where each letter goes; then a **little red post van** you drive to deliver to houses.
+- The last part of the **post office job** (D100): a **little red post van** you drive to deliver to houses.
 - More **bad things** (D103): each other character's own habit from their story.
 - The **boss** sometimes giving you a holiday, an **airport**, and other lands to visit.
 - A **home** to go to after work, a **bus stop**, a **train station**, **taxis**, a **car
@@ -745,3 +753,4 @@ Raised in playtesting and not yet built:
 | 2026-12-13 | 1.8 | Going home early pays half (D102) |
 | 2026-12-13 | 1.9 | Bad things: Rae keeps letters; trust in letters (D103) |
 | 2026-12-13 | 1.10 | Bad things: graffiti and stealing (D103) |
+| 2026-12-13 | 1.11 | The post office job, part 2: sorting letters (D104) |

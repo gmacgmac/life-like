@@ -22,7 +22,7 @@ export const DISTANCES = {
 // Short names, so a ten-year-old can copy an address without a typing marathon.
 const STREETS = ['Rose', 'Mill', 'Oak', 'Park', 'Church', 'Station', 'Bell', 'Apple', 'Fox', 'River'];
 const ROADS = ['Street', 'Lane', 'Road', 'Close', 'Way'];
-const TOWNS = ['Leeds', 'York', 'Bath', 'Hull', 'Derby', 'Ely', 'Wells', 'Ripon'];
+export const TOWNS = ['Leeds', 'York', 'Bath', 'Hull', 'Derby', 'Ely', 'Wells', 'Ripon'];
 const COUNTRIES = ['Spain', 'France', 'Italy', 'Japan', 'Peru', 'Kenya', 'Canada', 'Greece'];
 const pick = (list, random) => list[Math.floor(random() * list.length)];
 
@@ -98,4 +98,29 @@ export function keepLetter({ purse, reputation, letters }, letterId, random) {
     reputation: Math.max(-100, reputation - REPUTATION_FOR_KEEPING),
     letters: letters.filter((l) => l.id !== letterId),
   };
+}
+
+// Sorting at the post office (D100): every letter goes in one of four sacks, and the guide on
+// the wall says which places go where. Every town in TOWNS is in exactly one sack.
+export const SORT_SACKS = [
+  { id: 'local', name: 'Round here', places: [] },
+  { id: 'yorkshire', name: 'Yorkshire', places: ['Leeds', 'York', 'Hull', 'Ripon'] },
+  { id: 'england', name: 'Rest of England', places: ['Bath', 'Derby', 'Ely', 'Wells'] },
+  { id: 'abroad', name: 'Abroad', places: COUNTRIES },
+];
+
+// Which sack an address belongs in: no town means round here, otherwise the place after the
+// last comma decides.
+export function sackFor(address) {
+  const parts = address.split(',');
+  if (parts.length < 2) return 'local';
+  const place = parts.at(-1).trim();
+  return SORT_SACKS.find((s) => s.places.includes(place))?.id ?? null;
+}
+
+// A letter in the sorting pile. Each sack is equally likely, so all four get used.
+export function makeSortLetter(random) {
+  const sack = SORT_SACKS[Math.floor(random() * SORT_SACKS.length)];
+  const street = makeAddress('near', random);
+  return { address: sack.places.length ? `${street}, ${pick(sack.places, random)}` : street, sack: sack.id };
 }

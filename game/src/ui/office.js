@@ -10,6 +10,7 @@ import { MAX_MISTAKES, SHIFT_CUSTOMERS, LUNCH_SECONDS, lunchMinutesLeft } from '
 import { JOBS, BOSS_LOOK, BODYGUARD_LOOK, INTERVIEWER_LOOK, LUNCH_MENU } from '../../data/jobs.js';
 import { panel } from './hud.js';
 import { tummy } from './home.js';
+import { drawSorting } from './sorting.js';
 
 const INK = '#2B2620';
 const MUTED = '#6B6257';
@@ -221,6 +222,11 @@ const BELT = 366;
 
 export function drawWork(ctx, { work, job, look, view, t, hunger, day }) {
   if (work.lunch) { drawLunch(ctx, { lunch: work.lunch, look, view, t, hunger, day }); return; }
+  if (work.kind === 'sort') {
+    drawSorting(ctx, { work, job, look, view, t });
+    if (work.bell) bellPanel(ctx, work.bell, view);
+    return;
+  }
   const c = work.customer;
   shopWall(ctx, view, work.signColour);
 
@@ -300,7 +306,7 @@ function bellPanel(ctx, bell, view) {
   roundRect(ctx, x, y, w, h, 16); ctx.fill();
   // Only the home bell carries pay, so each set of lines is built only for its own bell.
   const lines = {
-    lunch: () => ['Ding ding! Lunch time!', 'Off to the cafeteria for 15 minutes.', 'Three more customers after lunch.'],
+    lunch: () => ['Ding ding! Lunch time!', 'Off to the cafeteria for 15 minutes.', `${bell.left} more ${bell.noun} after lunch.`],
     home: () => ['Ding ding! Home time!', `You worked ${bell.rating === 'great' ? 'really well' : bell.rating === 'good' ? 'at a good pace' : 'lazily'}.`,
       `You get paid ${money(bell.pay)}.`],
     fired: () => ['You lost the job!', 'That was ten mistakes. The boss is very cross.', 'No pay today. Try the office for another job.'],

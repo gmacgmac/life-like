@@ -6,7 +6,7 @@ import { catalogueFor, shelfPrice } from '../src/engine/catalogue.js';
 import { rng } from '../src/engine/list.js';
 import { newCalc, press, calcValue } from '../src/engine/calculator.js';
 import {
-  workPlace, earlyPay, lunchMinutesLeft, eatLunch, LUNCH_SECONDS, LUNCH_MINUTES, pickQuestions, interviewPassed, hire, staffShop, addMistake, makeCustomer, changeDue,
+  workPlace, earlyPay, SHIFTS, lunchMinutesLeft, eatLunch, LUNCH_SECONDS, LUNCH_MINUTES, pickQuestions, interviewPassed, hire, staffShop, addMistake, makeCustomer, changeDue,
   rightChange, shiftPay, bellAfter, MAX_MISTAKES, SHIFT_CUSTOMERS, PAY,
 } from '../src/engine/office.js';
 
@@ -107,7 +107,16 @@ test('pay: fast with no mistakes is £30, a good pace is £20, slow or careless 
 });
 
 test('the bell rings for lunch after two customers and for home after five', () => {
-  assert.deepEqual([1, 2, 3, 4, 5].map(bellAfter), [null, 'lunch', null, null, 'home']);
+  assert.deepEqual([1, 2, 3, 4, 5].map((n) => bellAfter(n)), [null, 'lunch', null, null, 'home']);
+});
+
+test('sorting: lunch after five letters and home after ten, at a quicker pace per letter', () => {
+  const sort = SHIFTS.sort;
+  assert.deepEqual([4, 5, 6, 9, 10].map((n) => bellAfter(n, sort)), [null, 'lunch', null, null, 'home']);
+  assert.equal(shiftPay({ mistakes: 0, seconds: 50, customers: 10, pace: sort }).rating, 'great');
+  assert.equal(shiftPay({ mistakes: 0, seconds: 120, customers: 10, pace: sort }).rating, 'good');
+  assert.equal(shiftPay({ mistakes: 0, seconds: 200, customers: 10, pace: sort }).rating, 'lazy');
+  assert.equal(earlyPay({ mistakes: 0, seconds: 20, served: 4, pace: sort }), PAY.great / 2);
 });
 
 test('the lunch clock starts at 15 minutes and counts down to 0', () => {

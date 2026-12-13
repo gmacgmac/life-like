@@ -7,9 +7,10 @@ import { scanBeep, tillDone, beep, bellRing } from '../audio.js';
 import { JOBS, getJob, LUNCH_MENU } from '../../../data/jobs.js';
 import {
   workPlace, pickQuestions, interviewPassed, hire, addMistake, makeCustomer, rightChange, shiftPay, bellAfter, MAX_MISTAKES,
-  LUNCH_SECONDS, eatLunch, earlyPay,
+  LUNCH_SECONDS, eatLunch, earlyPay, SHIFTS,
 } from '../office.js';
 import { newCalc, press, calcValue } from '../calculator.js';
+import { makeSortLetter, SORT_SACKS } from '../post.js';
 import { drawOffice, drawWork, calcButtons } from '../../ui/office.js';
 
 export function installWorkScene(core) {
@@ -53,8 +54,18 @@ export function installWorkScene(core) {
   }
 
   // A shift at the till: five customers, a bell for lunch and a bell for home (D74, D78).
-  function startShift() {
+  // At the post office the shift can instead be sorting letters into sacks (D100).
+  function startShift(kind = 'counter') {
     const job = getJob(g.job.id);
+    if (kind === 'sort') {
+      const random = rng(Date.now());
+      g.work = {
+        kind, signColour: job.signColour, random, served: 0, letter: makeSortLetter(random),
+        seconds: 0, mistakesToday: 0, scold: null, bell: null, flash: null,
+      };
+      g.state = 'work';
+      return;
+    }
     const { shop: workShop, catalogue } = workPlace(job);
     const random = rng(Date.now());
     g.work = {
@@ -105,16 +116,42 @@ export function installWorkScene(core) {
       return;
     }
     tillDone();
+    if (finishOne() !== 'home') nextCustomer();
+    else w.customer = null;
+  }
+
+  // One more customer served or letter sorted; rings the bell when it is lunch or home time.
+  function finishOne() {
+    const w = g.work;
+    const shift = SHIFTS[w.kind ?? 'counter'];
     w.served += 1;
-    const bell = bellAfter(w.served);
+    const bell = bellAfter(w.served, shift);
     if (bell) bellRing();
     if (bell === 'home') {
-      w.customer = null;
-      w.bell = { kind: 'home', ...shiftPay({ mistakes: w.mistakesToday, seconds: w.seconds }) };
-    } else {
-      if (bell === 'lunch') w.bell = { kind: 'lunch' };
-      nextCustomer();
+      w.bell = { kind: 'home', ...shiftPay({ mistakes: w.mistakesToday, seconds: w.seconds, customers: shift.size, pace: shift }) };
+    } else if (bell === 'lunch') {
+      w.bell = { kind: 'lunch', left: shift.size - w.served, noun: w.kind === 'sort' ? 'letters' : 'customers' };
     }
+    return bell;
+  }
+
+  // Sorting: read the address, press 1-4 for its sack. A wrong sack is a mistake and the same
+  // letter comes back to try again.
+  function updateSort(dt) {
+    const w = g.work;
+    if (w.flash) { w.flash.t -= dt; if (w.flash.t <= 0) w.flash = null; }
+    const d = digitTapped();
+    if (!(d >= 1 && d <= SORT_SACKS.length)) return;
+    const sack = SORT_SACKS[d - 1];
+    if (sack.id !== w.letter.sack) {
+      w.flash = { sack: d - 1, good: false, t: 0.6 };
+      mistake(`Wrong sack! That does not go in ${sack.name}.`);
+      return;
+    }
+    w.flash = { sack: d - 1, good: true, t: 0.6 };
+    beep({ freq: 620, length: 0.06, type: 'triangle', gain: 0.04 });
+    if (finishOne() !== 'home') w.letter = makeSortLetter(w.random);
+    else w.letter = null;
   }
 
   function updateWork(dt) {
@@ -137,10 +174,10 @@ export function installWorkScene(core) {
       return;
     }
     if (input.tapped('Escape')) {
-      const pay = earlyPay({ mistakes: w.mistakesToday, seconds: w.seconds, served: w.served });
+      const pay = earlyPay({ mistakes: w.mistakesToday, seconds: w.seconds, served: w.served, pace: SHIFTS[w.kind ?? 'counter'] });
       g.confirm = {
         title: 'Go home early?',
-        body: pay > 0 ? `You get half pay: ${money(pay)}.` : 'You have not served anyone yet, so there is no pay.',
+        body: pay > 0 ? `You get half pay: ${money(pay)}.` : 'You have not done any work yet, so there is no pay.',
         back: 'work',
         yes: () => {
           g.purse = round2(g.purse + pay);
@@ -156,6 +193,7 @@ export function installWorkScene(core) {
     if (w.lunch) { updateLunch(dt); return; }
     w.seconds += dt;
     if (w.scold) { w.scold.t -= dt; if (w.scold.t <= 0) w.scold = null; }
+    if (w.kind === 'sort') { updateSort(dt); return; }
     w.thanks = Math.max(0, w.thanks - dt);
     const c = w.customer;
 
