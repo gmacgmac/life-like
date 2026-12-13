@@ -59,6 +59,8 @@ export const CHARACTERS = [
     goal: 'Reopen, properly, with nothing owing.',
     reputation: -35,
     habit: 'skipFares',
+    // What the salon still owes its suppliers, from day one.
+    owes: 30,
     startMoney: 20,
     startHome: 'shed',
     look: {

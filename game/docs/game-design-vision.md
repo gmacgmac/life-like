@@ -120,6 +120,7 @@ mechanic works.
 | D108 | **Oz can pay back the difference**, the same way as Baz's tab and on the same record. He starts owing £30 from his story. A swapped label adds the 10 reputation it cost; buying the thing adds the difference between its real price and what he paid. B at any shop till with an empty trolley pays back what he can afford, reputation in proportion | "Now do Oz paying back" |
 | D109 | **Yemi can pay back the till money**, on the same record as Baz and Oz. She starts owing £30 from her story; each £10 she slips out unseen adds £10 and the 10 reputation it cost (caught, she got nothing, so nothing is added). B at any shop till with an empty trolley pays back what she can afford, reputation in proportion | "Now do Yemi paying back" |
 | D110 | **Day and night, and being tired.** A clock runs each day from 8:00 am; it gets dark in the evening and is night from 9:00 pm, when the shops shut and the street empties. A tiredness bar sits beside the tummy: tired, you walk slower; empty, you are too sleepy to shop or work. Bed only from 7:00 pm or when tired; still up at midnight, you fall asleep where you are and wake at home a bit tired | "When it's night it should go dark and you have to go to bed", "Yes, build it" |
+| D111 | **Nella can pay back her bills**, on the same record as Baz, Oz and Yemi. She starts owing £30 from her story (the salon's suppliers); each taxi fare she skips adds the £4 and the 10 reputation it cost. At any shop till with an empty trolley, B pays back what she can afford, reputation in proportion | "Now do Nella paying back" |
 | D42 | The game is called **Life**, and it is one game, not two: you go to the shops in real life, where you both work a list and spot a bargain | The designer's correction to an earlier framing of mine |
 | D43 | **Every shopper has their own shopping list.** The crowd is the market, and the crowd is the clock — dawdle and they take your items | Demand has to come from somewhere real |
 | D44 | **You see what people take, never how much money they have** | "If you saw how much money they had you wouldn't sell to the rich people — they just want it cheaper" |
@@ -569,10 +570,11 @@ Every character starts with a bad name (D11). Doing bad things makes it worse (D
 | **Stealing** | In a shop, stand at the door with a full trolley and press S to sneak out without paying. -15 reputation either way. One time in three the staff catch you and take it all back, and it goes back on the shelves; otherwise it is all yours, as stock that cost nothing |
 | **Rae's habit** | Keeping letters: see the post office (K) |
 | **Dom** | On the street, next to someone who wants something: B sells them a fake of it at its normal price |
-| **Nella** | In the phone's taxi: B rides without paying the fare |
+| **Nella** | In the phone's taxi: B rides without paying the fare, and the £4 goes on her bills |
 | **Baz** | At the corner shop till: B puts the trolley on his tab, up to £10, and he walks out with it unpaid. The notebook remembers: he starts owing £30, and each tab adds to it |
 | **Oz paying back the difference** | Oz starts owing £30 from his story. Each swapped label adds the 10 reputation it cost, and buying the thing at the till adds the difference between its real price and what he paid. At any shop till with an empty trolley, B pays back what he can afford, reputation in proportion. All paid: "Every penny of the difference is paid back!" |
 | **Yemi paying back the till money** | Yemi starts owing £30 from her story. Each £10 she slips out of the till unseen adds £10 to what she owes, and the 10 reputation it cost. At any shop till with an empty trolley, B pays back what she can afford, reputation in proportion. All paid: "Every penny of the till money is paid back!" |
+| **Nella paying back her bills** | Nella starts owing £30 from her story. Each taxi fare she skips adds £4 to what she owes, and the 10 reputation it cost. At any shop till with an empty trolley, B pays back what she can afford, reputation in proportion. All paid: "Every bill is paid!" |
 | **Paying back the tab** | At the corner shop till with an empty trolley, B pays back as much of the tab as you can afford. Reputation comes back in proportion: a tab you ran up wins back the 10 it cost; the old £30 wins 30. Clearing it all: "The notebook is clear!" |
 | **Yemi** | At home time after a till or counter shift: B slips £10 out of the till. Caught one time in three: no money, a mistake, -15 reputation |
 | **Kit** | At a shop door on the street: B tags the whole shop front, big, by the roofline. One tag per front |
@@ -606,10 +608,10 @@ three; a swapped label costs a fifth, to the nearest 5p; the tab is only at the 
 only up to its limit; grabbing them all needs an offer with more than one left; fakes and
 vitamins are never sold to someone with a request or a letter, and only once each; a shop front
 takes one tag, only at its door, never the park gate; tags on shop fronts are saved. Baz alone
-starts owing £30 on his tab, Oz £30 in the difference and Yemi £30 in till money, and every
+starts owing £30 on his tab, Oz £30 in the difference, Yemi £30 in till money and Nella £30 in bills, and every
 debt has its own words; a tab grows by what it cost and the
 reputation it lost; paying back wins reputation in proportion, so a new debt paid back wins
-back exactly its cost; Baz pays back only at the corner shop, Oz and Yemi at any shop; Oz owes the
+back exactly its cost; Baz pays back only at the corner shop, Oz, Yemi and Nella at any shop; Oz owes the
 difference only on swapped-label things he paid for; the debt is saved, even with nothing yet
 owed while it still carries reputation.
 **Where** — `game/src/engine/habits.js` (`HABITS`, `doHabit`, `swappedPrice`, `canPutOnTab`,
@@ -818,3 +820,4 @@ Raised in playtesting and not yet built:
 | 2026-12-13 | 1.15 | Oz pays back the difference (D108) |
 | 2026-12-13 | 1.16 | Yemi pays back the till money (D109) |
 | 2026-12-13 | 1.17 | Day and night, tiredness and bedtime (D110) |
+| 2026-12-14 | 1.18 | Nella pays back her bills (D111) |

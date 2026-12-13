@@ -79,6 +79,7 @@ export const DEBTS = {
   tab: { name: 'your tab', done: 'The notebook is clear!' },
   swapLabels: { name: 'the difference', done: 'Every penny of the difference is paid back!' },
   tillFloat: { name: 'the till money', done: 'Every penny of the till money is paid back!' },
+  skipFares: { name: 'your bills', done: 'Every bill is paid!' },
 };
 
 // Baz pays back where the notebook is; anyone else who owes, at any shop.

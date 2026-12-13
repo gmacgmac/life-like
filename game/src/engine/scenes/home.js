@@ -11,7 +11,8 @@ import { topUpRequests } from '../requests.js';
 import { getJob } from '../../../data/jobs.js';
 import { topUpLetters } from '../post.js';
 import { moveItem, cook, newDay, canTakeTaxi, spotAt, TAXI_FARE } from '../home.js';
-import { doHabit, REPUTATION_FOR_HABIT } from '../habits.js';
+import { money } from '../catalogue.js';
+import { doHabit, addToTab, REPUTATION_FOR_HABIT } from '../habits.js';
 import { WAKE, FULL_ENERGY, WOKEN_OUTSIDE, canSleep, darkness, clockText } from '../daytime.js';
 import { drawNight } from '../../art/night.js';
 import { RECIPES } from '../../../data/recipes.js';
@@ -167,10 +168,11 @@ export function installHomeScene(core) {
     else if (skip) {
       // Nella's habit (D106): the ride, and no fare.
       g.reputation = doHabit('skipFares', g.reputation, Math.random).reputation;
+      g.tab = addToTab(g.tab, TAXI_FARE);
       g.taxi = { to: stop.id, t: 0 };
       g.phone = null;
       g.state = 'taxi';
-      say(`You jumped out without paying the driver. \u2212${REPUTATION_FOR_HABIT} reputation`, 3.5);
+      say(`You jumped out without paying the driver. Another ${money(TAXI_FARE)} owed. \u2212${REPUTATION_FOR_HABIT} reputation`, 3.5);
     }
     else if (!canTakeTaxi(g.purse)) ph.message = 'Not enough money. You can walk!';
     else {
