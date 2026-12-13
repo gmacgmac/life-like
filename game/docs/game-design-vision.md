@@ -122,6 +122,7 @@ mechanic works.
 | D110 | **Day and night, and being tired.** A clock runs each day from 8:00 am; it gets dark in the evening and is night from 9:00 pm, when the shops shut and the street empties. A tiredness bar sits beside the tummy: tired, you walk slower; empty, you are too sleepy to shop or work. Bed only from 7:00 pm or when tired; still up at midnight, you fall asleep where you are and wake at home a bit tired | "When it's night it should go dark and you have to go to bed", "Yes, build it" |
 | D111 | **Nella can pay back her bills**, on the same record as Baz, Oz and Yemi. She starts owing £30 from her story (the salon's suppliers); each taxi fare she skips adds the £4 and the 10 reputation it cost. At any shop till with an empty trolley, B pays back what she can afford, reputation in proportion | "Now do Nella paying back" |
 | D112 | **Marla can pay back the vitamin money**, on the same record as the others. She starts owing £30 from her story (eleven thousand followers sold sugar); each "magic vitamins" sale adds the £4 and the 10 reputation it cost. At any shop till with an empty trolley, B pays back what she can afford, reputation in proportion | "Now do Marla paying back" |
+| D113 | **The bakery opens** as a shop with shelves and a till, like the others. It sells bread loaves £1.20, rolls (4) £1.00, croissants 80p, doughnuts 90p, sausage rolls £1.10, cupcakes £1.50, pies £2.50 and birthday cakes £12.00, each in flavours. Without a list of your own you get a random bakery list. Working there comes next | "Build the bakery shop", "Shelves like other shops", "Those prices are good" |
 | D42 | The game is called **Life**, and it is one game, not two: you go to the shops in real life, where you both work a list and spot a bargain | The designer's correction to an earlier framing of mine |
 | D43 | **Every shopper has their own shopping list.** The crowd is the market, and the crowd is the clock — dawdle and they take your items | Demand has to come from somewhere real |
 | D44 | **You see what people take, never how much money they have** | "If you saw how much money they had you wouldn't sell to the rich people — they just want it cheaper" |
@@ -328,6 +329,23 @@ thing costs under a pound; the street values it at its normal price.
 in the corner shop`, `the corner shop is cheaper than Superdrug for the same thing`),
 `game/tests/trade.test.mjs` (`something bought cheap in the corner shop is worth its normal
 price on the street`).
+
+### The bakery
+
+**Property** — the bakery sells loaves, rolls, croissants, doughnuts, sausage rolls, cupcakes,
+pies and birthday cakes at the agreed prices, each in more than one flavour, so every shelf has
+lookalikes; its door is on the street and you come out of it.
+**Where** — `game/data/products.js` (`FAMILIES`), `game/data/shops.js` (`SHOPS`, `bakery`),
+`game/src/engine/street.js` (`FRONTS`), `game/src/art/product.js` (`roll`, `croissant`,
+`doughnut`, `cupcake`, `cake`, `sausageroll`, `pie`), `game/src/art/shop.js` (`AISLE`).
+**Proven by** — `game/tests/catalogue.test.mjs` (`the bakery sells the agreed things at the
+agreed prices, each in flavours`), `game/tests/street.test.mjs` (`the street has a door into
+each shop, the second-hand shop, the office, the post office and the park`, `you come out of the
+door of the shop you went into`).
+
+Choices I made where the designer did not say, to check with them: four aisles (Bakery,
+Pastries, Cakes, Savoury); small like the corner shop with a list of four; rolls sit in the
+bread aisle, so Waitrose sells them too. As in every shop, the last few on a shelf cost more.
 
 ### Requests
 
@@ -824,3 +842,4 @@ Raised in playtesting and not yet built:
 | 2026-12-13 | 1.17 | Day and night, tiredness and bedtime (D110) |
 | 2026-12-14 | 1.18 | Nella pays back her bills (D111) |
 | 2026-12-14 | 1.19 | Marla pays back the vitamin money (D112); Kit told when a front is already tagged |
+| 2026-12-14 | 1.20 | The bakery shop opens (D113) |

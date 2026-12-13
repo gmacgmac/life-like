@@ -337,6 +337,67 @@ export const FAMILIES = [
     sizes: [{ label: '400g', mult: 1 }],
     packs: [1],
   },
+  // The bakery (D113). Flavours are the lookalikes: a jam doughnut next to a sugar one.
+  {
+    id: 'rolls', noun: 'rolls', aisle: 'bakery', basePrice: 1.0, shape: 'roll',
+    variants: [
+      { name: 'White', colour: '#E8C48A' }, { name: 'Brown', colour: '#A8743E' },
+      { name: 'Seeded', colour: '#B88A50' },
+    ],
+    sizes: [{ label: 'x4', mult: 1 }],
+    packs: [1],
+  },
+  {
+    id: 'croissant', noun: 'croissant', aisle: 'pastries', basePrice: 0.8, shape: 'croissant',
+    variants: [
+      { name: 'Butter', colour: '#E0A850' }, { name: 'Chocolate', colour: '#B07A40' },
+      { name: 'Almond', colour: '#E8C070' },
+    ],
+    sizes: [{ label: '', mult: 1 }],
+    packs: [1],
+  },
+  {
+    id: 'doughnut', noun: 'doughnut', aisle: 'pastries', basePrice: 0.9, shape: 'doughnut',
+    variants: [
+      { name: 'Jam', colour: '#D89A5A' }, { name: 'Sugar', colour: '#E8C090' },
+      { name: 'Chocolate', colour: '#6B3F22' }, { name: 'Pink iced', colour: '#F2A0C0' },
+    ],
+    sizes: [{ label: '', mult: 1 }],
+    packs: [1],
+  },
+  {
+    id: 'cupcake', noun: 'cupcake', aisle: 'cakes', basePrice: 1.5, shape: 'cupcake',
+    variants: [
+      { name: 'Vanilla', colour: '#F6E8C8' }, { name: 'Chocolate', colour: '#7A4A2A' },
+      { name: 'Strawberry', colour: '#F4A0B0' },
+    ],
+    sizes: [{ label: '', mult: 1 }],
+    packs: [1],
+  },
+  {
+    id: 'birthdaycake', noun: 'birthday cake', aisle: 'cakes', basePrice: 12.0, shape: 'cake',
+    variants: [
+      { name: 'Chocolate', colour: '#7A4A2A' }, { name: 'Vanilla', colour: '#F6E8C8' },
+      { name: 'Rainbow', colour: '#8EC5F0' },
+    ],
+    sizes: [{ label: '', mult: 1 }],
+    packs: [1],
+  },
+  {
+    id: 'sausageroll', noun: 'sausage roll', aisle: 'savoury', basePrice: 1.1, shape: 'sausageroll',
+    variants: [{ name: 'Pork', colour: '#D8A060' }, { name: 'Veggie', colour: '#C8A870' }],
+    sizes: [{ label: '', mult: 1 }],
+    packs: [1],
+  },
+  {
+    id: 'pie', noun: 'pie', aisle: 'savoury', basePrice: 2.5, shape: 'pie',
+    variants: [
+      { name: 'Steak', colour: '#C88848' }, { name: 'Chicken & Mushroom', colour: '#D8A058' },
+      { name: 'Cheese & Onion', colour: '#E0B060' },
+    ],
+    sizes: [{ label: '', mult: 1 }],
+    packs: [1],
+  },
   {
     id: 'cheese', noun: 'cheese', aisle: 'dairy', basePrice: 2.5, shape: 'cheese',
     variants: [

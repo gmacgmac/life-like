@@ -62,3 +62,20 @@ test('siblings are the same family but never the same product', () => {
   assert.ok(sibs.length > 0, 'bath bombs should have lookalikes or the shelf is trivial');
   assert.ok(sibs.every((s) => s.familyId === target.familyId && s.id !== target.id));
 });
+
+test('the bakery sells the agreed things at the agreed prices, each in flavours', () => {
+  const bakery = getShop('bakery');
+  assert.equal(bakery.id, 'bakery');
+  const stock = catalogueFor(bakery);
+  const price = (familyId) => [...new Set(stock.filter((p) => p.familyId === familyId).map((p) => shelfPrice(p, bakery)))];
+  const agreed = {
+    bread: 1.2, rolls: 1.0, croissant: 0.8, doughnut: 0.9,
+    sausageroll: 1.1, cupcake: 1.5, pie: 2.5, birthdaycake: 12.0,
+  };
+  for (const [id, p] of Object.entries(agreed)) {
+    assert.deepEqual(price(id), [p], id);
+    assert.ok(stock.filter((q) => q.familyId === id).length > 1, `${id} has no lookalikes`);
+  }
+  assert.equal(productName(stock.find((p) => p.familyId === 'rolls')), 'White rolls, x4');
+  assert.equal(productName(stock.find((p) => p.familyId === 'doughnut')), 'Jam doughnut');
+});

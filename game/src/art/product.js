@@ -177,6 +177,56 @@ const SHAPES = {
     ctx.strokeStyle = shadeOf(c, 0.75); ctx.lineWidth = 1.2 * s;
     for (const x of [-5, 0, 5]) { ctx.beginPath(); ctx.moveTo(x * s - 2 * s, -19 * s); ctx.lineTo(x * s + 2 * s, -14 * s); ctx.stroke(); }
   },
+  // Four rolls in a clear bag, two by two.
+  roll(ctx, c, s) {
+    ctx.fillStyle = 'rgba(255,255,255,0.55)'; round(ctx, -12 * s, -22 * s, 24 * s, 22 * s, 3 * s); ctx.fill();
+    for (const [x, y] of [[-5, -5], [5, -5], [-5, -14], [5, -14]]) {
+      ctx.fillStyle = c; ctx.beginPath(); ctx.ellipse(x * s, y * s, 5 * s, 4.2 * s, 0, 0, Math.PI * 2); ctx.fill();
+      ctx.fillStyle = 'rgba(255,255,255,0.35)'; ctx.beginPath(); ctx.ellipse(x * s - 1 * s, y * s - 1.5 * s, 2.4 * s, 1.4 * s, 0, 0, Math.PI * 2); ctx.fill();
+    }
+  },
+  croissant(ctx, c, s) {
+    ctx.fillStyle = c; ctx.beginPath();
+    ctx.moveTo(-13 * s, -2 * s); ctx.quadraticCurveTo(-8 * s, -16 * s, 0, -16 * s);
+    ctx.quadraticCurveTo(8 * s, -16 * s, 13 * s, -2 * s); ctx.quadraticCurveTo(0, -6 * s, -13 * s, -2 * s);
+    ctx.fill();
+    ctx.strokeStyle = shadeOf(c, 0.72); ctx.lineWidth = 1.2 * s;
+    for (const x of [-6, 0, 6]) { ctx.beginPath(); ctx.moveTo(x * s - 1 * s, -15 * s); ctx.lineTo(x * s + 1.5 * s, -5 * s); ctx.stroke(); }
+  },
+  doughnut(ctx, c, s) {
+    ctx.fillStyle = '#D89A5A'; ctx.beginPath(); ctx.ellipse(0, -7 * s, 11 * s, 7 * s, 0, 0, Math.PI * 2); ctx.fill();
+    ctx.fillStyle = c; ctx.beginPath(); ctx.ellipse(0, -9 * s, 10 * s, 5.5 * s, 0, 0, Math.PI * 2); ctx.fill();
+    ctx.fillStyle = shadeOf(c, 0.6); ctx.beginPath(); ctx.ellipse(0, -9 * s, 3 * s, 1.8 * s, 0, 0, Math.PI * 2); ctx.fill();
+  },
+  cupcake(ctx, c, s) {
+    ctx.fillStyle = '#E0E4EA'; ctx.beginPath();
+    ctx.moveTo(-7 * s, -11 * s); ctx.lineTo(7 * s, -11 * s); ctx.lineTo(5 * s, 0); ctx.lineTo(-5 * s, 0); ctx.closePath(); ctx.fill();
+    ctx.fillStyle = c; ctx.beginPath(); ctx.arc(0, -13 * s, 8 * s, Math.PI, 0); ctx.fill();
+    ctx.beginPath(); ctx.arc(0, -19 * s, 4 * s, 0, Math.PI * 2); ctx.fill();
+    ctx.fillStyle = '#C0302A'; ctx.beginPath(); ctx.arc(0, -24 * s, 2 * s, 0, Math.PI * 2); ctx.fill();
+  },
+  // A big round cake with candles, so it looks special next to everything else.
+  cake(ctx, c, s) {
+    ctx.fillStyle = c; round(ctx, -14 * s, -18 * s, 28 * s, 18 * s, 3 * s); ctx.fill();
+    ctx.fillStyle = '#FFFFFF'; round(ctx, -14 * s, -20 * s, 28 * s, 5 * s, 2 * s); ctx.fill();
+    for (const [x, col] of [[-6, '#F2A0C0'], [0, '#8EC5F0'], [6, '#F2D04A']]) {
+      ctx.fillStyle = col; ctx.fillRect(x * s - 1 * s, -27 * s, 2 * s, 7 * s);
+      ctx.fillStyle = '#F2A93B'; ctx.beginPath(); ctx.arc(x * s, -29 * s, 1.6 * s, 0, Math.PI * 2); ctx.fill();
+    }
+  },
+  sausageroll(ctx, c, s) {
+    ctx.fillStyle = c; round(ctx, -13 * s, -10 * s, 26 * s, 10 * s, 5 * s); ctx.fill();
+    ctx.fillStyle = '#9A5A3A'; ctx.beginPath(); ctx.ellipse(-12 * s, -5 * s, 2.5 * s, 3.5 * s, 0, 0, Math.PI * 2); ctx.fill();
+    ctx.strokeStyle = shadeOf(c, 0.7); ctx.lineWidth = 1.2 * s;
+    for (const x of [-5, 1, 7]) { ctx.beginPath(); ctx.moveTo(x * s - 1.5 * s, -9 * s); ctx.lineTo(x * s + 1.5 * s, -6 * s); ctx.stroke(); }
+  },
+  pie(ctx, c, s) {
+    ctx.fillStyle = '#B8BCC2'; ctx.beginPath();
+    ctx.moveTo(-12 * s, -9 * s); ctx.lineTo(12 * s, -9 * s); ctx.lineTo(10 * s, 0); ctx.lineTo(-10 * s, 0); ctx.closePath(); ctx.fill();
+    ctx.fillStyle = c; ctx.beginPath(); ctx.ellipse(0, -10 * s, 12 * s, 5 * s, 0, Math.PI, 0); ctx.lineTo(12 * s, -9 * s); ctx.fill();
+    ctx.strokeStyle = shadeOf(c, 0.7); ctx.lineWidth = 1.2 * s;
+    ctx.beginPath(); ctx.moveTo(-3 * s, -13 * s); ctx.lineTo(3 * s, -11 * s); ctx.stroke();
+  },
   cheese(ctx, c, s) {
     ctx.fillStyle = c; ctx.beginPath();
     ctx.moveTo(-11 * s, 0); ctx.lineTo(-11 * s, -10 * s); ctx.lineTo(11 * s, -16 * s); ctx.lineTo(11 * s, 0);

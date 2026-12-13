@@ -70,6 +70,27 @@ export const SHOPS = [
       'pasta', 'tins', 'dairy', 'bakery', 'fruit', 'drinks',
     ],
   },
+  {
+    // The bakery (D113): small, like the corner shop, at the prices on the board. Each
+    // thing comes in flavours, and those are the lookalikes.
+    id: 'bakery',
+    name: 'Bakery',
+    sign: 'bakery',
+    difficulty: 'easy',
+    priceMultiplier: 1.0,
+    slotWidth: 78,
+    slotsPerBay: 6,
+    shelfLevels: 3,
+    labelScale: 1.15,
+    shopperCount: 5,
+    decoyChance: 0.5,
+    listSize: 4,
+    specialCount: 4,
+    maxPerCustomer: 2,
+    staffCount: 1,
+    season: 'christmas',
+    aisles: ['bakery', 'pastries', 'cakes', 'savoury'],
+  },
 ];
 
 export const getShop = (id) => SHOPS.find((s) => s.id === id) ?? SHOPS[0];
