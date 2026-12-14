@@ -7,7 +7,6 @@ import { drawProduct } from '../art/product.js';
 import { drawGroundShadow } from '../art/effects.js';
 import { money, productName } from '../engine/catalogue.js';
 import { HOME_SPOTS, TAXI_FARE, HUNGRY_BELOW } from '../engine/home.js';
-import { RECIPES } from '../../data/recipes.js';
 import { panel } from './hud.js';
 import { roundRect, text, choices } from './office.js';
 import { drawDesk, deskArt } from './desk.js';
@@ -79,7 +78,7 @@ function door(ctx, x) {
   ctx.beginPath(); ctx.arc(x + 24, FLOOR - 100, 4, 0, Math.PI * 2); ctx.fill();
 }
 
-export function drawHome(ctx, { ui, player, look, stock, store, hunger, day, energy, time, view, t, hands, shown, chosen }) {
+export function drawHome(ctx, { ui, player, look, stock, store, hunger, day, energy, time, view, t, hands, shown, chosen, kitchen, nounOf }) {
   room(ctx, view);
   const [b, c, k, d, desk] = HOME_SPOTS;
   deskArt(ctx, desk.x, FLOOR);
@@ -95,7 +94,7 @@ export function drawHome(ctx, { ui, player, look, stock, store, hunger, day, ene
   tummy(ctx, 16, 16, hunger, day, energy, time);
 
   if (ui.mode === 'cupboard') cupboardPanel(ctx, ui, stock, store, view);
-  else if (ui.mode === 'cook') cookPanel(ctx, ui, stock, store, view);
+  else if (ui.mode === 'cook') cookPanel(ctx, ui, stock, store, kitchen, nounOf, view);
   else if (ui.mode === 'morning') morning(ctx, view, day, ui.fellAsleep);
   else if (ui.mode === 'desk') drawDesk(ctx, { ui, hands, shown, chosen, view });
 }
@@ -146,18 +145,40 @@ function cupboardPanel(ctx, ui, stock, store, view) {
     view.width / 2, 418, { size: 12, colour: MUTED, align: 'center' });
 }
 
-function cookPanel(ctx, ui, stock, store, view) {
+// The kitchen (D115): a search box and everything you could eat or make, what you can have
+// now first. Rows scroll to keep the chosen one in view.
+const KITCHEN_ROWS = 9;
+const MEAL_NAME = { breakfast: 'Breakfast', lunch: 'Lunch', dinner: 'Dinner' };
+
+function cookPanel(ctx, ui, stock, store, kitchen, nounOf, view) {
   const have = new Set([...stock, ...store].map((p) => p.familyId));
-  panel(ctx, 200, 60, view.width - 400, 70 + RECIPES.length * 40);
-  text(ctx, 'What shall we make for dinner?', 220, 88, { size: 16, weight: 700 });
-  choices(ctx, RECIPES, ui.index, 214, 100, view.width - 428, {
-    row: 40,
-    label: (r) => `${r.name}   ·   needs ${r.needs.map((f) => `${have.has(f) ? '✔' : '✖'} ${f === 'pastasauce' ? 'pasta sauce' : f}`).join(', ')}`,
-    muted: (r) => !r.needs.every((f) => have.has(f)),
+  panel(ctx, 110, 30, view.width - 220, 470, 0.97);
+  text(ctx, 'Kitchen: what would you like?', 134, 62, { size: 17, weight: 700 });
+  text(ctx, 'A snack fills a quarter of your tummy, a meal fills half', view.width - 134, 62, { size: 12, colour: MUTED, align: 'right' });
+  ctx.fillStyle = '#FFFFFF';
+  roundRect(ctx, 134, 76, view.width - 268, 30, 6); ctx.fill();
+  ctx.strokeStyle = '#DCD2BE'; ctx.lineWidth = 1; ctx.stroke();
+  text(ctx, ui.search ? `Search: ${ui.search}|` : 'Type to search, like "jam doughnut", "cheese sandwich" or "breakfast"', 146, 96,
+    { size: 13, colour: ui.search ? INK : MUTED });
+
+  if (!kitchen.length) {
+    text(ctx, 'Nothing called that. Try fewer letters.', view.width / 2, 260, { size: 14, colour: MUTED, align: 'center' });
+  }
+  const top = Math.max(0, Math.min(ui.index - KITCHEN_ROWS + 1, kitchen.length - KITCHEN_ROWS));
+  const label = (c) => (c.kind === 'snack'
+    ? `${cap(c.name)}   ·   Snack   ·   ${!c.can ? 'you have none' : c.slices ? `${c.slices} slice${c.slices === 1 ? '' : 's'} left` : 'you have one'}`
+    : `${c.name}   ·   ${MEAL_NAME[c.recipe.meal]}   ·   ${c.recipe.needs.map((f) => `${have.has(f) ? '\u2714' : '\u2716'} ${nounOf(f)}`).join(', ')}`);
+  choices(ctx, kitchen.slice(top, top + KITCHEN_ROWS).map((c) => ({ ...c, text: label(c) })), ui.index - top, 124, 118, view.width - 248, {
+    row: 38, muted: (c) => !c.can,
   });
-  text(ctx, 'Buy food at Waitrose  ·  Enter to cook  ·  Esc to close',
-    view.width / 2, 120 + RECIPES.length * 40, { size: 12, colour: MUTED, align: 'center' });
+  if (kitchen.length > KITCHEN_ROWS) {
+    text(ctx, `${ui.index + 1} of ${kitchen.length}`, view.width - 134, 470, { size: 11, colour: MUTED, align: 'right' });
+  }
+  text(ctx, '\u2191 \u2193 choose  \u00b7  type to search  \u00b7  Enter to eat or make it  \u00b7  Esc to close',
+    view.width / 2, 486, { size: 12, colour: MUTED, align: 'center' });
 }
+
+const cap = (s) => s.charAt(0).toUpperCase() + s.slice(1);
 
 function morning(ctx, view, day, fellAsleep) {
   ctx.fillStyle = 'rgba(255, 236, 170, 0.5)';

@@ -138,7 +138,10 @@ export function createGame(canvas) {
     saveIn -= dt;
     if (saveIn <= 0) { saveIn = SAVE_EVERY; saveNow(); }
     if (g.toast) { g.toast.t -= dt; if (g.toast.t <= 0) g.toast = null; }
-    if (input.tapped('KeyH') && g.post?.mode !== 'type') g.helpPinned = !g.helpPinned;
+    // H pins the help, except while you are typing: an address, a list search, a kitchen search.
+    const typing = g.post?.mode === 'type'
+      || (g.state === 'home' && (g.homeUi?.mode === 'cook' || (g.homeUi?.mode === 'desk' && g.homeUi.step === 'pick')));
+    if (input.tapped('KeyH') && !typing) g.helpPinned = !g.helpPinned;
     // N starts a new game, after asking: with saving on, it is the only way to start over.
     if (input.tapped('KeyN') && ['shop', 'street'].includes(g.state)) {
       const back = g.state;

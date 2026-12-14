@@ -10,14 +10,15 @@ import { drawStreetHud } from '../../ui/screens.js';
 import { topUpRequests } from '../requests.js';
 import { getJob } from '../../../data/jobs.js';
 import { topUpLetters } from '../post.js';
-import { moveItem, cook, newDay, canTakeTaxi, spotAt, TAXI_FARE } from '../home.js';
+import { moveItem, cook, eatSnack, kitchenChoices, newDay, canTakeTaxi, spotAt, TAXI_FARE } from '../home.js';
 import { money } from '../catalogue.js';
 import { doHabit, addToTab, REPUTATION_FOR_HABIT } from '../habits.js';
 import { WAKE, FULL_ENERGY, WOKEN_OUTSIDE, canSleep, darkness, clockText } from '../daytime.js';
 import { drawNight } from '../../art/night.js';
-import { RECIPES } from '../../../data/recipes.js';
+import { RECIPES, SNACKS } from '../../../data/recipes.js';
+import { FAMILIES } from '../../../data/products.js';
 import { SHOPS, getShop } from '../../../data/shops.js';
-import { catalogueFor } from '../catalogue.js';
+import { catalogueFor, productName } from '../catalogue.js';
 import { emptyHands, aislesOf, pickable, startWriting, toggleItem, MAX_ITEMS } from '../lists.js';
 import { DESK_COLS } from '../../ui/desk.js';
 import { drawPark, PARK } from '../../art/park.js';
@@ -82,7 +83,7 @@ export function installHomeScene(core) {
       const spot = spotAt(g.player.x);
       if (spot?.id === 'bed') goToBed();
       else if (spot?.id === 'cupboard') Object.assign(ui, { mode: 'cupboard', col: 0, index: 0 });
-      else if (spot?.id === 'cooker') Object.assign(ui, { mode: 'cook', index: 0 });
+      else if (spot?.id === 'cooker') Object.assign(ui, { mode: 'cook', index: 0, search: '' });
       else if (spot?.id === 'door') goToPark(PARK.caravanX + 60);
       else if (spot?.id === 'desk') Object.assign(ui, { mode: 'desk', step: 'hand', index: 0 });
     } else if (ui.mode === 'cupboard') {
@@ -98,22 +99,48 @@ export function installHomeScene(core) {
         takeBeep();
       }
     } else if (ui.mode === 'cook') {
-      if (back) { ui.mode = 'walk'; return; }
-      if (input.tapped('ArrowUp')) ui.index = (ui.index + RECIPES.length - 1) % RECIPES.length;
-      if (input.tapped('ArrowDown')) ui.index = (ui.index + 1) % RECIPES.length;
-      if (!enter) return;
-      const recipe = RECIPES[ui.index];
-      const out = cook(recipe, { stock: g.stock, store: g.store });
-      if (!out) { say(`You need the food for ${recipe.name}. Waitrose sells it!`); return; }
-      Object.assign(g, out);
-      tillDone();
-      say(`Yum! ${recipe.name}. Your tummy is full.`, 3);
-      ui.mode = 'walk';
+      updateKitchen(ui);
     } else if (ui.mode === 'desk') {
       updateDesk(ui);
     } else if (ui.mode === 'morning' && enter) {
       ui.mode = 'walk';
     }
+  }
+
+  // The kitchen (D115): type to search, Enter to eat or make the chosen thing. Space types a
+  // space, so only Enter eats.
+  const nounOf = (id) => FAMILIES.find((f) => f.id === id)?.noun ?? id;
+  const kitchenFor = (ui) => kitchenChoices(ui.search, { stock: g.stock, store: g.store },
+    { recipes: RECIPES, snacks: SNACKS, nameOf: productName, nounOf });
+
+  function updateKitchen(ui) {
+    if (input.tapped('Escape')) { ui.mode = 'walk'; return; }
+    const typed = core.typedChar?.();
+    if (typed) { ui.search = (ui.search + typed).slice(0, 24); ui.index = 0; }
+    if (input.tapped('Backspace')) { ui.search = ui.search.slice(0, -1); ui.index = 0; }
+    const shown = kitchenFor(ui);
+    if (input.tapped('ArrowUp')) ui.index = Math.max(0, ui.index - 1);
+    if (input.tapped('ArrowDown')) ui.index = Math.min(Math.max(0, shown.length - 1), ui.index + 1);
+    const pick = shown[ui.index];
+    if (!input.tapped('Enter') || !pick) return;
+    const have = { stock: g.stock, store: g.store, hunger: g.hunger };
+    if (pick.kind === 'snack') {
+      const out = pick.can ? eatSnack(pick.snack, have) : null;
+      if (!out) { say(`You have no ${pick.name}. The bakery or Waitrose sells it!`, 3); return; }
+      Object.assign(g, out);
+      say(`Yum! ${pick.slices ? `A slice of ${pick.name}` : pick.name}. A snack fills a quarter of your tummy.`, 3);
+    } else {
+      const out = cook(pick.recipe, have);
+      if (!out) {
+        const missing = pick.recipe.needs.filter((f) => ![...g.stock, ...g.store].some((p) => p.familyId === f));
+        say(`For ${pick.name} you still need: ${missing.map(nounOf).join(', ')}`, 3.5);
+        return;
+      }
+      Object.assign(g, out);
+      say(`Yum! ${pick.name}. A meal fills half your tummy.`, 3);
+    }
+    tillDone();
+    ui.index = Math.min(ui.index, Math.max(0, kitchenFor(ui).length - 1));
   }
 
   // The desk (D114): choose List A or B, then its shop, then tick things from pictures. Space
@@ -264,6 +291,8 @@ export function installHomeScene(core) {
       ui: g.homeUi, player: g.player, look: g.character.look, stock: g.stock, store: g.store,
       hunger: g.hunger, day: g.day, energy: g.energy, time: g.time, view: VIEW, t: g.clock,
       hands: hands(),
+      kitchen: g.homeUi.mode === 'cook' ? kitchenFor(g.homeUi) : [],
+      nounOf,
       shown: g.homeUi.step === 'pick' ? deskShown(g.homeUi) : [],
       chosen: new Set(g.homeUi.step === 'pick' ? hands()[g.homeUi.hand]?.ids ?? [] : []),
     });

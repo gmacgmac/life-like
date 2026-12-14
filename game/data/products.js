@@ -337,6 +337,97 @@ export const FAMILIES = [
     sizes: [{ label: '400g', mult: 1 }],
     packs: [1],
   },
+  // Food for breakfasts, lunches and dinners (D115). Waitrose adds a fifth to these prices.
+  {
+    id: 'cereal', noun: 'cereal', aisle: 'breakfast', basePrice: 1.5, shape: 'box',
+    variants: [{ name: 'Corn flakes', colour: '#F2C94C' }, { name: 'Chocolate hoops', colour: '#6B3F22' }, { name: 'Fruit & fibre', colour: '#C0703A' }],
+    sizes: [{ label: '', mult: 1 }],
+    packs: [1],
+  },
+  {
+    id: 'oats', noun: 'porridge oats', aisle: 'breakfast', basePrice: 1.0, shape: 'box',
+    variants: [{ name: 'Plain', colour: '#E8D8B0' }, { name: 'Golden syrup', colour: '#E0A830' }],
+    sizes: [{ label: '', mult: 1 }],
+    packs: [1],
+  },
+  {
+    id: 'jam', noun: 'jam', aisle: 'breakfast', basePrice: 1.25, shape: 'jar',
+    variants: [{ name: 'Strawberry', colour: '#C0302A' }, { name: 'Raspberry', colour: '#A82050' }, { name: 'Apricot', colour: '#E8902A' }],
+    sizes: [{ label: '', mult: 1 }],
+    packs: [1],
+  },
+  {
+    id: 'eggs', noun: 'eggs', aisle: 'dairy', basePrice: 1.5, shape: 'eggbox',
+    variants: [{ name: 'Free range', colour: '#C8A070' }, { name: 'Large', colour: '#E8D4B0' }],
+    sizes: [{ label: 'x6', mult: 1 }],
+    packs: [1],
+  },
+  {
+    id: 'yoghurt', noun: 'yoghurt', aisle: 'dairy', basePrice: 0.8, shape: 'tub',
+    variants: [{ name: 'Strawberry', colour: '#F4A0B0' }, { name: 'Vanilla', colour: '#F6E8C8' }, { name: 'Plain', colour: '#F4F4F0' }],
+    sizes: [{ label: '', mult: 1 }],
+    packs: [1],
+  },
+  {
+    id: 'flour', noun: 'flour', aisle: 'pasta', basePrice: 0.75, shape: 'pouch',
+    variants: [{ name: 'Plain', colour: '#F4F0E4' }, { name: 'Self-raising', colour: '#E0D4B8' }],
+    sizes: [{ label: '', mult: 1 }],
+    packs: [1],
+  },
+  {
+    id: 'rice', noun: 'rice', aisle: 'pasta', basePrice: 1.0, shape: 'pastabag',
+    variants: [{ name: 'Long grain', colour: '#E8E0C8' }, { name: 'Basmati', colour: '#D8C8A0' }],
+    sizes: [{ label: '', mult: 1 }],
+    packs: [1],
+  },
+  {
+    id: 'tuna', noun: 'tuna', aisle: 'tins', basePrice: 1.0, shape: 'tin',
+    variants: [{ name: 'Chunky', colour: '#5A8CB8' }, { name: 'Flaked', colour: '#3E6E9A' }],
+    sizes: [{ label: '', mult: 1 }],
+    packs: [1],
+  },
+  {
+    id: 'potatoes', noun: 'potatoes', aisle: 'fruit', basePrice: 1.25, shape: 'pouch',
+    variants: [{ name: 'White', colour: '#D8C890' }, { name: 'Red', colour: '#B85A4A' }],
+    sizes: [{ label: '2kg', mult: 1 }],
+    packs: [1],
+  },
+  {
+    id: 'ham', noun: 'ham', aisle: 'meat', basePrice: 1.5, shape: 'pouch',
+    variants: [{ name: 'Honey roast', colour: '#E8A0A0' }, { name: 'Smoked', colour: '#C87878' }],
+    sizes: [{ label: '', mult: 1 }],
+    packs: [1],
+  },
+  {
+    id: 'sausages', noun: 'sausages', aisle: 'meat', basePrice: 2.0, shape: 'pouch',
+    variants: [{ name: 'Pork', colour: '#D88A7A' }, { name: 'Veggie', colour: '#B8A070' }, { name: 'Cumberland', colour: '#B8705A' }],
+    sizes: [{ label: '', mult: 1 }],
+    packs: [1],
+  },
+  {
+    id: 'chicken', noun: 'chicken', aisle: 'meat', basePrice: 3.5, shape: 'pouch',
+    variants: [{ name: 'Free range', colour: '#F0C8A0' }, { name: 'Corn fed', colour: '#E8C070' }],
+    sizes: [{ label: '', mult: 1 }],
+    packs: [1],
+  },
+  {
+    id: 'peas', noun: 'peas', aisle: 'frozen', basePrice: 1.0, shape: 'pouch',
+    variants: [{ name: 'Garden', colour: '#5AA040' }, { name: 'Sweet', colour: '#7AB850' }],
+    sizes: [{ label: '', mult: 1 }],
+    packs: [1],
+  },
+  {
+    id: 'fishfingers', noun: 'fish fingers', aisle: 'frozen', basePrice: 2.0, shape: 'box',
+    variants: [{ name: 'Cod', colour: '#E8A040' }, { name: 'Haddock', colour: '#C88030' }],
+    sizes: [{ label: '', mult: 1 }],
+    packs: [1],
+  },
+  {
+    id: 'pizza', noun: 'pizza', aisle: 'frozen', basePrice: 2.5, shape: 'pizza',
+    variants: [{ name: 'Cheese & tomato', colour: '#E8A040' }, { name: 'Pepperoni', colour: '#C04030' }, { name: 'Veggie', colour: '#78A848' }],
+    sizes: [{ label: '', mult: 1 }],
+    packs: [1],
+  },
   // The bakery (D113). Flavours are the lookalikes: a jam doughnut next to a sugar one.
   {
     id: 'rolls', noun: 'rolls', aisle: 'bakery', basePrice: 1.0, shape: 'roll',

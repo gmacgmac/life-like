@@ -62,12 +62,12 @@ export const SHOPS = [
     maxPerCustomer: 2,
     staffCount: 3,
     season: 'christmas',
-    listFrom: ['fruit', 'bakery', 'dairy', 'pasta', 'tins', 'drinks'],
+    listFrom: ['fruit', 'bakery', 'dairy', 'pasta', 'tins', 'drinks', 'breakfast', 'meat', 'frozen'],
     aisles: [
-      'fruit', 'bakery', 'dairy', 'pasta', 'tins', 'drinks',
+      'fruit', 'bakery', 'breakfast', 'dairy', 'meat', 'pasta', 'tins', 'frozen', 'drinks',
       'fruit', 'bakery', 'dairy', 'pasta', 'tins', 'christmas',
       'makeup', 'beauty', 'hair', 'pamper', 'babycare', 'pharmacy',
-      'pasta', 'tins', 'dairy', 'bakery', 'fruit', 'drinks',
+      'bakery', 'fruit', 'drinks',
     ],
   },
   {

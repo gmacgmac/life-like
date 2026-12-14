@@ -227,6 +227,20 @@ const SHAPES = {
     ctx.strokeStyle = shadeOf(c, 0.7); ctx.lineWidth = 1.2 * s;
     ctx.beginPath(); ctx.moveTo(-3 * s, -13 * s); ctx.lineTo(3 * s, -11 * s); ctx.stroke();
   },
+  // An egg box with two rows of eggs peeping out of the lid.
+  eggbox(ctx, c, s) {
+    ctx.fillStyle = '#B8A890'; round(ctx, -13 * s, -10 * s, 26 * s, 10 * s, 2 * s); ctx.fill();
+    ctx.fillStyle = c;
+    for (const x of [-8, 0, 8]) { ctx.beginPath(); ctx.ellipse(x * s, -12 * s, 3.6 * s, 4.4 * s, 0, 0, Math.PI * 2); ctx.fill(); }
+  },
+  // A pizza box, lid open a crack to show the pizza.
+  pizza(ctx, c, s) {
+    ctx.fillStyle = '#F2EDE2'; round(ctx, -14 * s, -7 * s, 28 * s, 7 * s, 1.5 * s); ctx.fill();
+    ctx.fillStyle = '#E8C070'; ctx.beginPath(); ctx.ellipse(0, -9 * s, 12 * s, 4 * s, 0, 0, Math.PI * 2); ctx.fill();
+    ctx.fillStyle = c; ctx.beginPath(); ctx.ellipse(0, -9.5 * s, 10 * s, 3 * s, 0, 0, Math.PI * 2); ctx.fill();
+    ctx.fillStyle = '#F4E8C0';
+    for (const [x, y] of [[-5, -10], [3, -9], [6, -11]]) { ctx.beginPath(); ctx.arc(x * s, y * s, 1.4 * s, 0, Math.PI * 2); ctx.fill(); }
+  },
   cheese(ctx, c, s) {
     ctx.fillStyle = c; ctx.beginPath();
     ctx.moveTo(-11 * s, 0); ctx.lineTo(-11 * s, -10 * s); ctx.lineTo(11 * s, -16 * s); ctx.lineTo(11 * s, 0);

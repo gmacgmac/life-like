@@ -14,7 +14,8 @@ const VERSION = 1;
 
 // Missing entries are skipped rather than trusted: one bad item must not stop a save.
 const ids = (list) => (list ?? []).filter(Boolean).map((p) => p.id);
-const carried = (list) => (list ?? []).filter(Boolean).map((p) => ({ id: p.id, paid: p.paid }));
+// A cut birthday cake keeps how many slices are left (D115).
+const carried = (list) => (list ?? []).filter(Boolean).map((p) => ({ id: p.id, paid: p.paid, slices: p.slices }));
 const PLACE = { shop: 'shop', info: 'shop', putback: 'shop', scan: 'shop', receipt: 'shop',
   street: 'street', trade: 'street', secondhand: 'street', office: 'street', work: 'street', post: 'street',
   park: 'park', home: 'park' };
@@ -90,7 +91,7 @@ export function restore(saved, deps) {
   const products = (list) => (list ?? []).map(product).filter(Boolean);
   const withPaid = (list) => (list ?? [])
     .filter((c) => byId.has(c.id))
-    .map((c) => ({ ...byId.get(c.id), paid: c.paid }));
+    .map((c) => ({ ...byId.get(c.id), paid: c.paid, ...(Number.isInteger(c.slices) && c.slices > 0 ? { slices: c.slices } : {}) }));
 
   const random = rng(saved.shopSeed);
   const ownList = ownListOk(saved.ownList) ? saved.ownList : null;

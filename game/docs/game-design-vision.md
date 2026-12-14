@@ -124,6 +124,7 @@ mechanic works.
 | D112 | **Marla can pay back the vitamin money**, on the same record as the others. She starts owing £30 from her story (eleven thousand followers sold sugar); each "magic vitamins" sale adds the £4 and the 10 reputation it cost. At any shop till with an empty trolley, B pays back what she can afford, reputation in proportion | "Now do Marla paying back" |
 | D113 | **The bakery opens** as a shop with shelves and a till, like the others. It sells bread loaves £1.20, rolls (4) £1.00, croissants 80p, doughnuts 90p, sausage rolls £1.10, cupcakes £1.50, pies £2.50 and birthday cakes £12.00, each in flavours. Without a list of your own you get a random bakery list. Working there comes next | "Build the bakery shop", "Shelves like other shops", "Those prices are good" |
 | D114 | **Write your own shopping list** at a desk in the caravan, for any shop: choose the shop, narrow by aisle buttons and by typing, tick up to 8 things from pictures. You carry up to two lists, List A and List B; at a shop door you choose List A, List B or a random list as before, and the receipt checks your list | "Write your own list... take your list with you to the shops", "Every shop", "B, keep both", "Pick from pictures", "Carry two lists", "Aisle buttons or type to search", "8 is good" |
+| D115 | **Breakfasts, lunches, dinners and snacks.** The cooker becomes a kitchen you search ("jam doughnut", "cheese sandwich"). Ten breakfasts, ten lunches and ten dinners each fill half your tummy; a snack you have (doughnut, croissant, cupcake, sausage roll, apple, banana, a slice of birthday cake) fills a quarter. You wake up a quarter full. Waitrose sells fifteen new foods: cereal £1.80, porridge oats £1.20, eggs £1.80, yoghurt 96p, jam £1.50, flour 90p, ham £1.80, tuna £1.20, potatoes £1.50, peas £1.20, fish fingers £2.40, sausages £2.40, pizza £3.00, chicken £4.20, rice £1.20 | "I had a jam doughnut but I couldn't eat it", "A snack fills one quarter... a dinner fills half", "Ten different options", "A quarter full", "Those prices are good" |
 | D42 | The game is called **Life**, and it is one game, not two: you go to the shops in real life, where you both work a list and spot a bargain | The designer's correction to an earlier framing of mine |
 | D43 | **Every shopper has their own shopping list.** The crowd is the market, and the crowd is the clock — dawdle and they take your items | Demand has to come from somewhere real |
 | D44 | **You see what people take, never how much money they have** | "If you saw how much money they had you wouldn't sell to the rich people — they just want it cheaper" |
@@ -670,8 +671,10 @@ is saved, and one with nothing owed and no reputation, or bad numbers, is droppe
 | | |
 |---|---|
 | **Getting there** | Walk through the park gate at the end of the street (free), or take a taxi from the phone (£4) |
-| **The caravan** | Walk to the bed (sleep, new day: only from 7:00 pm, or when you are tired), the cupboard (put things away or take them out) or the cooker (dinner) |
+| **The caravan** | Walk to the bed (sleep, new day: only from 7:00 pm, or when you are tired), the cupboard (put things away or take them out) the kitchen (eat a snack or make a meal), or the desk (write a shopping list) |
 | **Hunger** | The tummy bar shows on the street and in the park. Below 30% you walk at two thirds of your speed; at empty, under half |
+| **The kitchen** | Type to search by name, by meal ("breakfast") or by what goes in it ("cheese"). What you can eat now comes first. A meal uses one of each thing in it (cupboard first) and fills half your tummy; a snack fills a quarter; a birthday cake is six slices. Anything missing is named. Any meal at any time |
+| **Mornings** | You wake up a quarter full, whatever you went to bed on, so breakfast matters |
 | **The clock** | Each day starts at 8:00 am and reaches 10:00 pm in about ten minutes of play. The time shows beside the day |
 | **Night** | From 5:30 pm the street and the park get darker; from 9:00 pm it is night: dark, with the street lamps glowing. Every shop, the office and the post office are closed, and nobody is on the street. A warning at 9:00 pm and again at 11:00 pm |
 | **Tiredness** | A second bar under the tummy, full when you wake. It drains through the day and you get sleepy at about 8:15 pm. Tired, you walk at two thirds of your speed; empty, under half, and you are too sleepy to shop or work |
@@ -686,20 +689,24 @@ from the cupboard before what you carry.
 
 **Property** — a full tummy empties in about ten minutes; hungry walks slower and starving
 slower still, with one warning; every recipe can be made from Waitrose food, cooking uses one
-of each ingredient (cupboard first) and fills you up; moving a thing to the cupboard takes it
-out of your hands; a new day raises the day, takes 20 off the tummy and keeps only carried
-letters; a taxi needs the fare; Waitrose is three times Superdrug, sells food, and lists food;
+of each ingredient (cupboard first) and fills half the tummy, never past full; there are ten
+breakfasts, ten lunches and ten dinners, all made from food the shops sell; a snack you have
+fills a quarter and a birthday cake gives six slices; searching the kitchen finds a snack you
+have by name and meals by name, meal or ingredient, what you can eat first; the fifteen new
+foods are in Waitrose at the agreed prices; moving a thing to the cupboard takes it out of your
+hands; a new day raises the day, wakes you a quarter full and keeps only carried letters; a taxi needs the fare; Waitrose is three times Superdrug, sells food, and lists food;
 the day, tummy and cupboard are saved. A day runs from 8 am to 10 pm in about ten minutes and
 the clock stops at midnight; the clock reads like a real one; it is light all day, darker from
 dusk and darkest from night; each warning is said once; you are rested all day and tired by the
 evening, slower when tired; no bed in the daytime unless tired, any bed from 7 pm; the time and
 tiredness are saved, and an old save starts the morning rested.
-**Where** — `game/src/engine/home.js` (`getHungrier`, `walkFactor`, `cook`, `moveItem`,
-`newDay`, `canTakeTaxi`, `spotAt`), `game/src/engine/daytime.js` (`advanceTime`, `isNight`,
+**Where** — `game/src/engine/home.js` (`getHungrier`, `walkFactor`, `cook`, `eatSnack`,
+`kitchenChoices`, `moveItem`, `newDay`, `canTakeTaxi`, `spotAt`), `game/data/products.js`
+(`FAMILIES`), `game/src/engine/scenes/home.js` (`updateKitchen`), `game/src/engine/daytime.js` (`advanceTime`, `isNight`,
 `crossed`, `darkness`, `clockText`, `getTireder`, `isTired`, `tooSleepy`, `tiredFactor`,
-`canSleep`), `game/data/recipes.js` (`RECIPES`), `game/data/shops.js`
+`canSleep`), `game/data/recipes.js` (`RECIPES`, `SNACKS`), `game/data/shops.js`
 (`waitrose`), `game/src/engine/list.js` (`generateList`), `game/src/engine/save.js`.
-**Proven by** — `game/tests/home.test.mjs` (all ten), `game/tests/daytime.test.mjs` (all six),
+**Proven by** — `game/tests/home.test.mjs` (all thirteen), `game/tests/daytime.test.mjs` (all six),
 `game/tests/save.test.mjs` (`the day, the tummy and the cupboard are saved, and home resumes in
 the park`, `the time and how tired you are are saved; an old save starts the morning rested`).
 
@@ -866,3 +873,4 @@ Raised in playtesting and not yet built:
 | 2026-12-14 | 1.19 | Marla pays back the vitamin money (D112); Kit told when a front is already tagged |
 | 2026-12-14 | 1.20 | The bakery shop opens (D113) |
 | 2026-12-14 | 1.21 | Write your own shopping list (D114) |
+| 2026-12-14 | 1.22 | Breakfasts, lunches, dinners and snacks; a kitchen you search; fifteen new foods (D115) |
