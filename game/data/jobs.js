@@ -24,7 +24,13 @@ export const JOBS = [
     signColour: '#5A8F29',
   },
   { id: 'sainsburys', name: "Sainsbury's", open: false, signColour: '#E07A2A' },
-  { id: 'bakery', name: 'Bakery', open: false, signColour: '#8C4A2A' },
+  {
+    id: 'bakery', name: 'Bakery', shopId: 'bakery', open: true, bakes: true,
+    questions: 3,
+    // A white chef's hat and apron over a warm tan top, so the apron shows (D117).
+    uniform: { top: 'tee', topColour: 'sand', trimColour: 'white', badge: 'apron', hat: 'chef' },
+    signColour: '#8C4A2A',
+  },
   {
     id: 'postoffice', name: 'Post office', counter: 'post', open: true,
     questions: 3,

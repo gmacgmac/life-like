@@ -2,7 +2,7 @@
 // paints them. This is the only place that knows the drawing order of a body.
 
 import { SKIN, HAIR, CLOTH, SHOE } from './palette.js';
-import { HEAD, FACE, TOP, LEG, SHOE_PART, ARM, HAIR_STYLE, EXTRA, BADGE } from './parts.js';
+import { HEAD, FACE, TOP, LEG, SHOE_PART, ARM, HAIR_STYLE, EXTRA, BADGE, HAT } from './parts.js';
 
 const RIG_HEIGHT = 200;     // the local space every part is authored in
 const pathCache = new Map();
@@ -96,6 +96,7 @@ export function characterLayers(spec, { eyesClosed = false } = {}) {
   add(line(FACE.smile, skin.line, 2));
 
   addAll(style.front, hair.base);
+  for (const [d, colour] of HAT[spec.hat] ?? []) add(fill(d, colour));
   if (extras.includes('hoop')) add(line(EXTRA.hoop, CLOTH.mustard, 1.2));
   if (extras.includes('glasses')) {
     add(line(EXTRA.glassesRim, extraC, 1.3));

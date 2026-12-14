@@ -126,6 +126,7 @@ mechanic works.
 | D114 | **Write your own shopping list** at a desk in the caravan, for any shop: choose the shop, narrow by aisle buttons and by typing, tick up to 8 things from pictures. You carry up to two lists, List A and List B; at a shop door you choose List A, List B or a random list as before, and the receipt checks your list | "Write your own list... take your list with you to the shops", "Every shop", "B, keep both", "Pick from pictures", "Carry two lists", "Aisle buttons or type to search", "8 is good" |
 | D115 | **Breakfasts, lunches, dinners and snacks.** The cooker becomes a kitchen you search ("jam doughnut", "cheese sandwich"). Ten breakfasts, ten lunches and ten dinners each fill half your tummy; a snack you have (doughnut, croissant, cupcake, sausage roll, apple, banana, a slice of birthday cake) fills a quarter. You wake up a quarter full. Waitrose sells fifteen new foods: cereal £1.80, porridge oats £1.20, eggs £1.80, yoghurt 96p, jam £1.50, flour 90p, ham £1.80, tuna £1.20, potatoes £1.50, peas £1.20, fish fingers £2.40, sausages £2.40, pizza £3.00, chicken £4.20, rice £1.20 | "I had a jam doughnut but I couldn't eat it", "A snack fills one quarter... a dinner fills half", "Ten different options", "A quarter full", "Those prices are good" |
 | D116 | **Going to bed is something you see.** Your character lies down on the bed, the covers come up, their eyes close, and the room goes dark with stars and a moon in the window and "Z z z"; then a sunrise in the window and warm light, then "Good morning!". About seven seconds; Enter skips | "You should see your character going to bed, getting under the covers, putting their head on the pillow and closing their eyes", "It goes lighter when it's closer to morning" |
+| D117 | **The bakery job: the till or baking.** At the bakery door, Enter or T works the till, K bakes, S shops at half price. Baking is ten orders: the ticket names a bake, put its two ingredients in from four bowls (1 to 4) using the recipe board, then press Space when the oven's heat is in the golden zone. A wrong bowl, raw or burnt is a mistake, and raw or burnt goes back in the oven. Lunch after five, home after ten. The uniform is a white chef's hat and apron | "C, both", "Yes, that's good" |
 | D42 | The game is called **Life**, and it is one game, not two: you go to the shops in real life, where you both work a list and spot a bargain | The designer's correction to an earlier framing of mine |
 | D43 | **Every shopper has their own shopping list.** The crowd is the market, and the crowd is the clock — dawdle and they take your items | Demand has to come from somewhere real |
 | D44 | **You see what people take, never how much money they have** | "If you saw how much money they had you wouldn't sell to the rich people — they just want it cheaper" |
@@ -507,7 +508,8 @@ At the post office door you choose to work a shift at the counter or post your l
 
 | | |
 |---|---|
-| **Open jobs** | Superdrug (2 questions), the corner shop, Waitrose and the post office (3 each). Sainsbury's and the bakery say "coming soon" |
+| **Open jobs** | Superdrug (2 questions), the corner shop, Waitrose, the bakery and the post office (3 each). Sainsbury's says "coming soon" |
+| **Baking** | At the bakery door, K starts a baking shift. Ten orders: the ticket names one of eight bakes; the recipe board shows each bake's two ingredients. Press 1 to 4 to put them in from four bowls (two are wrong). Then the oven heats over five seconds: Space in the golden zone. Too early is raw, too late or left in is burnt; the bowls stay in and it goes back in the oven. Lunch after five orders, home after ten. Pay is £30, £20 or £10, where fast is about 8 seconds an order and slow over 18. Enter or T at the door works the till instead, selling bakery things |
 | **The post van** | At the post office door, V starts a van round on one street of twelve little houses, each with its number on the door. The clipboard shows six deliveries in order. ← → drive the red van; stop outside the right door (its number lights up) and press Space. The wrong house is a mistake; Space between houses just says to stop at a door. Lunch after three deliveries, home after six. Pay is £30, £20 or £10, where fast is about 12 seconds a delivery and slow over 30 |
 | **Sorting letters** | At the post office door, S starts a sorting shift. Ten letters, one at a time: read the address and press 1 to 4 for its sack, using the guide on the wall (1 round here, no town; 2 Yorkshire: Leeds, York, Hull, Ripon; 3 rest of England: Bath, Derby, Ely, Wells; 4 abroad). A wrong sack is a mistake and the same letter comes back. Lunch after five letters, home after ten. Pay is £30, £20 or £10 as at the till, but fast means about 6 seconds a letter and slow over 15 |
 | **The post office counter** | The same shift as a till, but customers buy stamps, books of stamps, envelopes, padded envelopes, postcards and parcel postage at the counter's own prices. The uniform is red with a letter badge. There is no staff discount, as there is nothing on shelves to buy |
@@ -519,7 +521,7 @@ At the post office door you choose to work a shift at the counter or post your l
 | **Not saved part-way** | A refresh during a shift or an interview puts you back on the street; the job and its mistakes are kept |
 
 Choices I made where the designer did not say, to check with them: wrong change is tried again rather
-than the customer leaving; being fired loses that day's pay; good work does not change
+than the customer leaving; a raw or burnt bake keeps its bowls and only goes back in the oven; being fired loses that day's pay; good work does not change
 reputation yet.
 
 ### The calculator works like a pocket one
@@ -552,8 +554,13 @@ tummy by the food, never past full. Going home early pays half, and nothing befo
 customer. Sorting rings for lunch after five letters and home after ten, and is paid at its
 own quicker pace. A van round is twelve numbered houses with six different deliveries; only
 the right door counts, the road between counts as nowhere, the van never leaves the road, and
-the round rings for lunch after three and home after six.
-**Where** — `game/src/engine/van.js` (`makeRound`, `houseAt`, `deliver`, `drive`),
+the round rings for lunch after three and home after six. Every bake needs two real
+ingredients, no two the same pair, and looks like something the bakery sells; an order's four
+bowls hold both of its ingredients; a wrong bowl is refused and a second press does nothing;
+the oven is raw before the zone, golden in it, burnt after or when left in; a baking shift is
+ten orders with lunch after five.
+**Where** — `game/src/engine/bakery.js` (`BAKES`, `makeOrder`, `addBowl`, `heatAt`, `takeOut`),
+`game/src/engine/van.js` (`makeRound`, `houseAt`, `deliver`, `drive`),
 `game/src/engine/office.js` (`workPlace`, `staffShop`, `makeCustomer`, `rightChange`,
 `SHIFTS`, `bellAfter`, `shiftPay`, `earlyPay`, `addMistake`, `lunchMinutesLeft`, `eatLunch`), `game/data/jobs.js`
 (`LUNCH_MENU`), `game/src/engine/save.js` (`snapshot`).
@@ -564,7 +571,7 @@ home after ten, at a quicker pace per letter`, `going home early pays half, and
 nothing before the first customer`, and the
 remaining five), `game/tests/save.test.mjs`
 (`your job and its mistakes are saved, and a shift is never resumed half way`),
-`game/tests/van.test.mjs` (all four, including `delivering counts only at the right door: the
+`game/tests/bakery.test.mjs` (all five), `game/tests/van.test.mjs` (all four, including `delivering counts only at the right door: the
 wrong door is wrong, the road between is nowhere`).
 
 ## The post office
@@ -880,3 +887,4 @@ Raised in playtesting and not yet built:
 | 2026-12-14 | 1.21 | Write your own shopping list (D114) |
 | 2026-12-14 | 1.22 | Breakfasts, lunches, dinners and snacks; a kitchen you search; fifteen new foods (D115) |
 | 2026-12-14 | 1.23 | The bedtime animation (D116) |
+| 2026-12-14 | 1.24 | The bakery job: the till or baking (D117) |

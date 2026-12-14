@@ -12,6 +12,7 @@ import {
 import { newCalc, press, calcValue } from '../calculator.js';
 import { makeSortLetter, SORT_SACKS } from '../post.js';
 import { makeRound, deliver, drive } from '../van.js';
+import { makeOrder, addBowl, heatAt, takeOut, bakeOf, INGREDIENTS, BOWLS } from '../bakery.js';
 import { doHabit, addToTab, FLOAT, BOX_PAY, REPUTATION_FOR_HABIT, REPUTATION_FOR_CAUGHT } from '../habits.js';
 import { drawOffice, drawWork, calcButtons } from '../../ui/office.js';
 
@@ -64,6 +65,15 @@ export function installWorkScene(core) {
       g.work = {
         kind, signColour: job.signColour, random, served: 0, round: makeRound(random, SHIFTS.van.size),
         vanX: 160, facing: 1, moving: false, seconds: 0, mistakesToday: 0, scold: null, bell: null, thanks: null,
+      };
+      g.state = 'work';
+      return;
+    }
+    if (kind === 'bake') {
+      const random = rng(Date.now());
+      g.work = {
+        kind, signColour: job.signColour, random, served: 0, order: makeOrder(random), phase: 'bowls',
+        oven: 0, shelf: [], seconds: 0, mistakesToday: 0, scold: null, bell: null, flash: null, out: null,
       };
       g.state = 'work';
       return;
@@ -142,7 +152,7 @@ export function installWorkScene(core) {
       w.bell = { kind: 'home', ...shiftPay({ mistakes: w.mistakesToday, seconds: w.seconds, customers: shift.size, pace: shift }) };
       w.bell.hint = shiftHabitHint();
     } else if (bell === 'lunch') {
-      const noun = { sort: 'letters', van: 'deliveries' }[w.kind] ?? 'customers';
+      const noun = { sort: 'letters', van: 'deliveries', bake: 'orders' }[w.kind] ?? 'customers';
       w.bell = { kind: 'lunch', left: shift.size - w.served, noun };
     }
     return bell;
@@ -227,6 +237,45 @@ export function installWorkScene(core) {
     else w.letter = null;
   }
 
+  // Baking: press 1-4 to put the ticket's two ingredients in, then Space to take it out of the
+  // oven in the golden zone. Raw or burnt is a mistake and the same order goes back in.
+  function updateBake(dt) {
+    const w = g.work;
+    if (w.flash) { w.flash.t -= dt; if (w.flash.t <= 0) w.flash = null; }
+    if (w.out) { w.out.t -= dt; if (w.out.t <= 0) w.out = null; }
+    if (w.phase === 'bowls') {
+      const d = digitTapped();
+      if (!(d >= 1 && d <= BOWLS)) return;
+      const { order, result } = addBowl(w.order, d - 1);
+      w.flash = { bowl: d - 1, good: result !== 'wrong', t: 0.6 };
+      if (result === 'wrong') {
+        mistake(`No ${INGREDIENTS[w.order.bowls[d - 1]].toLowerCase()} in ${bakeOf(w.order).name.toLowerCase()}!`);
+        return;
+      }
+      w.order = order;
+      if (result === 'already') return;
+      beep({ freq: 560, length: 0.06, type: 'triangle', gain: 0.04 });
+      if (result === 'ready') { w.phase = 'oven'; w.oven = 0; }
+      return;
+    }
+    if (w.phase !== 'oven') return;
+    w.oven += dt;
+    const heat = heatAt(w.oven);
+    if (!input.tapped('Space') && heat < 1) return;
+    const result = heat >= 1 ? 'burnt' : takeOut(heat, w.order);
+    w.out = { result, t: 1.2 };
+    if (result !== 'golden') {
+      mistake(result === 'raw' ? 'Still raw! Back in the oven.' : 'Burnt! Bake it again.');
+      w.oven = 0;
+      return;
+    }
+    w.scold = null;
+    tillDone();
+    w.shelf = [...w.shelf, w.order.bakeId];
+    if (finishOne() !== 'home') { w.order = makeOrder(w.random); w.phase = 'bowls'; }
+    else { w.order = null; w.phase = 'done'; }
+  }
+
   function updateWork(dt) {
     const w = g.work;
     if (w.bell) {
@@ -269,6 +318,7 @@ export function installWorkScene(core) {
     if (w.scold) { w.scold.t -= dt; if (w.scold.t <= 0) w.scold = null; }
     if (w.kind === 'sort') { updateSort(dt); return; }
     if (w.kind === 'van') { updateVan(dt); return; }
+    if (w.kind === 'bake') { updateBake(dt); return; }
     w.thanks = Math.max(0, w.thanks - dt);
     const c = w.customer;
 

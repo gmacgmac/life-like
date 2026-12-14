@@ -90,6 +90,20 @@ export function installStreetScene(core) {
       } else if (front?.kind === 'office') {
         g.office = { mode: 'jobs', index: 0 };
         g.state = 'office';
+      } else if (front?.kind === 'shop' && g.job?.shopId === front.shopId && g.job.id === 'bakery') {
+        g.confirm = {
+          title: `${front.name}: you work here`,
+          body: 'Work the till, bake in the kitchen, or go shopping at half price?',
+          keys: 'Enter / T  till     K  bake     S  shop     Esc  back',
+          back: 'street',
+          yes: () => startShift('counter'),
+          alt: [
+            { code: 'KeyT', run: () => startShift('counter') },
+            { code: 'KeyK', run: () => startShift('bake') },
+            { code: 'KeyS', run: () => shopWith(front) },
+          ],
+        };
+        g.state = 'confirm';
       } else if (front?.kind === 'shop' && g.job?.shopId === front.shopId) {
         g.confirm = {
           title: `${front.name}: you work here`,

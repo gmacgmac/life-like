@@ -155,6 +155,14 @@ export const HAIR_STYLE = {
   },
 };
 
+// Hats sit over the hair, so they go on after it.
+export const HAT = {
+  chef: [
+    ['M32 15C29 6 32 1 36 -1C30 -8 35 -20 43 -17C45 -26 56 -26 58 -17C66 -20 71 -8 65 -1C69 1 71 6 68 15Z', '#FBFAF6'],
+    ['M32 10H68V16H32Z', '#E4DED2'],
+  ],
+};
+
 export const EXTRA = {
   glassesRim: 'M53 27H66Q68 27 68 29.5V39Q68 41.5 65.5 41.5H54Q52 41.5 52 39V29.5Q52 27 53 27Z',
   glassesArm: 'M52 31H44',
@@ -186,6 +194,11 @@ export const BADGE = {
     ['M41 90H58V101H41Z', '#FFFFFF'],
     ['M41 90L49.5 96.5L58 90Z', '#E3DCCB'],
     ['M47.5 96.5A2 2 0 1 1 51.5 96.5A2 2 0 1 1 47.5 96.5Z', '#D4749A'],
+  ],
+  // A bib apron from the chest to below the hips: the bakery uniform.
+  apron: [
+    ['M43 78H57V91C62 91 67 95 68 102L70 146H30L32 102C33 95 38 91 43 91Z', '#FBFAF6'],
+    ['M30 110H70V113H30Z', '#E4DED2'],
   ],
   tie: [
     ['M47 72H54L52.5 78H48.5Z', '#B5192F'],
