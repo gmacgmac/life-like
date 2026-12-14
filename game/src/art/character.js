@@ -29,7 +29,7 @@ const line = (d, colour, width = 1.3, joint) => ({ d, stroke: colour, width, joi
 
 // Ordered back-to-front. Order is the whole trick: hair volume and the back limbs go down
 // first, the face goes on after the head, and the near arm goes on last so it reads as near.
-export function characterLayers(spec) {
+export function characterLayers(spec, { eyesClosed = false } = {}) {
   const skin = SKIN[spec.skin] ?? SKIN.fair;
   const hair = HAIR[spec.hair] ?? HAIR.brown;
   const top = TOP[spec.top] ?? TOP.tee;
@@ -88,8 +88,11 @@ export function characterLayers(spec) {
   add(fill(HEAD.ear, skin.shade));
   if (extras.includes('beard')) add(fill(EXTRA.beard, hair.base));
   add(fill(FACE.cheek, skin.shade));
-  add(fill(FACE.eye, '#2E2520'));
-  add(fill(FACE.shine, '#FFFFFF'));
+  if (eyesClosed) add(line(FACE.closedEye, '#2E2520', 1.8));
+  else {
+    add(fill(FACE.eye, '#2E2520'));
+    add(fill(FACE.shine, '#FFFFFF'));
+  }
   add(line(FACE.smile, skin.line, 2));
 
   addAll(style.front, hair.base);
@@ -126,7 +129,7 @@ export function shadeOf(hex, amount = 0.82) {
 
 // The sprite boundary. Everything that draws a character goes through here, so swapping
 // code art for raster art later changes this function and nothing else.
-export function drawCharacter(ctx, spec, { x, y, height = 160, facing = 1, pose, hideFrontArm = false }) {
+export function drawCharacter(ctx, spec, { x, y, height = 160, facing = 1, pose, hideFrontArm = false, eyesClosed = false }) {
   const scale = (height / RIG_HEIGHT) * (spec.height ?? 1);
   const swing = poseAngles(pose);
 
@@ -136,7 +139,7 @@ export function drawCharacter(ctx, spec, { x, y, height = 160, facing = 1, pose,
   ctx.scale(spec.build ?? 1, 1);
   ctx.translate(-50, -RIG_HEIGHT + swing.bob);
 
-  for (const layer of characterLayers(spec)) {
+  for (const layer of characterLayers(spec, { eyesClosed })) {
     if (hideFrontArm && layer.joint === 'armFront') continue;
     const angle = swing[layer.joint];
     if (angle) {

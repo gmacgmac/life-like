@@ -100,6 +100,23 @@ export function newDay({ day, letters }) {
 
 export const canTakeTaxi = (purse) => purse >= TAXI_FARE;
 
+// Going to bed, in seconds (D116): stand by the bed, lie down as the covers come up, close
+// your eyes, the room goes dark and stays dark a moment, then a warm dawn into full light.
+export const BEDTIME = { lie: 0.5, covered: 1.4, eyes: 2.0, dark: 3.4, night: 4.6, morning: 7.4 };
+const between = (t, from, to) => Math.max(0, Math.min(1, (t - from) / (to - from)));
+
+export function bedtimeAt(t) {
+  const B = BEDTIME;
+  return {
+    lying: t >= B.lie,
+    cover: between(t, B.lie, B.covered),
+    eyesClosed: t >= B.eyes,
+    dark: t < B.night ? between(t, B.eyes, B.dark) : 1 - between(t, B.night, B.morning),
+    dawn: between(t, B.night, B.morning),
+    done: t >= B.morning,
+  };
+}
+
 // Inside the caravan: walk to a thing and press Enter to use it.
 export const HOME_SPOTS = [
   { id: 'bed', x: 170, label: 'Bed: press Enter to sleep' },

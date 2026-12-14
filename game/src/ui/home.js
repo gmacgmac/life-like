@@ -6,7 +6,7 @@ import { drawCharacter } from '../art/character.js';
 import { drawProduct } from '../art/product.js';
 import { drawGroundShadow } from '../art/effects.js';
 import { money, productName } from '../engine/catalogue.js';
-import { HOME_SPOTS, TAXI_FARE, HUNGRY_BELOW } from '../engine/home.js';
+import { HOME_SPOTS, TAXI_FARE, HUNGRY_BELOW, bedtimeAt } from '../engine/home.js';
 import { panel } from './hud.js';
 import { roundRect, text, choices } from './office.js';
 import { drawDesk, deskArt } from './desk.js';
@@ -40,6 +40,78 @@ function bed(ctx, x) {
   ctx.fillRect(x - 104, FLOOR - 88, 170, 30);
   ctx.fillStyle = '#FFFFFF';
   roundRect(ctx, x + 50, FLOOR - 96, 54, 30, 10); ctx.fill();
+}
+
+// In bed (D116): lying on the mattress, head on the pillow, covers pulled up from the feet.
+// The rig stands with its feet at (x, y), so it is turned a quarter round to lie down; facing
+// the other way puts the face up to the ceiling.
+function sleeper(ctx, x, look, night, t) {
+  ctx.fillStyle = '#6B4A33';
+  ctx.fillRect(x - 110, FLOOR - 70, 220, 70);
+  ctx.fillStyle = '#FFFFFF';
+  roundRect(ctx, x + 50, FLOOR - 104, 58, 34, 12); ctx.fill();
+  ctx.save();
+  ctx.translate(x - 96, FLOOR - 95);
+  ctx.rotate(Math.PI / 2);
+  drawCharacter(ctx, look, {
+    x: 0, y: 0, height: 190, facing: -1,
+    pose: { phase: 0, walk: 0, breath: t * 1.2 }, eyesClosed: night.eyesClosed,
+  });
+  ctx.restore();
+  ctx.fillStyle = '#7F77DD';
+  roundRect(ctx, x - 106, FLOOR - 116, 150 * night.cover, 50, 10); ctx.fill();
+  ctx.fillStyle = 'rgba(255,255,255,0.18)';
+  ctx.fillRect(x - 100, FLOOR - 108, 140 * night.cover, 4);
+}
+
+// The room goes dark for the night, then a warm dawn into full light, with Z z z while asleep.
+function nightFalls(ctx, view, bedX, night, t) {
+  if (night.dark > 0) {
+    ctx.fillStyle = `rgba(10, 14, 40, ${0.86 * night.dark})`;
+    ctx.fillRect(0, 0, view.width, view.height);
+  }
+  const glow = Math.sin(Math.PI * night.dawn);
+  if (glow > 0) {
+    ctx.fillStyle = `rgba(255, 170, 110, ${0.28 * glow})`;
+    ctx.fillRect(0, 0, view.width, view.height);
+  }
+  windowSky(ctx, night, glow);
+  if (night.eyesClosed && !night.done && night.dawn < 0.8) {
+    for (let i = 0; i < 3; i++) {
+      const rise = (t * 0.6 + i / 3) % 1;
+      text(ctx, 'z', bedX + 100 + i * 14 + rise * 20, FLOOR - 130 - rise * 70,
+        { size: 16 + i * 6, weight: 700, colour: `rgba(255,255,255,${0.9 * (1 - rise)})` });
+    }
+  }
+  const light = night.dark < 0.45;
+  text(ctx, night.dawn > 0 ? 'Morning is coming...' : 'Goodnight!', view.width / 2, 70,
+    { size: 20, weight: 700, colour: light ? INK : '#FFFFFF', align: 'center' });
+  text(ctx, 'Enter to skip', view.width / 2, view.height - 24, { size: 12, colour: light ? MUTED : 'rgba(255,255,255,0.8)', align: 'center' });
+}
+
+// The caravan window (see room) through the night: stars and a moon, then a sunrise.
+function windowSky(ctx, night, glow) {
+  ctx.save();
+  roundRect(ctx, 250, 40, 120, 80, 18); ctx.clip();
+  if (night.dark > 0) {
+    ctx.globalAlpha = night.dark;
+    ctx.fillStyle = '#17204A'; ctx.fillRect(250, 40, 120, 80);
+    ctx.fillStyle = '#F6F0D0';
+    ctx.beginPath(); ctx.arc(340, 64, 10, 0, Math.PI * 2); ctx.fill();
+    ctx.fillStyle = '#17204A';
+    ctx.beginPath(); ctx.arc(345, 60, 9, 0, Math.PI * 2); ctx.fill();
+    ctx.fillStyle = '#FFFFFF';
+    for (const [sx, sy] of [[268, 56], [290, 70], [306, 50], [282, 92], [318, 84]]) ctx.fillRect(sx, sy, 2, 2);
+  }
+  if (glow > 0) {
+    ctx.globalAlpha = glow;
+    const sky = ctx.createLinearGradient(0, 40, 0, 120);
+    sky.addColorStop(0, '#F6A06A'); sky.addColorStop(1, '#FCE0A0');
+    ctx.fillStyle = sky; ctx.fillRect(250, 40, 120, 80);
+    ctx.fillStyle = '#FFD25A';
+    ctx.beginPath(); ctx.arc(310, 120 - 30 * night.dawn, 14, 0, Math.PI * 2); ctx.fill();
+  }
+  ctx.restore();
 }
 
 function cupboard(ctx, x) {
@@ -86,12 +158,18 @@ export function drawHome(ctx, { ui, player, look, stock, store, hunger, day, ene
   cupboard(ctx, c.x);
   cooker(ctx, k.x, t, ui.mode === 'cook');
   door(ctx, d.x);
-  drawGroundShadow(ctx, player.x, FLOOR + 6, 27, 0.24);
-  drawCharacter(ctx, look, {
-    x: player.x, y: FLOOR + 6, height: 196, facing: player.facing,
-    pose: { phase: player.phase, walk: player.walk, breath: player.breath },
-  });
+  const night = ui.mode === 'bedtime' ? bedtimeAt(ui.t) : null;
+  if (night?.lying) {
+    sleeper(ctx, b.x, look, night, t);
+  } else {
+    drawGroundShadow(ctx, player.x, FLOOR + 6, 27, 0.24);
+    drawCharacter(ctx, look, {
+      x: player.x, y: FLOOR + 6, height: 196, facing: player.facing,
+      pose: { phase: player.phase, walk: player.walk, breath: player.breath },
+    });
+  }
   tummy(ctx, 16, 16, hunger, day, energy, time);
+  if (night) nightFalls(ctx, view, b.x, night, t);
 
   if (ui.mode === 'cupboard') cupboardPanel(ctx, ui, stock, store, view);
   else if (ui.mode === 'cook') cookPanel(ctx, ui, stock, store, kitchen, nounOf, view);

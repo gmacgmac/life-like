@@ -10,7 +10,7 @@ import { drawStreetHud } from '../../ui/screens.js';
 import { topUpRequests } from '../requests.js';
 import { getJob } from '../../../data/jobs.js';
 import { topUpLetters } from '../post.js';
-import { moveItem, cook, eatSnack, kitchenChoices, newDay, canTakeTaxi, spotAt, TAXI_FARE } from '../home.js';
+import { moveItem, cook, eatSnack, kitchenChoices, newDay, canTakeTaxi, spotAt, bedtimeAt, TAXI_FARE, HOME_SPOTS } from '../home.js';
 import { money } from '../catalogue.js';
 import { doHabit, addToTab, REPUTATION_FOR_HABIT } from '../habits.js';
 import { WAKE, FULL_ENERGY, WOKEN_OUTSIDE, canSleep, darkness, clockText } from '../daytime.js';
@@ -100,6 +100,9 @@ export function installHomeScene(core) {
       }
     } else if (ui.mode === 'cook') {
       updateKitchen(ui);
+    } else if (ui.mode === 'bedtime') {
+      ui.t += dt;
+      if (bedtimeAt(ui.t).done || input.tapped('Enter')) sleep(FULL_ENERGY);
     } else if (ui.mode === 'desk') {
       updateDesk(ui);
     } else if (ui.mode === 'morning' && enter) {
@@ -202,7 +205,13 @@ export function installHomeScene(core) {
 
   // Bed only in the evening, or when you are worn out (D110).
   function goToBed() {
-    if (canSleep(g.time, g.energy)) { sleep(FULL_ENERGY); return; }
+    if (canSleep(g.time, g.energy)) {
+      g.toast = null;
+      g.player.x = HOME_SPOTS.find((s) => s.id === 'bed').x;
+      g.player.walk = 0;
+      g.homeUi = { mode: 'bedtime', t: 0 };
+      return;
+    }
     say(`It's ${clockText(g.time)}, still daytime! You're not sleepy. Bed is from 7:00 pm.`, 3);
   }
 

@@ -8,7 +8,7 @@ import { rng, generateList } from '../src/engine/list.js';
 import { buildWorld } from '../src/engine/world.js';
 import {
   getHungrier, walkFactor, justGotHungry, moveItem, canCook, cook, eatSnack, kitchenChoices,
-  newDay, canTakeTaxi, spotAt, FULL, HUNGRY_BELOW, TAXI_FARE, MEAL_FILL, SNACK_FILL, WAKE_HUNGER,
+  newDay, canTakeTaxi, spotAt, bedtimeAt, BEDTIME, FULL, HUNGRY_BELOW, TAXI_FARE, MEAL_FILL, SNACK_FILL, WAKE_HUNGER,
 } from '../src/engine/home.js';
 
 const food = catalogueFor(getShop('waitrose'));
@@ -150,4 +150,21 @@ test('a waitrose shopping list is a food list', () => {
     assert.ok(list.length > 0);
     for (const p of list) assert.ok(shop.listFrom.includes(p.aisle), `${p.id} on a waitrose list`);
   }
+});
+
+test('going to bed: lie down under the covers, eyes close, dark, then light again by morning', () => {
+  const start = bedtimeAt(0);
+  assert.deepEqual([start.lying, start.cover, start.eyesClosed, start.dark, start.done], [false, 0, false, 0, false]);
+  const tucked = bedtimeAt(BEDTIME.covered);
+  assert.equal(tucked.lying, true);
+  assert.equal(tucked.cover, 1);
+  assert.equal(tucked.eyesClosed, false);
+  const night = bedtimeAt((BEDTIME.dark + BEDTIME.night) / 2);
+  assert.equal(night.eyesClosed, true);
+  assert.equal(night.dark, 1);
+  const dawn = bedtimeAt((BEDTIME.night + BEDTIME.morning) / 2);
+  assert.ok(dawn.dark > 0 && dawn.dark < 1, 'lighter as morning comes');
+  const end = bedtimeAt(BEDTIME.morning);
+  assert.equal(end.dark, 0);
+  assert.equal(end.done, true);
 });

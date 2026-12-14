@@ -122,7 +122,9 @@ export function createGame(canvas) {
 
   function update(dt) {
     g.clock += dt;
-    if (g.state !== 'select') {
+    // Asleep in bed, the clock and the tummy stand still: the night is one picture (D116).
+    const asleep = g.state === 'home' && g.homeUi?.mode === 'bedtime';
+    if (g.state !== 'select' && !asleep) {
       const before = g.hunger;
       g.hunger = getHungrier(g.hunger, dt);
       if (justGotHungry(before, g.hunger)) core.say('Your tummy is rumbling! Go home and make dinner', 3.5);

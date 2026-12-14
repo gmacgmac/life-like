@@ -22,6 +22,8 @@ export const FACE = {
   shine: 'M60.6 32.4A1.3 1.3 0 1 1 60.6 35A1.3 1.3 0 1 1 60.6 32.4Z',
   smile: 'M60 56Q64.5 60.5 68 55.5',
   cheek: 'M51 47A3.4 3.4 0 1 1 51 53.8A3.4 3.4 0 1 1 51 47Z',
+  // Asleep: the eye becomes a soft downward curve, like a closed eyelid.
+  closedEye: 'M55.4 34.6Q59 38 62.6 34.6',
 };
 
 // Tops. Shoulders at y=72, hip at y=136, wide at the top and tapering to the waist.
