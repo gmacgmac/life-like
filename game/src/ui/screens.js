@@ -234,6 +234,8 @@ export function drawReceipt(ctx, { receipt, shop, view }) {
   if (receipt.refused?.length) {
     row(`Refused \u2014 ${shop.maxPerCustomer} per customer`, String(receipt.refused.length), BAD);
   }
+  const fromList = receipt.ownList ? receipt.scanned.length - receipt.surplus.length : 0;
+  if (fromList) row('Your own list: taken home', `${fromList} item${fromList > 1 ? 's' : ''}`, GOOD);
   if (receipt.surplus.length) {
     row('Kept to trade', `${receipt.surplus.length} item${receipt.surplus.length > 1 ? 's' : ''}`);
     ctx.fillStyle = MUTED;

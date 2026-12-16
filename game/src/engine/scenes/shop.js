@@ -106,7 +106,7 @@ export function installShopScene(core) {
       beep({ freq: 220, length: 0.18, type: 'sawtooth', gain: 0.04 });
       return;
     }
-    g.receipt = buildReceipt({ list: g.list, bag: g.bag, budget: g.budget, shop: core.shop });
+    g.receipt = { ...buildReceipt({ list: g.list, bag: g.bag, budget: g.budget, shop: core.shop }), ownList: !!g.ownList };
     g.scan = { items: g.receipt.scanned, shown: 0, timer: 0, running: 0, done: false };
     g.state = 'scan';
   }

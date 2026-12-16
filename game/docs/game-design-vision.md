@@ -127,6 +127,7 @@ mechanic works.
 | D115 | **Breakfasts, lunches, dinners and snacks.** The cooker becomes a kitchen you search ("jam doughnut", "cheese sandwich"). Ten breakfasts, ten lunches and ten dinners each fill half your tummy; a snack you have (doughnut, croissant, cupcake, sausage roll, apple, banana, a slice of birthday cake) fills a quarter. You wake up a quarter full. Waitrose sells fifteen new foods: cereal £1.80, porridge oats £1.20, eggs £1.80, yoghurt 96p, jam £1.50, flour 90p, ham £1.80, tuna £1.20, potatoes £1.50, peas £1.20, fish fingers £2.40, sausages £2.40, pizza £3.00, chicken £4.20, rice £1.20 | "I had a jam doughnut but I couldn't eat it", "A snack fills one quarter... a dinner fills half", "Ten different options", "A quarter full", "Those prices are good" |
 | D116 | **Going to bed is something you see.** Your character lies down on the bed, the covers come up, their eyes close, and the room goes dark with stars and a moon in the window and "Z z z"; then a sunrise in the window and warm light, then "Good morning!". About seven seconds; Enter skips | "You should see your character going to bed, getting under the covers, putting their head on the pillow and closing their eyes", "It goes lighter when it's closer to morning" |
 | D117 | **The bakery job: the till or baking.** At the bakery door, Enter or T works the till, K bakes, S shops at half price. Baking is ten orders: the ticket names a bake, put its two ingredients in from four bowls (1 to 4) using the recipe board, then press Space when the oven's heat is in the golden zone. A wrong bowl, raw or burnt is a mistake, and raw or burnt goes back in the oven. Lunch after five, home after ten. The uniform is a white chef's hat and apron | "C, both", "Yes, that's good" |
+| D118 | **Shopping on your own list comes home with you.** A list you wrote at the desk is your own shopping, so everything you pay for goes in your hands, ready to cook, eat or put away; the receipt says how many came home. A random list is still someone else's shopping, and only the extras are kept | A parent playing found the list shopping vanished before dinner; "Yes, keep them" |
 | D42 | The game is called **Life**, and it is one game, not two: you go to the shops in real life, where you both work a list and spot a bargain | The designer's correction to an earlier framing of mine |
 | D43 | **Every shopper has their own shopping list.** The crowd is the market, and the crowd is the clock — dawdle and they take your items | Demand has to come from somewhere real |
 | D44 | **You see what people take, never how much money they have** | "If you saw how much money they had you wouldn't sell to the rich people — they just want it cheaper" |
@@ -340,13 +341,15 @@ price on the street`).
 typed; a list holds up to eight things, each once, and ticking again takes it off; you carry
 two, and writing for the same shop carries on while another shop starts afresh; in a shop a
 list keeps only what that shop sells and says how many it does not; the lists in your hands are
-saved, and a trip on your own list comes back on it.
-**Where** — `game/src/engine/lists.js` (`MAX_ITEMS`, `pickable`, `aislesOf`, `startWriting`,
+saved, and a trip on your own list comes back on it. Leaving the till on your own list takes
+everything you paid for home; on a random list only the extras.
+**Where** — `game/src/engine/flow.js` (`leaveShop`), `game/src/engine/lists.js` (`MAX_ITEMS`, `pickable`, `aislesOf`, `startWriting`,
 `toggleItem`, `listForShop`), `game/src/engine/home.js` (`HOME_SPOTS`),
 `game/src/engine/scenes/home.js` (`updateDesk`), `game/src/ui/desk.js` (`drawDesk`),
 `game/src/engine/scenes/street.js` (`shopWith`, `shopWithList`),
 `game/src/engine/scenes/shop.js` (`startRun`), `game/src/engine/save.js` (`snapshot`, `restore`).
-**Proven by** — `game/tests/lists.test.mjs` (all four), `game/tests/save.test.mjs` (`the lists
+**Proven by** — `game/tests/flow.test.mjs` (`a list you wrote yourself comes home with you; a
+random list is someone else's shopping`), `game/tests/lists.test.mjs` (all four), `game/tests/save.test.mjs` (`the lists
 in your hands are saved, a trip on your own list comes back on it, and bad lists are dropped`).
 
 Choices I made where the designer did not say, to check with them: a list goes into the shop
@@ -888,3 +891,4 @@ Raised in playtesting and not yet built:
 | 2026-12-14 | 1.22 | Breakfasts, lunches, dinners and snacks; a kitchen you search; fifteen new foods (D115) |
 | 2026-12-14 | 1.23 | The bedtime animation (D116) |
 | 2026-12-14 | 1.24 | The bakery job: the till or baking (D117) |
+| 2026-12-16 | 1.25 | Your own list's shopping comes home with you (D118) |

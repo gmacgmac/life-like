@@ -30,6 +30,16 @@ test('leaving after the till takes the bill from your money and adds the surplus
   assert.deepEqual(after.stock.map((p) => p.id), ['a', 'b']);
 });
 
+test('a list you wrote yourself comes home with you; a random list is someone else\'s shopping', () => {
+  const scanned = [{ product: { id: 'milk', paid: 1 }, correct: true }, { product: { id: 'jam', paid: 1.5 }, correct: false }];
+  const receipt = { spent: 2.5, scanned, surplus: [scanned[1].product] };
+  const random = leaveShop({ purse: 10, stock: [] }, receipt);
+  assert.deepEqual(random.stock.map((p) => p.id), ['jam']);
+  const own = leaveShop({ purse: 10, stock: [] }, { ...receipt, ownList: true });
+  assert.deepEqual(own.stock.map((p) => p.id), ['milk', 'jam']);
+  assert.equal(own.purse, 7.5);
+});
+
 test('the receipt cannot be skipped in the first moment it is on screen', () => {
   assert.equal(canLeaveReceipt(10, 10), false);
   assert.equal(canLeaveReceipt(10, 10 + RECEIPT_GUARD / 2), false);

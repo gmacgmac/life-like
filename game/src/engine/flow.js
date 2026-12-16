@@ -17,11 +17,14 @@ export const isAtDoor = (x, doorX) => Math.abs(x - doorX) < DOOR_RANGE;
 
 // What you walk out with. With no receipt (you bought nothing) your money and stock are
 // exactly what they were.
+// A random list is someone else's shopping, so only the extras are yours to keep. A list you
+// wrote yourself is your own shopping, so everything you paid for comes home with you.
 export function leaveShop({ purse, stock }, receipt) {
   if (!receipt) return { purse, stock: [...stock] };
+  const yours = receipt.ownList ? receipt.scanned.map((s) => s.product) : receipt.surplus;
   return {
     purse: round2(purse - receipt.spent),
-    stock: [...stock, ...receipt.surplus],
+    stock: [...stock, ...yours],
   };
 }
 
