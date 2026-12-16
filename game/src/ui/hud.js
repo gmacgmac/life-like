@@ -399,7 +399,7 @@ const HELP = {
     ['Enter', 'talk to the person with the yellow circle'],
     ['Enter', 'at a door: go into that shop'],
     ['!', 'someone with a request: bring it for a reward'],
-    ['P', 'your phone: taxi, wallet, your things'],
+    ['P', 'your phone: Uber, Bustum, wallet, your things'],
     ['G', 'by a brick wall: spray your name (bad!)'],
     ['B', 'your bad habit, where you can do it (bad!)'],
     ['N', 'start a new game'],
@@ -438,7 +438,7 @@ const HELP = {
   park: [
     ['\u2190 \u2192', 'walk around the park'],
     ['Enter', 'at the caravan: go home; at the gate: the shops'],
-    ['P', 'your phone: taxi, wallet, your things'],
+    ['P', 'your phone: Uber, Bustum, wallet, your things'],
   ],
   home: [
     ['\u2190 \u2192', 'walk to the bed, cupboard, cooker or door'],
@@ -449,7 +449,7 @@ const HELP = {
   ],
   phone: [
     ['\u2191 \u2193', 'choose'],
-    ['Enter', 'open, or take the taxi'],
+    ['Enter', 'open, or ride with Uber'],
     ['Esc', 'back'],
     ['P', 'put the phone away'],
   ],
@@ -470,7 +470,7 @@ const HELP = {
 const HELP_FOR = {
   shop: 'shop', info: 'shop', putback: 'till', scan: 'till', receipt: 'till',
   street: 'street', confirm: 'street', trade: 'trade', secondhand: 'secondhand',
-  office: 'office', work: 'work', post: 'post', park: 'park', home: 'home', phone: 'phone', taxi: 'park',
+  office: 'office', work: 'work', post: 'post', park: 'park', home: 'home', phone: 'phone', taxi: 'park', bus: 'street',
 };
 
 export const HELP_BUTTON = { x: 30, y: -30, r: 15 };   // y is measured from the bottom

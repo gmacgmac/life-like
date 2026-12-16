@@ -258,3 +258,23 @@ export function drawLetterBadge(ctx, x, y) {
   ctx.fillRect(x + 7, y - 7, 5, 6);
   ctx.restore();
 }
+
+// A shopping bag hanging from a hand at (x, y), with the top things poking out as it fills.
+export function drawShoppingBag(ctx, items, x, y, full) {
+  const w = 30, h = 34, top = y + 10;
+  ctx.save();
+  ctx.strokeStyle = '#6B5A44'; ctx.lineWidth = 2;
+  ctx.beginPath(); ctx.moveTo(x - 7, top); ctx.quadraticCurveTo(x, y - 4, x + 7, top); ctx.stroke();
+  items.slice(0, full > 0.5 ? 3 : full > 0.2 ? 2 : 1).forEach((p, i) => {
+    drawProduct(ctx, p, x - 8 + i * 8, top + 8 - full * 8, 0.46);
+  });
+  ctx.fillStyle = '#E8D3A8';
+  ctx.beginPath();
+  ctx.moveTo(x - w / 2, top); ctx.lineTo(x + w / 2, top);
+  ctx.lineTo(x + w / 2 + 2 * full, top + h); ctx.lineTo(x - w / 2 - 2 * full, top + h); ctx.closePath();
+  ctx.fill();
+  ctx.strokeStyle = '#B89A68'; ctx.lineWidth = 1.2; ctx.stroke();
+  ctx.fillStyle = '#C9A06A';
+  ctx.fillRect(x - w / 2, top, w, 4);
+  ctx.restore();
+}

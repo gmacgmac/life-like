@@ -6,15 +6,14 @@ import { listForShop, LIST_NAMES } from '../lists.js';
 import { describeList } from '../../ui/desk.js';
 import { rng } from '../list.js';
 import { scanBeep, takeBeep, tillDone, beep } from '../audio.js';
-import { drawCharacter } from '../../art/character.js';
-import { drawTrolley } from '../../art/shop.js';
+import { drawCharacter, handPoints } from '../../art/character.js';
 import {
-  drawTrolleyLoad, drawShoveMark, drawGroundShadow, drawWantBubble, drawGlowRing, drawSpeech, drawRequestBadge, drawLetterBadge,
+  drawShoppingBag, drawShoveMark, drawGroundShadow, drawWantBubble, drawGlowRing, drawSpeech, drawRequestBadge, drawLetterBadge,
 } from '../../art/effects.js';
 import { drawStreetBanner } from '../../ui/hud.js';
 import { drawStreetHud, drawTradePanel, drawSecondhand } from '../../ui/screens.js';
 import {
-  buildStreet, updateStreet, updateCars, nearestPerson, frontAt, placeRequesters, placeLetterPeople,
+  buildStreet, updateStreet, updateCars, nearestPerson, frontAt, placeRequesters, placeLetterPeople, shoppingBags,
 } from '../street.js';
 import { deliver, deliverableIndex } from '../requests.js';
 import { trustsYou } from '../post.js';
@@ -29,11 +28,17 @@ import {
 import { streetSpawnX, isAtDoor } from '../flow.js';
 import { PARK } from '../../art/park.js';
 import { tummy } from '../../ui/home.js';
-import { isNight, tooSleepy, darkness } from '../daytime.js';
+import { isNight, tooSleepy, darkness, clockText } from '../daytime.js';
 import { drawNight } from '../../art/night.js';
+import { topUpRequests } from '../requests.js';
+import { BUS_FARE, busAt, canPayFare, STREET_NAMES, busTimes, nextBuses, arrivesAt, OFF_THE_BUS } from '../travel.js';
+import { drawBusComing, drawBusRide, drawWaiting, drawBench } from '../../ui/travel.js';
+
+// The park gate and the bus never shut, so you can always get home at night.
+const OPEN_LATE = ['park', 'bus'];
 
 export function installStreetScene(core) {
-  const { g, ctx, input, VIEW, say, newPlayer, clamp, round2, walkSpeed, carriedLetters, productById, npcLook } = core;
+  const { g, ctx, input, VIEW, say, newPlayer, clamp, round2, walkSpeed, carriedLetters, productById, npcLook, ALL_PRODUCTS, makeRequestId } = core;
   // Defined by other scenes, which may be installed after this one.
   const goToPark = (...a) => core.goToPark(...a);
   const startRun = (...a) => core.startRun(...a);
@@ -66,11 +71,15 @@ export function installStreetScene(core) {
     if (input.tapped('KeyG')) sprayHere();
     if (input.tapped('KeyB')) streetHabit(person);
     if (input.tapped('Enter')) {
-      const shut = front && front.kind !== 'park' && closedWhy(front);
+      const shut = front && !OPEN_LATE.includes(front.kind) && closedWhy(front);
       if (shut) {
         say(shut, 3);
       } else if (front?.kind === 'park') {
         goToPark(PARK.gateX + 140);
+      } else if (front?.kind === 'bus') {
+        catchBus(front.to);
+      } else if (front?.kind === 'soon') {
+        say(`${front.name} is opening soon! Come back later.`, 3);
       } else if (front?.kind === 'post' && g.job?.id === 'postoffice') {
         g.confirm = {
           title: 'Post office: you work here',
@@ -319,13 +328,30 @@ export function installStreetScene(core) {
     }
 
     const px = player.x - view.camera;
-    drawGroundShadow(ctx, px, STREET.groundY + 14, 27, 0.26);
-    drawCharacter(ctx, g.character.look, {
-      x: px, y: STREET.groundY + 14, height: 196, facing: player.facing,
-      pose: { phase: player.phase, walk: player.walk, breath: player.breath },
-    });
-    drawTrolley(ctx, px, STREET.groundY + 14, player.facing);
-    drawTrolleyLoad(ctx, g.stock, px, STREET.groundY + 14, player.facing);
+    if (g.state === 'bus' && g.bus?.waiting) {
+      // Sat on the bench: lowered to the seat, with the bench in front hiding the legs.
+      const seat = STREET.groundY - 30;
+      ctx.save();
+      ctx.beginPath(); ctx.rect(px - 90, 0, 180, seat); ctx.clip();
+      drawCharacter(ctx, g.character.look, {
+        x: px, y: STREET.groundY + 54, height: 196, facing: player.facing, pose: { breath: player.breath },
+      });
+      ctx.restore();
+      drawBench(ctx, px, seat);
+    } else {
+      // Outside you carry bags (D123): the far hand's bag behind you, the near one in front.
+      const body = {
+        x: px, y: STREET.groundY + 14, height: 196, facing: player.facing,
+        pose: { phase: player.phase, walk: player.walk, breath: player.breath },
+      };
+      const hand = handPoints(g.character.look, body);
+      const [near, far] = shoppingBags(g.stock.length);
+      const nearItems = g.stock.slice(-(near?.items ?? 0));
+      drawGroundShadow(ctx, px, STREET.groundY + 14, 27, 0.26);
+      if (far) drawShoppingBag(ctx, g.stock.slice(0, far.items), hand.back.x, hand.back.y, far.full);
+      drawCharacter(ctx, g.character.look, body);
+      if (near) drawShoppingBag(ctx, nearItems, hand.front.x, hand.front.y, near.full);
+    }
 
     // Dark over the street and everyone in it, but not over what is said or the panels.
     drawNight(ctx, view, darkness(g.time), lampXs(view), LAMP_HEAD);
@@ -335,7 +361,7 @@ export function installStreetScene(core) {
 
     drawStreetHud(ctx, {
       stock: g.stock, purse: g.purse, reputation: g.reputation, view,
-      prompt: streetPrompt(front, target), letters: carriedLetters().length,
+      prompt: g.state === 'bus' ? null : streetPrompt(front, target), letters: carriedLetters().length,
     });
     tummy(ctx, 16, carriedLetters().length ? 162 : 128, g.hunger, g.day, g.energy, g.time);
     drawStreetBanner(ctx, view, street.bannerT ?? 0);
@@ -440,7 +466,7 @@ export function installStreetScene(core) {
   }
 
   function mainPrompt(front, target) {
-    const shut = front && front.kind !== 'park' && closedWhy(front);
+    const shut = front && !OPEN_LATE.includes(front.kind) && closedWhy(front);
     if (shut) return shut;
     if (front?.kind === 'shop' && g.job?.shopId === front.shopId) return `Your work! Press Enter to work or shop at ${front.name}`;
     if (front?.kind === 'shop') return `Press Enter to go into the ${front.name}`;
@@ -449,6 +475,8 @@ export function installStreetScene(core) {
     if (front?.kind === 'post' && g.job?.id === 'postoffice') return 'Your work! Press Enter to work or post letters';
     if (front?.kind === 'post') return 'Post office: press Enter to post your letters';
     if (front?.kind === 'park') return 'The park: press Enter to walk home';
+    if (front?.kind === 'bus') return `Bus stop: press Enter to sit and wait for the bus to ${STREET_NAMES[front.to]} (${money(BUS_FARE)})`;
+    if (front?.kind === 'soon') return `${front.name}: opening soon!`;
     if (!target && canSpray(g.street, g.graffiti ?? [], g.player.x)) {
       return `G: spray your name on this wall (\u2212${REPUTATION_FOR_GRAFFITI} reputation)`;
     }
@@ -462,9 +490,73 @@ export function installStreetScene(core) {
     return g.stock.length ? 'You have nothing they want' : 'Nothing left to sell';
   }
 
-  // Back on the street. A new day or a reload may have left no street built yet.
+  // The bus (D119, D120): sit on the bench at the stop and wait for the next bus on the
+  // timetable, pay as you get on, ride, and get off at the other street's stop.
+  function catchBus(to) {
+    const stop = g.street.fronts.find((f) => f.kind === 'bus');
+    const [next] = nextBuses(busTimes(g.day, g.street.id ?? 'home'), g.time, 1);
+    if (!next) { say('No more buses today. Book an Uber on your phone (P).', 3); return; }
+    if (!canPayFare(g.purse)) { say(`The bus is ${money(BUS_FARE)}. You have ${money(g.purse)}.`, 3); return; }
+    Object.assign(g.player, { x: stop.doorX - 10, facing: 1, walk: 0 });
+    g.street.bannerT = 0;
+    g.bus = { to, t: 0, waiting: true, at: arrivesAt(next), late: next.delay > 0 };
+    g.state = 'bus';
+  }
+
+  function updateBus(dt) {
+    g.player.breath += dt * 2.1;
+    updateStreet(g.street, dt);
+    if (g.bus.waiting) {
+      if (input.tapped('Escape')) { g.bus = null; g.state = 'street'; return; }
+      if (g.time < g.bus.at) return;
+      // Here it is: pay as you get on.
+      g.purse = round2(g.purse - BUS_FARE);
+      g.bus.waiting = false;
+      return;
+    }
+    g.bus.t += dt;
+    if (busAt(g.bus.t).phase !== 'there' && !input.tapped('Enter')) return;
+    const to = g.bus.to;
+    g.bus = null;
+    arriveOn(to);
+  }
+
+  // Off the bus on the other street. Each street has its own people asking for things.
+  function arriveOn(id) {
+    g.streetSeed = Date.now() & 0xffff;
+    g.street = buildStreet(g.world, rng(g.streetSeed), g.streetFrom ?? core.shop.id, id);
+    g.requests = topUpRequests(g.requests ?? [], ALL_PRODUCTS, rng(g.streetSeed + 1), makeRequestId, id);
+    placeRequesters(g.street, g.requests, productById);
+    placeLetterPeople(g.street, g.letters);
+    // You step off just past the bus stop, wherever the shop you last came out of is.
+    g.street.doorX = g.street.fronts.find((f) => f.kind === 'bus').doorX;
+    g.player = { ...newPlayer(), x: g.street.doorX + OFF_THE_BUS };
+    g.street.bannerT = 0;
+    g.state = 'street';
+    say(`Welcome to ${STREET_NAMES[id]}!`, 2.5);
+  }
+
+  function drawBusScene() {
+    if (g.bus.waiting) {
+      drawStreetScene();
+      const late = g.bus.late ? '  (late: stuck in traffic)' : '';
+      drawWaiting(ctx, { view: g.view, now: clockText(g.time), next: `${clockText(g.bus.at)}${late}`, to: STREET_NAMES[g.bus.to] });
+      return;
+    }
+    const at = busAt(g.bus.t);
+    if (at.phase === 'coming') {
+      drawStreetScene();
+      const stop = g.street.fronts.find((f) => f.kind === 'bus');
+      drawBusComing(ctx, { view: g.view, stopX: stop.doorX, come: at.come, t: g.clock });
+    } else {
+      drawBusRide(ctx, { view: VIEW, t: g.clock, to: STREET_NAMES[g.bus.to] });
+    }
+  }
+
+  // Back on your own street. A new day or a reload may have left no street built yet, and
+  // the taxi or the park gate from the High Street brings you home to your own.
   function arriveStreet(x) {
-    if (!g.street) {
+    if (!g.street || (g.street.id ?? 'home') !== 'home') {
       g.streetSeed = Date.now() & 0xffff;
       g.street = buildStreet(g.world, rng(g.streetSeed), g.streetFrom ?? core.shop.id);
     }
@@ -478,9 +570,10 @@ export function installStreetScene(core) {
   Object.assign(core, { drawStreetScene, arriveStreet });
 
   return {
-    update: { street: updateStreetState, secondhand: updateSecondhand, trade: updateTrade },
+    update: { street: updateStreetState, secondhand: updateSecondhand, trade: updateTrade, bus: updateBus },
     draw: {
       street: drawStreetScene,
+      bus: drawBusScene,
       trade: () => {
         drawStreetScene();
         drawTradePanel(ctx, {

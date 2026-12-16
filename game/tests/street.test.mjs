@@ -1,5 +1,6 @@
 import test from 'node:test';
 import assert from 'node:assert/strict';
+import { shoppingBags, BAG_HOLDS } from '../src/engine/street.js';
 import { getShop } from '../data/shops.js';
 import { catalogueFor } from '../src/engine/catalogue.js';
 import { rng, generateList } from '../src/engine/list.js';
@@ -15,10 +16,10 @@ const world = (() => {
   return buildWorld(shop, catalogueFor(shop), list, random);
 })();
 
-test('the street has a door into each shop, the second-hand shop, the office, the post office and the park', () => {
+test('the street has a door into each shop, the second-hand shop, the office, the post office, the bus stop and the park', () => {
   const street = buildStreet(world, rng(4));
   const kinds = street.fronts.filter((f) => f.kind).map((f) => f.shopId ?? f.kind);
-  assert.deepEqual(kinds.sort(), ['bakery', 'corner-shop', 'office', 'park', 'post', 'secondhand', 'superdrug-easy', 'waitrose']);
+  assert.deepEqual(kinds.sort(), ['bakery', 'bus', 'corner-shop', 'office', 'park', 'post', 'secondhand', 'superdrug-easy', 'waitrose']);
   for (const f of street.fronts.filter((g) => g.kind)) {
     assert.equal(frontAt(street, f.doorX), f, `standing at the ${f.name} door does not find it`);
   }
@@ -75,5 +76,20 @@ test('nobody waiting with a letter or a request ever stands in a doorway', () =>
     for (const p of street.people.filter((q) => q.letter || q.request)) {
       assert.equal(frontAt(street, p.x), null, `seed ${seed}: someone waits in a doorway at ${p.x}`);
     }
+  }
+});
+
+test('outside you carry one bag until it is full, then a bag in each hand, shared out', () => {
+  assert.deepEqual(shoppingBags(0), []);
+  assert.equal(shoppingBags(1).length, 1);
+  assert.equal(shoppingBags(BAG_HOLDS).length, 1);
+  assert.equal(shoppingBags(BAG_HOLDS)[0].full, 1);
+  assert.ok(shoppingBags(2)[0].full < shoppingBags(4)[0].full, 'fuller as you carry more');
+  for (const n of [BAG_HOLDS + 1, 9, 30]) {
+    const bags = shoppingBags(n);
+    assert.equal(bags.length, 2);
+    assert.equal(bags[0].items + bags[1].items, n, 'nothing lost');
+    assert.ok(bags[0].items - bags[1].items <= 1, 'shared evenly');
+    assert.ok(bags.every((b) => b.full > 0 && b.full <= 1));
   }
 });

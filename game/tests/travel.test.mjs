@@ -1,0 +1,110 @@
+import { test } from 'node:test';
+import assert from 'node:assert/strict';
+import { BUS_FARE, BUS, busAt, canPayFare, busTimes, nextBuses, arrivesAt, GAP, DELAY, OFF_THE_BUS } from '../src/engine/travel.js';
+import { WAKE, MIDNIGHT } from '../src/engine/daytime.js';
+import { buildStreet, placeRequesters, placeLetterPeople, frontAt } from '../src/engine/street.js';
+import { topUpRequests, REQUEST_SPOTS, MAX_REQUESTS } from '../src/engine/requests.js';
+import { getShop } from '../data/shops.js';
+import { catalogueFor } from '../src/engine/catalogue.js';
+import { generateList, rng } from '../src/engine/list.js';
+import { buildWorld } from '../src/engine/world.js';
+
+const world = (() => {
+  const shop = getShop('superdrug-easy');
+  const random = rng(3);
+  const list = generateList(shop, catalogueFor(shop), 20, random);
+  return buildWorld(shop, catalogueFor(shop), list, random);
+})();
+const products = catalogueFor(getShop('superdrug-easy'));
+const makeId = (() => { let n = 0; return () => `r${++n}`; })();
+
+test('the bus is £1, comes to the stop, rides, and gets there', () => {
+  assert.equal(BUS_FARE, 1);
+  assert.equal(canPayFare(1), true);
+  assert.equal(canPayFare(0.99), false);
+  assert.equal(busAt(0).phase, 'coming');
+  assert.equal(busAt(BUS.arrives / 2).come, 0.5);
+  assert.equal(busAt(BUS.arrives).phase, 'riding');
+  assert.equal(busAt(BUS.there).phase, 'there');
+});
+
+test('your street has a bus stop to the High Street, and the High Street one goes home', () => {
+  const home = buildStreet(world, rng(4));
+  assert.equal(home.fronts.find((f) => f.kind === 'bus').to, 'high');
+  const high = buildStreet(world, rng(4), 'superdrug-easy', 'high');
+  const stop = high.fronts.find((f) => f.kind === 'bus');
+  assert.equal(stop.to, 'home');
+  assert.equal(high.doorX, stop.doorX, 'you get off at the bus stop');
+});
+
+test("the High Street has Sainsbury's opening soon and no park gate", () => {
+  const high = buildStreet(world, rng(4), 'superdrug-easy', 'high');
+  assert.equal(high.fronts.find((f) => f.name === "Sainsbury's").kind, 'soon');
+  assert.equal(high.fronts.some((f) => f.kind === 'park'), false);
+  const homeNames = new Set(buildStreet(world, rng(4)).fronts.map((f) => f.name));
+  assert.equal(high.fronts.some((f) => homeNames.has(f.name)), false, 'a tag on one street never shows on the other');
+});
+
+test('each street has its own people asking, and only its own stand on it', () => {
+  let requests = topUpRequests([], products, rng(5), makeId);
+  requests = topUpRequests(requests, products, rng(6), makeId, 'high');
+  assert.equal(requests.length, 2 * MAX_REQUESTS);
+  assert.equal(requests.filter((r) => r.street === 'high').length, MAX_REQUESTS);
+  assert.equal(topUpRequests(requests, products, rng(7), makeId, 'high').length, requests.length, 'never more than two a street');
+  const byId = (id) => products.find((p) => p.id === id);
+  const high = buildStreet(world, rng(4), 'superdrug-easy', 'high');
+  placeRequesters(high, requests, byId);
+  const asking = high.people.filter((p) => p.request);
+  assert.equal(asking.length, MAX_REQUESTS);
+  assert.ok(asking.every((p) => p.request.street === 'high'));
+  for (const p of asking) assert.ok(REQUEST_SPOTS.some((x) => Math.abs(x - p.x) < 200));
+});
+
+test('letters to post are only brought to you on your own street', () => {
+  const letters = [{ id: 'l1', x: 1060, address: '1 Oak Road', pay: 2, look: 1, carried: false }];
+  const high = buildStreet(world, rng(4), 'superdrug-easy', 'high');
+  placeLetterPeople(high, letters);
+  assert.equal(high.people.some((p) => p.letter), false);
+  const home = buildStreet(world, rng(4));
+  placeLetterPeople(home, letters);
+  assert.equal(home.people.some((p) => p.letter), true);
+});
+
+test('buses come at different times, sometimes two together, some stuck in traffic, all before midnight', () => {
+  for (let day = 1; day <= 30; day++) {
+    for (const stop of ['home', 'high']) {
+      const times = busTimes(day, stop);
+      assert.ok(times.length > 40, 'buses all day');
+      assert.ok(times[0].due >= WAKE);
+      for (const b of times) assert.ok(arrivesAt(b) < MIDNIGHT);
+      for (const b of times) assert.ok(b.delay === 0 || (b.delay >= DELAY.min && b.delay <= DELAY.max));
+      const gaps = times.slice(1).map((b, i) => b.due - times[i].due);
+      assert.ok(gaps.every((g) => g <= GAP.max));
+    }
+  }
+  const all = Array.from({ length: 30 }, (_, d) => busTimes(d + 1, 'home'));
+  const gaps = all.flatMap((t) => t.slice(1).map((b, i) => b.due - t[i].due));
+  assert.ok(new Set(gaps).size >= 8, 'not one fixed gap');
+  assert.ok(gaps.some((g) => g <= 2), 'two together now and then');
+  const delayed = all.flat().filter((b) => b.delay > 0).length / all.flat().length;
+  assert.ok(delayed > 0.2 && delayed < 0.45, `about a third late, got ${delayed}`);
+  assert.deepEqual(busTimes(3, 'home'), busTimes(3, 'home'), 'the same all day');
+  assert.notDeepEqual(busTimes(3, 'home'), busTimes(3, 'high'), 'each stop has its own');
+});
+
+test('the next buses are the ones still to come, soonest first, so a late one can come after the next', () => {
+  const times = [{ due: 600, delay: 0 }, { due: 610, delay: 10 }, { due: 615, delay: 0 }, { due: 630, delay: 0 }];
+  assert.deepEqual(nextBuses(times, 605).map(arrivesAt), [615, 620, 630]);
+  assert.deepEqual(nextBuses(times, 600, 1).map(arrivesAt), [600]);
+  assert.deepEqual(nextBuses(times, 700), []);
+});
+
+test('the stop is clear of every other door, so stepping off beside it never lands on one', () => {
+  for (let seed = 1; seed <= 40; seed++) {
+    for (const id of ['home', 'high']) {
+      const street = buildStreet(world, rng(seed), 'superdrug-easy', id);
+      const stop = street.fronts.find((f) => f.kind === 'bus');
+      assert.equal(frontAt(street, stop.doorX + OFF_THE_BUS), null, `${id} seed ${seed}`);
+    }
+  }
+});

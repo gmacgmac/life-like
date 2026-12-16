@@ -1,12 +1,12 @@
 // Inside the caravan (bed, cupboard, cooker), the phone and the taxi ride. Drawing only:
 // the rules are in engine/home.js.
 
-import { FULL_ENERGY, isTired, clockText } from '../engine/daytime.js';
+import { FULL_ENERGY, isTired, clockText, WAKE } from '../engine/daytime.js';
 import { drawCharacter } from '../art/character.js';
 import { drawProduct } from '../art/product.js';
 import { drawGroundShadow } from '../art/effects.js';
 import { money, productName } from '../engine/catalogue.js';
-import { HOME_SPOTS, TAXI_FARE, HUNGRY_BELOW, bedtimeAt } from '../engine/home.js';
+import { HOME_SPOTS, TAXI_FARE, HUNGRY_BELOW, bedtimeAt, nightClock } from '../engine/home.js';
 import { panel } from './hud.js';
 import { roundRect, text, choices } from './office.js';
 import { drawDesk, deskArt } from './desk.js';
@@ -89,6 +89,38 @@ function nightFalls(ctx, view, bedX, night, t) {
   text(ctx, 'Enter to skip', view.width / 2, view.height - 24, { size: 12, colour: light ? MUTED : 'rgba(255,255,255,0.8)', align: 'center' });
 }
 
+// The clock on the caravan wall (D122). Drawn over the dark at night with a soft glow, like a
+// clock with glowing hands, so you can watch it go round while you sleep.
+function wallClock(ctx, cx, cy, time, dark) {
+  const r = 32;
+  ctx.save();
+  if (dark > 0) { ctx.shadowColor = `rgba(255, 240, 190, ${0.7 * dark})`; ctx.shadowBlur = 18; }
+  ctx.fillStyle = '#8C6A4A';
+  ctx.beginPath(); ctx.arc(cx, cy, r + 5, 0, Math.PI * 2); ctx.fill();
+  ctx.shadowBlur = 0;
+  ctx.fillStyle = dark > 0.5 ? '#E9E4CF' : '#FFFDF6';
+  ctx.beginPath(); ctx.arc(cx, cy, r, 0, Math.PI * 2); ctx.fill();
+  ctx.fillStyle = INK;
+  for (let i = 0; i < 12; i++) {
+    const a = (i / 12) * Math.PI * 2;
+    const len = i % 3 === 0 ? 6 : 3;
+    ctx.save(); ctx.translate(cx, cy); ctx.rotate(a);
+    ctx.fillRect(-1, -r + 3, 2, len);
+    ctx.restore();
+  }
+  const hand = (turns, length, width, colour) => {
+    ctx.save(); ctx.translate(cx, cy); ctx.rotate(turns * Math.PI * 2);
+    ctx.fillStyle = colour;
+    ctx.fillRect(-width / 2, -length, width, length + 4);
+    ctx.restore();
+  };
+  hand((time % 720) / 720, r * 0.55, 4, INK);
+  hand((time % 60) / 60, r * 0.82, 2.5, '#B5392F');
+  ctx.fillStyle = INK;
+  ctx.beginPath(); ctx.arc(cx, cy, 3, 0, Math.PI * 2); ctx.fill();
+  ctx.restore();
+}
+
 // The caravan window (see room) through the night: stars and a moon, then a sunrise.
 function windowSky(ctx, night, glow) {
   ctx.save();
@@ -168,8 +200,11 @@ export function drawHome(ctx, { ui, player, look, stock, store, hunger, day, ene
       pose: { phase: player.phase, walk: player.walk, breath: player.breath },
     });
   }
-  tummy(ctx, 16, 16, hunger, day, energy, time);
+  // Through the night the clock runs from when you went to bed round to morning (D122).
+  const now = night ? nightClock(ui.t, ui.from ?? time, WAKE) : time;
+  tummy(ctx, 16, 16, hunger, day, energy, now);
   if (night) nightFalls(ctx, view, b.x, night, t);
+  wallClock(ctx, 560, 112, now, night?.dark ?? 0);
 
   if (ui.mode === 'cupboard') cupboardPanel(ctx, ui, stock, store, view);
   else if (ui.mode === 'cook') cookPanel(ctx, ui, stock, store, kitchen, nounOf, view);
@@ -269,7 +304,9 @@ function morning(ctx, view, day, fellAsleep) {
 }
 
 export const PHONE_APPS = [
-  { id: 'taxi', name: 'Taxi', icon: '🚕', colour: '#F2D04A' },
+  // The ride app is called Uber, like the real one (D121); inside the game it is still the taxi.
+  { id: 'taxi', name: 'Uber', icon: '🚗', colour: '#F2D04A' },
+  { id: 'bustum', name: 'Bustum', icon: '🚌', colour: '#F0A8A0' },
   { id: 'wallet', name: 'Wallet', icon: '👛', colour: '#7FB06A' },
   { id: 'things', name: 'My things', icon: '📝', colour: '#9CC4E8' },
 ];
@@ -279,7 +316,7 @@ export const TAXI_STOPS = [
 ];
 
 // The phone, held up on the right of the screen (D89).
-export function drawPhone(ctx, { phone, here, purse, reputation, day, hunger, job, stock, letters, view }) {
+export function drawPhone(ctx, { phone, here, purse, reputation, day, hunger, job, stock, letters, view, buses }) {
   ctx.fillStyle = 'rgba(28, 24, 18, 0.35)';
   ctx.fillRect(0, 0, view.width, view.height);
   const x = view.width - 330, y = 30, w = 270, h = 480;
@@ -295,16 +332,16 @@ export function drawPhone(ctx, { phone, here, purse, reputation, day, hunger, jo
   if (!phone.app) {
     title('My phone');
     PHONE_APPS.forEach((a, i) => {
-      const ay = y + 100 + i * 96;
+      const ay = y + 96 + i * 82;
       const on = i === phone.index;
       ctx.fillStyle = a.colour;
-      roundRect(ctx, ix, ay, iw, 80, 18); ctx.fill();
+      roundRect(ctx, ix, ay, iw, 70, 18); ctx.fill();
       if (on) { ctx.strokeStyle = INK; ctx.lineWidth = 3; ctx.stroke(); }
-      text(ctx, a.icon, ix + 40, ay + 52, { size: 34, align: 'center' });
-      text(ctx, a.name, ix + 80, ay + 47, { size: 18, weight: on ? 700 : 500 });
+      text(ctx, a.icon, ix + 40, ay + 47, { size: 32, align: 'center' });
+      text(ctx, a.name, ix + 80, ay + 42, { size: 18, weight: on ? 700 : 500 });
     });
   } else if (phone.app === 'taxi') {
-    title('🚕  Taxi');
+    title('🚗  Uber');
     text(ctx, `A ride costs ${money(TAXI_FARE)}. You have ${money(purse)}.`, x + w / 2, y + 100, { size: 12, colour: MUTED, align: 'center' });
     TAXI_STOPS.forEach((s, i) => {
       const sy = y + 120 + i * 60;
@@ -315,6 +352,23 @@ export function drawPhone(ctx, { phone, here, purse, reputation, day, hunger, jo
       text(ctx, s.name, ix + 14, sy + 22, { size: 15, weight: 600 });
       text(ctx, s.id === here ? "You're here" : 'Enter to go', ix + 14, sy + 40, { size: 11, colour: MUTED });
     });
+  } else if (phone.app === 'bustum') {
+    // Bus times (D120): the next buses from each stop, and which are stuck in traffic.
+    title('🚌  Bustum');
+    let ly = y + 104;
+    for (const stop of buses) {
+      text(ctx, stop.from, ix, ly, { size: 12, weight: 700 });
+      text(ctx, `to ${stop.to}`, ix, ly + 15, { size: 11, colour: MUTED });
+      ly += 34;
+      if (!stop.next.length) { text(ctx, 'No more buses today', ix + 4, ly, { size: 12, colour: MUTED }); ly += 22; }
+      for (const b of stop.next) {
+        text(ctx, b.time, ix + 4, ly, { size: 14, weight: 700 });
+        text(ctx, b.late ? 'Late: stuck in traffic' : 'On time', ix + 84, ly, { size: 12, colour: b.late ? BAD : GOOD });
+        ly += 22;
+      }
+      ly += 14;
+    }
+    text(ctx, '🚆  Trains: coming soon', ix, ly + 4, { size: 12, colour: MUTED });
   } else if (phone.app === 'wallet') {
     title('👛  Wallet');
     const rows = [
@@ -343,7 +397,7 @@ export function drawPhone(ctx, { phone, here, purse, reputation, day, hunger, jo
   text(ctx, phone.app ? 'Esc: back' : '↑ ↓ Enter  ·  P to put away', x + w / 2, y + h - 18, { size: 11, colour: '#C8C8CC', align: 'center' });
 }
 
-// The taxi ride: a black cab driving across town.
+// The Uber ride (D121): a black car driving across town.
 export function drawTaxiRide(ctx, { view, t, to }) {
   ctx.fillStyle = '#9FC4DE';
   ctx.fillRect(0, 0, view.width, view.height);
@@ -362,9 +416,9 @@ export function drawTaxiRide(ctx, { view, t, to }) {
   ctx.fillRect(cx - 46, 310, 40, 30); ctx.fillRect(cx + 4, 310, 40, 30);
   ctx.fillStyle = '#F2D04A';
   roundRect(ctx, cx - 22, 288, 44, 14, 4); ctx.fill();
-  text(ctx, 'TAXI', cx, 299, { size: 10, weight: 800, align: 'center' });
+  text(ctx, 'UBER', cx, 299, { size: 10, weight: 800, align: 'center' });
   ctx.fillStyle = '#2B2B2E';
   ctx.beginPath(); ctx.arc(cx - 52, 412, 20, 0, Math.PI * 2); ctx.arc(cx + 52, 412, 20, 0, Math.PI * 2); ctx.fill();
   panel(ctx, cx - 180, 80, 360, 60);
-  text(ctx, `🚕  Off we go to ${to === 'park' ? 'home' : 'the shops'}!`, cx, 118, { size: 18, weight: 700, align: 'center' });
+  text(ctx, `🚗  Off we go to ${to === 'park' ? 'home' : 'the shops'}!`, cx, 118, { size: 18, weight: 700, align: 'center' });
 }

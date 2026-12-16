@@ -17,13 +17,14 @@ const ids = (list) => (list ?? []).filter(Boolean).map((p) => p.id);
 // A cut birthday cake keeps how many slices are left (D115).
 const carried = (list) => (list ?? []).filter(Boolean).map((p) => ({ id: p.id, paid: p.paid, slices: p.slices }));
 const PLACE = { shop: 'shop', info: 'shop', putback: 'shop', scan: 'shop', receipt: 'shop',
-  street: 'street', trade: 'street', secondhand: 'street', office: 'street', work: 'street', post: 'street',
+  street: 'street', bus: 'street', trade: 'street', secondhand: 'street', office: 'street', work: 'street', post: 'street',
   park: 'park', home: 'park' };
 
 export function snapshot(g) {
   if (!g.character || !g.world) return null;
   // A shift or an interview is not saved part-way: a refresh puts you back on the street.
   // Over the phone or in a taxi, you are saved where you were, or where the taxi was going.
+  // On the bus, you are saved on the street it was going to.
   const at = { confirm: g.confirm?.back, phone: g.phone?.back, taxi: g.taxi?.to }[g.state] ?? g.state;
   const place = g.state === 'select' ? null : PLACE[at] ?? 'street';
   if (!place) return null;
@@ -43,7 +44,7 @@ export function snapshot(g) {
     job: g.job ? { id: g.job.id, shopId: g.job.shopId, mistakes: g.job.mistakes, shifts: g.job.shifts } : null,
     letters: (g.letters ?? []).map(({ id, x, distance, address, pay, look, carried, stamped }) =>
       ({ id, x, distance, address, pay, look, carried, stamped })),
-    requests: (g.requests ?? []).map(({ id, productId, reward, look, x }) => ({ id, productId, reward, look, x })),
+    requests: (g.requests ?? []).map(({ id, productId, reward, look, x, street }) => ({ id, productId, reward, look, x, street })),
     purse: g.purse,
     budget: g.budget,
     budgetAtStart: g.budgetAtStart,
@@ -59,8 +60,10 @@ export function snapshot(g) {
     place,
     player: { x: g.player.x, side: g.player.side, level: g.player.level, facing: g.player.facing },
     streetSeed: g.streetSeed ?? null,
+    streetId: g.state === 'bus' ? g.bus.to : g.street?.id ?? 'home',
     // Requesters are rebuilt from `requests`, so only the ordinary crowd is stored here.
-    people: place === 'street' && g.street ? g.street.people.filter((p) => !p.request).map((p) => ({
+    // Off the bus you meet that street's own crowd, not the one you left.
+    people: place === 'street' && g.street && g.state !== 'bus' ? g.street.people.filter((p) => !p.request).map((p) => ({
       look: p.look, x: p.x, home: p.home, facing: p.facing, speed: p.speed,
       missing: ids(p.missing), wants: ids(p.wants), bought: ids(p.bought),
       eagerness: p.eagerness, money: p.money, patience: p.patience,
@@ -114,7 +117,7 @@ export function restore(saved, deps) {
   const requests = (saved.requests ?? []).filter((r) => byId.has(r.productId));
   let street = null;
   if (saved.place === 'street' && saved.streetSeed !== null) {
-    street = buildStreet(world, rng(saved.streetSeed), saved.streetFrom ?? shop.id);
+    street = buildStreet(world, rng(saved.streetSeed), saved.streetFrom ?? shop.id, saved.streetId === 'high' ? 'high' : 'home');
     if (saved.people) {
       // Anything that moves a person must come back as a number: a missing speed made every
       // position NaN after a reload, and a NaN position saves as null and vanishes.

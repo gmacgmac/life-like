@@ -1,6 +1,7 @@
 // The park, the caravan (bed, cupboard, cooker), the phone and the taxi.
 // Installed by game.js, which owns the shared state and the frame loop.
 
+import { busTimes, nextBuses, arrivesAt, STREET_NAMES } from '../travel.js';
 import { rng } from '../list.js';
 import { takeBeep, tillDone, beep } from '../audio.js';
 import { drawCharacter } from '../../art/character.js';
@@ -209,7 +210,7 @@ export function installHomeScene(core) {
       g.toast = null;
       g.player.x = HOME_SPOTS.find((s) => s.id === 'bed').x;
       g.player.walk = 0;
-      g.homeUi = { mode: 'bedtime', t: 0 };
+      g.homeUi = { mode: 'bedtime', t: 0, from: g.time };
       return;
     }
     say(`It's ${clockText(g.time)}, still daytime! You're not sleepy. Bed is from 7:00 pm.`, 3);
@@ -286,6 +287,13 @@ export function installHomeScene(core) {
 
   const skipsFares = () => g.character.habit === 'skipFares';
 
+  // What Bustum shows: the next three buses from each stop, by the time they will really come.
+  const bustum = () => ['home', 'high'].map((stop) => ({
+    from: stop === 'home' ? 'Your street' : 'The High Street',
+    to: STREET_NAMES[stop === 'home' ? 'high' : 'home'],
+    next: nextBuses(busTimes(g.day, stop), g.time).map((b) => ({ time: clockText(arrivesAt(b)), late: b.delay > 0 })),
+  }));
+
   function updateTaxi(dt) {
     g.taxi.t += dt;
     if (g.taxi.t < 2.2 && !input.tapped('Enter')) return;
@@ -336,7 +344,7 @@ export function installHomeScene(core) {
     drawPhone(ctx, {
       phone: g.phone, here: phoneHere(), purse: g.purse, reputation: g.reputation, day: g.day,
       hunger: g.hunger, job: getJob(g.job?.id)?.name ?? null, stock: g.stock,
-      letters: carriedLetters(), view: VIEW,
+      letters: carriedLetters(), view: VIEW, buses: bustum(),
     });
   }
 

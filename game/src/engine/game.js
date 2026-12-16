@@ -12,6 +12,7 @@ import { createInput } from './input.js';
 import { lookFromSeed } from '../art/looks.js';
 import { drawToast, drawConfirm, drawHelp, HELP_BUTTON } from '../ui/hud.js';
 import { buildStreet, placeRequesters, placeLetterPeople } from './street.js';
+import { topUpRequests } from './requests.js';
 import { snapshot, restore, readSave, writeSave } from './save.js';
 import { staffShop } from './office.js';
 import { topUpLetters } from './post.js';
@@ -247,6 +248,11 @@ export function createGame(canvas) {
     // Topped up on load too, so a save from before letters existed still has people waiting.
     g.letters = topUpLetters(r.letters, rng(Date.now()), core.makeLetterId);
     if (g.state === 'street') { g.street.bannerT = 0; placeLetterPeople(g.street, g.letters); }
+    // Saved on the bus to the High Street, before anyone there had asked for anything.
+    if (g.state === 'street' && g.street.id === 'high') {
+      g.requests = topUpRequests(g.requests, ALL_PRODUCTS, rng(Date.now()), core.makeRequestId, 'high');
+      placeRequesters(g.street, g.requests, core.productById);
+    }
     return true;
   }
   resume();

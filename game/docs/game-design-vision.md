@@ -125,9 +125,14 @@ mechanic works.
 | D113 | **The bakery opens** as a shop with shelves and a till, like the others. It sells bread loaves £1.20, rolls (4) £1.00, croissants 80p, doughnuts 90p, sausage rolls £1.10, cupcakes £1.50, pies £2.50 and birthday cakes £12.00, each in flavours. Without a list of your own you get a random bakery list. Working there comes next | "Build the bakery shop", "Shelves like other shops", "Those prices are good" |
 | D114 | **Write your own shopping list** at a desk in the caravan, for any shop: choose the shop, narrow by aisle buttons and by typing, tick up to 8 things from pictures. You carry up to two lists, List A and List B; at a shop door you choose List A, List B or a random list as before, and the receipt checks your list | "Write your own list... take your list with you to the shops", "Every shop", "B, keep both", "Pick from pictures", "Carry two lists", "Aisle buttons or type to search", "8 is good" |
 | D115 | **Breakfasts, lunches, dinners and snacks.** The cooker becomes a kitchen you search ("jam doughnut", "cheese sandwich"). Ten breakfasts, ten lunches and ten dinners each fill half your tummy; a snack you have (doughnut, croissant, cupcake, sausage roll, apple, banana, a slice of birthday cake) fills a quarter. You wake up a quarter full. Waitrose sells fifteen new foods: cereal £1.80, porridge oats £1.20, eggs £1.80, yoghurt 96p, jam £1.50, flour 90p, ham £1.80, tuna £1.20, potatoes £1.50, peas £1.20, fish fingers £2.40, sausages £2.40, pizza £3.00, chicken £4.20, rice £1.20 | "I had a jam doughnut but I couldn't eat it", "A snack fills one quarter... a dinner fills half", "Ten different options", "A quarter full", "Those prices are good" |
-| D116 | **Going to bed is something you see.** Your character lies down on the bed, the covers come up, their eyes close, and the room goes dark with stars and a moon in the window and "Z z z"; then a sunrise in the window and warm light, then "Good morning!". About seven seconds; Enter skips | "You should see your character going to bed, getting under the covers, putting their head on the pillow and closing their eyes", "It goes lighter when it's closer to morning" |
+| D116 | **Going to bed is something you see.** Your character lies down on the bed, the covers come up, their eyes close, and the room goes dark with stars and a moon in the window and "Z z z"; then a sunrise in the window and warm light, then "Good morning!". About three minutes since D122; Enter skips | "You should see your character going to bed, getting under the covers, putting their head on the pillow and closing their eyes", "It goes lighter when it's closer to morning" |
 | D117 | **The bakery job: the till or baking.** At the bakery door, Enter or T works the till, K bakes, S shops at half price. Baking is ten orders: the ticket names a bake, put its two ingredients in from four bowls (1 to 4) using the recipe board, then press Space when the oven's heat is in the golden zone. A wrong bowl, raw or burnt is a mistake, and raw or burnt goes back in the oven. Lunch after five, home after ten. The uniform is a white chef's hat and apron | "C, both", "Yes, that's good" |
 | D118 | **Shopping on your own list comes home with you.** A list you wrote at the desk is your own shopping, so everything you pay for goes in your hands, ready to cook, eat or put away; the receipt says how many came home. A random list is still someone else's shopping, and only the extras are kept | A parent playing found the list shopping vanished before dinner; "Yes, keep them" |
+| D119 | **Buses and trains to new places; a plane to a new country after.** The bus (£1 each way) goes from a stop on your street to the High Street, where Sainsbury's will open; the train (£3) will go to the seaside. You press Enter at the stop, the bus pulls in, you ride and get off at the other street's stop. The High Street has its own people asking for things. The taxi stays £4 between the shops and home | "Shouldn't you be able to get the train or the bus too?", "B, new places", "Bus street, train sea", "Yes, plane after", "Yes, the new street is good" |
+| D120 | **Buses come at different times, and Bustum tells you when.** Buses come every 5 to 15 minutes, never one pattern, now and then two together; about a third are stuck in traffic and late. At the stop you sit on the bench and wait; you can be early or just in time. A phone app called Bustum shows the next buses from each stop, on time or late | "A bus comes in different minutes... they can be delayed, they can be stuck in traffic", "An app called Bustum", "You can take a seat and then you're literally waiting" |
+| D121 | **The taxi app is called Uber**, like the real ride app (Uber Eats is the food one). It still costs £4 between the shops and home | "Instead of you calling the taxi app taxi... that's basically what a real Uber app is called", "Yes, Uber" |
+| D122 | **The night lasts about three minutes, and a clock on the caravan wall shows the time.** The clock is always there; at night it glows, and its hands go round from when you went to bed to 8:00 am. It gets lighter in the last half minute. Enter still skips | "You would wake up in three seconds... make the night longer, three minutes", "Maybe we should have a clock in the house" |
+| D123 | **Outside you carry shopping bags, not the trolley.** One bag in your hand until it has six things, then a bag in each hand, shared out; the things poke out of the top as they fill. Inside shops you still push the trolley | "Shouldn't it be a bag?", "Yes, bags" |
 | D42 | The game is called **Life**, and it is one game, not two: you go to the shops in real life, where you both work a list and spot a bargain | The designer's correction to an earlier framing of mine |
 | D43 | **Every shopper has their own shopping list.** The crowd is the market, and the crowd is the clock — dawdle and they take your items | Demand has to come from somewhere real |
 | D44 | **You see what people take, never how much money they have** | "If you saw how much money they had you wouldn't sell to the rich people — they just want it cheaper" |
@@ -677,11 +682,44 @@ swapped-label things he paid for, and nothing on the rest`), `game/tests/save.te
 (`graffiti is saved with its wall or shop front, and tags missing both are dropped`, `the tab
 is saved, and one with nothing owed and no reputation, or bad numbers, is dropped`).
 
+## Getting about
+
+| | |
+|---|---|
+| **The bus** | A bus stop at the end of your street, by the park gate. Press Enter there to sit on the bench; the clock runs until the next bus pulls in, and you pay £1 as you get on. A short ride across town (Enter gets off sooner), and you step off beside the High Street's stop. The same back. Esc stands up again. Buses run until nearly midnight, so you can always get home |
+| **Bus times** | Every 5 to 15 game minutes, never one pattern, now and then two together. About a third are stuck in traffic, 3 to 12 minutes late. Each stop has its own times for the day |
+| **Bustum** | An app on the phone (P): the next three buses from each stop, on time or "Late: stuck in traffic", in the order they will really come. Trains: coming soon |
+| **The High Street** | Sainsbury's ("Opening soon"), a toy shop, a shoe shop, a pet shop and a library (scenery for now), passers-by, and two people of its own asking for things. No park gate: home is by bus or the taxi. Letters to post are only brought to you on your own street |
+| **Saved** | A refresh on the High Street keeps you there; on the bus, you land where it was going |
+
+Choices I made where the designer did not say, to check with them: no park gate on the High
+Street; its requests are its own two; letters only on your own street.
+
+### Getting about
+
+**Property** — buses come at different times all day, sometimes two together, about a third
+late, all before midnight, the same all day for each stop and different between stops; the next
+buses are the ones still to come, soonest first, so a late one can come after the next; stepping
+off beside a stop never lands on a door; the bus is £1 and comes, rides, then arrives; your street's stop goes to the
+High Street and its stop goes home, where you step off; the High Street has Sainsbury's
+opening soon and no park gate, and no front shares a name with your street's; each street has
+its own two people asking and only its own stand on it; letters are only on your own street; a
+refresh on the High Street keeps you there, and on the bus you land where it was going.
+**Where** — `game/src/engine/travel.js` (`BUS_FARE`, `BUS`, `busAt`, `canPayFare`, `busTimes`,
+`nextBuses`, `arrivesAt`, `OFF_THE_BUS`), `game/src/engine/scenes/home.js` (`bustum`),
+`game/src/engine/street.js` (`STREETS`, `buildStreet`, `onStreet`, `placeLetterPeople`),
+`game/src/engine/requests.js` (`topUpRequests`), `game/src/engine/scenes/street.js`
+(`catchBus`, `updateBus`, `arriveOn`, `arriveStreet`), `game/src/engine/save.js` (`snapshot`,
+`restore`).
+**Proven by** — `game/tests/travel.test.mjs` (all eight), `game/tests/save.test.mjs` (`a refresh
+on the High Street keeps you there with its own people asking; on the bus, you land where it
+was going`).
+
 ## Home
 
 | | |
 |---|---|
-| **Getting there** | Walk through the park gate at the end of the street (free), or take a taxi from the phone (£4) |
+| **Getting there** | Walk through the park gate at the end of the street (free), or book an Uber on the phone (£4) |
 | **The caravan** | Walk to the bed (sleep, new day: only from 7:00 pm, or when you are tired), the cupboard (put things away or take them out) the kitchen (eat a snack or make a meal), or the desk (write a shopping list) |
 | **Hunger** | The tummy bar shows on the street and in the park. Below 30% you walk at two thirds of your speed; at empty, under half |
 | **The kitchen** | Type to search by name, by meal ("breakfast") or by what goes in it ("cheese"). What you can eat now comes first. A meal uses one of each thing in it (cupboard first) and fills half your tummy; a snack fills a quarter; a birthday cake is six slices. Anything missing is named. Any meal at any time |
@@ -892,3 +930,7 @@ Raised in playtesting and not yet built:
 | 2026-12-14 | 1.23 | The bedtime animation (D116) |
 | 2026-12-14 | 1.24 | The bakery job: the till or baking (D117) |
 | 2026-12-16 | 1.25 | Your own list's shopping comes home with you (D118) |
+| 2026-12-16 | 1.26 | The bus and the High Street (D119) |
+| 2026-12-16 | 1.27 | Bus times, sitting at the stop, and the Bustum app (D120) |
+| 2026-12-16 | 1.28 | The taxi app is called Uber (D121) |
+| 2026-12-16 | 1.29 | A three-minute night with a wall clock (D122); shopping bags outside (D123) |

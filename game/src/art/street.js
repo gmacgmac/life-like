@@ -129,6 +129,7 @@ function shopfronts(ctx, street, view, t) {
     if (x + w < -60 || x > view.width + 60) continue;
     if (front.kind === 'office') { officeTower(ctx, front, x, t); continue; }
     if (front.kind === 'park') { parkGate(ctx, front, x); continue; }
+    if (front.kind === 'bus') { busStop(ctx, front, x); continue; }
     const top = STREET.groundY - front.height;
     const sign = front.signColour ?? C.sign;
 
@@ -217,16 +218,50 @@ function shopfronts(ctx, street, view, t) {
       ctx.save();
       ctx.translate(doorX + doorW / 2, STREET.groundY - 52);
       ctx.rotate(swing);
-      ctx.fillStyle = '#1F7A4F';
-      ctx.fillRect(-14, 4, 28, 12);
+      const soon = front.kind === 'soon';
+      ctx.fillStyle = soon ? '#E07A2A' : '#1F7A4F';
+      ctx.fillRect(soon ? -22 : -14, 4, soon ? 44 : 28, 12);
       ctx.fillStyle = '#FFFFFF';
       ctx.font = '700 8px ui-sans-serif, system-ui, sans-serif';
       ctx.textAlign = 'center';
-      ctx.fillText('OPEN', 0, 13);
+      ctx.fillText(soon ? 'OPENING SOON' : 'OPEN', 0, 13);
       ctx.restore();
       ctx.textAlign = 'left';
     }
   }
+}
+
+// A bus shelter: a roof on posts, glass sides, a bench, a timetable, and the round bus sign
+// on its pole beside it.
+function busStop(ctx, front, x) {
+  const w = front.width, g = STREET.groundY;
+  const top = g - 120;
+  ctx.fillStyle = 'rgba(191, 216, 234, 0.55)';
+  ctx.fillRect(x + 10, top + 12, w - 60, 108);
+  ctx.fillStyle = '#4A4A52';
+  ctx.fillRect(x + 6, top, w - 52, 12);
+  ctx.fillRect(x + 8, top, 5, 120);
+  ctx.fillRect(x + w - 54, top, 5, 120);
+  ctx.fillStyle = '#FFFFFF';
+  ctx.fillRect(x + 4, top - 6, w - 48, 6);
+  ctx.fillStyle = '#7A5A3A';
+  ctx.fillRect(x + 20, g - 36, w - 80, 7);
+  ctx.fillStyle = '#FFFDF4';
+  ctx.fillRect(x + 22, top + 22, 34, 44);
+  ctx.fillStyle = '#C2C0C6';
+  for (let i = 0; i < 5; i++) ctx.fillRect(x + 26, top + 28 + i * 7, 26, 2);
+  const px = x + w - 22;
+  ctx.fillStyle = '#4A4A52';
+  ctx.fillRect(px - 3, g - 160, 6, 160);
+  ctx.fillStyle = front.signColour;
+  ctx.beginPath(); ctx.arc(px, g - 160, 20, 0, Math.PI * 2); ctx.fill();
+  ctx.fillStyle = '#FFFFFF';
+  ctx.beginPath(); ctx.arc(px, g - 160, 14, 0, Math.PI * 2); ctx.fill();
+  ctx.fillStyle = front.signColour;
+  ctx.font = '800 10px ui-sans-serif, system-ui, sans-serif';
+  ctx.textAlign = 'center';
+  ctx.fillText('BUS', px, g - 156);
+  ctx.textAlign = 'left';
 }
 
 // The office: glass floors all the way up, and a lift you can watch going up and down the
@@ -322,14 +357,18 @@ const DISPLAY = ['#D4537E', '#3A72B8', '#E8A33A', '#1D9E75', '#B5192F', '#7F77DD
 function signposts(ctx, street, view) {
   const doors = street.fronts.filter((f) => f.kind);
   // Spaced to miss the spots where you come out of a shop, so you are never standing on one.
+  // The post is as tall as its list, so every arm stays above the pavement.
+  const tall = doors.length * 22 + 10;
   for (let wx = 380; wx < street.width; wx += 620) {
     const x = wx - view.camera;
     if (x < -120 || x > view.width + 120) continue;
+    // Not on top of a bus stop, which stands out on the pavement.
+    if (doors.some((f) => f.kind === 'bus' && Math.abs(f.doorX - wx) < 160)) continue;
     ctx.fillStyle = '#4A4A52';
-    ctx.fillRect(x - 3, STREET.groundY - 118, 6, 118);
+    ctx.fillRect(x - 3, STREET.groundY - tall, 6, tall);
     doors.forEach((f, i) => {
       const dir = f.doorX >= wx ? 1 : -1;
-      const y = STREET.groundY - 116 + i * 22;
+      const y = STREET.groundY - tall + 2 + i * 22;
       const label = f.kind === 'secondhand' ? 'Second-hand' : f.name;
       ctx.font = '600 10px ui-sans-serif, system-ui, sans-serif';
       const w = ctx.measureText(label).width + 24;

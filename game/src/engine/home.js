@@ -100,10 +100,19 @@ export function newDay({ day, letters }) {
 
 export const canTakeTaxi = (purse) => purse >= TAXI_FARE;
 
-// Going to bed, in seconds (D116): stand by the bed, lie down as the covers come up, close
-// your eyes, the room goes dark and stays dark a moment, then a warm dawn into full light.
-export const BEDTIME = { lie: 0.5, covered: 1.4, eyes: 2.0, dark: 3.4, night: 4.6, morning: 7.4 };
+// Going to bed, in seconds (D116, D122): stand by the bed, lie down as the covers come up,
+// close your eyes, the room goes dark for a night of about three minutes while the wall clock
+// goes round, then the last half minute lightens into morning.
+export const BEDTIME = { lie: 0.5, covered: 1.4, eyes: 2.0, dark: 3.4, night: 150, morning: 180 };
+const DAY_MINUTES = 24 * 60;
 const between = (t, from, to) => Math.max(0, Math.min(1, (t - from) / (to - from)));
+
+// What the wall clock says `t` seconds into bedtime, having gone to bed at `from`: still
+// `from` until your eyes close, then round through the night to 8:00 am.
+export function nightClock(t, from, wake) {
+  const p = between(t, BEDTIME.eyes, BEDTIME.morning);
+  return (from + p * (wake + DAY_MINUTES - from)) % DAY_MINUTES;
+}
 
 export function bedtimeAt(t) {
   const B = BEDTIME;

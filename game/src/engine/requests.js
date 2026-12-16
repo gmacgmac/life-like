@@ -12,12 +12,16 @@ export const requestReward = (product) =>
   Math.max(2, Math.round(product.price * (1 + REQUEST_MARKUP) * 2) / 2);
 
 // Top the requests back up to the limit, avoiding repeats and anything too dear to buy.
-export function topUpRequests(existing, products, random, makeId) {
+// Each street has its own people asking, `street` says which (D119).
+export function topUpRequests(existing, products, random, makeId, street = 'home') {
   const out = [...existing];
+  const here = out.filter((r) => (r.street ?? 'home') === street);
   const taken = new Set(out.map((r) => r.productId));
-  const spots = REQUEST_SPOTS.filter((x) => !out.some((r) => r.x === x));
+  const spots = REQUEST_SPOTS.filter((x) => !here.some((r) => r.x === x));
   const pool = products.filter((p) => p.price <= AFFORDABLE && !taken.has(p.id));
-  while (out.length < MAX_REQUESTS && pool.length && spots.length) {
+  let count = here.length;
+  while (count < MAX_REQUESTS && pool.length && spots.length) {
+    count += 1;
     const product = pool.splice(Math.floor(random() * pool.length), 1)[0];
     out.push({
       id: makeId(),
@@ -25,6 +29,7 @@ export function topUpRequests(existing, products, random, makeId) {
       reward: requestReward(product),
       look: Math.floor(random() * 1e6),
       x: spots.shift(),
+      ...(street === 'home' ? {} : { street }),
     });
   }
   return out;

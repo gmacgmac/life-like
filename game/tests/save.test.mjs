@@ -61,6 +61,23 @@ test('a refresh in the shop brings back the same character, list, money and trol
   assert.deepEqual(r.player, g.player);
 });
 
+test('a refresh on the High Street keeps you there with its own people asking; on the bus, you land where it was going', () => {
+  const g = midRun('street');
+  g.requests = topUpRequests(g.requests, allProducts, rng(12), (() => { let n = 10; return () => `r${++n}`; })(), 'high');
+  g.street = buildStreet(g.world, rng(77), shop.id, 'high');
+  placeRequesters(g.street, g.requests, (id) => allProducts.find((p) => p.id === id));
+  const r = roundTrip(g);
+  assert.equal(r.street.id, 'high');
+  const asking = r.street.people.filter((p) => p.request);
+  assert.equal(asking.length, 2);
+  assert.ok(asking.every((p) => p.request.street === 'high'));
+
+  const onBus = { ...midRun('street'), state: 'bus', bus: { to: 'high', t: 1 } };
+  const there = roundTrip(onBus);
+  assert.equal(there.place, 'street');
+  assert.equal(there.street.id, 'high');
+});
+
 test('the shelves come back as they were left, not as they opened', () => {
   const g = midRun('shop');
   const r = roundTrip(g);

@@ -187,6 +187,21 @@ export function poseAngles(pose) {
   };
 }
 
+// Where each hand ends up on screen in a pose, so something carried hangs from it.
+const HANDS = { armFront: [67, 128], armBack: [34, 128] };
+export function handPoints(spec, { x, y, height, facing, pose }) {
+  const scale = (height / RIG_HEIGHT) * (spec.height ?? 1);
+  const swing = poseAngles(pose);
+  const at = (joint) => {
+    const [jx, jy] = JOINTS[joint], [hx, hy] = HANDS[joint];
+    const a = swing[joint] ?? 0;
+    const rx = jx + (hx - jx) * Math.cos(a) - (hy - jy) * Math.sin(a);
+    const ry = jy + (hx - jx) * Math.sin(a) + (hy - jy) * Math.cos(a);
+    return { x: x + facing * (rx - 50) * scale * (spec.build ?? 1), y: y + (ry - RIG_HEIGHT + swing.bob) * scale };
+  };
+  return { front: at('armFront'), back: at('armBack') };
+}
+
 // Where the near shoulder ends up on screen, so a reaching arm starts in the right place.
 export function shoulderPoint(x, y, height, spec, facing) {
   const scale = (height / RIG_HEIGHT) * (spec.height ?? 1);

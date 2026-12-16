@@ -8,7 +8,7 @@ import { rng, generateList } from '../src/engine/list.js';
 import { buildWorld } from '../src/engine/world.js';
 import {
   getHungrier, walkFactor, justGotHungry, moveItem, canCook, cook, eatSnack, kitchenChoices,
-  newDay, canTakeTaxi, spotAt, bedtimeAt, BEDTIME, FULL, HUNGRY_BELOW, TAXI_FARE, MEAL_FILL, SNACK_FILL, WAKE_HUNGER,
+  newDay, canTakeTaxi, spotAt, bedtimeAt, BEDTIME, nightClock, FULL, HUNGRY_BELOW, TAXI_FARE, MEAL_FILL, SNACK_FILL, WAKE_HUNGER,
 } from '../src/engine/home.js';
 
 const food = catalogueFor(getShop('waitrose'));
@@ -167,4 +167,21 @@ test('going to bed: lie down under the covers, eyes close, dark, then light agai
   const end = bedtimeAt(BEDTIME.morning);
   assert.equal(end.dark, 0);
   assert.equal(end.done, true);
+});
+
+test('the night lasts about three minutes, and the wall clock goes round from bedtime to 8:00 am', () => {
+  assert.ok(BEDTIME.morning >= 170 && BEDTIME.morning <= 190);
+  const wake = 8 * 60, bed = 21 * 60 + 30;
+  assert.equal(nightClock(0, bed, wake), bed);
+  assert.equal(nightClock(BEDTIME.eyes, bed, wake), bed);
+  assert.equal(nightClock(BEDTIME.morning, bed, wake), wake);
+  const half = nightClock((BEDTIME.eyes + BEDTIME.morning) / 2, bed, wake);
+  assert.ok(half < 6 * 60, `past midnight by halfway, got ${half}`);
+  let last = bed, laps = 0;
+  for (let t = BEDTIME.eyes; t <= BEDTIME.morning; t += 1) {
+    const now = nightClock(t, bed, wake);
+    if (now < last) laps += 1;
+    last = now;
+  }
+  assert.equal(laps, 1, 'it only goes past midnight once');
 });

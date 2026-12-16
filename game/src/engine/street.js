@@ -24,31 +24,53 @@ const FRONTS = [
     kind: 'secondhand' },
   { name: 'Post office', colour: '#A4707E', signColour: '#A8232A', width: 180, height: 196,
     kind: 'post' },
+  // The bus to the High Street (D119).
+  { name: 'Bus stop', width: 150, height: 150, signColour: '#C0392B', kind: 'bus', to: 'high' },
 ];
 
-export function buildStreet(world, random, fromShopId = 'superdrug-easy') {
+// The High Street, across town by bus (D119). You get off at its bus stop. Sainsbury's opens
+// here later; the other fronts are scenery for now. The names differ from your own street's,
+// because a tag on a wall is kept by the name of the shop to its left.
+const HIGH_FRONTS = [
+  { name: 'High St bus stop', width: 150, height: 150, signColour: '#C0392B', kind: 'bus', to: 'home' },
+  { name: "Sainsbury's", colour: '#E2DCCC', signColour: '#E07A2A', width: 300, height: 220, kind: 'soon' },
+  { name: 'Toy shop', colour: '#C98A9A', signColour: '#7F3FA8', width: 180, height: 190 },
+  { name: 'Shoe shop', colour: '#8E9AB0', signColour: '#2C3E63', width: 170, height: 186 },
+  { name: 'Pet shop', colour: '#A7B98A', signColour: '#3F7A2A', width: 170, height: 186 },
+  { name: 'Library', colour: '#B8A58A', signColour: '#6E4A2A', width: 220, height: 230 },
+];
+export const STREETS = { home: FRONTS, high: HIGH_FRONTS };
+
+export function buildStreet(world, random, fromShopId = 'superdrug-easy', id = 'home') {
+  const list = STREETS[id] ?? FRONTS;
   const fronts = [];
-  let x = STREET.doorX - FRONTS[0].width / 2;
-  for (let i = 0; i < FRONTS.length; i++) {
-    const front = { ...FRONTS[i], x };
+  let x = STREET.doorX - list[0].width / 2;
+  for (let i = 0; i < list.length; i++) {
+    const front = { ...list[i], x };
     front.doorX = x + front.width / 2;
     fronts.push(front);
     x += front.width + 110 + Math.floor(random() * 50);
   }
-  // The park gate closes the street: you can always walk home, even with no taxi fare (D89).
-  fronts.push({ name: 'Park', kind: 'park', colour: '#4A8C4A', signColour: '#2F6B2F',
-    width: 200, height: 150, x, doorX: x + 100 });
-  x += 200;
-  // You come out of the door you went in by.
-  const from = fronts.find((f) => f.shopId === fromShopId) ?? fronts[0];
+  if (id === 'home') {
+    // The park gate closes the street: you can always walk home, even with no taxi fare (D89).
+    fronts.push({ name: 'Park', kind: 'park', colour: '#4A8C4A', signColour: '#2F6B2F',
+      width: 200, height: 150, x, doorX: x + 100 });
+    x += 200;
+  }
+  // You come out of the door you went in by, or off the bus.
+  const from = fronts.find((f) => f.shopId === fromShopId) ?? (id === 'home' ? fronts[0] : fronts.find((f) => f.kind === 'bus'));
 
   return {
+    id,
     fronts,
     width: Math.max(STREET.width, x + 200),
     doorX: from.doorX,
-    people: peopleOutside(world, random),
+    people: peopleOutside(world, random, id === 'home'),
   };
 }
+
+// Requests belong to a street; one from before there was a second street is on your own.
+export const onStreet = (street, r) => (r.street ?? 'home') === (street.id ?? 'home');
 
 // The front whose door you are standing at, if any.
 export const frontAt = (street, x, range = 70) =>
@@ -66,7 +88,7 @@ export function clearOfDoors(street, x, gap = 100) {
 // the ordinary crowd so a request survives going back into a shop.
 export function placeRequesters(street, requests, productById) {
   street.people = street.people.filter((p) => !p.request);
-  for (const request of requests) {
+  for (const request of requests.filter((r) => onStreet(street, r))) {
     const product = productById(request.productId);
     if (!product) continue;
     const x = clearOfDoors(street, request.x);
@@ -87,6 +109,8 @@ export function placeRequesters(street, requests, productById) {
 // spot, and a rebuild never doubles them up. Letters you already carry have no one waiting.
 export function placeLetterPeople(street, letters) {
   street.people = street.people.filter((p) => !p.letter);
+  // People bring letters to you on your own street, near the post office.
+  if ((street.id ?? 'home') !== 'home') return;
   for (const letter of letters.filter((l) => !l.carried)) {
     const x = clearOfDoors(street, letter.x);
     street.people.push({
@@ -103,12 +127,13 @@ export function placeLetterPeople(street, letters) {
 
 // Everyone who gave up on something in the shop comes out wanting it. A few others are just
 // passing, and want whatever they want.
-function peopleOutside(world, random) {
+// Across town on the High Street nobody has just come out of your shop: only passers-by.
+function peopleOutside(world, random, fromTheShop = true) {
   const out = [];
   const stocked = [...new Set(world.slots.map((s) => s.product).filter(Boolean))];
   const byId = new Map(stocked.map((p) => [p.id, p]));
 
-  world.shoppers.forEach((shopper, i) => {
+  if (fromTheShop) world.shoppers.forEach((shopper, i) => {
     const missing = [...(shopper.gaveUpOn ?? [])].map((id) => byId.get(id)).filter(Boolean);
     const stillWants = shopper.wants ?? [];
     if (!missing.length && !stillWants.length) return;
@@ -204,4 +229,14 @@ export function updateCars(street, dt, random = Math.random) {
   }
   for (const car of street.cars) car.x += car.dir * car.speed * dt;
   street.cars = street.cars.filter((c) => c.x > -200 && c.x < street.width + 200);
+}
+
+// Outside you carry your shopping in bags, not a trolley (D123): one bag until it is full, then
+// a bag in each hand, shared out evenly. `full` runs 0 to 1 for how stuffed each one looks.
+export const BAG_HOLDS = 6;
+export function shoppingBags(count) {
+  if (count <= 0) return [];
+  if (count <= BAG_HOLDS) return [{ items: count, full: count / BAG_HOLDS }];
+  const front = Math.ceil(count / 2), back = count - front;
+  return [front, back].map((items) => ({ items, full: Math.min(1, items / BAG_HOLDS) }));
 }
