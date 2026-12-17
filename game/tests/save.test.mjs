@@ -286,3 +286,15 @@ test('the lists in your hands are saved, a trip on your own list comes back on i
   assert.deepEqual(bad.lists, [null, null]);
   assert.deepEqual(bad.list.map((p) => p.id), g.list.map((p) => p.id));
 });
+
+test('in Italy, or on the plane there, a refresh keeps you there with your return ticket', () => {
+  for (const g of [{ ...midRun('street'), state: 'italy', planeTicket: true },
+    { ...midRun('street'), state: 'bus', bus: { kind: 'plane', from: 'airport', to: 'italy', t: 1 } }]) {
+    const r = roundTrip(g);
+    assert.equal(r.place, 'italy');
+    assert.equal(r.planeTicket, true);
+  }
+  const airport = roundTrip({ ...midRun('street'), state: 'airport' });
+  assert.equal(airport.place, 'airport');
+  assert.equal(airport.planeTicket, false);
+});

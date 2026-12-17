@@ -1,7 +1,7 @@
 // The park, the caravan (bed, cupboard, cooker), the phone and the taxi.
 // Installed by game.js, which owns the shared state and the frame loop.
 
-import { timetable, nextBuses, arrivesAt, STREET_NAMES, RIDES } from '../travel.js';
+import { timetable, nextBuses, arrivesAt, STREET_NAMES, RIDES, PLACE_IDS } from '../travel.js';
 import { rng } from '../list.js';
 import { takeBeep, tillDone, beep } from '../audio.js';
 import { drawTillPrompt } from '../../ui/hud.js';
@@ -243,8 +243,11 @@ export function installHomeScene(core) {
     beep({ freq: 660, length: 0.2, type: 'sine', gain: 0.04 });
   }
 
-  // Uber's stops are the shops and home; from the seaside, both are somewhere else.
-  const phoneHere = () => (['street', 'seaside'].includes(g.phone.back) ? g.phone.back : 'park');
+  // Where the phone was taken out, as Uber's stops name it: the caravan counts as the park.
+  const phoneHere = () => {
+    if (g.phone.back === 'street') return g.street?.id === 'high' ? 'high' : 'street';
+    return g.phone.back === 'home' ? 'park' : g.phone.back;
+  };
 
   function updatePhone() {
     const ph = g.phone;
@@ -260,13 +263,16 @@ export function installHomeScene(core) {
     }
     if (input.tapped('Escape') || input.tapped('Backspace')) { Object.assign(ph, { app: null, index: 0, message: null }); return; }
     if (input.tapped('KeyP')) { close(); return; }
-    if (ph.app === 'bustum' && (input.tapped('ArrowLeft') || input.tapped('ArrowRight'))) ph.index = 1 - ph.index;
+    if (ph.app === 'bustum' && input.tapped('ArrowLeft')) ph.index = (ph.index + KINDS.length - 1) % KINDS.length;
+    if (ph.app === 'bustum' && input.tapped('ArrowRight')) ph.index = (ph.index + 1) % KINDS.length;
     if (ph.app !== 'taxi') { if (enter) Object.assign(ph, { app: null, index: 0 }); return; }
-    if (input.tapped('ArrowUp') || input.tapped('ArrowDown')) ph.index = 1 - ph.index;
+    if (input.tapped('ArrowUp')) ph.index = (ph.index + TAXI_STOPS.length - 1) % TAXI_STOPS.length;
+    if (input.tapped('ArrowDown')) ph.index = (ph.index + 1) % TAXI_STOPS.length;
     const skip = input.tapped('KeyB') && skipsFares();
     if (!enter && !skip) return;
     const stop = TAXI_STOPS[ph.index];
-    if (stop.id === phoneHere()) ph.message = "You're already here!";
+    if (phoneHere() === 'italy') ph.message = "Uber can't drive over the sea! Fly home from the airport.";
+    else if (stop.id === phoneHere()) ph.message = "You're already here!";
     else if (skip) {
       // Nella's habit (D106): the ride, and no fare.
       g.reputation = doHabit('skipFares', g.reputation, Math.random).reputation;
@@ -288,21 +294,24 @@ export function installHomeScene(core) {
 
   const skipsFares = () => g.character.habit === 'skipFares';
 
-  // What Bustum shows: the next three buses (or trains, D124) from each stop, by the time they
-  // will really come.
+  // What Bustum shows: the next buses, trains (D124) or flights (D126) on each route, by the
+  // time they will really come. Trains have four routes, so fewer of each fit.
   const ROUTES = {
     bus: [['home', 'high'], ['high', 'home']],
-    train: [['high', 'sea'], ['sea', 'high']],
+    train: [['high', 'sea'], ['sea', 'high'], ['high', 'airport'], ['airport', 'high']],
+    plane: [['airport', 'italy'], ['italy', 'airport']],
   };
+  const KINDS = Object.keys(ROUTES);
   const bustum = () => {
-    const kind = g.phone.index === 1 ? 'train' : 'bus';
+    const kind = KINDS[g.phone.index] ?? 'bus';
     return {
       kind,
       why: RIDES[kind].why,
       stops: ROUTES[kind].map(([from, to]) => ({
         from: STREET_NAMES[from].replace(/^\w/, (c) => c.toUpperCase()),
         to: STREET_NAMES[to],
-        next: nextBuses(timetable(g.day, from, kind), g.time).map((b) => ({ time: clockText(arrivesAt(b)), late: b.delay > 0 })),
+        next: nextBuses(timetable(g.day, from, kind, to), g.time, kind === 'train' ? 2 : 3)
+          .map((b) => ({ time: clockText(arrivesAt(b)), late: b.delay > 0 })),
       })),
     };
   };
@@ -313,6 +322,7 @@ export function installHomeScene(core) {
     const to = g.taxi.to;
     g.taxi = null;
     if (to === 'street') arriveStreet(null);
+    else if (to === 'airport') core.arrivePlace('airport', 'uber');
     else goToPark(PARK.caravanX - 120);
   }
 
@@ -349,7 +359,7 @@ export function installHomeScene(core) {
   function drawPhoneScene() {
     const back = g.phone.back;
     if (back === 'street') core.drawStreetScene();
-    else if (back === 'seaside') core.drawSeasideScene();
+    else if (PLACE_IDS.includes(back)) core.drawPlace();
     else if (back === 'park') drawParkScene();
     else drawHomeScene();
     drawPhone(ctx, {

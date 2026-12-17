@@ -2,6 +2,7 @@
 // in engine/travel.js.
 
 import { STREET } from '../art/street.js';
+import { plane } from '../art/airport.js';
 import { drawCharacter, handPoints } from '../art/character.js';
 import { drawShoppingBag, drawGroundShadow } from '../art/effects.js';
 import { shoppingBags } from '../engine/street.js';
@@ -273,4 +274,49 @@ export function drawWalkHome(ctx, { view, t, walk, from, look, player, stock, no
   ctx.fillRect(x + 30, y + 62, w - 60, 10);
   ctx.fillStyle = '#2F6B2F';
   ctx.fillRect(x + 30, y + 62, (w - 60) * progress, 10);
+}
+
+// The plane rolling up to the gate from the right, slowing as it comes.
+export function drawPlaneComing(ctx, { view, stopX, come, t }) {
+  const ease = 1 - (1 - come) ** 3;
+  const x = stopX + 140 + (1 - ease) * (view.width + 400) - view.camera;
+  plane(ctx, x, STREET.groundY + 40, 0.8);
+  panel(ctx, view.width / 2 - 170, 24, 340, 44);
+  text(ctx, come < 0.98 ? 'Here comes your plane...' : 'Boarding now!', view.width / 2, 52,
+    { size: 16, weight: 700, align: 'center' });
+}
+
+// The flight (D126): take-off over the town, up above the clouds and the sea, then down to land.
+export function drawFlight(ctx, { view, t, ride, to }) {
+  const up = Math.min(1, ride / 0.2), down = Math.max(0, (ride - 0.8) / 0.2);
+  const height = up - down;
+  const sky = ctx.createLinearGradient(0, 0, 0, view.height);
+  sky.addColorStop(0, height > 0.5 ? '#4E8FD0' : '#8FC1E6');
+  sky.addColorStop(1, '#DDEEF6');
+  ctx.fillStyle = sky;
+  ctx.fillRect(0, 0, view.width, view.height);
+  // Below: the ground near take-off and landing, the sea far down in the middle.
+  const groundY = view.height - 170 + height * 60;
+  ctx.fillStyle = ride > 0.2 && ride < 0.8 ? '#3F86B8' : '#8DBF6A';
+  ctx.fillRect(0, groundY, view.width, view.height - groundY);
+  if (ride > 0.2 && ride < 0.8) {
+    ctx.fillStyle = 'rgba(255,255,255,0.6)';
+    for (let i = 0; i < 12; i++) ctx.fillRect(((i * 97 - t * 40) % view.width + view.width) % view.width, groundY + 10 + (i % 3) * 8, 14, 2);
+  }
+  // Clouds going by, faster the closer they are.
+  for (let i = 0; i < 9; i++) {
+    const speed = 120 + (i % 3) * 90;
+    const x = ((i * 190 - t * speed) % (view.width + 260) + view.width + 260) % (view.width + 260) - 130;
+    const y = 120 + (i % 4) * 70 + height * 40;
+    ctx.fillStyle = 'rgba(255,255,255,0.9)';
+    for (const [dx, dy, r] of [[0, 0, 30], [30, -10, 36], [62, 0, 28]]) {
+      ctx.beginPath(); ctx.arc(x + dx, y + dy, r, 0, Math.PI * 2); ctx.fill();
+    }
+  }
+  const tilt = ride < 0.2 ? -0.12 : ride > 0.8 ? 0.08 : 0;
+  plane(ctx, view.width / 2 + 40, view.height / 2 + 40, 0.9, tilt);
+  panel(ctx, view.width / 2 - 180, 40, 360, 60);
+  const words = ride < 0.2 ? 'Taking off!' : ride > 0.8 ? 'Coming in to land...' : `Flying to ${to}!`;
+  text(ctx, `\u2708\uFE0F  ${words}`, view.width / 2, 78, { size: 18, weight: 700, align: 'center' });
+  text(ctx, 'Enter to land sooner', view.width / 2, view.height - 20, { size: 12, colour: '#FFFFFF', align: 'center' });
 }

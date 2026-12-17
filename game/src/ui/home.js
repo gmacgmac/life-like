@@ -313,6 +313,7 @@ export const PHONE_APPS = [
 export const TAXI_STOPS = [
   { id: 'street', name: 'The shops' },
   { id: 'park', name: 'Home (the park)' },
+  { id: 'airport', name: 'The airport' },
 ];
 
 // The phone, held up on the right of the screen (D89).
@@ -355,27 +356,27 @@ export function drawPhone(ctx, { phone, here, purse, reputation, day, hunger, jo
   } else if (phone.app === 'bustum') {
     // Bus and train times (D120, D124): the next from each stop, and which are late.
     title('🚌  Bustum');
-    const tab = (label, on, tx) => {
+    const tabW = (iw - 8) / 3;
+    [['bus', '🚌 Bus'], ['train', '🚆 Train'], ['plane', '✈️ Plane']].forEach(([kind, label], i) => {
+      const on = buses.kind === kind, tx = ix + i * (tabW + 4);
       ctx.fillStyle = on ? '#F0A8A0' : '#E8E2D4';
-      roundRect(ctx, tx, y + 88, iw / 2 - 4, 24, 12); ctx.fill();
-      text(ctx, label, tx + (iw / 2 - 4) / 2, y + 105, { size: 12, weight: on ? 700 : 500, align: 'center' });
-    };
-    tab('🚌 Buses', buses.kind === 'bus', ix);
-    tab('🚆 Trains', buses.kind === 'train', ix + iw / 2 + 4);
-    let ly = y + 136;
+      roundRect(ctx, tx, y + 88, tabW, 24, 12); ctx.fill();
+      text(ctx, label, tx + tabW / 2, y + 105, { size: 11, weight: on ? 700 : 500, align: 'center' });
+    });
+    text(ctx, '← → to switch', x + w / 2, y + 128, { size: 10, colour: MUTED, align: 'center' });
+    const none = { bus: 'No more buses today', train: 'No more trains today', plane: 'No more flights today' };
+    let ly = y + 150;
     for (const stop of buses.stops) {
-      text(ctx, stop.from, ix, ly, { size: 12, weight: 700 });
-      text(ctx, `to ${stop.to}`, ix, ly + 15, { size: 11, colour: MUTED });
-      ly += 34;
-      if (!stop.next.length) { text(ctx, `No more ${buses.kind === 'bus' ? 'buses' : 'trains'} today`, ix + 4, ly, { size: 12, colour: MUTED }); ly += 22; }
+      text(ctx, `${stop.from} → ${stop.to}`, ix, ly, { size: 11, weight: 700 });
+      ly += 20;
+      if (!stop.next.length) { text(ctx, none[buses.kind], ix + 4, ly, { size: 12, colour: MUTED }); ly += 20; }
       for (const b of stop.next) {
-        text(ctx, b.time, ix + 4, ly, { size: 14, weight: 700 });
-        text(ctx, b.late ? `Late: ${buses.why}` : 'On time', ix + 84, ly, { size: 12, colour: b.late ? BAD : GOOD });
-        ly += 22;
+        text(ctx, b.time, ix + 4, ly, { size: 13, weight: 700 });
+        text(ctx, b.late ? `Late: ${buses.why}` : 'On time', ix + 78, ly, { size: 11, colour: b.late ? BAD : GOOD });
+        ly += 20;
       }
-      ly += 14;
+      ly += 8;
     }
-    text(ctx, '← → buses or trains', x + w / 2, ly + 4, { size: 11, colour: MUTED, align: 'center' });
   } else if (phone.app === 'wallet') {
     title('👛  Wallet');
     const rows = [
@@ -427,5 +428,5 @@ export function drawTaxiRide(ctx, { view, t, to }) {
   ctx.fillStyle = '#2B2B2E';
   ctx.beginPath(); ctx.arc(cx - 52, 412, 20, 0, Math.PI * 2); ctx.arc(cx + 52, 412, 20, 0, Math.PI * 2); ctx.fill();
   panel(ctx, cx - 180, 80, 360, 60);
-  text(ctx, `🚗  Off we go to ${to === 'park' ? 'home' : 'the shops'}!`, cx, 118, { size: 18, weight: 700, align: 'center' });
+  text(ctx, `🚗  Off we go to ${{ park: 'home', street: 'the shops', airport: 'the airport' }[to]}!`, cx, 118, { size: 18, weight: 700, align: 'center' });
 }

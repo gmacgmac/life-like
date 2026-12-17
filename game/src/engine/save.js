@@ -6,6 +6,7 @@
 // Someone half way through reaching for a shelf will not resume mid-reach; everything that
 // matters to the game does.
 
+import { PLACE_IDS, PLACE_OF_STOP } from './travel.js';
 import { WAKE, MIDNIGHT, FULL_ENERGY } from './daytime.js';
 import { listForShop } from './lists.js';
 
@@ -18,7 +19,7 @@ const ids = (list) => (list ?? []).filter(Boolean).map((p) => p.id);
 const carried = (list) => (list ?? []).filter(Boolean).map((p) => ({ id: p.id, paid: p.paid, slices: p.slices }));
 const PLACE = { shop: 'shop', info: 'shop', putback: 'shop', scan: 'shop', receipt: 'shop',
   street: 'street', bus: 'street', walk: 'street', trade: 'street', secondhand: 'street', office: 'street', work: 'street', post: 'street',
-  park: 'park', home: 'park', seaside: 'seaside' };
+  park: 'park', home: 'park', ...Object.fromEntries(PLACE_IDS.map((id) => [id, id])) };
 
 export function snapshot(g) {
   if (!g.character || !g.world) return null;
@@ -26,7 +27,7 @@ export function snapshot(g) {
   // Over the phone or in a taxi, you are saved where you were, or where the taxi was going.
   // On the bus or the train, you are saved where it was going: a street, or the seaside.
   const at = { confirm: g.confirm?.back, phone: g.phone?.back, taxi: g.taxi?.to,
-    bus: g.bus?.to === 'sea' ? 'seaside' : 'bus' }[g.state] ?? g.state;
+    bus: PLACE_OF_STOP[g.bus?.to] ?? 'bus' }[g.state] ?? g.state;
   const place = g.state === 'select' ? null : PLACE[at] ?? 'street';
   if (!place) return null;
   return {
@@ -39,6 +40,9 @@ export function snapshot(g) {
     hunger: g.hunger ?? 100,
     time: g.time,
     energy: g.energy,
+    // Flying home is free on the return ticket (D126), so it must survive a refresh in Italy.
+    // On the plane out, you land holding it.
+    planeTicket: g.state === 'bus' && g.bus?.to === 'italy' ? true : !!g.planeTicket,
     store: carried(g.store),
     tab: g.tab ? { owed: g.tab.owed, reputation: g.tab.reputation } : null,
     graffiti: (g.graffiti ?? []).map(({ after, at, front, word, colour }) => ({ after, at, front, word, colour })),
@@ -166,6 +170,7 @@ export function restore(saved, deps) {
     lists: [0, 1].map((i) => (ownListOk(saved.lists?.[i]) ? saved.lists[i] : null)),
     ownList,
     place: saved.place,
+    planeTicket: saved.planeTicket === true,
     player: saved.player,
   };
 }

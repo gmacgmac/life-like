@@ -135,6 +135,7 @@ mechanic works.
 | D123 | **Outside you carry shopping bags, not the trolley.** One bag in your hand until it has six things, then a bag in each hand, shared out; the things poke out of the top as they fill. Inside shops you still push the trolley | "Shouldn't it be a bag?", "Yes, bags" |
 | D124 | **The train to the seaside.** A station on the High Street; trains every 20 to 40 minutes, some held up by signal problems; you sit on the platform bench and pay £3 as you get on. The ride goes from town through fields to the sea. The seaside has the sand and the sea, a pier with an arch, an ice cream van (£1.50, fills a quarter of your tummy; closed at night) and its own station back. People out for the day stroll by; nobody asks for things there. Bustum shows trains too. Uber works from the seaside | "Bus street, train sea", "Yes, that's good" (the seaside), "Now do the train to the seaside" |
 | D125 | **You can always walk home, but it takes ages.** A footpath sign at the end of the seaside and at the end of the High Street. Free; about a minute from the seaside while two and a half hours go by (half a minute on the clock from the High Street), getting hungrier and sleepier; Enter does not skip it. You arrive by your street's bus stop. Midnight on the way, you fall asleep as anywhere | "I didn't have enough money to get a train home... another way home... it takes ages to walk home", "Just the walk" |
+| D126 | **The plane to Italy.** The airport is reached by train from the High Street (the station asks: seaside or airport) or by Uber (£4), and has a footpath home. Flights every one to two hours, some late from bad weather; you wait at Gate 1. A £30 return: paid going out, free coming home, so you cannot be stuck abroad. Italy is a sunny square: gelato (£2, a quarter of your tummy), a pizzeria (£3 a slice, half), a fountain to make a wish, a church bell, people saying "Ciao!". Uber cannot cross the sea. Bustum has Bus, Train and Plane tabs. Chosen by me: Italy (where Dom's real trainers come from), the prices, the return ticket | "Do the plane to a new country", "Now you can do what you want to do" |
 | D42 | The game is called **Life**, and it is one game, not two: you go to the shops in real life, where you both work a list and spot a bargain | The designer's correction to an earlier framing of mine |
 | D43 | **Every shopper has their own shopping list.** The crowd is the market, and the crowd is the clock — dawdle and they take your items | Demand has to come from somewhere real |
 | D44 | **You see what people take, never how much money they have** | "If you saw how much money they had you wouldn't sell to the rich people — they just want it cheaper" |
@@ -695,6 +696,9 @@ is saved, and one with nothing owed and no reputation, or bad numbers, is droppe
 | **The seaside** | A promenade along the sand and the sea, with umbrellas, sandcastles and seagulls. The ice cream van: £1.50, fills a quarter of your tummy, gone home at night. The pier, with an arch and a pavilion at the end: Enter to look out to sea. People out for the day stroll along; nobody asks for things. Uber home works from here, and midnight sends you to sleep as anywhere |
 | **The High Street** | Sainsbury's ("Opening soon"), a toy shop, a shoe shop, a pet shop and a library (scenery for now), passers-by, and two people of its own asking for things. No park gate: home is by bus or the taxi. Letters to post are only brought to you on your own street |
 | **Walking home** | A footpath sign at the far end of the seaside and of the High Street, for when you cannot pay the fare. Free, and slow: from the seaside a minute of walking while 2½ hours go by, past the coast, fields and town; from the High Street 20 seconds and half an hour. You get hungrier and sleepier as the clock runs, and arrive by your street's bus stop |
+| **The airport** | By train from the High Street (the station asks: Enter the seaside, A the airport, both £3) or by Uber (£4). A glass terminal with a departures board, the control tower and planes on the runway, the station back, an Uber pick-up and a footpath home (45 seconds, an hour and a half) |
+| **The plane** | To Italy from Gate 1, every one to two hours, about a fifth late from bad weather. £30 return: paid as you board going out, free coming home; the ticket is saved. Take-off, above the clouds over the sea, then landing (Enter lands sooner) |
+| **Italy** | A sunny square of painted houses with green shutters and washing lines: the little airport (Gate 2 home), a gelato cart (£2, a quarter of your tummy), a pizzeria (£3 a slice, half), a fountain to make a wish at, a church bell, and people who say "Ciao!". Uber cannot drive over the sea. Food closes at night; at midnight you fall asleep and wake at home |
 | **Saved** | A refresh on the High Street or at the seaside keeps you there; on the bus or the train, you land where it was going; walking home, you are home |
 
 Choices I made where the designer did not say, to check with them: no park gate on the High
@@ -715,19 +719,23 @@ High Street has the one station and your street none; an ice cream is £1.50 and
 quarter, never past full; a refresh at the seaside or on the train there keeps you there;
 walking home is free, longer from the seaside than the High Street, and never runs the clock
 past midnight; the High Street has a footpath home and your street none; walking home, a
-refresh puts you home.
+refresh puts you home; flights come every one to two hours, some held up by bad weather, all
+before midnight; the High Street trains to the airport run apart from the seaside ones; the
+plane is a £30 return, free coming home on the ticket; gelato fills a quarter and pizza half;
+in Italy, or on the plane there, a refresh keeps you there with your ticket.
 **Where** — `game/src/engine/travel.js` (`BUS_FARE`, `BUS`, `busAt`, `canPayFare`, `busTimes`,
-`nextBuses`, `arrivesAt`, `OFF_THE_BUS`, `RIDES`, `timetable`, `trainTimes`, `TRAIN_FARE`, `buyIceCream`, `WALKS`, `walkClock`, `walkDone`),
-`game/src/engine/scenes/seaside.js` (`installSeasideScene`), `game/src/art/seaside.js` (`SEASIDE`),
+`nextBuses`, `arrivesAt`, `OFF_THE_BUS`, `RIDES`, `timetable`, `trainTimes`, `TRAIN_FARE`, `buyIceCream`, `WALKS`, `walkClock`, `walkDone`, `PLACE_OF_STOP`, `buyFood`,
+`ITALY_FOOD`, `flightFare`), `game/src/engine/scenes/places.js` (`installPlacesScene`),
+`game/src/art/seaside.js` (`SEASIDE`), `game/src/art/airport.js` (`AIRPORT`), `game/src/art/italy.js` (`ITALY`),
 `game/src/engine/scenes/home.js` (`bustum`),
 `game/src/engine/street.js` (`STREETS`, `buildStreet`, `onStreet`, `placeLetterPeople`),
 `game/src/engine/requests.js` (`topUpRequests`), `game/src/engine/scenes/street.js`
-(`waitFor`, `updateBus`, `walkHome`, `updateWalk`, `arriveOn`, `arriveStreet`), `game/src/engine/save.js` (`snapshot`,
+(`waitFor`, `chooseTrain`, `updateBus`, `walkHome`, `updateWalk`, `arriveOn`, `arriveStreet`), `game/src/engine/save.js` (`snapshot`,
 `restore`).
-**Proven by** — `game/tests/travel.test.mjs` (all thirteen), `game/tests/save.test.mjs` (`a refresh
+**Proven by** — `game/tests/travel.test.mjs` (all seventeen), `game/tests/save.test.mjs` (`a refresh
 on the High Street keeps you there with its own people asking; on the bus, you land where it
 was going`, `a refresh at the seaside, or on the train there, keeps you at the seaside; walking home, you
-are home`).
+are home`, `in Italy, or on the plane there, a refresh keeps you there with your return ticket`).
 
 ## Home
 
@@ -950,3 +958,4 @@ Raised in playtesting and not yet built:
 | 2026-12-16 | 1.29 | A three-minute night with a wall clock (D122); shopping bags outside (D123) |
 | 2026-12-16 | 1.30 | The train to the seaside (D124) |
 | 2026-12-17 | 1.31 | Walking home from the seaside and the High Street (D125) |
+| 2026-12-17 | 1.32 | The airport and the plane to Italy (D126) |

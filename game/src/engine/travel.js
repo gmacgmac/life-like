@@ -1,4 +1,4 @@
-// Getting about by bus and train (D119, D120, D124). Pure, so each rule is pinned by a test.
+// Getting about by bus, train and plane (D119, D120, D124, D126). Pure, so each rule is pinned by a test.
 
 import { rng } from './list.js';
 import { WAKE, MIDNIGHT } from './daytime.js';
@@ -8,12 +8,18 @@ export const BUS_FARE = 1;
 export const BUS = { arrives: 2.6, there: 5.2 };
 // The train is a longer ride, long enough to watch the town turn into fields and then the sea.
 export const TRAIN = { arrives: 3.2, there: 10 };
+// The flight: the plane rolls up to the gate, then take-off, over the sea, and landing.
+export const PLANE = { arrives: 3.5, there: 13 };
 
 // You step off this far past the stop. Not the usual gap from a door: on your street that
 // lands on the park gate, next to the stop.
 export const OFF_THE_BUS = 110;
 
-export const STREET_NAMES = { home: 'your street', high: 'the High Street', sea: 'the seaside' };
+// Places you can travel to that are not streets, by their timetable name (D124, D126).
+export const PLACE_OF_STOP = { sea: 'seaside', airport: 'airport', italy: 'italy' };
+export const PLACE_IDS = Object.values(PLACE_OF_STOP);
+
+export const STREET_NAMES = { home: 'your street', high: 'the High Street', sea: 'the seaside', airport: 'the airport', italy: 'Italy' };
 
 export const canPayFare = (purse, fare = BUS_FARE) => purse >= fare;
 
@@ -33,15 +39,21 @@ export const RIDES = {
     why: 'stuck in traffic', icon: '\u{1F68C}', timing: BUS },
   train: { fare: 3, gap: { min: 20, max: 40 }, delay: { chance: 1 / 4, min: 4, max: 15 }, two: 0,
     why: 'signal problems', icon: '\u{1F686}', timing: TRAIN },
+  // A return ticket: paid once going out, so you can always fly home (D126).
+  plane: { fare: 30, gap: { min: 60, max: 120 }, delay: { chance: 1 / 5, min: 10, max: 40 }, two: 0,
+    why: 'bad weather', icon: '\u2708\uFE0F', timing: PLANE },
 };
 export const GAP = RIDES.bus.gap;
 export const DELAY = RIDES.bus.delay;
 export const TRAIN_FARE = RIDES.train.fare;
-const STOP_SEED = { home: 1, high: 13, sea: 29 };
+const STOP_SEED = { home: 1, high: 13, sea: 29, airport: 41, italy: 53 };
+const KIND_SEED = { bus: 0, train: 500, plane: 900 };
+// The High Street's trains to the airport run on their own times, apart from the seaside's.
+const TO_SEED = { airport: 7 };
 
-export function timetable(day, stop, kind = 'bus') {
+export function timetable(day, stop, kind = 'bus', to = null) {
   const { gap, delay: late, two } = RIDES[kind];
-  const random = rng(day * 97 + STOP_SEED[stop] + (kind === 'train' ? 500 : 0));
+  const random = rng(day * 97 + STOP_SEED[stop] + KIND_SEED[kind] + (TO_SEED[to] ?? 0));
   const between = (lo, hi) => lo + Math.floor(random() * (hi - lo + 1));
   const out = [];
   let due = WAKE + 2 + Math.floor(random() * 8);
@@ -64,14 +76,24 @@ export const nextBuses = (times, now, count = 3) =>
 // The seaside (D124): an ice cream from the van fills a quarter of your tummy.
 export const ICE_CREAM = 1.5;
 export const ICE_CREAM_FILL = 25;
-export function buyIceCream({ purse, hunger }) {
-  if (purse < ICE_CREAM) return null;
-  return { purse: Math.round((purse - ICE_CREAM) * 100) / 100, hunger: Math.min(100, hunger + ICE_CREAM_FILL) };
+// Something bought to eat on the spot: null when you cannot pay for it.
+export function buyFood({ purse, hunger }, { price, fill }) {
+  if (purse < price) return null;
+  return { purse: Math.round((purse - price) * 100) / 100, hunger: Math.min(100, hunger + fill) };
 }
+export const buyIceCream = (you) => buyFood(you, { price: ICE_CREAM, fill: ICE_CREAM_FILL });
+// Italy (D126): gelato fills a quarter, like an ice cream; a slice of pizza fills half.
+export const ITALY_FOOD = {
+  gelato: { name: 'a gelato', price: 2, fill: 25 },
+  pizza: { name: 'a slice of pizza', price: 3, fill: 50 },
+};
+
+// What the flight costs: the return ticket going out, and nothing coming home on it.
+export const flightFare = (from, hasTicket) => (from === 'italy' && hasTicket ? 0 : RIDES.plane.fare);
 
 // Walking home (D125): free, so you are never stuck without the fare, but it takes ages. From
 // the seaside about a minute, while two and a half hours go by; from the High Street less.
-export const WALKS = { sea: { seconds: 60, minutes: 150 }, high: { seconds: 20, minutes: 30 } };
+export const WALKS = { sea: { seconds: 60, minutes: 150 }, high: { seconds: 20, minutes: 30 }, airport: { seconds: 45, minutes: 90 } };
 export const walkDone = (walk, t) => t >= walk.seconds;
 // Where the clock should be `t` seconds into a walk that set off at `start`.
 export const walkClock = (start, walk, t) => Math.min(MIDNIGHT, start + walk.minutes * Math.min(1, t / walk.seconds));

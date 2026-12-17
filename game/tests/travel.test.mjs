@@ -1,6 +1,6 @@
 import { test } from 'node:test';
 import assert from 'node:assert/strict';
-import { BUS_FARE, BUS, busAt, canPayFare, busTimes, nextBuses, arrivesAt, GAP, DELAY, OFF_THE_BUS, trainTimes, RIDES, TRAIN_FARE, buyIceCream, ICE_CREAM, WALKS, walkClock, walkDone } from '../src/engine/travel.js';
+import { BUS_FARE, BUS, busAt, canPayFare, busTimes, nextBuses, arrivesAt, GAP, DELAY, OFF_THE_BUS, trainTimes, RIDES, TRAIN_FARE, buyIceCream, ICE_CREAM, WALKS, walkClock, walkDone, timetable, buyFood, ITALY_FOOD, flightFare } from '../src/engine/travel.js';
 import { WAKE, MIDNIGHT } from '../src/engine/daytime.js';
 import { buildStreet, placeRequesters, placeLetterPeople, frontAt } from '../src/engine/street.js';
 import { topUpRequests, REQUEST_SPOTS, MAX_REQUESTS } from '../src/engine/requests.js';
@@ -157,4 +157,38 @@ test('the High Street has a footpath home and your street does not', () => {
   assert.equal(walk('high').length, 1);
   assert.equal(walk('high')[0].to, 'home');
   assert.equal(walk('home').length, 0);
+});
+
+test('flights to Italy come every one to two hours, some held up by bad weather, and differ from trains', () => {
+  for (let day = 1; day <= 20; day++) {
+    for (const stop of ['airport', 'italy']) {
+      const flights = timetable(day, stop, 'plane');
+      assert.ok(flights.length >= 6 && flights.length <= 18, `${flights.length} flights`);
+      const gaps = flights.slice(1).map((f, i) => f.due - flights[i].due);
+      assert.ok(gaps.every((g) => g >= RIDES.plane.gap.min && g <= RIDES.plane.gap.max));
+      for (const f of flights) assert.ok(arrivesAt(f) < MIDNIGHT);
+    }
+  }
+  assert.ok(Array.from({ length: 20 }, (_, d) => timetable(d + 1, 'airport', 'plane')).flat().some((f) => f.delay > 0));
+  assert.equal(RIDES.plane.why, 'bad weather');
+});
+
+test('the High Street trains to the airport run on their own times; the seaside trains are unchanged', () => {
+  assert.deepEqual(timetable(4, 'high', 'train'), trainTimes(4, 'high'));
+  assert.deepEqual(timetable(4, 'high', 'train', 'sea'), trainTimes(4, 'high'));
+  assert.notDeepEqual(timetable(4, 'high', 'train', 'airport'), trainTimes(4, 'high'));
+});
+
+test('the plane is a £30 return: paid going out, free coming home on the ticket', () => {
+  assert.equal(flightFare('airport', false), 30);
+  assert.equal(flightFare('airport', true), 30, 'a new trip is a new ticket');
+  assert.equal(flightFare('italy', true), 0);
+  assert.equal(flightFare('italy', false), 30);
+});
+
+test('in Italy a gelato fills a quarter and a slice of pizza half, if you can pay', () => {
+  assert.deepEqual(buyFood({ purse: 10, hunger: 20 }, ITALY_FOOD.gelato), { purse: 8, hunger: 45 });
+  assert.deepEqual(buyFood({ purse: 10, hunger: 20 }, ITALY_FOOD.pizza), { purse: 7, hunger: 70 });
+  assert.deepEqual(buyFood({ purse: 3, hunger: 80 }, ITALY_FOOD.pizza), { purse: 0, hunger: 100 });
+  assert.equal(buyFood({ purse: 2.99, hunger: 20 }, ITALY_FOOD.pizza), null);
 });
