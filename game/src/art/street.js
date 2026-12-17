@@ -131,6 +131,7 @@ function shopfronts(ctx, street, view, t) {
     if (front.kind === 'park') { parkGate(ctx, front, x); continue; }
     if (front.kind === 'bus') { busStop(ctx, front, x); continue; }
     if (front.kind === 'train') { station(ctx, front, x, t); continue; }
+    if (front.kind === 'walk') { footpath(ctx, front.doorX - view.camera); continue; }
     const top = STREET.groundY - front.height;
     const sign = front.signColour ?? C.sign;
 
@@ -262,6 +263,26 @@ function busStop(ctx, front, x) {
   ctx.font = '800 10px ui-sans-serif, system-ui, sans-serif';
   ctx.textAlign = 'center';
   ctx.fillText('BUS', px, g - 156);
+  ctx.textAlign = 'left';
+}
+
+// The way home on foot (D125): a wooden fingerpost with a little walking figure on it.
+export function footpath(ctx, x, ground = STREET.groundY) {
+  ctx.fillStyle = '#6E5236';
+  ctx.fillRect(x - 4, ground - 130, 8, 130);
+  ctx.fillStyle = '#2F6B2F';
+  ctx.beginPath();
+  ctx.moveTo(x - 6, ground - 124); ctx.lineTo(x + 70, ground - 124); ctx.lineTo(x + 84, ground - 111);
+  ctx.lineTo(x + 70, ground - 98); ctx.lineTo(x - 6, ground - 98); ctx.closePath(); ctx.fill();
+  ctx.fillStyle = '#FFFFFF';
+  ctx.font = '700 11px ui-sans-serif, system-ui, sans-serif';
+  ctx.fillText('\u{1F6B6} HOME', x + 2, ground - 107);
+  ctx.fillStyle = '#2F6B2F';
+  ctx.fillRect(x - 40, ground - 86, 80, 18);
+  ctx.fillStyle = '#FFFFFF';
+  ctx.font = '600 9px ui-sans-serif, system-ui, sans-serif';
+  ctx.textAlign = 'center';
+  ctx.fillText('FOOTPATH · FREE', x, ground - 74);
   ctx.textAlign = 'left';
 }
 

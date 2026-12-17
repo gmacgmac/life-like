@@ -4,7 +4,7 @@
 
 import { drawCharacter } from './character.js';
 import { lookFromSeed } from './looks.js';
-import { station } from './street.js';
+import { station, footpath } from './street.js';
 
 export const SEASIDE = {
   groundY: 452,
@@ -12,6 +12,7 @@ export const SEASIDE = {
   stationX: 200,    // the station door: the train back to the High Street
   vanX: 980,        // the ice cream van's hatch
   pierX: 1420,      // where the pier leaves the promenade
+  footpathX: 2200,  // the long walk home (D125)
 };
 
 const STATION = { width: 240, height: 230, colour: '#E4D6BE', signColour: '#2C5A8C', board: ['HIGH ST', 'TRAINS'] };
@@ -44,7 +45,7 @@ export function drawSeaside(ctx, view, t, { vanOpen = true } = {}) {
   pier(ctx, SEASIDE.pierX, t);
   for (const x of [560, 1180, 1960]) umbrella(ctx, x, x % 3 ? '#D64545' : '#2C7AB8');
   sandcastle(ctx, 760);
-  sandcastle(ctx, 2140);
+  sandcastle(ctx, 2020);
   ctx.restore();
 
   // The promenade: paving and a railing along the sand.
@@ -62,6 +63,7 @@ export function drawSeaside(ctx, view, t, { vanOpen = true } = {}) {
   }
   station(ctx, { ...STATION, x: SEASIDE.stationX - STATION.width / 2 }, SEASIDE.stationX - STATION.width / 2, t, g);
   van(ctx, SEASIDE.vanX, t, vanOpen);
+  footpath(ctx, SEASIDE.footpathX, g);
   // People out for the day, strolling along.
   for (const [i, [seed, home]] of [[5, 620], [17, 1240], [29, 1700], [41, 2050]].entries()) {
     const x = home + Math.sin(t * 0.25 + i * 2) * 140;

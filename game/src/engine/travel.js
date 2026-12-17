@@ -68,3 +68,10 @@ export function buyIceCream({ purse, hunger }) {
   if (purse < ICE_CREAM) return null;
   return { purse: Math.round((purse - ICE_CREAM) * 100) / 100, hunger: Math.min(100, hunger + ICE_CREAM_FILL) };
 }
+
+// Walking home (D125): free, so you are never stuck without the fare, but it takes ages. From
+// the seaside about a minute, while two and a half hours go by; from the High Street less.
+export const WALKS = { sea: { seconds: 60, minutes: 150 }, high: { seconds: 20, minutes: 30 } };
+export const walkDone = (walk, t) => t >= walk.seconds;
+// Where the clock should be `t` seconds into a walk that set off at `start`.
+export const walkClock = (start, walk, t) => Math.min(MIDNIGHT, start + walk.minutes * Math.min(1, t / walk.seconds));

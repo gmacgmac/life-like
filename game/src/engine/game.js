@@ -119,7 +119,7 @@ export function createGame(canvas) {
     if (crossed(was.time, g.time, NIGHT)) core.say("It's getting dark! The shops are closing. Go home to bed.", 4);
     else if (crossed(was.time, g.time, VERY_LATE)) core.say("It's very late! Go to bed, or you'll fall asleep where you are.", 4);
     else if (was.energy >= TIRED_BELOW && g.energy < TIRED_BELOW) core.say("You're getting sleepy. Bedtime soon!", 3.5);
-    if (g.time >= MIDNIGHT && ['street', 'park', 'home', 'shop', 'seaside'].includes(g.state)) core.fallAsleep();
+    if (g.time >= MIDNIGHT && ['street', 'park', 'home', 'shop', 'seaside', 'walk'].includes(g.state)) core.fallAsleep();
   }
 
   function update(dt) {

@@ -17,7 +17,7 @@ const ids = (list) => (list ?? []).filter(Boolean).map((p) => p.id);
 // A cut birthday cake keeps how many slices are left (D115).
 const carried = (list) => (list ?? []).filter(Boolean).map((p) => ({ id: p.id, paid: p.paid, slices: p.slices }));
 const PLACE = { shop: 'shop', info: 'shop', putback: 'shop', scan: 'shop', receipt: 'shop',
-  street: 'street', bus: 'street', trade: 'street', secondhand: 'street', office: 'street', work: 'street', post: 'street',
+  street: 'street', bus: 'street', walk: 'street', trade: 'street', secondhand: 'street', office: 'street', work: 'street', post: 'street',
   park: 'park', home: 'park', seaside: 'seaside' };
 
 export function snapshot(g) {
@@ -61,10 +61,11 @@ export function snapshot(g) {
     place,
     player: { x: g.player.x, side: g.player.side, level: g.player.level, facing: g.player.facing },
     streetSeed: g.streetSeed ?? null,
-    streetId: g.state === 'bus' ? g.bus.to : g.street?.id ?? 'home',
+    // Walking home, you are saved home: on your own street.
+    streetId: g.state === 'bus' ? g.bus.to : g.state === 'walk' ? 'home' : g.street?.id ?? 'home',
     // Requesters are rebuilt from `requests`, so only the ordinary crowd is stored here.
     // Off the bus you meet that street's own crowd, not the one you left.
-    people: place === 'street' && g.street && g.state !== 'bus' ? g.street.people.filter((p) => !p.request).map((p) => ({
+    people: place === 'street' && g.street && !['bus', 'walk'].includes(g.state) ? g.street.people.filter((p) => !p.request).map((p) => ({
       look: p.look, x: p.x, home: p.home, facing: p.facing, speed: p.speed,
       missing: ids(p.missing), wants: ids(p.wants), bought: ids(p.bought),
       eagerness: p.eagerness, money: p.money, patience: p.patience,

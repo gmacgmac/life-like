@@ -218,3 +218,59 @@ export function drawTrainRide(ctx, { view, t, ride, to }) {
   text(ctx, `\u{1F686}  Off to ${to}!`, view.width / 2, 118, { size: 18, weight: 700, align: 'center' });
   text(ctx, 'Enter to get off sooner', view.width / 2, view.height - 20, { size: 12, colour: '#FFFFFF', align: 'center' });
 }
+
+// The walk home (D125): you, walking along while the world goes by. From the seaside the coast
+// comes first, then fields, then town; from the High Street it is town all the way.
+export function drawWalkHome(ctx, { view, t, walk, from, look, player, stock, now }) {
+  const progress = Math.min(1, t / walk.seconds);
+  const stage = from === 'sea' ? (progress < 0.35 ? 'coast' : progress < 0.7 ? 'fields' : 'town') : 'town';
+  const ground = 452;
+  ctx.fillStyle = '#A8CCE4';
+  ctx.fillRect(0, 0, view.width, ground);
+  const scroll = t * 120;
+  const span = view.width + 300;
+  if (stage === 'coast') {
+    ctx.fillStyle = '#3F86B8';
+    ctx.fillRect(0, 280, view.width, 110);
+    ctx.fillStyle = 'rgba(255,255,255,0.55)';
+    for (let i = 0; i < 14; i++) ctx.fillRect(((i * 90 - scroll * 0.4) % view.width + view.width) % view.width, 296 + (i % 4) * 22, 24, 2);
+    ctx.fillStyle = '#EAD7AE';
+    ctx.fillRect(0, 390, view.width, ground - 390);
+  } else if (stage === 'fields') {
+    ctx.fillStyle = '#B9D3A8';
+    ctx.fillRect(0, 330, view.width, ground - 330);
+    for (let i = 0; i < 8; i++) {
+      const x = ((i * 170 - scroll * 0.7) % span + span) % span - 150;
+      ctx.fillStyle = '#4F7A3A';
+      ctx.beginPath(); ctx.arc(x, 320, 34, 0, Math.PI * 2); ctx.fill();
+      ctx.fillStyle = '#6E5236';
+      ctx.fillRect(x - 5, 340, 10, 50);
+    }
+  } else {
+    for (let i = 0; i < 9; i++) {
+      const x = ((i * 160 - scroll * 0.8) % span + span) % span - 150;
+      const h = 150 + (i % 4) * 30;
+      ctx.fillStyle = ['#C4785E', '#B49A6A', '#7E93A4', '#A4707E'][i % 4];
+      ctx.fillRect(x, ground - h, 130, h);
+      ctx.fillStyle = '#FFE6A8';
+      ctx.fillRect(x + 22, ground - h + 24, 26, 26);
+      ctx.fillRect(x + 80, ground - h + 24, 26, 26);
+    }
+  }
+  // The path under your feet, its stones going by.
+  ctx.fillStyle = stage === 'town' ? '#D9D2C4' : '#C9B48A';
+  ctx.fillRect(0, ground, view.width, view.height - ground);
+  ctx.fillStyle = 'rgba(0,0,0,0.08)';
+  for (let x = -(scroll % 60); x < view.width; x += 60) ctx.fillRect(x, ground + 20, 30, 4);
+  drawWalker(ctx, look, player, stock, view.width * 0.42, ground);
+
+  const w = 420, x = view.width / 2 - w / 2 + 40, y = 22;
+  panel(ctx, x, y, w, 86);
+  text(ctx, progress > 0.85 ? '\u{1F6B6}  Nearly home!' : '\u{1F6B6}  Walking home... it takes ages!', x + w / 2, y + 26,
+    { size: 15, weight: 700, align: 'center' });
+  text(ctx, `It's ${now}.`, x + w / 2, y + 48, { size: 13, align: 'center' });
+  ctx.fillStyle = '#E8E2D4';
+  ctx.fillRect(x + 30, y + 62, w - 60, 10);
+  ctx.fillStyle = '#2F6B2F';
+  ctx.fillRect(x + 30, y + 62, (w - 60) * progress, 10);
+}

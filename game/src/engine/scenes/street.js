@@ -28,14 +28,15 @@ import {
 import { streetSpawnX, isAtDoor } from '../flow.js';
 import { PARK } from '../../art/park.js';
 import { tummy } from '../../ui/home.js';
-import { isNight, tooSleepy, darkness, clockText } from '../daytime.js';
+import { isNight, tooSleepy, darkness, clockText, getTireder, MINUTES_PER_SECOND } from '../daytime.js';
+import { getHungrier } from '../home.js';
 import { drawNight } from '../../art/night.js';
 import { topUpRequests } from '../requests.js';
-import { BUS_FARE, TRAIN_FARE, busAt, canPayFare, STREET_NAMES, timetable, nextBuses, arrivesAt, OFF_THE_BUS, RIDES } from '../travel.js';
-import { drawBusComing, drawBusRide, drawWaiting, drawSeated, drawTrainComing, drawTrainRide, drawWalker } from '../../ui/travel.js';
+import { BUS_FARE, TRAIN_FARE, busAt, canPayFare, STREET_NAMES, timetable, nextBuses, arrivesAt, OFF_THE_BUS, RIDES, WALKS, walkClock, walkDone } from '../travel.js';
+import { drawBusComing, drawBusRide, drawWaiting, drawSeated, drawTrainComing, drawTrainRide, drawWalker, drawWalkHome } from '../../ui/travel.js';
 
 // The park gate and the bus never shut, so you can always get home at night.
-const OPEN_LATE = ['park', 'bus', 'train'];
+const OPEN_LATE = ['park', 'bus', 'train', 'walk'];
 
 export function installStreetScene(core) {
   const { g, ctx, input, VIEW, say, newPlayer, clamp, round2, walkSpeed, carriedLetters, productById, npcLook, ALL_PRODUCTS, makeRequestId } = core;
@@ -78,6 +79,8 @@ export function installStreetScene(core) {
         goToPark(PARK.gateX + 140);
       } else if (front?.kind === 'bus' || front?.kind === 'train') {
         waitFor(front.kind, front.to);
+      } else if (front?.kind === 'walk') {
+        walkHome('high');
       } else if (front?.kind === 'soon') {
         say(`${front.name} is opening soon! Come back later.`, 3);
       } else if (front?.kind === 'post' && g.job?.id === 'postoffice') {
@@ -457,6 +460,7 @@ export function installStreetScene(core) {
     if (front?.kind === 'post') return 'Post office: press Enter to post your letters';
     if (front?.kind === 'park') return 'The park: press Enter to walk home';
     if (front?.kind === 'bus') return `Bus stop: press Enter to sit and wait for the bus to ${STREET_NAMES[front.to]} (${money(BUS_FARE)})`;
+    if (front?.kind === 'walk') return 'Footpath: press Enter to walk home (free, but it takes a while)';
     if (front?.kind === 'train') return `Station: press Enter to wait for the train to ${STREET_NAMES[front.to]} (${money(TRAIN_FARE)})`;
     if (front?.kind === 'soon') return `${front.name}: opening soon!`;
     if (!target && canSpray(g.street, g.graffiti ?? [], g.player.x)) {
@@ -505,6 +509,32 @@ export function installStreetScene(core) {
     g.bus = null;
     if (to === SEASIDE_STOP) core.arriveSeaside();
     else arriveOn(to, kind);
+  }
+
+  // Walking home (D125): free, and slow. The clock runs on faster than usual, so a long walk
+  // costs hours of the day and leaves you hungrier and sleepier; Enter does not skip it.
+  function walkHome(from) {
+    g.walkHome = { from, t: 0, start: g.time };
+    g.player.walk = 1;
+    g.state = 'walk';
+  }
+
+  function updateWalk(dt) {
+    const w = g.walkHome, walk = WALKS[w.from];
+    w.t += dt;
+    Object.assign(g.player, { walk: 1, facing: 1 });
+    g.player.phase += dt * 8.4;
+    g.player.breath += dt * 2.1;
+    const extra = walkClock(w.start, walk, w.t) - g.time;
+    if (extra > 0) {
+      g.energy = getTireder(g.energy, extra);
+      g.hunger = getHungrier(g.hunger, extra / MINUTES_PER_SECOND);
+      g.time += extra;
+    }
+    if (!walkDone(walk, w.t)) return;
+    g.walkHome = null;
+    arriveOn('home', 'bus');
+    say('Home at last! What a long walk.', 3);
   }
 
   // Off the bus on the other street. Each street has its own people asking for things.
@@ -562,13 +592,17 @@ export function installStreetScene(core) {
     g.state = 'street';
   }
 
-  Object.assign(core, { drawStreetScene, arriveStreet, waitFor, arriveOn });
+  Object.assign(core, { drawStreetScene, arriveStreet, waitFor, arriveOn, walkHome });
 
   return {
-    update: { street: updateStreetState, secondhand: updateSecondhand, trade: updateTrade, bus: updateBus },
+    update: { street: updateStreetState, secondhand: updateSecondhand, trade: updateTrade, bus: updateBus, walk: updateWalk },
     draw: {
       street: drawStreetScene,
       bus: drawBusScene,
+      walk: () => drawWalkHome(ctx, {
+        view: VIEW, t: g.walkHome.t, walk: WALKS[g.walkHome.from], from: g.walkHome.from,
+        look: g.character.look, player: g.player, stock: g.stock, now: clockText(g.time),
+      }),
       trade: () => {
         drawStreetScene();
         drawTradePanel(ctx, {

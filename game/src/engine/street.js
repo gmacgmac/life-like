@@ -39,6 +39,7 @@ const HIGH_FRONTS = [
   { name: 'Shoe shop', colour: '#8E9AB0', signColour: '#2C3E63', width: 170, height: 186 },
   { name: 'Pet shop', colour: '#A7B98A', signColour: '#3F7A2A', width: 170, height: 186 },
   { name: 'Library', colour: '#B8A58A', signColour: '#6E4A2A', width: 220, height: 230 },
+  { name: 'Footpath', width: 90, height: 150, signColour: '#2F6B2F', kind: 'walk', to: 'home' },
 ];
 export const STREETS = { home: FRONTS, high: HIGH_FRONTS };
 

@@ -134,6 +134,7 @@ mechanic works.
 | D122 | **The night lasts about three minutes, and a clock on the caravan wall shows the time.** The clock is always there; at night it glows, and its hands go round from when you went to bed to 8:00 am. It gets lighter in the last half minute. Enter still skips | "You would wake up in three seconds... make the night longer, three minutes", "Maybe we should have a clock in the house" |
 | D123 | **Outside you carry shopping bags, not the trolley.** One bag in your hand until it has six things, then a bag in each hand, shared out; the things poke out of the top as they fill. Inside shops you still push the trolley | "Shouldn't it be a bag?", "Yes, bags" |
 | D124 | **The train to the seaside.** A station on the High Street; trains every 20 to 40 minutes, some held up by signal problems; you sit on the platform bench and pay £3 as you get on. The ride goes from town through fields to the sea. The seaside has the sand and the sea, a pier with an arch, an ice cream van (£1.50, fills a quarter of your tummy; closed at night) and its own station back. People out for the day stroll by; nobody asks for things there. Bustum shows trains too. Uber works from the seaside | "Bus street, train sea", "Yes, that's good" (the seaside), "Now do the train to the seaside" |
+| D125 | **You can always walk home, but it takes ages.** A footpath sign at the end of the seaside and at the end of the High Street. Free; about a minute from the seaside while two and a half hours go by (half a minute on the clock from the High Street), getting hungrier and sleepier; Enter does not skip it. You arrive by your street's bus stop. Midnight on the way, you fall asleep as anywhere | "I didn't have enough money to get a train home... another way home... it takes ages to walk home", "Just the walk" |
 | D42 | The game is called **Life**, and it is one game, not two: you go to the shops in real life, where you both work a list and spot a bargain | The designer's correction to an earlier framing of mine |
 | D43 | **Every shopper has their own shopping list.** The crowd is the market, and the crowd is the clock — dawdle and they take your items | Demand has to come from somewhere real |
 | D44 | **You see what people take, never how much money they have** | "If you saw how much money they had you wouldn't sell to the rich people — they just want it cheaper" |
@@ -693,7 +694,8 @@ is saved, and one with nothing owed and no reputation, or bad numbers, is droppe
 | **The train** | A station on the High Street, next to the bus stop. Trains every 20 to 40 game minutes, about a quarter held up by signal problems, 4 to 15 minutes late. Sit on the platform bench, pay £3 as you get on, and ride out through fields to the sea. Trains back from the seaside station the same way, and you step off beside the High Street station |
 | **The seaside** | A promenade along the sand and the sea, with umbrellas, sandcastles and seagulls. The ice cream van: £1.50, fills a quarter of your tummy, gone home at night. The pier, with an arch and a pavilion at the end: Enter to look out to sea. People out for the day stroll along; nobody asks for things. Uber home works from here, and midnight sends you to sleep as anywhere |
 | **The High Street** | Sainsbury's ("Opening soon"), a toy shop, a shoe shop, a pet shop and a library (scenery for now), passers-by, and two people of its own asking for things. No park gate: home is by bus or the taxi. Letters to post are only brought to you on your own street |
-| **Saved** | A refresh on the High Street or at the seaside keeps you there; on the bus or the train, you land where it was going |
+| **Walking home** | A footpath sign at the far end of the seaside and of the High Street, for when you cannot pay the fare. Free, and slow: from the seaside a minute of walking while 2½ hours go by, past the coast, fields and town; from the High Street 20 seconds and half an hour. You get hungrier and sleepier as the clock runs, and arrive by your street's bus stop |
+| **Saved** | A refresh on the High Street or at the seaside keeps you there; on the bus or the train, you land where it was going; walking home, you are home |
 
 Choices I made where the designer did not say, to check with them: no park gate on the High
 Street; its requests are its own two; letters only on your own street.
@@ -710,18 +712,22 @@ its own two people asking and only its own stand on it; letters are only on your
 refresh on the High Street keeps you there, and on the bus you land where it was going;
 trains to the seaside are £3, every 20 to 40 minutes, some held up, all before midnight; the
 High Street has the one station and your street none; an ice cream is £1.50 and fills a
-quarter, never past full; a refresh at the seaside or on the train there keeps you there.
+quarter, never past full; a refresh at the seaside or on the train there keeps you there;
+walking home is free, longer from the seaside than the High Street, and never runs the clock
+past midnight; the High Street has a footpath home and your street none; walking home, a
+refresh puts you home.
 **Where** — `game/src/engine/travel.js` (`BUS_FARE`, `BUS`, `busAt`, `canPayFare`, `busTimes`,
-`nextBuses`, `arrivesAt`, `OFF_THE_BUS`, `RIDES`, `timetable`, `trainTimes`, `TRAIN_FARE`, `buyIceCream`),
+`nextBuses`, `arrivesAt`, `OFF_THE_BUS`, `RIDES`, `timetable`, `trainTimes`, `TRAIN_FARE`, `buyIceCream`, `WALKS`, `walkClock`, `walkDone`),
 `game/src/engine/scenes/seaside.js` (`installSeasideScene`), `game/src/art/seaside.js` (`SEASIDE`),
 `game/src/engine/scenes/home.js` (`bustum`),
 `game/src/engine/street.js` (`STREETS`, `buildStreet`, `onStreet`, `placeLetterPeople`),
 `game/src/engine/requests.js` (`topUpRequests`), `game/src/engine/scenes/street.js`
-(`waitFor`, `updateBus`, `arriveOn`, `arriveStreet`), `game/src/engine/save.js` (`snapshot`,
+(`waitFor`, `updateBus`, `walkHome`, `updateWalk`, `arriveOn`, `arriveStreet`), `game/src/engine/save.js` (`snapshot`,
 `restore`).
-**Proven by** — `game/tests/travel.test.mjs` (all eleven), `game/tests/save.test.mjs` (`a refresh
+**Proven by** — `game/tests/travel.test.mjs` (all thirteen), `game/tests/save.test.mjs` (`a refresh
 on the High Street keeps you there with its own people asking; on the bus, you land where it
-was going`, `a refresh at the seaside, or on the train there, keeps you at the seaside`).
+was going`, `a refresh at the seaside, or on the train there, keeps you at the seaside; walking home, you
+are home`).
 
 ## Home
 
@@ -943,3 +949,4 @@ Raised in playtesting and not yet built:
 | 2026-12-16 | 1.28 | The taxi app is called Uber (D121) |
 | 2026-12-16 | 1.29 | A three-minute night with a wall clock (D122); shopping bags outside (D123) |
 | 2026-12-16 | 1.30 | The train to the seaside (D124) |
+| 2026-12-17 | 1.31 | Walking home from the seaside and the High Street (D125) |

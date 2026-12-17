@@ -1,6 +1,6 @@
 import { test } from 'node:test';
 import assert from 'node:assert/strict';
-import { BUS_FARE, BUS, busAt, canPayFare, busTimes, nextBuses, arrivesAt, GAP, DELAY, OFF_THE_BUS, trainTimes, RIDES, TRAIN_FARE, buyIceCream, ICE_CREAM } from '../src/engine/travel.js';
+import { BUS_FARE, BUS, busAt, canPayFare, busTimes, nextBuses, arrivesAt, GAP, DELAY, OFF_THE_BUS, trainTimes, RIDES, TRAIN_FARE, buyIceCream, ICE_CREAM, WALKS, walkClock, walkDone } from '../src/engine/travel.js';
 import { WAKE, MIDNIGHT } from '../src/engine/daytime.js';
 import { buildStreet, placeRequesters, placeLetterPeople, frontAt } from '../src/engine/street.js';
 import { topUpRequests, REQUEST_SPOTS, MAX_REQUESTS } from '../src/engine/requests.js';
@@ -138,4 +138,23 @@ test('the High Street has a station with trains to the seaside, and your street 
   assert.equal(station.length, 1);
   assert.equal(station[0].to, 'sea');
   assert.equal(buildStreet(world, rng(2)).fronts.some((f) => f.kind === 'train'), false);
+});
+
+test('walking home is free but takes ages: longer from the seaside, and never past midnight', () => {
+  assert.ok(WALKS.sea.minutes >= 120 && WALKS.sea.seconds >= 45, 'hours on the clock from the seaside');
+  assert.ok(WALKS.high.minutes < WALKS.sea.minutes && WALKS.high.seconds < WALKS.sea.seconds);
+  const start = 14 * 60;
+  assert.equal(walkClock(start, WALKS.sea, 0), start);
+  assert.equal(walkClock(start, WALKS.sea, WALKS.sea.seconds / 2), start + WALKS.sea.minutes / 2);
+  assert.equal(walkClock(start, WALKS.sea, WALKS.sea.seconds * 3), start + WALKS.sea.minutes);
+  assert.equal(walkClock(23 * 60, WALKS.sea, WALKS.sea.seconds), MIDNIGHT);
+  assert.equal(walkDone(WALKS.high, WALKS.high.seconds - 0.1), false);
+  assert.equal(walkDone(WALKS.high, WALKS.high.seconds), true);
+});
+
+test('the High Street has a footpath home and your street does not', () => {
+  const walk = (id) => buildStreet(world, rng(3), 'superdrug-easy', id).fronts.filter((f) => f.kind === 'walk');
+  assert.equal(walk('high').length, 1);
+  assert.equal(walk('high')[0].to, 'home');
+  assert.equal(walk('home').length, 0);
 });

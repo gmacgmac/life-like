@@ -78,12 +78,15 @@ test('a refresh on the High Street keeps you there with its own people asking; o
   assert.equal(there.street.id, 'high');
 });
 
-test('a refresh at the seaside, or on the train there, keeps you at the seaside', () => {
+test('a refresh at the seaside, or on the train there, keeps you at the seaside; walking home, you are home', () => {
   for (const g of [{ ...midRun('street'), state: 'seaside' }, { ...midRun('street'), state: 'bus', bus: { kind: 'train', to: 'sea', t: 1 } }]) {
     const r = roundTrip(g);
     assert.equal(r.place, 'seaside');
     assert.equal(r.street, null);
   }
+  const walking = roundTrip({ ...midRun('street'), state: 'walk', walkHome: { from: 'sea', t: 10, start: 600 } });
+  assert.equal(walking.place, 'street');
+  assert.equal(walking.street.id, 'home', 'walking home, a refresh puts you home');
   const back = roundTrip({ ...midRun('street'), state: 'bus', bus: { kind: 'train', from: 'sea', to: 'high', t: 1 } });
   assert.equal(back.place, 'street');
   assert.equal(back.street.id, 'high');

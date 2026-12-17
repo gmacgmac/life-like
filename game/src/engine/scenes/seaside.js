@@ -42,6 +42,7 @@ export function installSeasideScene(core) {
     if (input.tapped('Enter')) {
       if (near(x, SEASIDE.stationX)) core.waitFor('train', 'high', 'sea');
       else if (near(x, SEASIDE.vanX)) iceCream();
+      else if (near(x, SEASIDE.footpathX)) core.walkHome('sea');
       else if (x > ON_THE_PIER[0] && x < ON_THE_PIER[1]) say('You look out along the pier at the sea. Lovely!', 2.5);
     }
     g.camera = clamp(x - VIEW.width / 2, 0, SEASIDE.width - VIEW.width);
@@ -57,6 +58,7 @@ export function installSeasideScene(core) {
       return vanOpen() ? `Ice cream van: press Enter for an ice cream (${money(ICE_CREAM)})` : 'The ice cream van is closed for the night';
     }
     if (x > ON_THE_PIER[0] && x < ON_THE_PIER[1]) return 'The pier! Press Enter to look out to sea';
+    if (near(x, SEASIDE.footpathX)) return 'Footpath: press Enter to walk home (free, but it takes ages)';
     return null;
   }
 
