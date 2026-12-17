@@ -353,22 +353,29 @@ export function drawPhone(ctx, { phone, here, purse, reputation, day, hunger, jo
       text(ctx, s.id === here ? "You're here" : 'Enter to go', ix + 14, sy + 40, { size: 11, colour: MUTED });
     });
   } else if (phone.app === 'bustum') {
-    // Bus times (D120): the next buses from each stop, and which are stuck in traffic.
+    // Bus and train times (D120, D124): the next from each stop, and which are late.
     title('🚌  Bustum');
-    let ly = y + 104;
-    for (const stop of buses) {
+    const tab = (label, on, tx) => {
+      ctx.fillStyle = on ? '#F0A8A0' : '#E8E2D4';
+      roundRect(ctx, tx, y + 88, iw / 2 - 4, 24, 12); ctx.fill();
+      text(ctx, label, tx + (iw / 2 - 4) / 2, y + 105, { size: 12, weight: on ? 700 : 500, align: 'center' });
+    };
+    tab('🚌 Buses', buses.kind === 'bus', ix);
+    tab('🚆 Trains', buses.kind === 'train', ix + iw / 2 + 4);
+    let ly = y + 136;
+    for (const stop of buses.stops) {
       text(ctx, stop.from, ix, ly, { size: 12, weight: 700 });
       text(ctx, `to ${stop.to}`, ix, ly + 15, { size: 11, colour: MUTED });
       ly += 34;
-      if (!stop.next.length) { text(ctx, 'No more buses today', ix + 4, ly, { size: 12, colour: MUTED }); ly += 22; }
+      if (!stop.next.length) { text(ctx, `No more ${buses.kind === 'bus' ? 'buses' : 'trains'} today`, ix + 4, ly, { size: 12, colour: MUTED }); ly += 22; }
       for (const b of stop.next) {
         text(ctx, b.time, ix + 4, ly, { size: 14, weight: 700 });
-        text(ctx, b.late ? 'Late: stuck in traffic' : 'On time', ix + 84, ly, { size: 12, colour: b.late ? BAD : GOOD });
+        text(ctx, b.late ? `Late: ${buses.why}` : 'On time', ix + 84, ly, { size: 12, colour: b.late ? BAD : GOOD });
         ly += 22;
       }
       ly += 14;
     }
-    text(ctx, '🚆  Trains: coming soon', ix, ly + 4, { size: 12, colour: MUTED });
+    text(ctx, '← → buses or trains', x + w / 2, ly + 4, { size: 11, colour: MUTED, align: 'center' });
   } else if (phone.app === 'wallet') {
     title('👛  Wallet');
     const rows = [

@@ -18,14 +18,15 @@ const ids = (list) => (list ?? []).filter(Boolean).map((p) => p.id);
 const carried = (list) => (list ?? []).filter(Boolean).map((p) => ({ id: p.id, paid: p.paid, slices: p.slices }));
 const PLACE = { shop: 'shop', info: 'shop', putback: 'shop', scan: 'shop', receipt: 'shop',
   street: 'street', bus: 'street', trade: 'street', secondhand: 'street', office: 'street', work: 'street', post: 'street',
-  park: 'park', home: 'park' };
+  park: 'park', home: 'park', seaside: 'seaside' };
 
 export function snapshot(g) {
   if (!g.character || !g.world) return null;
   // A shift or an interview is not saved part-way: a refresh puts you back on the street.
   // Over the phone or in a taxi, you are saved where you were, or where the taxi was going.
-  // On the bus, you are saved on the street it was going to.
-  const at = { confirm: g.confirm?.back, phone: g.phone?.back, taxi: g.taxi?.to }[g.state] ?? g.state;
+  // On the bus or the train, you are saved where it was going: a street, or the seaside.
+  const at = { confirm: g.confirm?.back, phone: g.phone?.back, taxi: g.taxi?.to,
+    bus: g.bus?.to === 'sea' ? 'seaside' : 'bus' }[g.state] ?? g.state;
   const place = g.state === 'select' ? null : PLACE[at] ?? 'street';
   if (!place) return null;
   return {

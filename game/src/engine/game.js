@@ -25,6 +25,7 @@ import { installStreetScene } from './scenes/street.js';
 import { installWorkScene } from './scenes/work.js';
 import { installPostScene } from './scenes/post.js';
 import { installHomeScene } from './scenes/home.js';
+import { installSeasideScene } from './scenes/seaside.js';
 
 const VIEW = { width: 960, height: 540 };
 const WALK_SPEED = 240;
@@ -95,7 +96,7 @@ export function createGame(canvas) {
   core.catalogue = catalogueFor(core.shop);
 
   // Each scene installs its actions on `core` and returns what it does in each state.
-  const scenes = [installShopScene, installStreetScene, installWorkScene, installPostScene, installHomeScene]
+  const scenes = [installShopScene, installStreetScene, installWorkScene, installPostScene, installHomeScene, installSeasideScene]
     .map((install) => install(core));
   const handlers = (kind) => Object.assign({}, ...scenes.map((s) => s[kind]));
   const UPDATE = handlers('update');
@@ -118,7 +119,7 @@ export function createGame(canvas) {
     if (crossed(was.time, g.time, NIGHT)) core.say("It's getting dark! The shops are closing. Go home to bed.", 4);
     else if (crossed(was.time, g.time, VERY_LATE)) core.say("It's very late! Go to bed, or you'll fall asleep where you are.", 4);
     else if (was.energy >= TIRED_BELOW && g.energy < TIRED_BELOW) core.say("You're getting sleepy. Bedtime soon!", 3.5);
-    if (g.time >= MIDNIGHT && ['street', 'park', 'home', 'shop'].includes(g.state)) core.fallAsleep();
+    if (g.time >= MIDNIGHT && ['street', 'park', 'home', 'shop', 'seaside'].includes(g.state)) core.fallAsleep();
   }
 
   function update(dt) {
@@ -131,7 +132,7 @@ export function createGame(canvas) {
       if (justGotHungry(before, g.hunger)) core.say('Your tummy is rumbling! Go home and make dinner', 3.5);
       passTime(dt);
     }
-    if (input.tapped('KeyP') && (['street', 'park'].includes(g.state)
+    if (input.tapped('KeyP') && (['street', 'park', 'seaside'].includes(g.state)
       || (g.state === 'home' && g.homeUi?.mode === 'walk'))) {
       g.phone = { back: g.state, app: null, index: 0, message: null };
       g.state = 'phone';
@@ -243,7 +244,7 @@ export function createGame(canvas) {
       state: r.place, camera: 0,
       day: r.day, hunger: r.hunger, store: r.store, graffiti: r.graffiti, tab: r.tab, time: r.time, energy: r.energy, lists: r.lists, ownList: r.ownList,
     });
-    if (g.state === 'park') g.street = null;
+    if (g.state === 'park' || g.state === 'seaside') g.street = null;
     else if (g.state === 'street' && !g.street) core.arriveStreet(g.player.x);
     // Topped up on load too, so a save from before letters existed still has people waiting.
     g.letters = topUpLetters(r.letters, rng(Date.now()), core.makeLetterId);

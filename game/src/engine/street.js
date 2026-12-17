@@ -33,6 +33,7 @@ const FRONTS = [
 // because a tag on a wall is kept by the name of the shop to its left.
 const HIGH_FRONTS = [
   { name: 'High St bus stop', width: 150, height: 150, signColour: '#C0392B', kind: 'bus', to: 'home' },
+  { name: 'Station', colour: '#CBB89A', signColour: '#2C5A8C', width: 240, height: 230, kind: 'train', to: 'sea' },
   { name: "Sainsbury's", colour: '#E2DCCC', signColour: '#E07A2A', width: 300, height: 220, kind: 'soon' },
   { name: 'Toy shop', colour: '#C98A9A', signColour: '#7F3FA8', width: 180, height: 190 },
   { name: 'Shoe shop', colour: '#8E9AB0', signColour: '#2C3E63', width: 170, height: 186 },

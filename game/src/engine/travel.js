@@ -1,4 +1,4 @@
-// Getting about by bus (D119, D120). Pure, so each rule is pinned by a test.
+// Getting about by bus and train (D119, D120, D124). Pure, so each rule is pinned by a test.
 
 import { rng } from './list.js';
 import { WAKE, MIDNIGHT } from './daytime.js';
@@ -6,44 +6,65 @@ import { WAKE, MIDNIGHT } from './daytime.js';
 export const BUS_FARE = 1;
 // Seconds: the bus drives in to the stop, then the ride, then you are there.
 export const BUS = { arrives: 2.6, there: 5.2 };
+// The train is a longer ride, long enough to watch the town turn into fields and then the sea.
+export const TRAIN = { arrives: 3.2, there: 10 };
 
 // You step off this far past the stop. Not the usual gap from a door: on your street that
 // lands on the park gate, next to the stop.
 export const OFF_THE_BUS = 110;
 
-export const STREET_NAMES = { home: 'your street', high: 'the High Street' };
+export const STREET_NAMES = { home: 'your street', high: 'the High Street', sea: 'the seaside' };
 
 export const canPayFare = (purse, fare = BUS_FARE) => purse >= fare;
 
 // Where the bus is at `t`: still coming (`come` runs 0 to 1 as it pulls in), riding, or there.
-export function busAt(t) {
-  if (t < BUS.arrives) return { phase: 'coming', come: t / BUS.arrives };
-  if (t < BUS.there) return { phase: 'riding', ride: (t - BUS.arrives) / (BUS.there - BUS.arrives) };
+export function busAt(t, { arrives, there } = BUS) {
+  if (t < arrives) return { phase: 'coming', come: t / arrives };
+  if (t < there) return { phase: 'riding', ride: (t - arrives) / (there - arrives) };
   return { phase: 'there' };
 }
 
 // The timetable (D120): buses come every 5 to 15 minutes, never on the same pattern, and now
 // and then two come close together. Some are stuck in traffic. Each stop has its own, and it
 // is the same all day for that day, so Bustum can tell you what is coming.
-export const GAP = { min: 5, max: 15 };
-export const DELAY = { chance: 1 / 3, min: 3, max: 12 };
-const TWO_CHANCE = 0.15;
+// Trains (D124) are fewer, cost more and are held up by signal problems instead.
+export const RIDES = {
+  bus: { fare: BUS_FARE, gap: { min: 5, max: 15 }, delay: { chance: 1 / 3, min: 3, max: 12 }, two: 0.15,
+    why: 'stuck in traffic', icon: '\u{1F68C}', timing: BUS },
+  train: { fare: 3, gap: { min: 20, max: 40 }, delay: { chance: 1 / 4, min: 4, max: 15 }, two: 0,
+    why: 'signal problems', icon: '\u{1F686}', timing: TRAIN },
+};
+export const GAP = RIDES.bus.gap;
+export const DELAY = RIDES.bus.delay;
+export const TRAIN_FARE = RIDES.train.fare;
+const STOP_SEED = { home: 1, high: 13, sea: 29 };
 
-export function busTimes(day, stop) {
-  const random = rng(day * 97 + (stop === 'high' ? 13 : 1));
+export function timetable(day, stop, kind = 'bus') {
+  const { gap, delay: late, two } = RIDES[kind];
+  const random = rng(day * 97 + STOP_SEED[stop] + (kind === 'train' ? 500 : 0));
+  const between = (lo, hi) => lo + Math.floor(random() * (hi - lo + 1));
   const out = [];
   let due = WAKE + 2 + Math.floor(random() * 8);
   while (due < MIDNIGHT) {
-    const delay = random() < DELAY.chance ? DELAY.min + Math.floor(random() * (DELAY.max - DELAY.min + 1)) : 0;
+    const delay = random() < late.chance ? between(late.min, late.max) : 0;
     if (due + delay < MIDNIGHT) out.push({ due, delay });
-    due += random() < TWO_CHANCE ? 1 + Math.floor(random() * 2)
-      : GAP.min + Math.floor(random() * (GAP.max - GAP.min + 1));
+    due += random() < two ? between(1, 2) : between(gap.min, gap.max);
   }
   return out;
 }
+export const busTimes = (day, stop) => timetable(day, stop, 'bus');
+export const trainTimes = (day, stop) => timetable(day, stop, 'train');
 
 export const arrivesAt = (bus) => bus.due + bus.delay;
 
 // The buses still to come, soonest first: a late bus can come after the one behind it.
 export const nextBuses = (times, now, count = 3) =>
   times.filter((b) => arrivesAt(b) >= now).sort((a, b) => arrivesAt(a) - arrivesAt(b)).slice(0, count);
+
+// The seaside (D124): an ice cream from the van fills a quarter of your tummy.
+export const ICE_CREAM = 1.5;
+export const ICE_CREAM_FILL = 25;
+export function buyIceCream({ purse, hunger }) {
+  if (purse < ICE_CREAM) return null;
+  return { purse: Math.round((purse - ICE_CREAM) * 100) / 100, hunger: Math.min(100, hunger + ICE_CREAM_FILL) };
+}

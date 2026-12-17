@@ -130,6 +130,7 @@ function shopfronts(ctx, street, view, t) {
     if (front.kind === 'office') { officeTower(ctx, front, x, t); continue; }
     if (front.kind === 'park') { parkGate(ctx, front, x); continue; }
     if (front.kind === 'bus') { busStop(ctx, front, x); continue; }
+    if (front.kind === 'train') { station(ctx, front, x, t); continue; }
     const top = STREET.groundY - front.height;
     const sign = front.signColour ?? C.sign;
 
@@ -261,6 +262,54 @@ function busStop(ctx, front, x) {
   ctx.font = '800 10px ui-sans-serif, system-ui, sans-serif';
   ctx.textAlign = 'center';
   ctx.fillText('BUS', px, g - 156);
+  ctx.textAlign = 'left';
+}
+
+// The railway station (D124): a stone front with a clock, a big arched way in, and a board
+// of trains to the seaside.
+export function station(ctx, front, x, t, ground = STREET.groundY) {
+  const w = front.width, top = ground - front.height;
+  ctx.fillStyle = front.colour;
+  ctx.fillRect(x, top + 30, w, front.height - 30);
+  ctx.beginPath();
+  ctx.moveTo(x - 6, top + 34); ctx.lineTo(x + w / 2, top); ctx.lineTo(x + w + 6, top + 34); ctx.closePath();
+  ctx.fillStyle = '#8C7458'; ctx.fill();
+  ctx.fillStyle = C.snow;
+  ctx.fillRect(x - 6, top + 30, w + 12, 6);
+  // The clock in the gable, its hands just ticking round.
+  ctx.fillStyle = '#FFFDF4';
+  ctx.beginPath(); ctx.arc(x + w / 2, top + 20, 11, 0, Math.PI * 2); ctx.fill();
+  ctx.strokeStyle = '#2B2B2E'; ctx.lineWidth = 1.6;
+  ctx.beginPath(); ctx.moveTo(x + w / 2, top + 20); ctx.lineTo(x + w / 2, top + 12);
+  ctx.moveTo(x + w / 2, top + 20); ctx.lineTo(x + w / 2 + 6 * Math.cos(t * 0.2), top + 20 + 6 * Math.sin(t * 0.2));
+  ctx.stroke();
+  ctx.fillStyle = front.signColour;
+  ctx.fillRect(x + 14, top + 46, w - 28, 28);
+  ctx.fillStyle = '#FFFFFF';
+  ctx.font = '700 14px ui-sans-serif, system-ui, sans-serif';
+  ctx.textAlign = 'center';
+  ctx.fillText('\u{1F686}  STATION', x + w / 2, top + 66);
+  // The arch, with a glimpse of the platform and the sea poster beside it.
+  const ax = x + w / 2, aw = 76, ab = ground;
+  ctx.fillStyle = '#3E3A36';
+  ctx.beginPath();
+  ctx.moveTo(ax - aw / 2, ab); ctx.lineTo(ax - aw / 2, ab - 80);
+  ctx.arc(ax, ab - 80, aw / 2, Math.PI, 0); ctx.lineTo(ax + aw / 2, ab); ctx.closePath(); ctx.fill();
+  ctx.fillStyle = '#F2D04A';
+  ctx.fillRect(ax - aw / 2 + 6, ab - 30, aw - 12, 4);
+  ctx.fillStyle = '#9FC4DE';
+  ctx.fillRect(x + 14, top + 96, 40, 54);
+  ctx.fillStyle = '#E8D3A8';
+  ctx.fillRect(x + 14, top + 132, 40, 18);
+  ctx.fillStyle = '#4A7FB5';
+  ctx.fillRect(x + 14, top + 124, 40, 8);
+  ctx.fillStyle = '#2B2B2E';
+  ctx.fillRect(x + w - 58, top + 96, 44, 40);
+  ctx.fillStyle = '#F2B33A';
+  ctx.font = '700 7px ui-sans-serif, system-ui, sans-serif';
+  const [first, second] = front.board ?? ['SEASIDE', 'TRAINS'];
+  ctx.fillText(first, x + w - 36, top + 110);
+  ctx.fillText(second, x + w - 36, top + 124);
   ctx.textAlign = 'left';
 }
 

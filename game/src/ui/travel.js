@@ -1,7 +1,10 @@
-// The bus (D119): pulling in at the stop, and the ride across town. Drawing only; the rules
-// are in engine/travel.js.
+// The bus (D119) and the train (D124): pulling in, and the ride. Drawing only; the rules are
+// in engine/travel.js.
 
 import { STREET } from '../art/street.js';
+import { drawCharacter, handPoints } from '../art/character.js';
+import { drawShoppingBag, drawGroundShadow } from '../art/effects.js';
+import { shoppingBags } from '../engine/street.js';
 import { panel } from './hud.js';
 import { roundRect, text } from './office.js';
 
@@ -83,20 +86,135 @@ export function drawBusRide(ctx, { view, t, to }) {
   text(ctx, 'Enter to get off sooner', view.width / 2, view.height - 20, { size: 12, colour: '#FFFFFF', align: 'center' });
 }
 
-// The bench at the stop, drawn over someone sitting on it.
-export function drawBench(ctx, x, seat) {
+// You, walking about outside with your shopping in bags (D123): the far hand's bag behind
+// you, the near one in front.
+export function drawWalker(ctx, look, player, stock, x, ground) {
+  const body = {
+    x, y: ground + 14, height: 196, facing: player.facing,
+    pose: { phase: player.phase, walk: player.walk, breath: player.breath },
+  };
+  const hand = handPoints(look, body);
+  const [near, far] = shoppingBags(stock.length);
+  drawGroundShadow(ctx, x, ground + 14, 27, 0.26);
+  if (far) drawShoppingBag(ctx, stock.slice(0, far.items), hand.back.x, hand.back.y, far.full);
+  drawCharacter(ctx, look, body);
+  if (near) drawShoppingBag(ctx, stock.slice(-near.items), hand.front.x, hand.front.y, near.full);
+}
+
+// Sat on the bench at the stop or on the platform: lowered to the seat, with the bench in
+// front hiding the legs.
+export function drawSeated(ctx, look, x, ground, breath) {
+  const seat = ground - 30;
+  ctx.save();
+  ctx.beginPath(); ctx.rect(x - 90, 0, 180, seat); ctx.clip();
+  drawCharacter(ctx, look, { x, y: ground + 54, height: 196, facing: 1, pose: { breath } });
+  ctx.restore();
   ctx.fillStyle = '#7A5A3A';
   ctx.fillRect(x - 46, seat, 92, 9);
   ctx.fillStyle = '#5E4430';
-  ctx.fillRect(x - 40, seat + 9, 6, STREET.groundY - seat - 9);
-  ctx.fillRect(x + 34, seat + 9, 6, STREET.groundY - seat - 9);
+  ctx.fillRect(x - 40, seat + 9, 6, 21);
+  ctx.fillRect(x + 34, seat + 9, 6, 21);
 }
 
-// Sat at the stop: the time now, the next bus, and how to give up waiting.
-export function drawWaiting(ctx, { view, now, next, to }) {
-  const w = 420, x = view.width / 2 - w / 2 + 40, y = 22;
+// Sat waiting: the time now, the next bus or train, and how to give up waiting.
+export function drawWaiting(ctx, { view, now, next, to, kind = 'bus', icon = '\u{1F68C}' }) {
+  const w = 440, x = view.width / 2 - w / 2 + 40, y = 22;
   panel(ctx, x, y, w, 78);
-  text(ctx, `\u{1F68C}  Waiting for the bus to ${to}`, x + w / 2, y + 26, { size: 15, weight: 700, align: 'center' });
-  text(ctx, `It's ${now}.  Next bus: ${next}`, x + w / 2, y + 50, { size: 13, align: 'center' });
+  text(ctx, `${icon}  Waiting for the ${kind} to ${to}`, x + w / 2, y + 26, { size: 15, weight: 700, align: 'center' });
+  text(ctx, `It's ${now}.  Next ${kind}: ${next}`, x + w / 2, y + 50, { size: 13, align: 'center' });
   text(ctx, 'Esc to stand up', x + w / 2, y + 68, { size: 11, colour: '#6B6257', align: 'center' });
+}
+
+// A two-carriage train side on, blue with a yellow nose, its front to the left.
+function train(ctx, x, bottom, t, moving) {
+  const car = 230, h = 112, gapW = 8, left = x - car - gapW / 2;
+  for (let c = 0; c < 2; c++) {
+    const cx = left + c * (car + gapW), top = bottom - h;
+    ctx.fillStyle = '#2C5A8C';
+    roundRect(ctx, cx, top, car, h - 16, c === 0 ? 22 : 8); ctx.fill();
+    if (c === 0) { ctx.fillStyle = '#F2D04A'; roundRect(ctx, cx, top + 20, 26, h - 40, 10); ctx.fill(); }
+    ctx.fillStyle = '#F4E9D8';
+    ctx.fillRect(cx, top + 70, car, 6);
+    for (let i = 0; i < 5; i++) {
+      const wx = cx + 36 + i * 38;
+      ctx.fillStyle = '#BFD8EA';
+      roundRect(ctx, wx, top + 18, 28, 34, 5); ctx.fill();
+      if ((i + c * 2) % 3 === 1) {
+        ctx.fillStyle = ['#8A5A3B', '#E7B793', '#5A3A28'][(i + c) % 3];
+        ctx.beginPath(); ctx.arc(wx + 14, top + 40, 7, 0, Math.PI * 2); ctx.fill();
+      }
+    }
+    for (const wx of [cx + 40, cx + car - 40]) {
+      ctx.fillStyle = '#2B2B2E';
+      ctx.beginPath(); ctx.arc(wx, bottom - 12, 13, 0, Math.PI * 2); ctx.fill();
+      ctx.fillStyle = '#9A9AA2';
+      ctx.save(); ctx.translate(wx, bottom - 12); if (moving) ctx.rotate(-t * 10);
+      ctx.fillRect(-6, -1.5, 12, 3); ctx.restore();
+    }
+  }
+  ctx.fillStyle = '#F7E7A0';
+  ctx.beginPath(); ctx.arc(left + 6, bottom - 36, 5, 0, Math.PI * 2); ctx.fill();
+}
+
+const rails = (ctx, width, y) => {
+  ctx.fillStyle = '#7A6A5A';
+  for (let i = 0; i < width; i += 22) ctx.fillRect(i, y + 2, 12, 6);
+  ctx.fillStyle = '#5A5A62';
+  ctx.fillRect(0, y, width, 3);
+};
+
+// Pulling in to the platform from the right, slowing as it comes.
+export function drawTrainComing(ctx, { view, stopX, come, t, ground = STREET.groundY }) {
+  const ease = 1 - (1 - come) ** 3;
+  const x = stopX + 120 + (1 - ease) * (view.width + 500) - view.camera;
+  rails(ctx, view.width, ground + 44);
+  train(ctx, x, ground + 44, t, come < 1);
+  panel(ctx, view.width / 2 - 150, 24, 300, 44);
+  text(ctx, come < 0.98 ? 'Here comes the train...' : 'All aboard!', view.width / 2, 52,
+    { size: 16, weight: 700, align: 'center' });
+}
+
+// Out of town to the seaside, or back: houses, then fields, then the sea comes into view.
+export function drawTrainRide(ctx, { view, t, ride, to }) {
+  const toSea = to === 'the seaside';
+  const seaness = toSea ? ride : 1 - ride;
+  ctx.fillStyle = '#A8CCE4';
+  ctx.fillRect(0, 0, view.width, view.height);
+  // The sea, rising into view as you get closer.
+  const seaTop = 360 - seaness * 80;
+  ctx.fillStyle = '#4A8FC0';
+  ctx.fillRect(0, seaTop, view.width, 440 - seaTop);
+  ctx.fillStyle = 'rgba(255,255,255,0.6)';
+  for (let i = 0; i < 12; i++) {
+    const wx = ((i * 97 - t * 30) % view.width + view.width) % view.width;
+    ctx.fillRect(wx, seaTop + 12 + (i % 4) * 16, 24, 2);
+  }
+  // Fields and hedges in the middle of the ride, houses near town.
+  const span = view.width + 240;
+  for (let i = 0; i < 10; i++) {
+    const bx = ((i * 150 - t * 380) % span + span) % span - 120;
+    if (seaness < 0.35) {
+      const h = 110 + (i % 4) * 24;
+      ctx.fillStyle = ['#C4785E', '#B49A6A', '#7E93A4', '#A4707E'][i % 4];
+      ctx.fillRect(bx, 440 - h, 110, h);
+      ctx.fillStyle = '#FFE6A8';
+      ctx.fillRect(bx + 18, 440 - h + 20, 22, 22);
+      ctx.fillRect(bx + 66, 440 - h + 20, 22, 22);
+    } else if (seaness < 0.7) {
+      ctx.fillStyle = '#8DBF6A';
+      ctx.fillRect(bx, 400, 150, 40);
+      ctx.fillStyle = '#4F7A3A';
+      ctx.beginPath(); ctx.arc(bx + 40, 396, 22, 0, Math.PI * 2); ctx.fill();
+    } else {
+      ctx.fillStyle = '#E8D3A8';
+      ctx.fillRect(bx, 420, 150, 20);
+    }
+  }
+  ctx.fillStyle = '#6F6A64';
+  ctx.fillRect(0, 440, view.width, view.height - 440);
+  rails(ctx, view.width, 470);
+  train(ctx, view.width / 2 + 120, 470, t, true);
+  panel(ctx, view.width / 2 - 180, 80, 360, 60);
+  text(ctx, `\u{1F686}  Off to ${to}!`, view.width / 2, 118, { size: 18, weight: 700, align: 'center' });
+  text(ctx, 'Enter to get off sooner', view.width / 2, view.height - 20, { size: 12, colour: '#FFFFFF', align: 'center' });
 }

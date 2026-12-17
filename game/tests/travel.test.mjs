@@ -1,6 +1,6 @@
 import { test } from 'node:test';
 import assert from 'node:assert/strict';
-import { BUS_FARE, BUS, busAt, canPayFare, busTimes, nextBuses, arrivesAt, GAP, DELAY, OFF_THE_BUS } from '../src/engine/travel.js';
+import { BUS_FARE, BUS, busAt, canPayFare, busTimes, nextBuses, arrivesAt, GAP, DELAY, OFF_THE_BUS, trainTimes, RIDES, TRAIN_FARE, buyIceCream, ICE_CREAM } from '../src/engine/travel.js';
 import { WAKE, MIDNIGHT } from '../src/engine/daytime.js';
 import { buildStreet, placeRequesters, placeLetterPeople, frontAt } from '../src/engine/street.js';
 import { topUpRequests, REQUEST_SPOTS, MAX_REQUESTS } from '../src/engine/requests.js';
@@ -99,12 +99,43 @@ test('the next buses are the ones still to come, soonest first, so a late one ca
   assert.deepEqual(nextBuses(times, 700), []);
 });
 
-test('the stop is clear of every other door, so stepping off beside it never lands on one', () => {
+test('the stop and the station are clear of every other door, so stepping off never lands on one', () => {
   for (let seed = 1; seed <= 40; seed++) {
     for (const id of ['home', 'high']) {
       const street = buildStreet(world, rng(seed), 'superdrug-easy', id);
-      const stop = street.fronts.find((f) => f.kind === 'bus');
-      assert.equal(frontAt(street, stop.doorX + OFF_THE_BUS), null, `${id} seed ${seed}`);
+      for (const stop of street.fronts.filter((f) => f.kind === 'bus' || f.kind === 'train')) {
+        assert.equal(frontAt(street, stop.doorX + OFF_THE_BUS), null, `${id} ${stop.kind} seed ${seed}`);
+      }
     }
   }
+});
+
+test('trains to the seaside are £3, come less often than buses, and some are held up', () => {
+  assert.equal(TRAIN_FARE, 3);
+  for (let day = 1; day <= 30; day++) {
+    for (const stop of ['high', 'sea']) {
+      const times = trainTimes(day, stop);
+      assert.ok(times.length >= 15 && times.length <= 50, `${times.length} trains`);
+      const gaps = times.slice(1).map((b, i) => b.due - times[i].due);
+      assert.ok(gaps.every((g) => g >= RIDES.train.gap.min && g <= RIDES.train.gap.max));
+      for (const t of times) assert.ok(arrivesAt(t) < MIDNIGHT);
+    }
+  }
+  const all = Array.from({ length: 30 }, (_, d) => trainTimes(d + 1, 'sea')).flat();
+  assert.ok(all.some((t) => t.delay > 0) && all.some((t) => t.delay === 0));
+  assert.notDeepEqual(trainTimes(3, 'high'), trainTimes(3, 'sea'));
+});
+
+test('an ice cream is £1.50 and fills a quarter of your tummy, never past full', () => {
+  assert.deepEqual(buyIceCream({ purse: 5, hunger: 40 }), { purse: 3.5, hunger: 65 });
+  assert.deepEqual(buyIceCream({ purse: ICE_CREAM, hunger: 90 }), { purse: 0, hunger: 100 });
+  assert.equal(buyIceCream({ purse: 1.49, hunger: 40 }), null);
+});
+
+test('the High Street has a station with trains to the seaside, and your street has none', () => {
+  const high = buildStreet(world, rng(2), 'superdrug-easy', 'high');
+  const station = high.fronts.filter((f) => f.kind === 'train');
+  assert.equal(station.length, 1);
+  assert.equal(station[0].to, 'sea');
+  assert.equal(buildStreet(world, rng(2)).fronts.some((f) => f.kind === 'train'), false);
 });

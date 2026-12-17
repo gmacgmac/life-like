@@ -1,11 +1,9 @@
 // The park, the caravan (bed, cupboard, cooker), the phone and the taxi.
 // Installed by game.js, which owns the shared state and the frame loop.
 
-import { busTimes, nextBuses, arrivesAt, STREET_NAMES } from '../travel.js';
+import { timetable, nextBuses, arrivesAt, STREET_NAMES, RIDES } from '../travel.js';
 import { rng } from '../list.js';
 import { takeBeep, tillDone, beep } from '../audio.js';
-import { drawCharacter } from '../../art/character.js';
-import { drawGroundShadow } from '../../art/effects.js';
 import { drawTillPrompt } from '../../ui/hud.js';
 import { drawStreetHud } from '../../ui/screens.js';
 import { topUpRequests } from '../requests.js';
@@ -23,6 +21,7 @@ import { catalogueFor, productName } from '../catalogue.js';
 import { emptyHands, aislesOf, pickable, startWriting, toggleItem, MAX_ITEMS } from '../lists.js';
 import { DESK_COLS } from '../../ui/desk.js';
 import { drawPark, PARK } from '../../art/park.js';
+import { drawWalker } from '../../ui/travel.js';
 import { drawHome, tummy, drawPhone, drawTaxiRide, PHONE_APPS, TAXI_STOPS } from '../../ui/home.js';
 
 export function installHomeScene(core) {
@@ -244,7 +243,8 @@ export function installHomeScene(core) {
     beep({ freq: 660, length: 0.2, type: 'sine', gain: 0.04 });
   }
 
-  const phoneHere = () => (g.phone.back === 'street' ? 'street' : 'park');
+  // Uber's stops are the shops and home; from the seaside, both are somewhere else.
+  const phoneHere = () => (['street', 'seaside'].includes(g.phone.back) ? g.phone.back : 'park');
 
   function updatePhone() {
     const ph = g.phone;
@@ -260,6 +260,7 @@ export function installHomeScene(core) {
     }
     if (input.tapped('Escape') || input.tapped('Backspace')) { Object.assign(ph, { app: null, index: 0, message: null }); return; }
     if (input.tapped('KeyP')) { close(); return; }
+    if (ph.app === 'bustum' && (input.tapped('ArrowLeft') || input.tapped('ArrowRight'))) ph.index = 1 - ph.index;
     if (ph.app !== 'taxi') { if (enter) Object.assign(ph, { app: null, index: 0 }); return; }
     if (input.tapped('ArrowUp') || input.tapped('ArrowDown')) ph.index = 1 - ph.index;
     const skip = input.tapped('KeyB') && skipsFares();
@@ -287,12 +288,24 @@ export function installHomeScene(core) {
 
   const skipsFares = () => g.character.habit === 'skipFares';
 
-  // What Bustum shows: the next three buses from each stop, by the time they will really come.
-  const bustum = () => ['home', 'high'].map((stop) => ({
-    from: stop === 'home' ? 'Your street' : 'The High Street',
-    to: STREET_NAMES[stop === 'home' ? 'high' : 'home'],
-    next: nextBuses(busTimes(g.day, stop), g.time).map((b) => ({ time: clockText(arrivesAt(b)), late: b.delay > 0 })),
-  }));
+  // What Bustum shows: the next three buses (or trains, D124) from each stop, by the time they
+  // will really come.
+  const ROUTES = {
+    bus: [['home', 'high'], ['high', 'home']],
+    train: [['high', 'sea'], ['sea', 'high']],
+  };
+  const bustum = () => {
+    const kind = g.phone.index === 1 ? 'train' : 'bus';
+    return {
+      kind,
+      why: RIDES[kind].why,
+      stops: ROUTES[kind].map(([from, to]) => ({
+        from: STREET_NAMES[from].replace(/^\w/, (c) => c.toUpperCase()),
+        to: STREET_NAMES[to],
+        next: nextBuses(timetable(g.day, from, kind), g.time).map((b) => ({ time: clockText(arrivesAt(b)), late: b.delay > 0 })),
+      })),
+    };
+  };
 
   function updateTaxi(dt) {
     g.taxi.t += dt;
@@ -321,12 +334,7 @@ export function installHomeScene(core) {
   function drawParkScene() {
     const view = g.view;
     drawPark(ctx, view, g.clock);
-    const px = g.player.x - view.camera;
-    drawGroundShadow(ctx, px, PARK.groundY + 14, 27, 0.26);
-    drawCharacter(ctx, g.character.look, {
-      x: px, y: PARK.groundY + 14, height: 196, facing: g.player.facing,
-      pose: { phase: g.player.phase, walk: g.player.walk, breath: g.player.breath },
-    });
+    drawWalker(ctx, g.character.look, g.player, g.stock, g.player.x - view.camera, PARK.groundY);
     drawNight(ctx, view, darkness(g.time));
     drawStreetHud(ctx, {
       stock: g.stock, purse: g.purse, reputation: g.reputation, view,
@@ -335,12 +343,15 @@ export function installHomeScene(core) {
     tummy(ctx, 16, carriedLetters().length ? 162 : 128, g.hunger, g.day, g.energy, g.time);
   }
 
-  Object.assign(core, { goToPark, fallAsleep });
+  Object.assign(core, { goToPark, fallAsleep, walk });
 
   // The phone is drawn over wherever you took it out.
   function drawPhoneScene() {
     const back = g.phone.back;
-    if (back === 'street') core.drawStreetScene(); else if (back === 'park') drawParkScene(); else drawHomeScene();
+    if (back === 'street') core.drawStreetScene();
+    else if (back === 'seaside') core.drawSeasideScene();
+    else if (back === 'park') drawParkScene();
+    else drawHomeScene();
     drawPhone(ctx, {
       phone: g.phone, here: phoneHere(), purse: g.purse, reputation: g.reputation, day: g.day,
       hunger: g.hunger, job: getJob(g.job?.id)?.name ?? null, stock: g.stock,
