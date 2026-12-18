@@ -92,7 +92,7 @@ export function drawBusRide(ctx, { view, t, to }) {
 export function drawWalker(ctx, look, player, stock, x, ground) {
   const body = {
     x, y: ground + 14, height: 196, facing: player.facing,
-    pose: { phase: player.phase, walk: player.walk, breath: player.breath },
+    pose: { phase: player.phase, walk: player.walk, breath: player.breath, dance: player.dance ?? 0 },
   };
   const hand = handPoints(look, body);
   const [near, far] = shoppingBags(stock.length);
@@ -319,4 +319,46 @@ export function drawFlight(ctx, { view, t, ride, to }) {
   const words = ride < 0.2 ? 'Taking off!' : ride > 0.8 ? 'Coming in to land...' : `Flying to ${to}!`;
   text(ctx, `\u2708\uFE0F  ${words}`, view.width / 2, 78, { size: 18, weight: 700, align: 'center' });
   text(ctx, 'Enter to land sooner', view.width / 2, view.height - 20, { size: 12, colour: '#FFFFFF', align: 'center' });
+}
+
+// Swimming (D128): out in the sea, only your head and shoulders above the waves, bobbing.
+export function drawSwimmer(ctx, look, x, ground, t) {
+  // A little way out from the shore, so you are in the sea and not on the sand.
+  const water = ground - 62, bob = Math.sin(t * 3) * 3;
+  ctx.save();
+  ctx.beginPath(); ctx.rect(x - 90, 0, 180, water); ctx.clip();
+  drawCharacter(ctx, look, { x, y: ground + 42 + bob, height: 196, facing: 1, pose: { phase: t * 5, walk: 0.5, breath: t } });
+  ctx.restore();
+  ctx.strokeStyle = 'rgba(255,255,255,0.85)'; ctx.lineWidth = 3;
+  for (const r of [28, 44]) {
+    ctx.beginPath(); ctx.ellipse(x, water, r + Math.sin(t * 4) * 3, 5, 0, 0, Math.PI * 2); ctx.stroke();
+  }
+  ctx.fillStyle = 'rgba(255,255,255,0.9)';
+  for (let k = 0; k < 4; k++) { ctx.beginPath(); ctx.arc(x - 30 + k * 20, water - 8 - Math.abs(Math.sin(t * 5 + k)) * 10, 3, 0, Math.PI * 2); ctx.fill(); }
+}
+
+// A night in a hotel, in seconds: the lights go out, a night of stars and snoring, then the
+// sun comes up.
+export const HOTEL_NIGHT = { dark: 1, night: 4, morning: 5.5 };
+export function drawHotelNight(ctx, view, t, name) {
+  const { dark, night, morning } = HOTEL_NIGHT;
+  const alpha = t < dark ? t / dark : t < night ? 1 : Math.max(0, 1 - (t - night) / (morning - night));
+  ctx.fillStyle = `rgba(16, 20, 44, ${alpha * 0.96})`;
+  ctx.fillRect(0, 0, view.width, view.height);
+  if (t > night) {
+    ctx.fillStyle = `rgba(255, 190, 110, ${0.35 * (1 - alpha)})`;
+    ctx.fillRect(0, 0, view.width, view.height);
+  }
+  if (alpha < 0.5) return;
+  ctx.globalAlpha = (alpha - 0.5) * 2;
+  ctx.fillStyle = '#FFF4C8';
+  for (let k = 0; k < 40; k++) ctx.fillRect((k * 173) % view.width, (k * 97) % (view.height * 0.6), 2, 2);
+  ctx.beginPath(); ctx.arc(view.width * 0.75, 110, 34, 0, Math.PI * 2); ctx.fill();
+  ctx.fillStyle = 'rgba(16, 20, 44, 1)';
+  ctx.beginPath(); ctx.arc(view.width * 0.75 + 14, 100, 30, 0, Math.PI * 2); ctx.fill();
+  text(ctx, `Sleeping at ${name}...`, view.width / 2, view.height / 2 - 10, { size: 22, weight: 700, align: 'center', colour: '#FFF4C8' });
+  const z = 'Z z z'.slice(0, 1 + (Math.floor(t * 3) % 5));
+  text(ctx, z, view.width / 2, view.height / 2 + 30, { size: 26, weight: 800, align: 'center', colour: '#BFD4FF' });
+  text(ctx, 'Enter to wake up', view.width / 2, view.height - 40, { size: 12, align: 'center', colour: '#8A94B8' });
+  ctx.globalAlpha = 1;
 }

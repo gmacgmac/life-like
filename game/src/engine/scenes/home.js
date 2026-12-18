@@ -229,6 +229,12 @@ export function installHomeScene(core) {
   // Sleeping starts a new day at 8:00 am: new people with requests and letters, a new crowd
   // (D91), and as rested as the night allowed.
   function sleep(energy) {
+    startDay(energy);
+    g.homeUi.mode = 'morning';
+  }
+
+  // A new day wherever you slept: at home, or in a hotel abroad (D128).
+  function startDay(energy) {
     g.toast = null;
     g.time = WAKE;
     g.energy = energy;
@@ -239,7 +245,6 @@ export function installHomeScene(core) {
     g.requests = topUpRequests([], ALL_PRODUCTS, rng(seed + 1), makeRequestId);
     g.letters = topUpLetters(g.letters, rng(seed + 2), makeLetterId);
     g.street = null;
-    g.homeUi.mode = 'morning';
     beep({ freq: 660, length: 0.2, type: 'sine', gain: 0.04 });
   }
 
@@ -295,11 +300,11 @@ export function installHomeScene(core) {
   const skipsFares = () => g.character.habit === 'skipFares';
 
   // What Bustum shows: the next buses, trains (D124) or flights (D126) on each route, by the
-  // time they will really come. Trains and planes have four routes, so fewer of each fit.
+  // time they will really come. The more routes a tab has, the fewer of each fit.
   const ROUTES = {
     bus: [['home', 'high'], ['high', 'home']],
     train: [['high', 'sea'], ['sea', 'high'], ['high', 'airport'], ['airport', 'high']],
-    plane: [['airport', 'italy'], ['italy', 'airport'], ['airport', 'france'], ['france', 'airport']],
+    plane: [['airport', 'italy'], ['italy', 'airport'], ['airport', 'france'], ['france', 'airport'], ['airport', 'spain'], ['spain', 'airport']],
   };
   const KINDS = Object.keys(ROUTES);
   const bustum = () => {
@@ -310,7 +315,7 @@ export function installHomeScene(core) {
       stops: ROUTES[kind].map(([from, to]) => ({
         from: STREET_NAMES[from].replace(/^\w/, (c) => c.toUpperCase()),
         to: STREET_NAMES[to],
-        next: nextBuses(timetable(g.day, from, kind, to), g.time, ROUTES[kind].length > 2 ? 2 : 3)
+        next: nextBuses(timetable(g.day, from, kind, to), g.time, ROUTES[kind].length > 4 ? 1 : ROUTES[kind].length > 2 ? 2 : 3)
           .map((b) => ({ time: clockText(arrivesAt(b)), late: b.delay > 0 })),
       })),
     };
@@ -353,7 +358,7 @@ export function installHomeScene(core) {
     tummy(ctx, 16, carriedLetters().length ? 162 : 128, g.hunger, g.day, g.energy, g.time);
   }
 
-  Object.assign(core, { goToPark, fallAsleep, walk });
+  Object.assign(core, { goToPark, fallAsleep, walk, startDay });
 
   // The phone is drawn over wherever you took it out.
   function drawPhoneScene() {

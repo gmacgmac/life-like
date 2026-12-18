@@ -1,4 +1,4 @@
-// The airport (D126, D127): a glass terminal with gates for Italy and France, a control tower and planes on
+// The airport (D126, D127, D128): a glass terminal with gates for Italy, France and Spain, a control tower and planes on
 // the runway behind the fence, the station for the train back, a taxi rank, and the footpath.
 
 import { drawCharacter } from './character.js';
@@ -10,9 +10,10 @@ export const AIRPORT = {
   width: 2000,
   stationX: 200,     // trains back to the High Street
   rankX: 520,        // where an Uber drops you
-  terminalX: 1080,   // the middle of the terminal
+  terminalX: 1190,   // the middle of the terminal
   gateX: 1010,       // Gate 1, for Italy
   gate2X: 1230,      // Gate 2, for France
+  gate3X: 1450,      // Gate 3, for Spain
   footpathX: 1860,   // the long walk home
 };
 
@@ -120,7 +121,7 @@ function rank(ctx, x) {
 
 // The terminal: glass from end to end, a big AIRPORT sign, a board of flights and the gates.
 function terminal(ctx, gx, t) {
-  const g = AIRPORT.groundY, w = 620, left = gx - w / 2, top = g - 210;
+  const g = AIRPORT.groundY, w = 840, left = gx - w / 2, top = g - 210;
   const glass = ctx.createLinearGradient(left, 0, left + w, 0);
   glass.addColorStop(0, '#8FB2CC'); glass.addColorStop(0.5, '#C4DCEB'); glass.addColorStop(1, '#8CAEC8');
   ctx.fillStyle = glass;
@@ -145,10 +146,11 @@ function terminal(ctx, gx, t) {
   ctx.fillText('ITALY   GATE 1', left + 105, top + 88);
   ctx.fillStyle = Math.sin(t * 3 + 1.5) > -0.3 ? '#7FE08A' : '#1E1E22';
   ctx.fillText('FRANCE  GATE 2', left + 105, top + 104);
-  ctx.fillStyle = '#8A9099';
-  ctx.fillText('SPAIN   SOON', left + 105, top + 118);
+  ctx.fillStyle = Math.sin(t * 3 + 3) > -0.3 ? '#7FE08A' : '#1E1E22';
+  ctx.fillText('SPAIN   GATE 3', left + 105, top + 118);
   gate(ctx, AIRPORT.gateX, 'GATE 1 → ITALY');
   gate(ctx, AIRPORT.gate2X, 'GATE 2 → FRANCE');
+  gate(ctx, AIRPORT.gate3X, 'GATE 3 → SPAIN');
   ctx.textAlign = 'left';
 }
 

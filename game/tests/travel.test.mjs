@@ -1,7 +1,8 @@
 import { test } from 'node:test';
 import assert from 'node:assert/strict';
-import { BUS_FARE, BUS, busAt, canPayFare, busTimes, nextBuses, arrivesAt, GAP, DELAY, OFF_THE_BUS, trainTimes, RIDES, TRAIN_FARE, buyIceCream, ICE_CREAM, WALKS, walkClock, walkDone, timetable, buyFood, ITALY_FOOD, flightFare, FRANCE_FOOD, restOnBench, REST } from '../src/engine/travel.js';
+import { BUS_FARE, BUS, busAt, canPayFare, busTimes, nextBuses, arrivesAt, GAP, DELAY, OFF_THE_BUS, trainTimes, RIDES, TRAIN_FARE, buyIceCream, ICE_CREAM, WALKS, walkClock, walkDone, timetable, buyFood, ITALY_FOOD, flightFare, FRANCE_FOOD, restOnBench, REST, SPAIN_FOOD, SWIM, swimInSea, doneToday, markDone, hotelCheck, HOTEL_PRICE, ABROAD } from '../src/engine/travel.js';
 import { WAKE, MIDNIGHT } from '../src/engine/daytime.js';
+import { poseAngles } from '../src/art/character.js';
 import { buildStreet, placeRequesters, placeLetterPeople, frontAt } from '../src/engine/street.js';
 import { topUpRequests, REQUEST_SPOTS, MAX_REQUESTS } from '../src/engine/requests.js';
 import { getShop } from '../data/shops.js';
@@ -225,4 +226,55 @@ test('resting on the bench passes half an hour: less sleepy, a little hungrier, 
   assert.equal(late.time, MIDNIGHT);
   assert.equal(late.energy, 10 + REST.energy / 2);
   assert.deepEqual(restOnBench({ time: MIDNIGHT, energy: 10, hunger: 50 }), { time: MIDNIGHT, energy: 10, hunger: 50 });
+});
+
+test('flights to Spain run on their own times, and the ticket flies you home free from Spain', () => {
+  for (let day = 1; day <= 10; day++) {
+    const there = timetable(day, 'airport', 'plane', 'spain');
+    assert.notDeepEqual(there, timetable(day, 'airport', 'plane', 'italy'));
+    assert.notDeepEqual(there, timetable(day, 'airport', 'plane', 'france'));
+    assert.ok(timetable(day, 'spain', 'plane', 'airport').length >= 6);
+  }
+  assert.ok(ABROAD.includes('spain'));
+  assert.equal(flightFare('spain', true), 0);
+  assert.equal(flightFare('spain', false), 30);
+});
+
+test('in Spain churros fill a quarter, paella three quarters, and an orange is free', () => {
+  assert.deepEqual(buyFood({ purse: 10, hunger: 20 }, SPAIN_FOOD.churros), { purse: 8, hunger: 45 });
+  assert.deepEqual(buyFood({ purse: 10, hunger: 20 }, SPAIN_FOOD.paella), { purse: 6, hunger: 95 });
+  assert.deepEqual(buyFood({ purse: 0, hunger: 20 }, SPAIN_FOOD.orange), { purse: 0, hunger: 30 });
+  assert.equal(buyFood({ purse: 3.99, hunger: 20 }, SPAIN_FOOD.paella), null);
+});
+
+test('a swim takes twenty minutes, wakes you up a bit and makes you hungry', () => {
+  const r = swimInSea({ time: 600, energy: 50, hunger: 80 });
+  assert.equal(r.time, 600 + SWIM.minutes);
+  assert.equal(r.energy, 50 + SWIM.energy);
+  assert.ok(r.hunger < 80 - SWIM.hunger);
+  assert.equal(swimInSea({ time: 600, energy: 50, hunger: 5 }).hunger, 0);
+});
+
+test('each orange tree and sandcastle spot is used once a day, and fresh the next day', () => {
+  const one = markDone(null, 3, 'tree1');
+  assert.deepEqual(doneToday(one, 3), ['tree1']);
+  assert.deepEqual(doneToday(markDone(one, 3, 'tree2'), 3), ['tree1', 'tree2']);
+  assert.deepEqual(doneToday(one, 4), []);
+  assert.deepEqual(doneToday(markDone(one, 4, 'tree1'), 4), ['tree1']);
+});
+
+test('the hotel is a pound a night, from bedtime or when worn out', () => {
+  assert.equal(HOTEL_PRICE, 1);
+  assert.equal(hotelCheck({ purse: 5, time: 14 * 60, energy: 80 }), 'early');
+  assert.equal(hotelCheck({ purse: 5, time: 14 * 60, energy: 10 }), 'ok');
+  assert.equal(hotelCheck({ purse: 5, time: 20 * 60, energy: 80 }), 'ok');
+  assert.equal(hotelCheck({ purse: 0.5, time: 20 * 60, energy: 80 }), 'money');
+});
+
+test('dancing raises both arms up and out; walking leaves them down', () => {
+  const walking = poseAngles({ phase: 1, walk: 1, breath: 0 });
+  const dancing = poseAngles({ phase: 1, walk: 1, breath: 0, dance: 1 });
+  assert.ok(Math.abs(walking.armFront) < 0.5 && Math.abs(walking.armBack) < 0.5);
+  assert.ok(Math.abs(dancing.armFront) > 1.5 && Math.abs(dancing.armBack) > 1.5);
+  assert.ok(dancing.bob < walking.bob, 'a bigger bounce');
 });

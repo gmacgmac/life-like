@@ -175,15 +175,18 @@ function paint(ctx, layer) {
 // cardboard cut-out.
 export function poseAngles(pose) {
   if (!pose) return { bob: 0 };
-  const { phase = 0, walk = 0, breath = 0 } = pose;
+  const { phase = 0, walk = 0, breath = 0, dance = 0 } = pose;
   const leg = Math.sin(phase) * 0.3 * walk;
   const arm = -Math.sin(phase) * 0.26 * walk;
+  // Dancing (D128): both arms up and out in a V, clear of your head, swaying with the beat, a
+  // bounce in your step.
+  const up = Math.sin(phase) * 0.35 * dance;
   return {
     legFront: leg,
     legBack: -leg,
-    armFront: arm + Math.sin(breath) * 0.02,
-    armBack: -arm,
-    bob: -Math.abs(Math.sin(phase)) * 2.4 * walk - Math.sin(breath) * 0.5,
+    armFront: arm + Math.sin(breath) * 0.02 - 2.45 * dance + up,
+    armBack: -arm + 2.45 * dance - up,
+    bob: -Math.abs(Math.sin(phase)) * (2.4 * walk + 6 * dance) - Math.sin(breath) * 0.5,
   };
 }
 

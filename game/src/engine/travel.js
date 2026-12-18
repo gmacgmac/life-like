@@ -1,7 +1,7 @@
 // Getting about by bus, train and plane (D119, D120, D124, D126). Pure, so each rule is pinned by a test.
 
 import { rng } from './list.js';
-import { WAKE, MIDNIGHT, MINUTES_PER_SECOND, FULL_ENERGY } from './daytime.js';
+import { WAKE, MIDNIGHT, MINUTES_PER_SECOND, FULL_ENERGY, canSleep } from './daytime.js';
 import { getHungrier } from './home.js';
 
 export const BUS_FARE = 1;
@@ -16,13 +16,13 @@ export const PLANE = { arrives: 3.5, there: 13 };
 // lands on the park gate, next to the stop.
 export const OFF_THE_BUS = 110;
 
-// Places you can travel to that are not streets, by their timetable name (D124, D126, D127).
-export const PLACE_OF_STOP = { sea: 'seaside', airport: 'airport', italy: 'italy', france: 'france' };
+// Places you can travel to that are not streets, by their timetable name (D124, D126, D127, D128).
+export const PLACE_OF_STOP = { sea: 'seaside', airport: 'airport', italy: 'italy', france: 'france', spain: 'spain' };
 // Over the sea: only the plane goes there, and you fly home on your return ticket.
-export const ABROAD = ['italy', 'france'];
+export const ABROAD = ['italy', 'france', 'spain'];
 export const PLACE_IDS = Object.values(PLACE_OF_STOP);
 
-export const STREET_NAMES = { home: 'your street', high: 'the High Street', sea: 'the seaside', airport: 'the airport', italy: 'Italy', france: 'France' };
+export const STREET_NAMES = { home: 'your street', high: 'the High Street', sea: 'the seaside', airport: 'the airport', italy: 'Italy', france: 'France', spain: 'Spain' };
 
 export const canPayFare = (purse, fare = BUS_FARE) => purse >= fare;
 
@@ -49,10 +49,10 @@ export const RIDES = {
 export const GAP = RIDES.bus.gap;
 export const DELAY = RIDES.bus.delay;
 export const TRAIN_FARE = RIDES.train.fare;
-const STOP_SEED = { home: 1, high: 13, sea: 29, airport: 41, italy: 53, france: 67 };
+const STOP_SEED = { home: 1, high: 13, sea: 29, airport: 41, italy: 53, france: 67, spain: 79 };
 const KIND_SEED = { bus: 0, train: 500, plane: 900 };
 // The High Street's trains to the airport run on their own times, apart from the seaside's.
-const TO_SEED = { airport: 7, france: 11 };
+const TO_SEED = { airport: 7, france: 11, spain: 17 };
 
 export function timetable(day, stop, kind = 'bus', to = null) {
   const { gap, delay: late, two } = RIDES[kind];
@@ -102,13 +102,41 @@ export const FRANCE_FOOD = {
 // Sitting on the bench to watch the sunset: half an hour goes by, you get a little less
 // sleepy and a little hungrier. Never past midnight.
 export const REST = { minutes: 30, energy: 20 };
-export function restOnBench({ time, energy, hunger }) {
-  const minutes = Math.max(0, Math.min(REST.minutes, MIDNIGHT - time));
+// Something that takes a while and wakes you up a bit, like resting or a swim.
+export function passAWhile({ time, energy, hunger }, { minutes: want, energy: gain }) {
+  const minutes = Math.max(0, Math.min(want, MIDNIGHT - time));
   return {
     time: time + minutes,
-    energy: Math.min(FULL_ENERGY, energy + REST.energy * (minutes / REST.minutes)),
+    energy: Math.min(FULL_ENERGY, energy + gain * (minutes / want)),
     hunger: getHungrier(hunger, minutes / MINUTES_PER_SECOND),
   };
+}
+export const restOnBench = (you) => passAWhile(you, REST);
+
+// Spain (D128): a beach, then a long seafront walk into a town square.
+export const SPAIN_FOOD = {
+  churros: { name: 'churros', price: 2, fill: 25 },
+  paella: { name: 'a plate of paella', price: 4, fill: 75 },
+  orange: { name: 'an orange', price: 0, fill: 10 },
+};
+// A swim in the sea wakes you up, and swimming makes you hungry.
+export const SWIM = { minutes: 20, energy: 10, hunger: 10 };
+export function swimInSea(you) {
+  const after = passAWhile(you, SWIM);
+  return { ...after, hunger: Math.max(0, after.hunger - SWIM.hunger) };
+}
+// Each orange tree gives one orange a day; each sandcastle spot holds one castle a day.
+// `done` is { day, ids }: what has been picked or built, and on which day.
+export const doneToday = (done, day) => (done?.day === day ? done.ids : []);
+export const markDone = (done, day, id) => ({ day, ids: [...doneToday(done, day), id] });
+
+// The hotel: a pound a night, from bedtime on (or when you are worn out), and you wake in
+// Spain the next morning, fully rested.
+export const HOTEL_PRICE = 1;
+export function hotelCheck({ purse, time, energy }) {
+  if (!canSleep(time, energy)) return 'early';
+  if (purse < HOTEL_PRICE) return 'money';
+  return 'ok';
 }
 
 // Walking home (D125): free, so you are never stuck without the fare, but it takes ages. From

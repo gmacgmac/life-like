@@ -125,8 +125,8 @@ export function createGame(canvas) {
 
   function update(dt) {
     g.clock += dt;
-    // Asleep in bed, the clock and the tummy stand still: the night is one picture (D116).
-    const asleep = g.state === 'home' && g.homeUi?.mode === 'bedtime';
+    // Asleep in bed or a hotel, the clock and the tummy stand still: the night is one picture (D116).
+    const asleep = (g.state === 'home' && g.homeUi?.mode === 'bedtime') || g.state === 'hotel';
     if (g.state !== 'select' && !asleep) {
       const before = g.hunger;
       g.hunger = getHungrier(g.hunger, dt);

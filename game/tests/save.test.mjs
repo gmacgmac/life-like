@@ -307,3 +307,13 @@ test('in France, or on the plane there, a refresh keeps you there with your retu
     assert.equal(r.planeTicket, true);
   }
 });
+
+test('in Spain, on the plane there, or asleep in the hotel, a refresh keeps you in Spain with your ticket', () => {
+  for (const g of [{ ...midRun('street'), state: 'spain', planeTicket: true },
+    { ...midRun('street'), state: 'hotel', hotel: { at: 'spain', t: 1 }, planeTicket: true },
+    { ...midRun('street'), state: 'bus', bus: { kind: 'plane', from: 'airport', to: 'spain', t: 1 } }]) {
+    const r = roundTrip(g);
+    assert.equal(r.place, 'spain');
+    assert.equal(r.planeTicket, true);
+  }
+});
