@@ -1,7 +1,7 @@
 // The park, the caravan (bed, cupboard, cooker), the phone and the taxi.
 // Installed by game.js, which owns the shared state and the frame loop.
 
-import { timetable, nextBuses, arrivesAt, STREET_NAMES, RIDES, PLACE_IDS } from '../travel.js';
+import { timetable, nextBuses, arrivesAt, STREET_NAMES, RIDES, PLACE_IDS, ABROAD } from '../travel.js';
 import { rng } from '../list.js';
 import { takeBeep, tillDone, beep } from '../audio.js';
 import { drawTillPrompt } from '../../ui/hud.js';
@@ -271,7 +271,7 @@ export function installHomeScene(core) {
     const skip = input.tapped('KeyB') && skipsFares();
     if (!enter && !skip) return;
     const stop = TAXI_STOPS[ph.index];
-    if (phoneHere() === 'italy') ph.message = "Uber can't drive over the sea! Fly home from the airport.";
+    if (ABROAD.includes(phoneHere())) ph.message = "Uber can't drive over the sea! Fly home from the airport.";
     else if (stop.id === phoneHere()) ph.message = "You're already here!";
     else if (skip) {
       // Nella's habit (D106): the ride, and no fare.
@@ -295,11 +295,11 @@ export function installHomeScene(core) {
   const skipsFares = () => g.character.habit === 'skipFares';
 
   // What Bustum shows: the next buses, trains (D124) or flights (D126) on each route, by the
-  // time they will really come. Trains have four routes, so fewer of each fit.
+  // time they will really come. Trains and planes have four routes, so fewer of each fit.
   const ROUTES = {
     bus: [['home', 'high'], ['high', 'home']],
     train: [['high', 'sea'], ['sea', 'high'], ['high', 'airport'], ['airport', 'high']],
-    plane: [['airport', 'italy'], ['italy', 'airport']],
+    plane: [['airport', 'italy'], ['italy', 'airport'], ['airport', 'france'], ['france', 'airport']],
   };
   const KINDS = Object.keys(ROUTES);
   const bustum = () => {
@@ -310,7 +310,7 @@ export function installHomeScene(core) {
       stops: ROUTES[kind].map(([from, to]) => ({
         from: STREET_NAMES[from].replace(/^\w/, (c) => c.toUpperCase()),
         to: STREET_NAMES[to],
-        next: nextBuses(timetable(g.day, from, kind, to), g.time, kind === 'train' ? 2 : 3)
+        next: nextBuses(timetable(g.day, from, kind, to), g.time, ROUTES[kind].length > 2 ? 2 : 3)
           .map((b) => ({ time: clockText(arrivesAt(b)), late: b.delay > 0 })),
       })),
     };

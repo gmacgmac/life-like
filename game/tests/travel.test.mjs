@@ -1,6 +1,6 @@
 import { test } from 'node:test';
 import assert from 'node:assert/strict';
-import { BUS_FARE, BUS, busAt, canPayFare, busTimes, nextBuses, arrivesAt, GAP, DELAY, OFF_THE_BUS, trainTimes, RIDES, TRAIN_FARE, buyIceCream, ICE_CREAM, WALKS, walkClock, walkDone, timetable, buyFood, ITALY_FOOD, flightFare } from '../src/engine/travel.js';
+import { BUS_FARE, BUS, busAt, canPayFare, busTimes, nextBuses, arrivesAt, GAP, DELAY, OFF_THE_BUS, trainTimes, RIDES, TRAIN_FARE, buyIceCream, ICE_CREAM, WALKS, walkClock, walkDone, timetable, buyFood, ITALY_FOOD, flightFare, FRANCE_FOOD, restOnBench, REST } from '../src/engine/travel.js';
 import { WAKE, MIDNIGHT } from '../src/engine/daytime.js';
 import { buildStreet, placeRequesters, placeLetterPeople, frontAt } from '../src/engine/street.js';
 import { topUpRequests, REQUEST_SPOTS, MAX_REQUESTS } from '../src/engine/requests.js';
@@ -191,4 +191,38 @@ test('in Italy a gelato fills a quarter and a slice of pizza half, if you can pa
   assert.deepEqual(buyFood({ purse: 10, hunger: 20 }, ITALY_FOOD.pizza), { purse: 7, hunger: 70 });
   assert.deepEqual(buyFood({ purse: 3, hunger: 80 }, ITALY_FOOD.pizza), { purse: 0, hunger: 100 });
   assert.equal(buyFood({ purse: 2.99, hunger: 20 }, ITALY_FOOD.pizza), null);
+});
+
+test('flights to France run on their own times, apart from the flights to Italy', () => {
+  for (let day = 1; day <= 10; day++) {
+    assert.deepEqual(timetable(day, 'airport', 'plane', 'italy'), timetable(day, 'airport', 'plane'));
+    assert.notDeepEqual(timetable(day, 'airport', 'plane', 'france'), timetable(day, 'airport', 'plane', 'italy'));
+    const home = timetable(day, 'france', 'plane', 'airport');
+    assert.ok(home.length >= 6);
+    const gaps = home.slice(1).map((f, i) => f.due - home[i].due);
+    assert.ok(gaps.every((g) => g >= RIDES.plane.gap.min && g <= RIDES.plane.gap.max));
+  }
+});
+
+test('the return ticket flies you home free from France too', () => {
+  assert.equal(flightFare('france', true), 0);
+  assert.equal(flightFare('france', false), 30);
+});
+
+test('in France a croissant fills a quarter and a baguette half, if you can pay', () => {
+  assert.deepEqual(buyFood({ purse: 10, hunger: 20 }, FRANCE_FOOD.croissant), { purse: 8, hunger: 45 });
+  assert.deepEqual(buyFood({ purse: 10, hunger: 20 }, FRANCE_FOOD.baguette), { purse: 7, hunger: 70 });
+  assert.equal(buyFood({ purse: 1.5, hunger: 20 }, FRANCE_FOOD.croissant), null);
+});
+
+test('resting on the bench passes half an hour: less sleepy, a little hungrier, never past midnight', () => {
+  const r = restOnBench({ time: 600, energy: 50, hunger: 80 });
+  assert.equal(r.time, 600 + REST.minutes);
+  assert.equal(r.energy, 50 + REST.energy);
+  assert.ok(r.hunger < 80 && r.hunger > 70);
+  assert.equal(restOnBench({ time: 600, energy: 95, hunger: 80 }).energy, 100);
+  const late = restOnBench({ time: MIDNIGHT - 15, energy: 10, hunger: 50 });
+  assert.equal(late.time, MIDNIGHT);
+  assert.equal(late.energy, 10 + REST.energy / 2);
+  assert.deepEqual(restOnBench({ time: MIDNIGHT, energy: 10, hunger: 50 }), { time: MIDNIGHT, energy: 10, hunger: 50 });
 });

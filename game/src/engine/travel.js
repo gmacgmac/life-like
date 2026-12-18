@@ -1,7 +1,8 @@
 // Getting about by bus, train and plane (D119, D120, D124, D126). Pure, so each rule is pinned by a test.
 
 import { rng } from './list.js';
-import { WAKE, MIDNIGHT } from './daytime.js';
+import { WAKE, MIDNIGHT, MINUTES_PER_SECOND, FULL_ENERGY } from './daytime.js';
+import { getHungrier } from './home.js';
 
 export const BUS_FARE = 1;
 // Seconds: the bus drives in to the stop, then the ride, then you are there.
@@ -15,11 +16,13 @@ export const PLANE = { arrives: 3.5, there: 13 };
 // lands on the park gate, next to the stop.
 export const OFF_THE_BUS = 110;
 
-// Places you can travel to that are not streets, by their timetable name (D124, D126).
-export const PLACE_OF_STOP = { sea: 'seaside', airport: 'airport', italy: 'italy' };
+// Places you can travel to that are not streets, by their timetable name (D124, D126, D127).
+export const PLACE_OF_STOP = { sea: 'seaside', airport: 'airport', italy: 'italy', france: 'france' };
+// Over the sea: only the plane goes there, and you fly home on your return ticket.
+export const ABROAD = ['italy', 'france'];
 export const PLACE_IDS = Object.values(PLACE_OF_STOP);
 
-export const STREET_NAMES = { home: 'your street', high: 'the High Street', sea: 'the seaside', airport: 'the airport', italy: 'Italy' };
+export const STREET_NAMES = { home: 'your street', high: 'the High Street', sea: 'the seaside', airport: 'the airport', italy: 'Italy', france: 'France' };
 
 export const canPayFare = (purse, fare = BUS_FARE) => purse >= fare;
 
@@ -46,10 +49,10 @@ export const RIDES = {
 export const GAP = RIDES.bus.gap;
 export const DELAY = RIDES.bus.delay;
 export const TRAIN_FARE = RIDES.train.fare;
-const STOP_SEED = { home: 1, high: 13, sea: 29, airport: 41, italy: 53 };
+const STOP_SEED = { home: 1, high: 13, sea: 29, airport: 41, italy: 53, france: 67 };
 const KIND_SEED = { bus: 0, train: 500, plane: 900 };
 // The High Street's trains to the airport run on their own times, apart from the seaside's.
-const TO_SEED = { airport: 7 };
+const TO_SEED = { airport: 7, france: 11 };
 
 export function timetable(day, stop, kind = 'bus', to = null) {
   const { gap, delay: late, two } = RIDES[kind];
@@ -89,7 +92,24 @@ export const ITALY_FOOD = {
 };
 
 // What the flight costs: the return ticket going out, and nothing coming home on it.
-export const flightFare = (from, hasTicket) => (from === 'italy' && hasTicket ? 0 : RIDES.plane.fare);
+export const flightFare = (from, hasTicket) => (ABROAD.includes(from) && hasTicket ? 0 : RIDES.plane.fare);
+
+// France (D127): a picnic stall on the plains at the edge of Paris.
+export const FRANCE_FOOD = {
+  croissant: { name: 'a croissant', price: 2, fill: 25 },
+  baguette: { name: 'a baguette', price: 3, fill: 50 },
+};
+// Sitting on the bench to watch the sunset: half an hour goes by, you get a little less
+// sleepy and a little hungrier. Never past midnight.
+export const REST = { minutes: 30, energy: 20 };
+export function restOnBench({ time, energy, hunger }) {
+  const minutes = Math.max(0, Math.min(REST.minutes, MIDNIGHT - time));
+  return {
+    time: time + minutes,
+    energy: Math.min(FULL_ENERGY, energy + REST.energy * (minutes / REST.minutes)),
+    hunger: getHungrier(hunger, minutes / MINUTES_PER_SECOND),
+  };
+}
 
 // Walking home (D125): free, so you are never stuck without the fare, but it takes ages. From
 // the seaside about a minute, while two and a half hours go by; from the High Street less.

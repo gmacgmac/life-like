@@ -449,6 +449,7 @@ const HELP = {
   places: [
     ['\u2190 \u2192', 'walk along'],
     ['Enter', 'at a gate, a station or a stall: use it'],
+    ['Esc', 'stand up from a seat or a bench'],
     ['P', 'your phone: Uber, Bustum, wallet, your things'],
   ],
   home: [
@@ -481,7 +482,7 @@ const HELP = {
 const HELP_FOR = {
   shop: 'shop', info: 'shop', putback: 'till', scan: 'till', receipt: 'till',
   street: 'street', confirm: 'street', trade: 'trade', secondhand: 'secondhand',
-  office: 'office', work: 'work', post: 'post', park: 'park', home: 'home', phone: 'phone', taxi: 'park', bus: 'street', seaside: 'seaside', walk: 'street', airport: 'places', italy: 'places',
+  office: 'office', work: 'work', post: 'post', park: 'park', home: 'home', phone: 'phone', taxi: 'park', bus: 'street', seaside: 'seaside', walk: 'street', airport: 'places', italy: 'places', france: 'places',
 };
 
 export const HELP_BUTTON = { x: 30, y: -30, r: 15 };   // y is measured from the bottom

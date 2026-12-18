@@ -1,4 +1,4 @@
-// The airport (D126): a glass terminal with the gate for Italy, a control tower and planes on
+// The airport (D126, D127): a glass terminal with gates for Italy and France, a control tower and planes on
 // the runway behind the fence, the station for the train back, a taxi rank, and the footpath.
 
 import { drawCharacter } from './character.js';
@@ -10,7 +10,9 @@ export const AIRPORT = {
   width: 2000,
   stationX: 200,     // trains back to the High Street
   rankX: 520,        // where an Uber drops you
-  gateX: 960,        // the gate for Italy, in the terminal
+  terminalX: 1080,   // the middle of the terminal
+  gateX: 1010,       // Gate 1, for Italy
+  gate2X: 1230,      // Gate 2, for France
   footpathX: 1860,   // the long walk home
 };
 
@@ -52,7 +54,7 @@ export function drawAirport(ctx, view, t) {
   ctx.translate(-cam, 0);
   station(ctx, { ...STATION, x: AIRPORT.stationX - STATION.width / 2 }, AIRPORT.stationX - STATION.width / 2, t, g);
   rank(ctx, AIRPORT.rankX);
-  terminal(ctx, AIRPORT.gateX, t);
+  terminal(ctx, AIRPORT.terminalX, t);
   footpath(ctx, AIRPORT.footpathX, g);
   for (const [i, [seed, home]] of [[7, 700], [19, 1150], [31, 1500]].entries()) {
     const x = home + Math.sin(t * 0.3 + i * 2) * 120;
@@ -116,9 +118,9 @@ function rank(ctx, x) {
   ctx.textAlign = 'left';
 }
 
-// The terminal: glass from end to end, a big AIRPORT sign, a board of flights and the gate.
+// The terminal: glass from end to end, a big AIRPORT sign, a board of flights and the gates.
 function terminal(ctx, gx, t) {
-  const g = AIRPORT.groundY, w = 520, left = gx - w / 2, top = g - 210;
+  const g = AIRPORT.groundY, w = 620, left = gx - w / 2, top = g - 210;
   const glass = ctx.createLinearGradient(left, 0, left + w, 0);
   glass.addColorStop(0, '#8FB2CC'); glass.addColorStop(0.5, '#C4DCEB'); glass.addColorStop(1, '#8CAEC8');
   ctx.fillStyle = glass;
@@ -133,7 +135,7 @@ function terminal(ctx, gx, t) {
   ctx.font = '800 16px ui-sans-serif, system-ui, sans-serif';
   ctx.textAlign = 'center';
   ctx.fillText('✈️  AIRPORT', left + w / 2, top + 27);
-  // Departures, with Italy blinking at the top.
+  // Departures, the flights you can take blinking.
   ctx.fillStyle = '#1E1E22';
   ctx.fillRect(left + 30, top + 54, 150, 70);
   ctx.font = '700 10px ui-sans-serif, system-ui, sans-serif';
@@ -141,16 +143,23 @@ function terminal(ctx, gx, t) {
   ctx.fillText('DEPARTURES', left + 105, top + 70);
   ctx.fillStyle = Math.sin(t * 3) > -0.3 ? '#7FE08A' : '#1E1E22';
   ctx.fillText('ITALY   GATE 1', left + 105, top + 88);
+  ctx.fillStyle = Math.sin(t * 3 + 1.5) > -0.3 ? '#7FE08A' : '#1E1E22';
+  ctx.fillText('FRANCE  GATE 2', left + 105, top + 104);
   ctx.fillStyle = '#8A9099';
-  ctx.fillText('SPAIN   SOON', left + 105, top + 104);
-  ctx.fillText('FRANCE  SOON', left + 105, top + 118);
-  // Gate 1.
+  ctx.fillText('SPAIN   SOON', left + 105, top + 118);
+  gate(ctx, AIRPORT.gateX, 'GATE 1 → ITALY');
+  gate(ctx, AIRPORT.gate2X, 'GATE 2 → FRANCE');
+  ctx.textAlign = 'left';
+}
+
+function gate(ctx, x, words) {
+  const g = AIRPORT.groundY;
   ctx.fillStyle = '#3E3A36';
-  ctx.fillRect(gx - 40, g - 90, 80, 90);
+  ctx.fillRect(x - 40, g - 90, 80, 90);
   ctx.fillStyle = '#F2D04A';
-  ctx.fillRect(gx - 50, g - 118, 100, 22);
+  ctx.fillRect(x - 60, g - 118, 120, 22);
   ctx.fillStyle = '#2B2B2E';
   ctx.font = '800 12px ui-sans-serif, system-ui, sans-serif';
-  ctx.fillText('GATE 1 → ITALY', gx, g - 102);
-  ctx.textAlign = 'left';
+  ctx.textAlign = 'center';
+  ctx.fillText(words, x, g - 102);
 }

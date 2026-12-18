@@ -6,7 +6,7 @@
 // Someone half way through reaching for a shelf will not resume mid-reach; everything that
 // matters to the game does.
 
-import { PLACE_IDS, PLACE_OF_STOP } from './travel.js';
+import { PLACE_IDS, PLACE_OF_STOP, ABROAD } from './travel.js';
 import { WAKE, MIDNIGHT, FULL_ENERGY } from './daytime.js';
 import { listForShop } from './lists.js';
 
@@ -40,9 +40,9 @@ export function snapshot(g) {
     hunger: g.hunger ?? 100,
     time: g.time,
     energy: g.energy,
-    // Flying home is free on the return ticket (D126), so it must survive a refresh in Italy.
+    // Flying home is free on the return ticket (D126), so it must survive a refresh abroad.
     // On the plane out, you land holding it.
-    planeTicket: g.state === 'bus' && g.bus?.to === 'italy' ? true : !!g.planeTicket,
+    planeTicket: g.state === 'bus' && ABROAD.includes(g.bus?.to) ? true : !!g.planeTicket,
     store: carried(g.store),
     tab: g.tab ? { owed: g.tab.owed, reputation: g.tab.reputation } : null,
     graffiti: (g.graffiti ?? []).map(({ after, at, front, word, colour }) => ({ after, at, front, word, colour })),

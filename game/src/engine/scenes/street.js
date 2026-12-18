@@ -482,14 +482,14 @@ export function installStreetScene(core) {
   // on the timetable, pay as you get on, ride, and get off at the other end. `from` is where
   // you are waiting: a street, or a place such as the seaside.
   const PLURAL = { bus: 'buses', train: 'trains', plane: 'flights' };
-  const stopX = (kind, from) => (PLACE_OF_STOP[from] ? core.placeStopX(from, kind)
+  const stopX = (kind, from, to) => (PLACE_OF_STOP[from] ? core.placeStopX(from, kind, to)
     : g.street.fronts.find((f) => f.kind === kind).doorX);
   const waitingAt = () => PLACE_OF_STOP[g.bus.from] ?? 'street';
   function waitFor(kind, to, from = g.street?.id ?? 'home', fare = RIDES[kind].fare) {
     const [next] = nextBuses(timetable(g.day, from, kind, to), g.time, 1);
     if (!next) { say(`No more ${PLURAL[kind]} today.${kind === 'plane' ? '' : ' Book an Uber on your phone (P).'}`, 3); return; }
     if (!canPayFare(g.purse, fare)) { say(`The ${kind} is ${money(fare)}. You have ${money(g.purse)}.`, 3); return; }
-    Object.assign(g.player, { x: stopX(kind, from) - (kind === 'bus' ? 10 : 70), facing: 1, walk: 0 });
+    Object.assign(g.player, { x: stopX(kind, from, to) - (kind === 'bus' ? 10 : 70), facing: 1, walk: 0 });
     if (g.street) g.street.bannerT = 0;
     g.bus = { kind, from, to, fare, t: 0, waiting: true, at: arrivesAt(next), late: next.delay > 0 };
     g.state = 'bus';
@@ -584,7 +584,7 @@ export function installStreetScene(core) {
     const at = busAt(g.bus.t, RIDES[g.bus.kind ?? 'bus'].timing);
     if (at.phase === 'coming') {
       here();
-      const coming = { view: g.view, stopX: stopX(kind, g.bus.from), come: at.come, t: g.clock };
+      const coming = { view: g.view, stopX: stopX(kind, g.bus.from, g.bus.to), come: at.come, t: g.clock };
       if (kind === 'train') drawTrainComing(ctx, coming);
       else if (kind === 'plane') drawPlaneComing(ctx, coming);
       else drawBusComing(ctx, coming);

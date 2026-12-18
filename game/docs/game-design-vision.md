@@ -136,6 +136,7 @@ mechanic works.
 | D124 | **The train to the seaside.** A station on the High Street; trains every 20 to 40 minutes, some held up by signal problems; you sit on the platform bench and pay £3 as you get on. The ride goes from town through fields to the sea. The seaside has the sand and the sea, a pier with an arch, an ice cream van (£1.50, fills a quarter of your tummy; closed at night) and its own station back. People out for the day stroll by; nobody asks for things there. Bustum shows trains too. Uber works from the seaside | "Bus street, train sea", "Yes, that's good" (the seaside), "Now do the train to the seaside" |
 | D125 | **You can always walk home, but it takes ages.** A footpath sign at the end of the seaside and at the end of the High Street. Free; about a minute from the seaside while two and a half hours go by (half a minute on the clock from the High Street), getting hungrier and sleepier; Enter does not skip it. You arrive by your street's bus stop. Midnight on the way, you fall asleep as anywhere | "I didn't have enough money to get a train home... another way home... it takes ages to walk home", "Just the walk" |
 | D126 | **The plane to Italy.** The airport is reached by train from the High Street (the station asks: seaside or airport) or by Uber (£4), and has a footpath home. Flights every one to two hours, some late from bad weather; you wait at Gate 1. A £30 return: paid going out, free coming home, so you cannot be stuck abroad. Italy is a sunny square: gelato (£2, a quarter of your tummy), a pizzeria (£3 a slice, half), a fountain to make a wish, a church bell, people saying "Ciao!". Uber cannot cross the sea. Bustum has Bus, Train and Plane tabs. Chosen by me: Italy (where Dom's real trainers come from), the prices, the return ticket | "Do the plane to a new country", "Now you can do what you want to do" |
+| D127 | **The plane to France.** Gate 2 at the airport flies to France, on the same £30 return as Italy. You land at the edge of Paris, where it is always sunset, like magic: grassy plains, the Eiffel Tower and the city small on the horizon, the sun low behind them. A bench to sit and watch the sunset (half an hour goes by, you wake up a little), and a picnic stall that never shuts: a croissant (£2, a quarter of your tummy) or a baguette (£3, half). Uber cannot cross the sea. Spain stays "soon" | "We'll do France first", "Land in Paris, near the end of Paris... grassy plains and midnight sunsets and lovely views", "Always sunset like magic", "A, B and C" |
 | D42 | The game is called **Life**, and it is one game, not two: you go to the shops in real life, where you both work a list and spot a bargain | The designer's correction to an earlier framing of mine |
 | D43 | **Every shopper has their own shopping list.** The crowd is the market, and the crowd is the clock — dawdle and they take your items | Demand has to come from somewhere real |
 | D44 | **You see what people take, never how much money they have** | "If you saw how much money they had you wouldn't sell to the rich people — they just want it cheaper" |
@@ -698,6 +699,7 @@ is saved, and one with nothing owed and no reputation, or bad numbers, is droppe
 | **Walking home** | A footpath sign at the far end of the seaside and of the High Street, for when you cannot pay the fare. Free, and slow: from the seaside a minute of walking while 2½ hours go by, past the coast, fields and town; from the High Street 20 seconds and half an hour. You get hungrier and sleepier as the clock runs, and arrive by your street's bus stop |
 | **The airport** | By train from the High Street (the station asks: Enter the seaside, A the airport, both £3) or by Uber (£4). A glass terminal with a departures board, the control tower and planes on the runway, the station back, an Uber pick-up and a footpath home (45 seconds, an hour and a half) |
 | **The plane** | To Italy from Gate 1, every one to two hours, about a fifth late from bad weather. £30 return: paid as you board going out, free coming home; the ticket is saved. Take-off, above the clouds over the sea, then landing (Enter lands sooner) |
+| **France** | From Gate 2 at the airport, on the same £30 return. The edge of Paris, always at sunset whatever the clock says: grassy plains, Paris and the Eiffel Tower on the horizon, fireflies, a little airport (Gate 1 home), a bench to watch the sun from (30 minutes go by and your Awake bar fills a little; Esc stands you up) and a picnic stall that never shuts: a croissant (£2, a quarter of your tummy) or a baguette (£3, half). At midnight you still fall asleep and wake at home |
 | **Italy** | A sunny square of painted houses with green shutters and washing lines: the little airport (Gate 2 home), a gelato cart (£2, a quarter of your tummy), a pizzeria (£3 a slice, half), a fountain to make a wish at, a church bell, and people who say "Ciao!". Uber cannot drive over the sea. Food closes at night; at midnight you fall asleep and wake at home |
 | **Saved** | A refresh on the High Street or at the seaside keeps you there; on the bus or the train, you land where it was going; walking home, you are home |
 
@@ -722,20 +724,23 @@ past midnight; the High Street has a footpath home and your street none; walking
 refresh puts you home; flights come every one to two hours, some held up by bad weather, all
 before midnight; the High Street trains to the airport run apart from the seaside ones; the
 plane is a £30 return, free coming home on the ticket; gelato fills a quarter and pizza half;
-in Italy, or on the plane there, a refresh keeps you there with your ticket.
+in Italy, or on the plane there, a refresh keeps you there with your ticket; flights to France
+run on their own times, and the ticket flies you home free from France too; a croissant fills a
+quarter and a baguette half; resting on the bench passes half an hour, never past midnight.
 **Where** — `game/src/engine/travel.js` (`BUS_FARE`, `BUS`, `busAt`, `canPayFare`, `busTimes`,
 `nextBuses`, `arrivesAt`, `OFF_THE_BUS`, `RIDES`, `timetable`, `trainTimes`, `TRAIN_FARE`, `buyIceCream`, `WALKS`, `walkClock`, `walkDone`, `PLACE_OF_STOP`, `buyFood`,
-`ITALY_FOOD`, `flightFare`), `game/src/engine/scenes/places.js` (`installPlacesScene`),
-`game/src/art/seaside.js` (`SEASIDE`), `game/src/art/airport.js` (`AIRPORT`), `game/src/art/italy.js` (`ITALY`),
+`ITALY_FOOD`, `flightFare`, `ABROAD`, `FRANCE_FOOD`, `restOnBench`), `game/src/engine/scenes/places.js` (`installPlacesScene`),
+`game/src/art/seaside.js` (`SEASIDE`), `game/src/art/airport.js` (`AIRPORT`), `game/src/art/italy.js` (`ITALY`), `game/src/art/france.js` (`FRANCE`),
 `game/src/engine/scenes/home.js` (`bustum`),
 `game/src/engine/street.js` (`STREETS`, `buildStreet`, `onStreet`, `placeLetterPeople`),
 `game/src/engine/requests.js` (`topUpRequests`), `game/src/engine/scenes/street.js`
 (`waitFor`, `chooseTrain`, `updateBus`, `walkHome`, `updateWalk`, `arriveOn`, `arriveStreet`), `game/src/engine/save.js` (`snapshot`,
 `restore`).
-**Proven by** — `game/tests/travel.test.mjs` (all seventeen), `game/tests/save.test.mjs` (`a refresh
+**Proven by** — `game/tests/travel.test.mjs` (all twenty-one), `game/tests/save.test.mjs` (`a refresh
 on the High Street keeps you there with its own people asking; on the bus, you land where it
 was going`, `a refresh at the seaside, or on the train there, keeps you at the seaside; walking home, you
-are home`, `in Italy, or on the plane there, a refresh keeps you there with your return ticket`).
+are home`, `in Italy, or on the plane there, a refresh keeps you there with your return ticket`,
+`in France, or on the plane there, a refresh keeps you there with your return ticket`).
 
 ## Home
 
@@ -959,3 +964,4 @@ Raised in playtesting and not yet built:
 | 2026-12-16 | 1.30 | The train to the seaside (D124) |
 | 2026-12-17 | 1.31 | Walking home from the seaside and the High Street (D125) |
 | 2026-12-17 | 1.32 | The airport and the plane to Italy (D126) |
+| 2026-12-18 | 1.33 | The plane to France: sunset plains at the edge of Paris (D127) |
