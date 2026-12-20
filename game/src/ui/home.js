@@ -10,6 +10,7 @@ import { HOME_SPOTS, TAXI_FARE, HUNGRY_BELOW, bedtimeAt, nightClock } from '../e
 import { panel } from './hud.js';
 import { roundRect, text, choices } from './office.js';
 import { drawDesk, deskArt } from './desk.js';
+import { drawNights } from './travel.js';
 
 const INK = '#2B2620';
 const MUTED = '#6B6257';
@@ -406,10 +407,11 @@ export function drawPhone(ctx, { phone, here, purse, reputation, day, hunger, jo
     // Stay Away (D130): every hotel and how busy it is, then the rooms and their prices.
     title(hotels.chosen ? `🏨  ${hotels.chosen.name}` : '🏨  Stay Away');
     const rows = hotels.chosen ? hotels.chosen.rooms : hotels.list;
-    text(ctx, hotels.chosen ? `Nights: ◀ ${hotels.chosen.nights} ▶  ·  ${hotels.chosen.busy ? 'Busy' : 'Quiet'}, ${hotels.chosen.guests}` : hotels.booked ?? 'Book a stay',
+    text(ctx, hotels.chosen ? `${hotels.chosen.busy ? 'Busy' : 'Quiet'}, ${hotels.chosen.guests}` : hotels.booked ?? 'Pick a hotel, then how many nights',
       x + w / 2, y + 98, { size: 11, colour: MUTED, align: 'center' });
+    if (hotels.chosen) drawNights(ctx, x + w / 2, y + 110, hotels.chosen.nights, hotels.chosen.max, iw);
     rows.forEach((r, i) => {
-      const ry = y + 110 + i * 56, on = i === phone.index;
+      const ry = y + (hotels.chosen ? 162 : 110) + i * 56, on = i === phone.index;
       ctx.fillStyle = on ? '#FFE3EE' : '#FFFFFF';
       roundRect(ctx, ix, ry, iw, 48, 10); ctx.fill();
       if (on) { ctx.strokeStyle = '#E0457B'; ctx.lineWidth = 2; ctx.stroke(); }
@@ -439,7 +441,8 @@ export function drawPhone(ctx, { phone, here, purse, reputation, day, hunger, jo
     });
   }
   if (phone.message) text(ctx, phone.message, x + w / 2, y + h - 68, { size: 12, weight: 600, colour: BAD, align: 'center' });
-  text(ctx, phone.app ? 'Esc: back' : '↑ ↓ Enter  ·  P to put away', x + w / 2, y + h - 18, { size: 11, colour: '#C8C8CC', align: 'center' });
+  const keys = hotels?.chosen ? '← → nights  ·  ↑ ↓ room  ·  Enter book' : phone.app ? 'Esc: back' : '↑ ↓ Enter  ·  P to put away';
+  text(ctx, keys, x + w / 2, y + h - 18, { size: 11, colour: '#C8C8CC', align: 'center' });
 }
 
 // The Uber ride (D121): a black car driving across town.

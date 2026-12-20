@@ -333,8 +333,8 @@ export function installHomeScene(core) {
     const busyAt = (id) => { const guests = guestsAt(id, g.day, g.time); return { guests, busy: isBusy(guests) }; };
     if (ph.hotel) {
       const { guests, busy } = busyAt(ph.hotel);
-      return { chosen: { name: HOTELS[ph.hotel].name, guests: guestsText(guests), busy, nights: ph.nights,
-        rooms: ROOMS.map((r) => ({ name: r.name, note: r.has, price: roomPrice(ph.hotel, r.id, busy) * ph.nights })) } };
+      return { chosen: { name: HOTELS[ph.hotel].name, guests: guestsText(guests), busy, nights: ph.nights, max: MAX_NIGHTS,
+        rooms: ROOMS.map((r) => ({ name: r.name, note: `${money(roomPrice(ph.hotel, r.id, busy))} a night`, price: roomPrice(ph.hotel, r.id, busy) * ph.nights })) } };
     }
     return {
       booked: g.booking ? `Your stay: ${HOTELS[g.booking.hotel].name}` : null,

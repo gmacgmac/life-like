@@ -317,15 +317,16 @@ export function installHotelScene(core) {
       const d = H().desk, busyNow = isBusy(n), card = cardWorks(g.card);
       drawListMenu(ctx, VIEW, {
         title: `🛎️ ${hotel().name}: book a stay`,
-        subtitle: `Nights: ◀ ${d.nights} ▶  ·  ${busyNow ? 'Busy' : 'Quiet'}, ${guestsText(n)}${busyNow ? ' (£1 extra a night)' : ''}`,
+        subtitle: `${busyNow ? 'Busy' : 'Quiet'}, ${guestsText(n)}${busyNow ? ' (£1 extra a night)' : ''}`,
         warn: busyNow,
         note: card ? 'You pay with your Loyds card when you check out 💳' : `Your card has stopped: you pay now from your purse (${money(g.purse)})`,
+        nights: { nights: d.nights, max: MAX_NIGHTS },
         index: d.index,
         rows: ROOMS.map((r, i) => {
           const price = roomPrice(g.hotel.at, r.id, busyNow);
-          return { icon: ['🛏️', '📺', '👑'][i], name: r.name, note: d.nights > 1 ? `${r.has} · £${price} a night` : r.has, right: `£${price * d.nights}` };
+          return { icon: ['🛏️', '📺', '👑'][i], name: r.name, note: `${r.has} · £${price} a night`, right: `£${price * d.nights}` };
         }),
-        keys: '↑ ↓ room  ·  ← → nights  ·  Enter to book  ·  Esc back',
+        keys: '← → how many nights  ·  ↑ ↓ room  ·  Enter to book  ·  Esc back',
       });
     }
   }
