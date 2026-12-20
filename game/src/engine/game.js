@@ -28,6 +28,7 @@ import { installHomeScene } from './scenes/home.js';
 import { installPlacesScene } from './scenes/places.js';
 import { installHotelScene } from './scenes/hotel.js';
 import { stayOver } from './hotels.js';
+import { createErrorGuard } from './guard.js';
 import { PLACE_IDS } from './travel.js';
 
 const VIEW = { width: 960, height: 540 };
@@ -136,14 +137,13 @@ export function createGame(canvas) {
       passTime(dt);
     }
     if (input.tapped('KeyP') && (['street', 'park', ...PLACE_IDS].includes(g.state)
-      || (g.state === 'home' && g.homeUi?.mode === 'walk'))) {
+      || (g.state === 'home' && g.homeUi?.mode === 'walk')
+      || (['lobby', 'room'].includes(g.state) && core.phoneFree()))) {
       g.phone = { back: g.state, app: null, index: 0, message: null };
       g.state = 'phone';
       input.endFrame();
       return;
     }
-    saveIn -= dt;
-    if (saveIn <= 0) { saveIn = SAVE_EVERY; saveNow(); }
     if (g.toast) { g.toast.t -= dt; if (g.toast.t <= 0) g.toast = null; }
     // H pins the help, except while you are typing: an address, a list search, a kitchen search.
     const typing = g.post?.mode === 'type'
@@ -163,7 +163,8 @@ export function createGame(canvas) {
       return;
     }
     // A hotel stay that ended while you were away from that hotel goes on your card (D131).
-    const atHotel = ['lobby', 'lift', 'room'].includes(g.state) && g.hotel?.at === g.booking?.hotel;
+    const where = g.state === 'phone' ? g.phone.back : g.state;
+    const atHotel = ['lobby', 'lift', 'room'].includes(where) && g.hotel?.at === g.booking?.hotel;
     if (g.booking && stayOver(g.booking, g.day) && !atHotel) core.settleStay();
     if (g.state === 'confirm') updateConfirm();
     else UPDATE[g.state]?.(dt);
@@ -217,12 +218,37 @@ export function createGame(canvas) {
     ctx.restore();
   }
 
+  // The loop always goes on (see guard.js). Once stuck, nothing is updated or saved any more, so
+  // the last save is from before the trouble, and Enter reloads into it.
+  const guard = createErrorGuard();
+  let stuck = false;
+  const OOPS = { title: 'Oops! Something went wrong 🙈', body: 'Your game was saved a moment ago.', keys: 'Enter  carry on from your save' };
   let last = performance.now();
   function frame(now) {
     const dt = Math.min(0.05, (now - last) / 1000);
     last = now;
-    update(dt);
-    draw();
+    try {
+      if (stuck) {
+        if (input.tapped('Enter')) location.reload();
+        input.endFrame();
+        ctx.setTransform(canvas.width / VIEW.width, 0, 0, canvas.height / VIEW.height, 0, 0);
+        drawConfirm(ctx, VIEW, OOPS);
+      } else {
+        update(dt);
+        draw();
+        guard.ok(dt);
+        // Saved only after a whole frame went well, so a save never holds a game that breaks.
+        saveIn -= dt;
+        if (saveIn <= 0) { saveIn = SAVE_EVERY; saveNow(); }
+      }
+    } catch (err) {
+      const { first, stuck: giveUp } = guard.failed();
+      if (first) console.error(err);
+      stuck = giveUp;
+      input.endFrame();
+      // A frame that broke part way leaves the drawing state half set up.
+      if (ctx.reset) ctx.reset(); else ctx.setTransform(1, 0, 0, 1, 0, 0);
+    }
     requestAnimationFrame(frame);
   }
   requestAnimationFrame(frame);
@@ -263,7 +289,7 @@ export function createGame(canvas) {
     return true;
   }
   resume();
-  window.addEventListener('pagehide', saveNow);
+  window.addEventListener('pagehide', () => { if (!stuck) saveNow(); });
 
   // step/draw are exposed so a frame can be advanced by hand. requestAnimationFrame does
   // not fire in a background tab, so this is the only way to drive or inspect the game

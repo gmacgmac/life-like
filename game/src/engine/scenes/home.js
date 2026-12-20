@@ -252,6 +252,7 @@ export function installHomeScene(core) {
   // Where the phone was taken out, as Uber's stops name it: the caravan counts as the park.
   const phoneHere = () => {
     if (g.phone.back === 'street') return g.street?.id === 'high' ? 'high' : 'street';
+    if (['lobby', 'room'].includes(g.phone.back)) return g.hotel.at;
     return g.phone.back === 'home' ? 'park' : g.phone.back;
   };
 
@@ -280,7 +281,9 @@ export function installHomeScene(core) {
     const skip = input.tapped('KeyB') && skipsFares();
     if (!enter && !skip) return;
     const stop = TAXI_STOPS[ph.index];
-    if (ABROAD.includes(phoneHere())) ph.message = "Uber can't drive over the sea! Fly home from the airport.";
+    // An Uber comes to the street, not into a hotel.
+    if (['lobby', 'room'].includes(ph.back)) ph.message = 'Walk outside the hotel to get an Uber.';
+    else if (ABROAD.includes(phoneHere())) ph.message = "Uber can't drive over the sea! Fly home from the airport.";
     else if (stop.id === phoneHere()) ph.message = "You're already here!";
     else if (skip) {
       // Nella's habit (D106): the ride, and no fare.
@@ -438,6 +441,7 @@ export function installHomeScene(core) {
     if (back === 'street') core.drawStreetScene();
     else if (PLACE_IDS.includes(back)) core.drawPlace();
     else if (back === 'park') drawParkScene();
+    else if (back === 'lobby' || back === 'room') core.drawHotel(back);
     else drawHomeScene();
     drawPhone(ctx, {
       phone: g.phone, here: phoneHere(), purse: g.purse, reputation: g.reputation, day: g.day,

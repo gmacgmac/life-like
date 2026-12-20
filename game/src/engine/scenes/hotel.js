@@ -366,7 +366,12 @@ export function installHotelScene(core) {
     if (H().night !== null) drawHotelNight(ctx, VIEW, H().night, hotel().name);
   }
 
-  Object.assign(core, { enterHotel, settleStay });
+  // The phone works in the lobby and your room, but not in the middle of something: at the
+  // desk, the kitchen, sitting down, or asleep.
+  const phoneFree = () => !H().desk && !H().tap && !H().menu && !H().doing && H().night == null;
+  const drawHotel = (where) => (where === 'lobby' ? drawLobbyScene() : drawRoomScene());
+
+  Object.assign(core, { enterHotel, settleStay, phoneFree, drawHotel });
 
   return {
     update: { lobby: updateLobby, lift: updateLift, room: updateRoom },

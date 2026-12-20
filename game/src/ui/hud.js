@@ -399,7 +399,7 @@ const HELP = {
     ['Enter', 'talk to the person with the yellow circle'],
     ['Enter', 'at a door: go into that shop'],
     ['!', 'someone with a request: bring it for a reward'],
-    ['P', 'your phone: Uber, Bustum, Stay Away, wallet, your things'],
+    ['P', 'your phone: Uber, Bustum, Stay Away, Loyds, wallet, your things'],
     ['G', 'by a brick wall: spray your name (bad!)'],
     ['B', 'your bad habit, where you can do it (bad!)'],
     ['N', 'start a new game'],
@@ -438,7 +438,7 @@ const HELP = {
   park: [
     ['\u2190 \u2192', 'walk around the park'],
     ['Enter', 'at the caravan: go home; at the gate: the shops'],
-    ['P', 'your phone: Uber, Bustum, Stay Away, wallet, your things'],
+    ['P', 'your phone: Uber, Bustum, Stay Away, Loyds, wallet, your things'],
   ],
   seaside: [
     ['\u2190 \u2192', 'walk along the seafront'],
@@ -450,13 +450,15 @@ const HELP = {
     ['\u2190 \u2192', 'walk along, or paddle a boat'],
     ['Enter', 'at a gate, a station or a stall: use it'],
     ['Esc', 'stand up from a seat or a bench'],
-    ['P', 'your phone: Uber, Bustum, Stay Away, wallet, your things'],
+    ['P', 'your phone: Uber, Bustum, Stay Away, Loyds, wallet, your things'],
   ],
   hotel: [
-    ['\u2190 \u2192', 'walk to the desk, the lift, your bed or the door'],
-    ['Enter', 'book a room, check in, take the lift, go to sleep'],
-    ['\u2191 \u2193', 'choose a room at the desk'],
-    ['Esc', 'leave the desk'],
+    ['\u2190 \u2192', 'walk; nights at the desk; TV channels'],
+    ['Enter', 'book, check in or out, lift, sleep, eat, TV, sit'],
+    ['\u2191 \u2193', 'choose a room, or kitchen food'],
+    ['R', 'room service, at the suite\'s posh table'],
+    ['Esc', 'leave the desk or kitchen, or get up'],
+    ['P', 'your phone'],
   ],
   home: [
     ['\u2190 \u2192', 'walk to the bed, cupboard, cooker or door'],
@@ -467,7 +469,8 @@ const HELP = {
   ],
   phone: [
     ['\u2191 \u2193', 'choose'],
-    ['Enter', 'open, or ride with Uber'],
+    ['Enter', 'open, ride, book, pay back'],
+    ['\u2190 \u2192', 'nights in Stay Away; bus or train'],
     ['Esc', 'back'],
     ['P', 'put the phone away'],
   ],
