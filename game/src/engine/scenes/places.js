@@ -4,19 +4,20 @@
 // and the frame loop.
 
 import { buyFood, ICE_CREAM, ICE_CREAM_FILL, ITALY_FOOD, RIDES, STREET_NAMES, OFF_THE_BUS, flightFare, PLACE_OF_STOP, ABROAD, FRANCE_FOOD, restOnBench,
-  SPAIN_FOOD, swimInSea, doneToday, markDone, hotelCheck, HOTEL_PRICE } from '../travel.js';
+  SPAIN_FOOD, swimInSea, doneToday, markDone, hotelCheck, HOTEL_PRICE,
+  PARIS_PRICES, pay, LAVENDER, pickLavender, sellLavender, BOAT, boatStep, HOT_CHOCOLATE_ENERGY } from '../travel.js';
 import { money } from '../catalogue.js';
 import { isNight, darkness, FULL_ENERGY } from '../daytime.js';
 import { beep } from '../audio.js';
 import { drawSeaside, SEASIDE } from '../../art/seaside.js';
 import { drawAirport, AIRPORT } from '../../art/airport.js';
 import { drawItaly, ITALY } from '../../art/italy.js';
-import { drawFrance, FRANCE } from '../../art/france.js';
+import { drawFrance, FRANCE, walkersAt, drawCarouselRide, drawParisView } from '../../art/france.js';
 import { drawSpain, SPAIN } from '../../art/spain.js';
 import { drawNight } from '../../art/night.js';
 import { drawStreetHud } from '../../ui/screens.js';
 import { tummy } from '../../ui/home.js';
-import { drawWalker, drawSeated, drawSwimmer, drawHotelNight, HOTEL_NIGHT } from '../../ui/travel.js';
+import { drawWalker, drawSeated, drawSwimmer, drawHotelNight, HOTEL_NIGHT, drawBoatRide } from '../../ui/travel.js';
 
 const NEAR = 80;
 
@@ -49,7 +50,67 @@ export function installPlacesScene(core) {
       done: (id) => { g.castles = markDone(g.castles, g.day, id); say('\u{1F3F0} A sandcastle! It will be here all day.', 2.5); } },
     dance: { secs: 5, words: 'Dancing the flamenco! ¡Olé! (Esc to stop)',
       done: () => say('\u{1F483} ¡Olé! Everyone claps for you!', 2.5) },
+    pick: { secs: 1.2, words: 'Picking lavender...',
+      done: () => { g.lavender = pickLavender(g.lavender ?? 0); say(`\u{1F49C} A bunch of lavender! You have ${g.lavender}. Sell them to people walking by.`, 3); } },
+    carousel: { secs: 6, words: 'Round and round on the merry-go-round! (Esc to get off)',
+      done: () => say('\u{1F3A0} Wheee! What a ride!', 2.5) },
+    view: { secs: 8, words: 'The whole of Paris! ✨ (Esc to go back down)',
+      done: () => say('\u{1F5FC} What a view! The lift takes you back down.', 3) },
   };
+  // A ride or a ticket you pay for before it starts.
+  const paid = (price, what, words) => () => {
+    const left = pay(g.purse, price);
+    if (left === null) { say(`That's ${money(price)}. You have ${money(g.purse)}.`, 3); return; }
+    g.purse = left;
+    say(words, 2);
+    start(what)();
+  };
+
+  // Lavender (D129): pick it in the field, sell a bunch to anyone walking by who has none yet.
+  function pickHere() {
+    if ((g.lavender ?? 0) >= LAVENDER.carry) { say('Your hands are full! Sell some to people walking by.', 3); return; }
+    start('pick')();
+  }
+  function buyerNear() {
+    if (!(g.lavender > 0)) return null;
+    const sold = doneToday(g.lavenderSold, g.day);
+    return walkersAt(g.clock).find((w) => Math.abs(w.x - g.player.x) < 70 && !sold.includes(w.id)) ?? null;
+  }
+  const sellSpot = () => {
+    const buyer = buyerNear();
+    return buyer && {
+      act: () => {
+        Object.assign(g, (({ purse, bunches }) => ({ purse, lavender: bunches }))(sellLavender({ purse: g.purse, bunches: g.lavender })));
+        g.lavenderSold = markDone(g.lavenderSold, g.day, buyer.id);
+        beep({ freq: 990, length: 0.1, type: 'sine', gain: 0.04 });
+        say(`"Merci!" They bought a bunch of lavender: +${money(LAVENDER.price)}`, 2.5);
+      },
+      prompt: () => `Press Enter to sell them a bunch of lavender (${money(LAVENDER.price)}). You have ${g.lavender}`,
+    };
+  };
+
+  // The boat home to England (D129): pay, push off, and drift or paddle across the sea.
+  function boardBoat() {
+    const left = pay(g.purse, BOAT.fare);
+    if (left === null) { say(`The boat is ${money(BOAT.fare)}. You have ${money(g.purse)}. Pick lavender and sell it!`, 3.5); return; }
+    g.purse = left;
+    // Going home by sea: the plane ticket back is no longer needed.
+    g.planeTicket = false;
+    g.boat = { progress: 0, push: 0, last: null };
+    g.state = 'boat';
+  }
+  function updateBoat(dt) {
+    const b = g.boat;
+    const side = input.tapped('ArrowLeft') ? 'left' : input.tapped('ArrowRight') ? 'right' : null;
+    const stroke = side && side !== b.last;
+    if (stroke) b.last = side;
+    Object.assign(b, boatStep(b, dt, stroke));
+    if (b.progress < 1) return;
+    g.boat = null;
+    core.arrivePlace('seaside', 'boat');
+    say('You made it all the way to England by boat! \u{1F1EC}\u{1F1E7}', 3.5);
+  }
+  const drawBoat = () => drawBoatRide(ctx, { view: VIEW, t: g.clock, look: g.character.look, ...g.boat });
   const start = (what, id = null) => () => { g.player.doing = { what, t: ACTIVITIES[what].secs, id }; g.player.walk = 0; };
   const castleSpot = (c) => ({ x: c.x, act: () => (doneToday(g.castles, g.day).includes(c.id)
     ? say('You built that one already. Try another spot!', 2.5) : start('build', c.id)()),
@@ -83,7 +144,7 @@ export function installPlacesScene(core) {
   const PLACES = {
     seaside: {
       stop: 'sea', layout: SEASIDE, draw: drawSeaside, welcome: 'Welcome to the seaside! \u{1F3D6}️',
-      arrive: { train: SEASIDE.stationX },
+      arrive: { train: SEASIDE.stationX, boat: SEASIDE.pierX },
       spots: [
         { x: SEASIDE.stationX, act: () => waitFor('train', 'high', 'sea'),
           prompt: () => `Station: press Enter to wait for the train to ${STREET_NAMES.high} (${money(RIDES.train.fare)})` },
@@ -144,7 +205,23 @@ export function installPlacesScene(core) {
           prompt: () => `Picnic stall: press Enter for ${FRANCE_FOOD.croissant.name} (${money(FRANCE_FOOD.croissant.price)})` },
         { x: FRANCE.stallX + 50, range: 50, act: eat(FRANCE_FOOD.baguette, '\u{1F956} Magnifique! Half your tummy filled.', true),
           prompt: () => `Picnic stall: press Enter for ${FRANCE_FOOD.baguette.name} (${money(FRANCE_FOOD.baguette.price)})` },
+        { x: FRANCE.fieldX, range: (FRANCE.field[1] - FRANCE.field[0]) / 2, act: pickHere,
+          prompt: () => `Lavender: press Enter to pick a bunch (you have ${g.lavender ?? 0} of ${LAVENDER.carry})` },
+        { x: FRANCE.dockX, act: boardBoat,
+          prompt: () => `The boat: press Enter to paddle home to the seaside in England (${money(BOAT.fare)})` },
+        { x: FRANCE.carouselX, act: paid(PARIS_PRICES.carousel, 'carousel', 'Hop on!'),
+          prompt: () => `Merry-go-round: press Enter for a ride (${money(PARIS_PRICES.carousel)})` },
+        { x: FRANCE.cafeX, act: () => {
+          const before = g.purse;
+          eat(FRANCE_FOOD.hotChocolate, '☕ Mmm, a warm hot chocolate! A quarter of your tummy filled, and you feel more awake.', true)();
+          if (g.purse < before) g.energy = Math.min(FULL_ENERGY, g.energy + HOT_CHOCOLATE_ENERGY);
+        }, prompt: () => `Café: press Enter for ${FRANCE_FOOD.hotChocolate.name} (${money(FRANCE_FOOD.hotChocolate.price)})` },
+        { x: FRANCE.bakeryX, act: eat(FRANCE_FOOD.painAuChocolat, '\u{1F950} Délicieux! A quarter of your tummy filled.', true),
+          prompt: () => `Boulangerie: press Enter for ${FRANCE_FOOD.painAuChocolat.name} (${money(FRANCE_FOOD.painAuChocolat.price)})` },
+        { x: FRANCE.towerX, act: paid(PARIS_PRICES.tower, 'view', 'Up you go in the lift!'),
+          prompt: () => `The Eiffel Tower: press Enter to take the lift to the top (${money(PARIS_PRICES.tower)})` },
       ],
+      extraSpot: sellSpot,
     },
     // A long road (D128): the beach at one end, the town square at the other.
     spain: {
@@ -169,7 +246,8 @@ export function installPlacesScene(core) {
 
   // Where you are: walking about, sat waiting for a ride, or with your phone out.
   const here = () => PLACES[g.state] ?? PLACES[g.phone?.back] ?? PLACES[g.hotel?.at] ?? PLACES[PLACE_OF_STOP[g.bus?.from]];
-  const spotAt = (place, x) => place.spots.find((s) => Math.abs(x - s.x) < (s.range ?? NEAR)) ?? null;
+  // Someone to sell to comes first; otherwise the nearest thing to do where you stand.
+  const spotAt = (place, x) => place.extraSpot?.() ?? place.spots.find((s) => Math.abs(x - s.x) < (s.range ?? NEAR)) ?? null;
 
   // Off the train, the plane or out of the Uber, beside where it stops.
   function arrivePlace(id, by) {
@@ -209,6 +287,8 @@ export function installPlacesScene(core) {
     if (g.state === 'bus' && g.bus?.waiting) drawSeated(ctx, look, px, ground, g.player.breath);
     else if (what === 'rest') drawSeated(ctx, look, place.layout.benchX - view.camera, ground, g.player.breath);
     else if (what === 'swim') drawSwimmer(ctx, look, px, ground, g.clock);
+    else if (what === 'carousel') drawCarouselRide(ctx, look, place.layout.carouselX - view.camera, ground, g.clock);
+    else if (what === 'view') drawParisView(ctx, view, g.clock);
     else if (g.state !== 'hotel') {
       drawWalker(ctx, look, { ...g.player, walk: what ? 0.6 : g.player.walk, dance: what === 'dance' ? 1 : 0 }, g.stock, px, ground);
     }
@@ -230,8 +310,8 @@ export function installPlacesScene(core) {
 
   const ids = Object.keys(PLACES);
   return {
-    update: { ...Object.fromEntries(ids.map((id) => [id, updatePlace])), hotel: updateHotel },
-    draw: { ...Object.fromEntries(ids.map((id) => [id, drawPlace])), hotel: drawPlace },
+    update: { ...Object.fromEntries(ids.map((id) => [id, updatePlace])), hotel: updateHotel, boat: updateBoat },
+    draw: { ...Object.fromEntries(ids.map((id) => [id, drawPlace])), hotel: drawPlace, boat: drawBoat },
     click: {},
   };
 }

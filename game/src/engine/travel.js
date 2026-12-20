@@ -98,7 +98,37 @@ export const flightFare = (from, hasTicket) => (ABROAD.includes(from) && hasTick
 export const FRANCE_FOOD = {
   croissant: { name: 'a croissant', price: 2, fill: 25 },
   baguette: { name: 'a baguette', price: 3, fill: 50 },
+  // Paris (D129): the café and the bakery.
+  hotChocolate: { name: 'a hot chocolate', price: 2, fill: 25 },
+  painAuChocolat: { name: 'a pain au chocolat', price: 2, fill: 25 },
 };
+// A hot chocolate warms you up and wakes you up a little too.
+export const HOT_CHOCOLATE_ENERGY = 10;
+
+// Paris (D129): a ride on the merry-go-round, and the lift up the Eiffel Tower.
+export const PARIS_PRICES = { carousel: 1, tower: 2 };
+// Paying for a ride or a ticket: null when you cannot.
+export const pay = (purse, price) => (purse >= price ? Math.round((purse - price) * 100) / 100 : null);
+
+// Lavender (D129): pick bunches in the field, up to a handful at a time, and sell them to
+// people passing, a pound a bunch. Each person buys one a day, so a day's picking can pay for
+// the boat home.
+export const LAVENDER = { price: 1, carry: 5 };
+export const pickLavender = (bunches) => Math.min(LAVENDER.carry, bunches + 1);
+export function sellLavender({ purse, bunches }) {
+  if (bunches < 1) return null;
+  return { purse: Math.round((purse + LAVENDER.price) * 100) / 100, bunches: bunches - 1 };
+}
+
+// The boat home (D129): across the sea from France to the seaside in England. It drifts across
+// on its own in about forty seconds; paddling (← and → in turn) gets you there in about twelve.
+// Each stroke gives a push that fades over half a second or so.
+export const BOAT = { fare: 7, drift: 40, paddled: 12 };
+export function boatStep({ progress, push }, dt, stroke) {
+  const now = Math.min(1, push + (stroke ? 0.5 : 0));
+  const speed = 1 / BOAT.drift + now * (1 / BOAT.paddled - 1 / BOAT.drift);
+  return { progress: Math.min(1, progress + speed * dt), push: Math.max(0, now - dt * 1.6) };
+}
 // Sitting on the bench to watch the sunset: half an hour goes by, you get a little less
 // sleepy and a little hungrier. Never past midnight.
 export const REST = { minutes: 30, energy: 20 };

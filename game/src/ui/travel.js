@@ -3,6 +3,7 @@
 
 import { STREET } from '../art/street.js';
 import { plane } from '../art/airport.js';
+import { boat } from '../art/france.js';
 import { drawCharacter, handPoints } from '../art/character.js';
 import { drawShoppingBag, drawGroundShadow } from '../art/effects.js';
 import { shoppingBags } from '../engine/street.js';
@@ -287,6 +288,8 @@ export function drawPlaneComing(ctx, { view, stopX, come, t }) {
 }
 
 // The flight (D126): take-off over the town, up above the clouds and the sea, then down to land.
+// The plane's nose points left, so everything below and around it slides right, and on take-off
+// its nose tips up (a positive tilt).
 export function drawFlight(ctx, { view, t, ride, to }) {
   const up = Math.min(1, ride / 0.2), down = Math.max(0, (ride - 0.8) / 0.2);
   const height = up - down;
@@ -301,19 +304,19 @@ export function drawFlight(ctx, { view, t, ride, to }) {
   ctx.fillRect(0, groundY, view.width, view.height - groundY);
   if (ride > 0.2 && ride < 0.8) {
     ctx.fillStyle = 'rgba(255,255,255,0.6)';
-    for (let i = 0; i < 12; i++) ctx.fillRect(((i * 97 - t * 40) % view.width + view.width) % view.width, groundY + 10 + (i % 3) * 8, 14, 2);
+    for (let i = 0; i < 12; i++) ctx.fillRect(((i * 97 + t * 40) % view.width + view.width) % view.width, groundY + 10 + (i % 3) * 8, 14, 2);
   }
   // Clouds going by, faster the closer they are.
   for (let i = 0; i < 9; i++) {
     const speed = 120 + (i % 3) * 90;
-    const x = ((i * 190 - t * speed) % (view.width + 260) + view.width + 260) % (view.width + 260) - 130;
+    const x = ((i * 190 + t * speed) % (view.width + 260) + view.width + 260) % (view.width + 260) - 130;
     const y = 120 + (i % 4) * 70 + height * 40;
     ctx.fillStyle = 'rgba(255,255,255,0.9)';
     for (const [dx, dy, r] of [[0, 0, 30], [30, -10, 36], [62, 0, 28]]) {
       ctx.beginPath(); ctx.arc(x + dx, y + dy, r, 0, Math.PI * 2); ctx.fill();
     }
   }
-  const tilt = ride < 0.2 ? -0.12 : ride > 0.8 ? 0.08 : 0;
+  const tilt = ride < 0.2 ? 0.12 : ride > 0.8 ? -0.08 : 0;
   plane(ctx, view.width / 2 + 40, view.height / 2 + 40, 0.9, tilt);
   panel(ctx, view.width / 2 - 180, 40, 360, 60);
   const words = ride < 0.2 ? 'Taking off!' : ride > 0.8 ? 'Coming in to land...' : `Flying to ${to}!`;
@@ -361,4 +364,68 @@ export function drawHotelNight(ctx, view, t, name) {
   text(ctx, z, view.width / 2, view.height / 2 + 30, { size: 26, weight: 800, align: 'center', colour: '#BFD4FF' });
   text(ctx, 'Enter to wake up', view.width / 2, view.height - 40, { size: 12, align: 'center', colour: '#8A94B8' });
   ctx.globalAlpha = 1;
+}
+
+// The boat home (D129): out on the sea from France's sunset into an English morning. France
+// slips away on the left, the white cliffs come in on the right. You sit in the boat, rowing
+// harder when you paddle, and it rocks on the waves.
+export function drawBoatRide(ctx, { view, t, look, progress, push }) {
+  const w = view.width, h = view.height, sea = h * 0.55;
+  const dusk = ctx.createLinearGradient(0, 0, 0, sea);
+  dusk.addColorStop(0, '#3B2A5C'); dusk.addColorStop(1, '#F2884A');
+  ctx.fillStyle = dusk;
+  ctx.fillRect(0, 0, w, sea);
+  const day = ctx.createLinearGradient(0, 0, 0, sea);
+  day.addColorStop(0, '#6FA8DC'); day.addColorStop(1, '#D8ECF6');
+  ctx.globalAlpha = Math.min(1, progress * 1.3);
+  ctx.fillStyle = day;
+  ctx.fillRect(0, 0, w, sea);
+  ctx.globalAlpha = 1;
+  // France behind you, England ahead.
+  const behind = -progress * w * 1.2;
+  ctx.fillStyle = '#7A6A4A';
+  ctx.beginPath(); ctx.moveTo(behind - 40, sea); ctx.quadraticCurveTo(behind + 120, sea - 50, behind + 260, sea); ctx.fill();
+  const ahead = w + 40 - Math.max(0, progress - 0.5) * 2 * 340;
+  ctx.fillStyle = '#F4F4EE';
+  ctx.beginPath(); ctx.moveTo(ahead, sea); ctx.lineTo(ahead + 20, sea - 70); ctx.lineTo(w + 400, sea - 80); ctx.lineTo(w + 400, sea); ctx.fill();
+  ctx.fillStyle = '#5F8A3A';
+  ctx.fillRect(ahead + 16, sea - 84, w + 400, 14);
+  const water = ctx.createLinearGradient(0, sea, 0, h);
+  water.addColorStop(0, '#3F78A8'); water.addColorStop(1, '#2A5A88');
+  ctx.fillStyle = water;
+  ctx.fillRect(0, sea, w, h - sea);
+  ctx.strokeStyle = 'rgba(255,255,255,0.4)'; ctx.lineWidth = 2;
+  for (let row = 0; row < 6; row++) {
+    const y = sea + 18 + row * 30, step = 70 + row * 16;
+    for (let x = -((t * (30 + row * 18)) % step); x < w; x += step) {
+      ctx.beginPath(); ctx.moveTo(x, y); ctx.quadraticCurveTo(x + 10, y - 5, x + 20, y); ctx.stroke();
+    }
+  }
+  // You in the boat, rowing.
+  const bx = w / 2, by = sea + 120 + Math.sin(t * 1.8) * 5, rock = Math.sin(t * 1.6) * 0.07;
+  const stroke = Math.sin(t * (2 + push * 6)) * (0.35 + push * 0.4);
+  ctx.save();
+  ctx.translate(bx, by); ctx.rotate(rock);
+  ctx.save();
+  ctx.beginPath(); ctx.rect(-90, -200, 180, 174); ctx.clip();
+  drawCharacter(ctx, look, { x: 0, y: 30, height: 170, facing: 1, pose: { breath: t } });
+  ctx.restore();
+  ctx.strokeStyle = '#8A6040'; ctx.lineWidth = 5; ctx.lineCap = 'round';
+  for (const side of [-1, 1]) {
+    ctx.beginPath(); ctx.moveTo(side * 10, -50);
+    ctx.lineTo(side * 10 + Math.cos(stroke) * 110 * side, 6 + Math.sin(stroke) * 20); ctx.stroke();
+  }
+  ctx.lineCap = 'butt';
+  ctx.restore();
+  boat(ctx, bx, by, rock);
+  ctx.fillStyle = 'rgba(255,255,255,0.7)';
+  for (let k = 0; k < 3 + Math.round(push * 4); k++) { ctx.beginPath(); ctx.arc(bx - 80 - k * 16, by + 4 + (k % 2) * 6, 3, 0, Math.PI * 2); ctx.fill(); }
+  const px = w / 2 - 200, py = 22;
+  panel(ctx, px, py, 400, 86);
+  text(ctx, '⛵  Paddling home to England!', w / 2, py + 28, { size: 17, weight: 700, align: 'center' });
+  text(ctx, '← → in turn to paddle faster', w / 2, py + 50, { size: 12, colour: '#6B6257', align: 'center' });
+  ctx.fillStyle = '#E6DED0';
+  ctx.fillRect(px + 30, py + 62, 340, 10);
+  ctx.fillStyle = '#2C7AB8';
+  ctx.fillRect(px + 30, py + 62, 340 * progress, 10);
 }

@@ -317,3 +317,9 @@ test('in Spain, on the plane there, or asleep in the hotel, a refresh keeps you 
     assert.equal(r.planeTicket, true);
   }
 });
+
+test('paddling home on the boat, a refresh lands you at the seaside', () => {
+  const r = roundTrip({ ...midRun('street'), state: 'boat', boat: { progress: 0.4, push: 0, last: null }, planeTicket: false });
+  assert.equal(r.place, 'seaside');
+  assert.equal(r.planeTicket, false);
+});

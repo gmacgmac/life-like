@@ -1,6 +1,7 @@
 import { test } from 'node:test';
 import assert from 'node:assert/strict';
-import { BUS_FARE, BUS, busAt, canPayFare, busTimes, nextBuses, arrivesAt, GAP, DELAY, OFF_THE_BUS, trainTimes, RIDES, TRAIN_FARE, buyIceCream, ICE_CREAM, WALKS, walkClock, walkDone, timetable, buyFood, ITALY_FOOD, flightFare, FRANCE_FOOD, restOnBench, REST, SPAIN_FOOD, SWIM, swimInSea, doneToday, markDone, hotelCheck, HOTEL_PRICE, ABROAD } from '../src/engine/travel.js';
+import { BUS_FARE, BUS, busAt, canPayFare, busTimes, nextBuses, arrivesAt, GAP, DELAY, OFF_THE_BUS, trainTimes, RIDES, TRAIN_FARE, buyIceCream, ICE_CREAM, WALKS, walkClock, walkDone, timetable, buyFood, ITALY_FOOD, flightFare, FRANCE_FOOD, restOnBench, REST, SPAIN_FOOD, SWIM, swimInSea, doneToday, markDone, hotelCheck, HOTEL_PRICE, ABROAD,
+  PARIS_PRICES, pay, LAVENDER, pickLavender, sellLavender, BOAT, boatStep, HOT_CHOCOLATE_ENERGY } from '../src/engine/travel.js';
 import { WAKE, MIDNIGHT } from '../src/engine/daytime.js';
 import { poseAngles } from '../src/art/character.js';
 import { buildStreet, placeRequesters, placeLetterPeople, frontAt } from '../src/engine/street.js';
@@ -277,4 +278,32 @@ test('dancing raises both arms up and out; walking leaves them down', () => {
   assert.ok(Math.abs(walking.armFront) < 0.5 && Math.abs(walking.armBack) < 0.5);
   assert.ok(Math.abs(dancing.armFront) > 1.5 && Math.abs(dancing.armBack) > 1.5);
   assert.ok(dancing.bob < walking.bob, 'a bigger bounce');
+});
+
+test('lavender: pick up to a handful, sell a bunch for a pound', () => {
+  assert.equal(pickLavender(0), 1);
+  assert.equal(pickLavender(LAVENDER.carry), LAVENDER.carry, 'your hands are full');
+  assert.deepEqual(sellLavender({ purse: 2.5, bunches: 3 }), { purse: 3.5, bunches: 2 });
+  assert.equal(sellLavender({ purse: 2.5, bunches: 0 }), null);
+});
+
+test('the boat home costs £7, drifts across in about forty seconds, and paddling makes it about twelve', () => {
+  assert.equal(BOAT.fare, 7);
+  const cross = (paddle) => {
+    let b = { progress: 0, push: 0 }, t = 0, dt = 0.05;
+    for (let i = 0; b.progress < 1; i++) { b = boatStep(b, dt, paddle && i % 4 === 0); t += dt; }
+    return t;
+  };
+  const drift = cross(false), paddled = cross(true);
+  assert.ok(Math.abs(drift - BOAT.drift) < 0.5, `${drift}s drifting`);
+  assert.ok(paddled < 15 && paddled >= BOAT.paddled - 0.5, `${paddled}s paddling`);
+});
+
+test('in Paris you pay for the merry-go-round and the tower lift, if you can', () => {
+  assert.equal(pay(5, PARIS_PRICES.carousel), 4);
+  assert.equal(pay(5, PARIS_PRICES.tower), 3);
+  assert.equal(pay(1.5, PARIS_PRICES.tower), null);
+  assert.deepEqual(buyFood({ purse: 5, hunger: 20 }, FRANCE_FOOD.hotChocolate), { purse: 3, hunger: 45 });
+  assert.deepEqual(buyFood({ purse: 5, hunger: 20 }, FRANCE_FOOD.painAuChocolat), { purse: 3, hunger: 45 });
+  assert.ok(HOT_CHOCOLATE_ENERGY > 0);
 });

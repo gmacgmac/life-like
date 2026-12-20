@@ -28,7 +28,7 @@ export function drawAirport(ctx, view, t) {
   ctx.fillRect(0, 0, view.width, g);
   // A plane taking off far away, over and over, slower than you for depth.
   const lap = (t * 0.08) % 1;
-  smallPlane(ctx, view.width * (1.1 - lap * 1.4), 230 - lap * 180, 0.5 + lap * 0.2, -0.18);
+  smallPlane(ctx, view.width * (1.1 - lap * 1.4), 230 - lap * 180, 0.5 + lap * 0.2, 0.18);
 
   ctx.save();
   ctx.translate(-cam * 0.6, 0);
@@ -71,7 +71,8 @@ export function drawAirport(ctx, view, t) {
   ctx.restore();
 }
 
-// A white plane side on, its nose to the left, `scale` 1 being full size at the gate.
+// A white plane side on, its nose to the left, `scale` 1 being full size at the gate. A
+// positive `tilt` lifts the nose.
 export function plane(ctx, x, y, scale = 1, tilt = 0) {
   ctx.save();
   ctx.translate(x, y);
