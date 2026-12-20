@@ -36,7 +36,7 @@ import { BUS_FARE, TRAIN_FARE, busAt, canPayFare, STREET_NAMES, timetable, nextB
 import { drawBusComing, drawBusRide, drawWaiting, drawSeated, drawTrainComing, drawTrainRide, drawWalker, drawWalkHome, drawPlaneComing, drawFlight } from '../../ui/travel.js';
 
 // The park gate and the bus never shut, so you can always get home at night.
-const OPEN_LATE = ['park', 'bus', 'train', 'walk'];
+const OPEN_LATE = ['park', 'bus', 'train', 'walk', 'hotel'];
 
 export function installStreetScene(core) {
   const { g, ctx, input, VIEW, say, newPlayer, clamp, round2, walkSpeed, carriedLetters, productById, npcLook, ALL_PRODUCTS, makeRequestId } = core;
@@ -83,6 +83,8 @@ export function installStreetScene(core) {
         chooseTrain();
       } else if (front?.kind === 'walk') {
         walkHome('high');
+      } else if (front?.kind === 'hotel') {
+        core.enterHotel(front.hotel, { state: 'street' });
       } else if (front?.kind === 'soon') {
         say(`${front.name} is opening soon! Come back later.`, 3);
       } else if (front?.kind === 'post' && g.job?.id === 'postoffice') {
@@ -462,6 +464,7 @@ export function installStreetScene(core) {
     if (front?.kind === 'post') return 'Post office: press Enter to post your letters';
     if (front?.kind === 'park') return 'The park: press Enter to walk home';
     if (front?.kind === 'bus') return `Bus stop: press Enter to sit and wait for the bus to ${STREET_NAMES[front.to]} (${money(BUS_FARE)})`;
+    if (front?.kind === 'hotel') return `${front.name}: press Enter to go in`;
     if (front?.kind === 'walk') return 'Footpath: press Enter to walk home (free, but it takes a while)';
     if (front?.kind === 'train') return `Station: press Enter for trains to the seaside or the airport (${money(TRAIN_FARE)})`;
     if (front?.kind === 'soon') return `${front.name}: opening soon!`;

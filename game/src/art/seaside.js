@@ -4,6 +4,7 @@
 
 import { drawCharacter } from './character.js';
 import { lookFromSeed } from './looks.js';
+import { hotelFront } from './hotel.js';
 import { station, footpath } from './street.js';
 
 export const SEASIDE = {
@@ -12,6 +13,7 @@ export const SEASIDE = {
   stationX: 200,    // the station door: the train back to the High Street
   vanX: 980,        // the ice cream van's hatch
   pierX: 1420,      // where the pier leaves the promenade
+  hotelX: 1720,     // the Seaview Hotel (D130)
   footpathX: 2200,  // the long walk home (D125)
 };
 
@@ -63,6 +65,7 @@ export function drawSeaside(ctx, view, t, { vanOpen = true } = {}) {
   }
   station(ctx, { ...STATION, x: SEASIDE.stationX - STATION.width / 2 }, SEASIDE.stationX - STATION.width / 2, t, g);
   van(ctx, SEASIDE.vanX, t, vanOpen);
+  hotelFront(ctx, SEASIDE.hotelX, g, 'Seaview Hotel', '#2C7AB8', '#FBF8F2');
   footpath(ctx, SEASIDE.footpathX, g);
   // People out for the day, strolling along.
   for (const [i, [seed, home]] of [[5, 620], [17, 1240], [29, 1700], [41, 2050]].entries()) {

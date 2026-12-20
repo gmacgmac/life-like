@@ -310,7 +310,7 @@ test('in France, or on the plane there, a refresh keeps you there with your retu
 
 test('in Spain, on the plane there, or asleep in the hotel, a refresh keeps you in Spain with your ticket', () => {
   for (const g of [{ ...midRun('street'), state: 'spain', planeTicket: true },
-    { ...midRun('street'), state: 'hotel', hotel: { at: 'spain', t: 1 }, planeTicket: true },
+    { ...midRun('street'), state: 'room', hotel: { at: 'spain', outside: { state: 'spain', x: 3800 }, night: 1, roomType: 'tv' }, planeTicket: true },
     { ...midRun('street'), state: 'bus', bus: { kind: 'plane', from: 'airport', to: 'spain', t: 1 } }]) {
     const r = roundTrip(g);
     assert.equal(r.place, 'spain');
@@ -322,4 +322,17 @@ test('paddling home on the boat, a refresh lands you at the seaside', () => {
   const r = roundTrip({ ...midRun('street'), state: 'boat', boat: { progress: 0.4, push: 0, last: null }, planeTicket: false });
   assert.equal(r.place, 'seaside');
   assert.equal(r.planeTicket, false);
+});
+
+test('in a hotel, a refresh puts you outside its door, still holding your room', () => {
+  const booking = { hotel: 'italy', room: 'suite', day: 1, key: true };
+  const r = roundTrip({ ...midRun('street'), state: 'lobby', booking, hotel: { at: 'italy', outside: { state: 'italy', x: 480 }, night: null } });
+  assert.equal(r.place, 'italy');
+  assert.equal(r.player.x, 480);
+  assert.deepEqual(r.booking, booking);
+});
+
+test('a room in a hotel that is not there any more is dropped', () => {
+  const r = roundTrip({ ...midRun('street'), booking: { hotel: 'mars', room: 'suite', day: 1 } });
+  assert.equal(r.booking, null);
 });

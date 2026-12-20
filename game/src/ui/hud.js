@@ -399,7 +399,7 @@ const HELP = {
     ['Enter', 'talk to the person with the yellow circle'],
     ['Enter', 'at a door: go into that shop'],
     ['!', 'someone with a request: bring it for a reward'],
-    ['P', 'your phone: Uber, Bustum, wallet, your things'],
+    ['P', 'your phone: Uber, Bustum, Stay Away, wallet, your things'],
     ['G', 'by a brick wall: spray your name (bad!)'],
     ['B', 'your bad habit, where you can do it (bad!)'],
     ['N', 'start a new game'],
@@ -438,7 +438,7 @@ const HELP = {
   park: [
     ['\u2190 \u2192', 'walk around the park'],
     ['Enter', 'at the caravan: go home; at the gate: the shops'],
-    ['P', 'your phone: Uber, Bustum, wallet, your things'],
+    ['P', 'your phone: Uber, Bustum, Stay Away, wallet, your things'],
   ],
   seaside: [
     ['\u2190 \u2192', 'walk along the seafront'],
@@ -450,7 +450,13 @@ const HELP = {
     ['\u2190 \u2192', 'walk along, or paddle a boat'],
     ['Enter', 'at a gate, a station or a stall: use it'],
     ['Esc', 'stand up from a seat or a bench'],
-    ['P', 'your phone: Uber, Bustum, wallet, your things'],
+    ['P', 'your phone: Uber, Bustum, Stay Away, wallet, your things'],
+  ],
+  hotel: [
+    ['\u2190 \u2192', 'walk to the desk, the lift, your bed or the door'],
+    ['Enter', 'book a room, check in, take the lift, go to sleep'],
+    ['\u2191 \u2193', 'choose a room at the desk'],
+    ['Esc', 'leave the desk'],
   ],
   home: [
     ['\u2190 \u2192', 'walk to the bed, cupboard, cooker or door'],
@@ -482,7 +488,7 @@ const HELP = {
 const HELP_FOR = {
   shop: 'shop', info: 'shop', putback: 'till', scan: 'till', receipt: 'till',
   street: 'street', confirm: 'street', trade: 'trade', secondhand: 'secondhand',
-  office: 'office', work: 'work', post: 'post', park: 'park', home: 'home', phone: 'phone', taxi: 'park', bus: 'street', seaside: 'seaside', walk: 'street', airport: 'places', italy: 'places', france: 'places', spain: 'places', hotel: 'places', boat: 'places',
+  office: 'office', work: 'work', post: 'post', park: 'park', home: 'home', phone: 'phone', taxi: 'park', bus: 'street', seaside: 'seaside', walk: 'street', airport: 'places', italy: 'places', france: 'places', spain: 'places', lobby: 'hotel', lift: 'hotel', room: 'hotel', boat: 'places',
 };
 
 export const HELP_BUTTON = { x: 30, y: -30, r: 15 };   // y is measured from the bottom

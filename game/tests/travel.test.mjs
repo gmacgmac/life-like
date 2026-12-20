@@ -1,6 +1,6 @@
 import { test } from 'node:test';
 import assert from 'node:assert/strict';
-import { BUS_FARE, BUS, busAt, canPayFare, busTimes, nextBuses, arrivesAt, GAP, DELAY, OFF_THE_BUS, trainTimes, RIDES, TRAIN_FARE, buyIceCream, ICE_CREAM, WALKS, walkClock, walkDone, timetable, buyFood, ITALY_FOOD, flightFare, FRANCE_FOOD, restOnBench, REST, SPAIN_FOOD, SWIM, swimInSea, doneToday, markDone, hotelCheck, HOTEL_PRICE, ABROAD,
+import { BUS_FARE, BUS, busAt, canPayFare, busTimes, nextBuses, arrivesAt, GAP, DELAY, OFF_THE_BUS, trainTimes, RIDES, TRAIN_FARE, buyIceCream, ICE_CREAM, WALKS, walkClock, walkDone, timetable, buyFood, ITALY_FOOD, flightFare, FRANCE_FOOD, restOnBench, REST, SPAIN_FOOD, SWIM, swimInSea, doneToday, markDone, ABROAD,
   PARIS_PRICES, pay, LAVENDER, pickLavender, sellLavender, BOAT, boatStep, HOT_CHOCOLATE_ENERGY } from '../src/engine/travel.js';
 import { WAKE, MIDNIGHT } from '../src/engine/daytime.js';
 import { poseAngles } from '../src/art/character.js';
@@ -262,14 +262,6 @@ test('each orange tree and sandcastle spot is used once a day, and fresh the nex
   assert.deepEqual(doneToday(markDone(one, 3, 'tree2'), 3), ['tree1', 'tree2']);
   assert.deepEqual(doneToday(one, 4), []);
   assert.deepEqual(doneToday(markDone(one, 4, 'tree1'), 4), ['tree1']);
-});
-
-test('the hotel is a pound a night, from bedtime or when worn out', () => {
-  assert.equal(HOTEL_PRICE, 1);
-  assert.equal(hotelCheck({ purse: 5, time: 14 * 60, energy: 80 }), 'early');
-  assert.equal(hotelCheck({ purse: 5, time: 14 * 60, energy: 10 }), 'ok');
-  assert.equal(hotelCheck({ purse: 5, time: 20 * 60, energy: 80 }), 'ok');
-  assert.equal(hotelCheck({ purse: 0.5, time: 20 * 60, energy: 80 }), 'money');
 });
 
 test('dancing raises both arms up and out; walking leaves them down', () => {

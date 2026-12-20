@@ -139,6 +139,7 @@ mechanic works.
 | D127 | **The plane to France.** Gate 2 at the airport flies to France, on the same £30 return as Italy. You land at the edge of Paris, where it is always sunset, like magic: grassy plains, the Eiffel Tower and the city small on the horizon, the sun low behind them. A bench to sit and watch the sunset (half an hour goes by, you wake up a little), and a picnic stall that never shuts: a croissant (£2, a quarter of your tummy) or a baguette (£3, half). Uber cannot cross the sea. Spain stays "soon" | "We'll do France first", "Land in Paris, near the end of Paris... grassy plains and midnight sunsets and lovely views", "Always sunset like magic", "A, B and C" |
 | D128 | **The plane to Spain, a long road.** Gate 3 at the airport, the same £30 return. Spain is twice as long as France, after the feedback that France was a small road with little to do: a beach end (palm trees, umbrellas, a churros stall at £2 for a quarter of your tummy, three spots to build a sandcastle that stays all day, a swim that wakes you up and makes you hungry) and, through an arch, a town square (white houses, five orange trees that each give one free orange a day, a café with paella at £4 for three quarters, flamenco dancers you can dance with). Sunny by day, dark at night. A hotel at £1 a night: from 7 pm or when worn out, you sleep there and wake in Spain the next morning, fully rested | "Now do Spain", "A sunny beach with palm trees... A and B... make the road really long", "All of them", "A hotel where it costs a pound to stay there for a night" |
 | D129 | **A bigger France, and the boat home.** France becomes a long road into Paris, still always sunset: after the plains, a lavender field (pick up to five bunches; each person walking by buys one a day for £1, so you can earn your way home), a river under a stone bridge with a boat to the seaside in England (£7; it drifts across in about forty seconds, and pressing ← and → in turn paddles it there in about twelve), then Paris: a merry-go-round (£1 a ride), a café (hot chocolate £2: a quarter of your tummy and a little more awake), a bakery (pain au chocolat £2), and the Eiffel Tower (£2 for the lift, to see all of Paris from the top). Taking the boat home ends the plane ticket. Also: planes fly nose first | "In France it was such a small road and you couldn't do anything", "A, B, C and D... all of them", "Sell flowers to make money to get home", "Paddle the boat and go back to the seaside, but it costs money", "C. Both", "In the middle of five and ten", "The plane went backwards" |
+| D130 | **Stay Away: a hotel everywhere.** A hotel at the seaside (Seaview Hotel), on the High Street (Town Hotel), in Italy (Hotel Roma), in Paris (Hôtel Lumière) and in Spain (Hotel Sol, which was £1 a night), so you can always stay the night when you can't afford the ride home. Book a room for tonight on the new Stay Away phone app or at the front desk; check in at the desk for your key; the tiny lift takes you up. Rooms: simple (bed and kitchen) £1 at home, £2 abroad; TV room (adds a TV) £2 / £3; suite (adds a garden, a posh dinner table and a chandelier, posher than your house) £4 / £6; a pound more when the hotel is busy (four guests or more; more come in the evening), when the porters hurry about. Sleep from 7 pm or when worn out; you wake in the room the next morning, fully rested, and the room is no longer yours. Part 1: the kitchen, the TV and the suite's extras are to look at; using them comes in part 2 | "On the phone you can book a hotel... this app called Stay Away", "Every country gets a hotel, including at home", "Cheaper at home, more abroad... depends on how many customers", "Every room has a bed and a kitchen", "A suite... a garden, a very posh dinner table, a chandelier", "The people working there are hurrying around", "Both" |
 | D42 | The game is called **Life**, and it is one game, not two: you go to the shops in real life, where you both work a list and spot a bargain | The designer's correction to an earlier framing of mine |
 | D43 | **Every shopper has their own shopping list.** The crowd is the market, and the crowd is the clock — dawdle and they take your items | Demand has to come from somewhere real |
 | D44 | **You see what people take, never how much money they have** | "If you saw how much money they had you wouldn't sell to the rich people — they just want it cheaper" |
@@ -701,7 +702,7 @@ is saved, and one with nothing owed and no reputation, or bad numbers, is droppe
 | **Walking home** | A footpath sign at the far end of the seaside and of the High Street, for when you cannot pay the fare. Free, and slow: from the seaside a minute of walking while 2½ hours go by, past the coast, fields and town; from the High Street 20 seconds and half an hour. You get hungrier and sleepier as the clock runs, and arrive by your street's bus stop |
 | **The airport** | By train from the High Street (the station asks: Enter the seaside, A the airport, both £3) or by Uber (£4). A glass terminal with a departures board, the control tower and planes on the runway, the station back, an Uber pick-up and a footpath home (45 seconds, an hour and a half) |
 | **The plane** | To Italy from Gate 1, every one to two hours, about a fifth late from bad weather. £30 return: paid as you board going out, free coming home; the ticket is saved. Take-off, above the clouds over the sea, then landing (Enter lands sooner) |
-| **Spain** | From Gate 3 at the airport, on the same £30 return. A long road, beach then town. The beach: the little aeropuerto (Gate 1 home), palm trees, umbrellas, a lifeguard tower, a churros stall (£2, a quarter of your tummy), three spots to build a sandcastle (one each a day; it stays all day), and the sea to swim in (20 minutes, your Awake bar up a little, your tummy down). Under the PLAZA arch, the town: white houses, five orange trees (a free orange each a day), a café (paella £4, three quarters of your tummy), flamenco dancers and a guitarist (Enter to dance with them), and Hotel Sol (£1 a night from 7 pm, or when worn out: you wake in Spain at 8 am, fully rested). The stall and café close at night |
+| **Spain** | From Gate 3 at the airport, on the same £30 return. A long road, beach then town. The beach: the little aeropuerto (Gate 1 home), palm trees, umbrellas, a lifeguard tower, a churros stall (£2, a quarter of your tummy), three spots to build a sandcastle (one each a day; it stays all day), and the sea to swim in (20 minutes, your Awake bar up a little, your tummy down). Under the PLAZA arch, the town: white houses, five orange trees (a free orange each a day), a café (paella £4, three quarters of your tummy), flamenco dancers and a guitarist (Enter to dance with them), and Hotel Sol, a Stay Away hotel (D130). The stall and café close at night |
 | **France** | From Gate 2 at the airport, on the same £30 return. A long road into Paris, always at sunset whatever the clock says. The little airport (Gate 1 home); grassy plains with a bench to watch the sun from (30 minutes go by and your Awake bar fills a little; Esc stands you up) and a picnic stall (croissant £2, a quarter; baguette £3, half); a lavender field (pick up to five bunches, sell one to each person walking by for £1, once each a day); a river under a stone bridge, where a boat takes you home to the seaside in England for £7 (it drifts, or press ← and → in turn to paddle faster); then Paris: a merry-go-round (£1), the Café de Paris (hot chocolate £2, a quarter of your tummy and a little more awake), a boulangerie (pain au chocolat £2), and the Eiffel Tower (£2 for the lift to see all of Paris). Nothing here shuts. At midnight you still fall asleep and wake at home |
 | **Italy** | A sunny square of painted houses with green shutters and washing lines: the little airport (Gate 2 home), a gelato cart (£2, a quarter of your tummy), a pizzeria (£3 a slice, half), a fountain to make a wish at, a church bell, and people who say "Ciao!". Uber cannot drive over the sea. Food closes at night; at midnight you fall asleep and wake at home |
 | **Saved** | A refresh on the High Street or at the seaside keeps you there; on the bus or the train, you land where it was going; walking home, you are home |
@@ -733,26 +734,39 @@ quarter and a baguette half; resting on the bench passes half an hour, never pas
 flights to Spain run on their own times and the ticket flies you home free from Spain; churros
 fill a quarter, paella three quarters, and an orange is free; a swim takes twenty minutes, wakes
 you up a bit and makes you hungry; each orange tree and sandcastle spot is used once a day; the
-hotel is a pound a night, from bedtime or when worn out; dancing raises both arms; lavender is
+dancing raises both arms; lavender is
 picked up to a handful and sold for a pound a bunch; the boat home costs £7, drifts across in
 about forty seconds and paddling makes it about twelve; the merry-go-round and the tower lift
 are paid for if you can.
 **Where** — `game/src/engine/travel.js` (`BUS_FARE`, `BUS`, `busAt`, `canPayFare`, `busTimes`,
 `nextBuses`, `arrivesAt`, `OFF_THE_BUS`, `RIDES`, `timetable`, `trainTimes`, `TRAIN_FARE`, `buyIceCream`, `WALKS`, `walkClock`, `walkDone`, `PLACE_OF_STOP`, `buyFood`,
-`ITALY_FOOD`, `flightFare`, `ABROAD`, `FRANCE_FOOD`, `restOnBench`, `SPAIN_FOOD`, `swimInSea`, `doneToday`, `markDone`, `hotelCheck`, `LAVENDER`, `pickLavender`, `sellLavender`, `BOAT`, `boatStep`, `PARIS_PRICES`, `pay`), `game/src/art/character.js` (`poseAngles`), `game/src/engine/scenes/places.js` (`installPlacesScene`),
+`ITALY_FOOD`, `flightFare`, `ABROAD`, `FRANCE_FOOD`, `restOnBench`, `SPAIN_FOOD`, `swimInSea`, `doneToday`, `markDone`, `LAVENDER`, `pickLavender`, `sellLavender`, `BOAT`, `boatStep`, `PARIS_PRICES`, `pay`), `game/src/art/character.js` (`poseAngles`), `game/src/engine/scenes/places.js` (`installPlacesScene`),
 `game/src/art/seaside.js` (`SEASIDE`), `game/src/art/airport.js` (`AIRPORT`), `game/src/art/italy.js` (`ITALY`), `game/src/art/france.js` (`FRANCE`), `game/src/art/spain.js` (`SPAIN`),
 `game/src/engine/scenes/home.js` (`bustum`),
 `game/src/engine/street.js` (`STREETS`, `buildStreet`, `onStreet`, `placeLetterPeople`),
 `game/src/engine/requests.js` (`topUpRequests`), `game/src/engine/scenes/street.js`
 (`waitFor`, `chooseTrain`, `updateBus`, `walkHome`, `updateWalk`, `arriveOn`, `arriveStreet`), `game/src/engine/save.js` (`snapshot`,
 `restore`).
-**Proven by** — `game/tests/travel.test.mjs` (all thirty), `game/tests/save.test.mjs` (`a refresh
+**Proven by** — `game/tests/travel.test.mjs` (all twenty-nine), `game/tests/save.test.mjs` (`a refresh
 on the High Street keeps you there with its own people asking; on the bus, you land where it
 was going`, `a refresh at the seaside, or on the train there, keeps you at the seaside; walking home, you
 are home`, `in Italy, or on the plane there, a refresh keeps you there with your return ticket`,
 `in France, or on the plane there, a refresh keeps you there with your return ticket`,
 `in Spain, on the plane there, or asleep in the hotel, a refresh keeps you in Spain with your ticket`,
-`paddling home on the boat, a refresh lands you at the seaside`).
+`paddling home on the boat, a refresh lands you at the seaside`, `in a hotel, a refresh puts you
+outside its door, still holding your room`, `a room in a hotel that is not there any more is dropped`).
+
+**Hotels (D130)** — A hotel at the seaside, on the High Street and in every country. Rooms cost
+£1, £2 and £4 at home and £2, £3 and £6 abroad, a pound more when the hotel is busy; a hotel has
+the same guests all afternoon and more in the evening, busy from four; a booking takes the price
+and is a room for tonight only, one room a night.
+**Where** — `game/src/engine/hotels.js` (`HOTELS`, `ROOMS`, `guestsAt`, `isBusy`, `roomPrice`,
+`bookRoom`, `bookedHere`), `game/src/engine/scenes/hotel.js` (`installHotelScene`, `enterHotel`),
+`game/src/art/hotel.js` (`hotelFront`, `drawLobby`, `drawLiftRide`, `drawRoom`, `LOBBY`,
+`ROOM_LAYOUT`), `game/src/engine/scenes/home.js` (`stayAway`), `game/src/ui/home.js` (`PHONE_APPS`),
+`game/src/ui/travel.js` (`drawRoomMenu`), `game/src/engine/save.js` (`snapshot`, `restore`).
+**Proven by** — `game/tests/hotels.test.mjs` (all five), and the two hotel tests in
+`game/tests/save.test.mjs` above.
 
 ## Home
 
@@ -979,3 +993,4 @@ Raised in playtesting and not yet built:
 | 2026-12-18 | 1.33 | The plane to France: sunset plains at the edge of Paris (D127) |
 | 2026-12-18 | 1.34 | The plane to Spain: a long beach-to-town road and a £1 hotel (D128) |
 | 2026-12-20 | 1.35 | A bigger France: lavender, the boat home, Paris and the Eiffel Tower (D129) |
+| 2026-12-20 | 1.36 | Stay Away part 1: a hotel in five places, the phone app, lobby, lift and rooms (D130) |

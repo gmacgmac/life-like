@@ -26,6 +26,7 @@ import { installWorkScene } from './scenes/work.js';
 import { installPostScene } from './scenes/post.js';
 import { installHomeScene } from './scenes/home.js';
 import { installPlacesScene } from './scenes/places.js';
+import { installHotelScene } from './scenes/hotel.js';
 import { PLACE_IDS } from './travel.js';
 
 const VIEW = { width: 960, height: 540 };
@@ -97,7 +98,7 @@ export function createGame(canvas) {
   core.catalogue = catalogueFor(core.shop);
 
   // Each scene installs its actions on `core` and returns what it does in each state.
-  const scenes = [installShopScene, installStreetScene, installWorkScene, installPostScene, installHomeScene, installPlacesScene]
+  const scenes = [installShopScene, installStreetScene, installWorkScene, installPostScene, installHomeScene, installPlacesScene, installHotelScene]
     .map((install) => install(core));
   const handlers = (kind) => Object.assign({}, ...scenes.map((s) => s[kind]));
   const UPDATE = handlers('update');
@@ -126,7 +127,7 @@ export function createGame(canvas) {
   function update(dt) {
     g.clock += dt;
     // Asleep in bed or a hotel, the clock and the tummy stand still: the night is one picture (D116).
-    const asleep = (g.state === 'home' && g.homeUi?.mode === 'bedtime') || g.state === 'hotel';
+    const asleep = (g.state === 'home' && g.homeUi?.mode === 'bedtime') || (g.state === 'room' && g.hotel?.night != null);
     if (g.state !== 'select' && !asleep) {
       const before = g.hunger;
       g.hunger = getHungrier(g.hunger, dt);
@@ -243,7 +244,7 @@ export function createGame(canvas) {
       stock: r.stock, bag: r.bag, flyers: [],
       player: { ...newPlayer(), ...r.player },
       state: r.place, camera: 0,
-      day: r.day, hunger: r.hunger, store: r.store, graffiti: r.graffiti, tab: r.tab, time: r.time, energy: r.energy, lists: r.lists, ownList: r.ownList, planeTicket: r.planeTicket,
+      day: r.day, hunger: r.hunger, store: r.store, graffiti: r.graffiti, tab: r.tab, time: r.time, energy: r.energy, lists: r.lists, ownList: r.ownList, planeTicket: r.planeTicket, booking: r.booking,
     });
     if (g.state === 'park' || PLACE_IDS.includes(g.state)) g.street = null;
     else if (g.state === 'street' && !g.street) core.arriveStreet(g.player.x);

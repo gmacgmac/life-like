@@ -3,6 +3,7 @@
 
 import { timetable, nextBuses, arrivesAt, STREET_NAMES, RIDES, PLACE_IDS, ABROAD } from '../travel.js';
 import { rng } from '../list.js';
+import { HOTELS, HOTEL_IDS, ROOMS, guestsAt, isBusy, guestsText, roomPrice, bookRoom } from '../hotels.js';
 import { takeBeep, tillDone, beep } from '../audio.js';
 import { drawTillPrompt } from '../../ui/hud.js';
 import { drawStreetHud } from '../../ui/screens.js';
@@ -263,9 +264,11 @@ export function installHomeScene(core) {
       if (input.tapped('ArrowUp')) ph.index = (ph.index + PHONE_APPS.length - 1) % PHONE_APPS.length;
       if (input.tapped('ArrowDown')) ph.index = (ph.index + 1) % PHONE_APPS.length;
       if (enter) Object.assign(ph, { app: PHONE_APPS[ph.index].id, index: 0, message: null });
+      if (enter && ph.app === 'stayaway') Object.assign(ph, { hotel: null, index: Math.max(0, HOTEL_IDS.indexOf(phoneHere())) });
       if (enter && ph.app === 'taxi' && skipsFares()) ph.message = `B: ride without paying (\u2212${REPUTATION_FOR_HABIT} reputation)`;
       return;
     }
+    if (ph.app === 'stayaway') { stayAway(ph, enter, close); return; }
     if (input.tapped('Escape') || input.tapped('Backspace')) { Object.assign(ph, { app: null, index: 0, message: null }); return; }
     if (input.tapped('KeyP')) { close(); return; }
     if (ph.app === 'bustum' && input.tapped('ArrowLeft')) ph.index = (ph.index + KINDS.length - 1) % KINDS.length;
@@ -296,6 +299,47 @@ export function installHomeScene(core) {
       beep({ freq: 520, length: 0.12, type: 'square', gain: 0.03 });
     }
   }
+
+  // Stay Away (D130): pick a hotel, then a room, and it is yours for tonight. Check in at the
+  // hotel's front desk for the key.
+  function stayAway(ph, enter, close) {
+    if (input.tapped('KeyP')) { close(); return; }
+    if (input.tapped('Escape') || input.tapped('Backspace')) {
+      Object.assign(ph, ph.hotel ? { hotel: null, index: HOTEL_IDS.indexOf(ph.hotel) } : { app: null, index: 0 }, { message: null });
+      return;
+    }
+    const n = ph.hotel ? ROOMS.length : HOTEL_IDS.length;
+    if (input.tapped('ArrowUp')) ph.index = (ph.index + n - 1) % n;
+    if (input.tapped('ArrowDown')) ph.index = (ph.index + 1) % n;
+    if (!enter) return;
+    if (!ph.hotel) { Object.assign(ph, { hotel: HOTEL_IDS[ph.index], index: 0, message: null }); return; }
+    const room = ROOMS[ph.index], out = bookRoom(g, ph.hotel, room.id, g.day, g.time);
+    if (out.why === 'booked') ph.message = `You already have a room tonight at ${HOTELS[g.booking.hotel].name}!`;
+    else if (out.why === 'money') ph.message = `That's ${money(out.price)}. You have ${money(g.purse)}.`;
+    else {
+      Object.assign(g, { purse: out.purse, booking: out.booking });
+      beep({ freq: 1320, length: 0.2, type: 'sine', gain: 0.04 });
+      say(`Booked! A ${room.short} at ${HOTELS[ph.hotel].name} tonight. Check in at the front desk for your key 🔑`, 4);
+      close();
+    }
+  }
+  const stayAwayView = () => {
+    const ph = g.phone;
+    if (ph?.app !== 'stayaway') return null;
+    const busyAt = (id) => { const guests = guestsAt(id, g.day, g.time); return { guests, busy: isBusy(guests) }; };
+    if (ph.hotel) {
+      const { guests, busy } = busyAt(ph.hotel);
+      return { chosen: { name: HOTELS[ph.hotel].name, guests: guestsText(guests), busy,
+        rooms: ROOMS.map((r) => ({ name: r.name, note: r.has, price: roomPrice(ph.hotel, r.id, busy) })) } };
+    }
+    return {
+      booked: g.booking?.day === g.day ? `Tonight you're at ${HOTELS[g.booking.hotel].name}` : null,
+      list: HOTEL_IDS.map((id) => {
+        const { guests, busy } = busyAt(id);
+        return { name: HOTELS[id].name, busy, note: `${HOTELS[id].place} · ${busy ? 'Busy' : 'Quiet'}, ${guestsText(guests)}${id === phoneHere() ? ' · here' : ''}` };
+      }),
+    };
+  };
 
   const skipsFares = () => g.character.habit === 'skipFares';
 
@@ -370,7 +414,7 @@ export function installHomeScene(core) {
     drawPhone(ctx, {
       phone: g.phone, here: phoneHere(), purse: g.purse, reputation: g.reputation, day: g.day,
       hunger: g.hunger, job: getJob(g.job?.id)?.name ?? null, stock: g.stock,
-      letters: carriedLetters(), view: VIEW, buses: bustum(),
+      letters: carriedLetters(), view: VIEW, buses: bustum(), hotels: stayAwayView(),
     });
   }
 

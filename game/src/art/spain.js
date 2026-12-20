@@ -360,7 +360,7 @@ function hotel(ctx, x) {
   }
   ctx.fillStyle = '#3E3A36';
   ctx.fillRect(x - 30, g - 70, 60, 70);
-  sign(ctx, x, g - 100, 120, '£1 A NIGHT', '#F2D04A', 12);
+  sign(ctx, x, g - 100, 120, '📱 STAY AWAY', '#E0457B', 12);
 }
 
 function people(ctx, t) {

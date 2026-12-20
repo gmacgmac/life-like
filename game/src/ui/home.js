@@ -309,6 +309,7 @@ export const PHONE_APPS = [
   { id: 'bustum', name: 'Bustum', icon: '🚌', colour: '#F0A8A0' },
   { id: 'wallet', name: 'Wallet', icon: '👛', colour: '#7FB06A' },
   { id: 'things', name: 'My things', icon: '📝', colour: '#9CC4E8' },
+  { id: 'stayaway', name: 'Stay Away', icon: '🏨', colour: '#F4A8C8' },
 ];
 export const TAXI_STOPS = [
   { id: 'street', name: 'The shops' },
@@ -317,7 +318,7 @@ export const TAXI_STOPS = [
 ];
 
 // The phone, held up on the right of the screen (D89).
-export function drawPhone(ctx, { phone, here, purse, reputation, day, hunger, job, stock, letters, view, buses }) {
+export function drawPhone(ctx, { phone, here, purse, reputation, day, hunger, job, stock, letters, view, buses, hotels }) {
   ctx.fillStyle = 'rgba(28, 24, 18, 0.35)';
   ctx.fillRect(0, 0, view.width, view.height);
   const x = view.width - 330, y = 30, w = 270, h = 480;
@@ -333,13 +334,13 @@ export function drawPhone(ctx, { phone, here, purse, reputation, day, hunger, jo
   if (!phone.app) {
     title('My phone');
     PHONE_APPS.forEach((a, i) => {
-      const ay = y + 96 + i * 82;
+      const ay = y + 92 + i * 66;
       const on = i === phone.index;
       ctx.fillStyle = a.colour;
-      roundRect(ctx, ix, ay, iw, 70, 18); ctx.fill();
+      roundRect(ctx, ix, ay, iw, 58, 16); ctx.fill();
       if (on) { ctx.strokeStyle = INK; ctx.lineWidth = 3; ctx.stroke(); }
-      text(ctx, a.icon, ix + 40, ay + 47, { size: 32, align: 'center' });
-      text(ctx, a.name, ix + 80, ay + 42, { size: 18, weight: on ? 700 : 500 });
+      text(ctx, a.icon, ix + 40, ay + 40, { size: 28, align: 'center' });
+      text(ctx, a.name, ix + 80, ay + 36, { size: 18, weight: on ? 700 : 500 });
     });
   } else if (phone.app === 'taxi') {
     title('🚗  Uber');
@@ -400,6 +401,21 @@ export function drawPhone(ctx, { phone, here, purse, reputation, day, hunger, jo
     ];
     if (!lines.length) text(ctx, 'Nothing yet', x + w / 2, y + 120, { size: 13, colour: MUTED, align: 'center' });
     lines.slice(0, 13).forEach((s, i) => text(ctx, s, ix, y + 108 + i * 22, { size: 12 }));
+  } else if (phone.app === 'stayaway') {
+    // Stay Away (D130): every hotel and how busy it is, then the rooms and their prices.
+    title(hotels.chosen ? `🏨  ${hotels.chosen.name}` : '🏨  Stay Away');
+    const rows = hotels.chosen ? hotels.chosen.rooms : hotels.list;
+    text(ctx, hotels.chosen ? `${hotels.chosen.busy ? 'Busy' : 'Quiet'}: ${hotels.chosen.guests} · a room for tonight` : hotels.booked ?? 'Book a room for tonight',
+      x + w / 2, y + 98, { size: 11, colour: MUTED, align: 'center' });
+    rows.forEach((r, i) => {
+      const ry = y + 110 + i * 56, on = i === phone.index;
+      ctx.fillStyle = on ? '#FFE3EE' : '#FFFFFF';
+      roundRect(ctx, ix, ry, iw, 48, 10); ctx.fill();
+      if (on) { ctx.strokeStyle = '#E0457B'; ctx.lineWidth = 2; ctx.stroke(); }
+      text(ctx, r.name, ix + 12, ry + 21, { size: 14, weight: 700 });
+      text(ctx, r.note, ix + 12, ry + 39, { size: 10, colour: r.busy ? BAD : MUTED });
+      if (r.price != null) text(ctx, money(r.price), ix + iw - 12, ry + 30, { size: 16, weight: 800, align: 'right' });
+    });
   }
   if (phone.message) text(ctx, phone.message, x + w / 2, y + h - 68, { size: 12, weight: 600, colour: BAD, align: 'center' });
   text(ctx, phone.app ? 'Esc: back' : '↑ ↓ Enter  ·  P to put away', x + w / 2, y + h - 18, { size: 11, colour: '#C8C8CC', align: 'center' });

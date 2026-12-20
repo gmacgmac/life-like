@@ -5,10 +5,11 @@
 
 import { drawCharacter } from './character.js';
 import { lookFromSeed } from './looks.js';
+import { hotelFront } from './hotel.js';
 
 export const FRANCE = {
   groundY: 452,
-  width: 4400,
+  width: 4640,
   gateX: 200,        // the airport: the flight home
   benchX: 820,
   stallX: 1240,
@@ -20,7 +21,8 @@ export const FRANCE = {
   carouselX: 3220,
   cafeX: 3540,
   bakeryX: 3840,
-  towerX: 4180,
+  hotelX: 4110,      // Hôtel Lumière (D130)
+  towerX: 4420,
 };
 
 // People out for a walk, each up and down their own stretch. Each can buy a bunch of lavender.
@@ -368,7 +370,7 @@ function city(ctx, cam, view, t) {
   for (let x = Math.max(from, Math.floor(cam / 18) * 18); x < cam + view.width; x += 18) {
     for (let row = 0; row < 4; row++) ctx.fillRect(x + (row % 2) * 9, g + 8 + row * 18, 14, 3);
   }
-  const busy = [FRANCE.carouselX, FRANCE.cafeX, FRANCE.bakeryX];
+  const busy = [FRANCE.carouselX, FRANCE.cafeX, FRANCE.bakeryX, FRANCE.hotelX];
   for (let x = from; x < FRANCE.towerX - 300; x += 200) {
     if (busy.some((b) => Math.abs(x + 90 - b) < 170)) continue;
     building(ctx, x, 230 + ((x / 200) % 3 | 0) * 30, x);
@@ -376,6 +378,7 @@ function city(ctx, cam, view, t) {
   carousel(ctx, FRANCE.carouselX, t);
   shop(ctx, FRANCE.cafeX, 'CAFÉ DE PARIS', '#C8322B', '☕ HOT CHOCOLATE £2');
   shop(ctx, FRANCE.bakeryX, 'BOULANGERIE', '#2C5A8C', '🥐 PAIN AU CHOCOLAT £2');
+  hotelFront(ctx, FRANCE.hotelX, g, 'Hôtel Lumière', '#2C3E63', '#EADBC0');
   eiffel(ctx, FRANCE.towerX, t);
 }
 

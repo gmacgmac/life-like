@@ -4,7 +4,7 @@
 // and the frame loop.
 
 import { buyFood, ICE_CREAM, ICE_CREAM_FILL, ITALY_FOOD, RIDES, STREET_NAMES, OFF_THE_BUS, flightFare, PLACE_OF_STOP, ABROAD, FRANCE_FOOD, restOnBench,
-  SPAIN_FOOD, swimInSea, doneToday, markDone, hotelCheck, HOTEL_PRICE,
+  SPAIN_FOOD, swimInSea, doneToday, markDone,
   PARIS_PRICES, pay, LAVENDER, pickLavender, sellLavender, BOAT, boatStep, HOT_CHOCOLATE_ENERGY } from '../travel.js';
 import { money } from '../catalogue.js';
 import { isNight, darkness, FULL_ENERGY } from '../daytime.js';
@@ -17,7 +17,8 @@ import { drawSpain, SPAIN } from '../../art/spain.js';
 import { drawNight } from '../../art/night.js';
 import { drawStreetHud } from '../../ui/screens.js';
 import { tummy } from '../../ui/home.js';
-import { drawWalker, drawSeated, drawSwimmer, drawHotelNight, HOTEL_NIGHT, drawBoatRide } from '../../ui/travel.js';
+import { HOTELS } from '../hotels.js';
+import { drawWalker, drawSeated, drawSwimmer, drawBoatRide } from '../../ui/travel.js';
 
 const NEAR = 80;
 
@@ -122,30 +123,16 @@ export function installPlacesScene(core) {
     say('\u{1F34A} A juicy orange, free from the tree!', 2.5);
   }, prompt: () => (doneToday(g.oranges, g.day).includes(o.id) ? 'This tree is picked for today' : 'Orange tree: press Enter to pick an orange (free)') });
 
-  // The hotel: pay a pound, sleep, and wake in Spain in the morning.
-  function checkIn() {
-    const can = hotelCheck(g);
-    if (can === 'early') { say("It's too early for bed! The hotel is for the night, from 7:00 pm.", 3); return; }
-    if (can === 'money') { say(`A night is ${money(HOTEL_PRICE)}. You have ${money(g.purse)}.`, 3); return; }
-    g.purse = Math.round((g.purse - HOTEL_PRICE) * 100) / 100;
-    g.hotel = { at: 'spain', t: 0 };
-    g.state = 'hotel';
-  }
-  function updateHotel(dt) {
-    g.hotel.t += dt;
-    if (g.hotel.t < HOTEL_NIGHT.morning && !(g.hotel.t > 1 && input.tapped('Enter'))) return;
-    core.startDay(FULL_ENERGY);
-    g.hotel = null;
-    g.player = { ...newPlayer(), x: SPAIN.hotelX + OFF_THE_BUS, facing: 1 };
-    g.state = 'spain';
-    say('¡Buenos días! Good morning in Spain! ☀️', 3);
-  }
+  // A Stay Away hotel (D130): in through the door to its lobby.
+  const hotelSpot = (id, x) => ({ x, act: () => core.enterHotel(id, { state: id, x }),
+    prompt: () => `${HOTELS[id].name}: press Enter to go in` });
 
   const PLACES = {
     seaside: {
       stop: 'sea', layout: SEASIDE, draw: drawSeaside, welcome: 'Welcome to the seaside! \u{1F3D6}️',
       arrive: { train: SEASIDE.stationX, boat: SEASIDE.pierX },
       spots: [
+        hotelSpot('seaside', SEASIDE.hotelX),
         { x: SEASIDE.stationX, act: () => waitFor('train', 'high', 'sea'),
           prompt: () => `Station: press Enter to wait for the train to ${STREET_NAMES.high} (${money(RIDES.train.fare)})` },
         { x: SEASIDE.vanX, act: eat(ICE, '\u{1F366} Yum! A quarter of your tummy filled.'),
@@ -179,6 +166,7 @@ export function installPlacesScene(core) {
       stop: 'italy', layout: ITALY, draw: drawItaly, welcome: 'Benvenuti in Italia! Welcome to Italy! \u{1F1EE}\u{1F1F9}',
       arrive: { plane: ITALY.gateX },
       spots: [
+        hotelSpot('italy', ITALY.hotelX),
         { x: ITALY.gateX, act: fly('airport', 'italy'),
           prompt: () => `Gate 2: press Enter to wait for the plane home (${g.planeTicket ? 'on your return ticket' : money(RIDES.plane.fare)})` },
         { x: ITALY.gelatoX, act: eat(ITALY_FOOD.gelato, '\u{1F368} Delizioso! A quarter of your tummy filled.'),
@@ -197,6 +185,7 @@ export function installPlacesScene(core) {
       welcome: 'Bienvenue en France! Welcome to France! \u{1F1EB}\u{1F1F7}',
       arrive: { plane: FRANCE.gateX },
       spots: [
+        hotelSpot('france', FRANCE.hotelX),
         { x: FRANCE.gateX, act: fly('airport', 'france'),
           prompt: () => `Gate 1: press Enter to wait for the plane home (${g.planeTicket ? 'on your return ticket' : money(RIDES.plane.fare)})` },
         { x: FRANCE.benchX, act: start('rest'),
@@ -238,14 +227,14 @@ export function installPlacesScene(core) {
         { x: SPAIN.cafeX, act: eat(SPAIN_FOOD.paella, '\u{1F958} ¡Delicioso! Three quarters of your tummy filled.'),
           prompt: () => (open() ? `Café: press Enter for ${SPAIN_FOOD.paella.name} (${money(SPAIN_FOOD.paella.price)})` : 'The café is closed for the night') },
         { x: SPAIN.flamencoX, act: start('dance'), prompt: () => 'Flamenco! Press Enter to dance with them' },
-        { x: SPAIN.hotelX, act: checkIn, prompt: () => `Hotel Sol: press Enter to stay the night (${money(HOTEL_PRICE)})` },
+        hotelSpot('spain', SPAIN.hotelX),
         ...SPAIN.oranges.map(orangeSpot),
       ],
     },
   };
 
   // Where you are: walking about, sat waiting for a ride, or with your phone out.
-  const here = () => PLACES[g.state] ?? PLACES[g.phone?.back] ?? PLACES[g.hotel?.at] ?? PLACES[PLACE_OF_STOP[g.bus?.from]];
+  const here = () => PLACES[g.state] ?? PLACES[g.phone?.back] ?? PLACES[PLACE_OF_STOP[g.bus?.from]];
   // Someone to sell to comes first; otherwise the nearest thing to do where you stand.
   const spotAt = (place, x) => place.extraSpot?.() ?? place.spots.find((s) => Math.abs(x - s.x) < (s.range ?? NEAR)) ?? null;
 
@@ -289,7 +278,7 @@ export function installPlacesScene(core) {
     else if (what === 'swim') drawSwimmer(ctx, look, px, ground, g.clock);
     else if (what === 'carousel') drawCarouselRide(ctx, look, place.layout.carouselX - view.camera, ground, g.clock);
     else if (what === 'view') drawParisView(ctx, view, g.clock);
-    else if (g.state !== 'hotel') {
+    else {
       drawWalker(ctx, look, { ...g.player, walk: what ? 0.6 : g.player.walk, dance: what === 'dance' ? 1 : 0 }, g.stock, px, ground);
     }
     // The sunset lights you warm; anywhere else night falls as it does at home.
@@ -300,7 +289,6 @@ export function installPlacesScene(core) {
       prompt: !PLACES[g.state] ? null : what ? ACTIVITIES[what].words : spotAt(place, g.player.x)?.prompt() ?? null, letters: carriedLetters().length,
     });
     tummy(ctx, 16, carriedLetters().length ? 162 : 128, g.hunger, g.day, g.energy, g.time);
-    if (g.state === 'hotel') drawHotelNight(ctx, view, g.hotel.t, 'Hotel Sol');
   }
 
   Object.assign(core, {
@@ -310,8 +298,8 @@ export function installPlacesScene(core) {
 
   const ids = Object.keys(PLACES);
   return {
-    update: { ...Object.fromEntries(ids.map((id) => [id, updatePlace])), hotel: updateHotel, boat: updateBoat },
-    draw: { ...Object.fromEntries(ids.map((id) => [id, drawPlace])), hotel: drawPlace, boat: drawBoat },
+    update: { ...Object.fromEntries(ids.map((id) => [id, updatePlace])), boat: updateBoat },
+    draw: { ...Object.fromEntries(ids.map((id) => [id, drawPlace])), boat: drawBoat },
     click: {},
   };
 }

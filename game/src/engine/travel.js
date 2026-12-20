@@ -1,7 +1,7 @@
 // Getting about by bus, train and plane (D119, D120, D124, D126). Pure, so each rule is pinned by a test.
 
 import { rng } from './list.js';
-import { WAKE, MIDNIGHT, MINUTES_PER_SECOND, FULL_ENERGY, canSleep } from './daytime.js';
+import { WAKE, MIDNIGHT, MINUTES_PER_SECOND, FULL_ENERGY } from './daytime.js';
 import { getHungrier } from './home.js';
 
 export const BUS_FARE = 1;
@@ -159,15 +159,6 @@ export function swimInSea(you) {
 // `done` is { day, ids }: what has been picked or built, and on which day.
 export const doneToday = (done, day) => (done?.day === day ? done.ids : []);
 export const markDone = (done, day, id) => ({ day, ids: [...doneToday(done, day), id] });
-
-// The hotel: a pound a night, from bedtime on (or when you are worn out), and you wake in
-// Spain the next morning, fully rested.
-export const HOTEL_PRICE = 1;
-export function hotelCheck({ purse, time, energy }) {
-  if (!canSleep(time, energy)) return 'early';
-  if (purse < HOTEL_PRICE) return 'money';
-  return 'ok';
-}
 
 // Walking home (D125): free, so you are never stuck without the fare, but it takes ages. From
 // the seaside about a minute, while two and a half hours go by; from the High Street less.

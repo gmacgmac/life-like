@@ -9,6 +9,7 @@
 import { PLACE_IDS, PLACE_OF_STOP, ABROAD } from './travel.js';
 import { WAKE, MIDNIGHT, FULL_ENERGY } from './daytime.js';
 import { listForShop } from './lists.js';
+import { HOTELS, roomOf } from './hotels.js';
 
 export const SAVE_KEY = 'life.save.v1';
 const VERSION = 1;
@@ -19,14 +20,18 @@ const ids = (list) => (list ?? []).filter(Boolean).map((p) => p.id);
 const carried = (list) => (list ?? []).filter(Boolean).map((p) => ({ id: p.id, paid: p.paid, slices: p.slices }));
 const PLACE = { shop: 'shop', info: 'shop', putback: 'shop', scan: 'shop', receipt: 'shop',
   street: 'street', bus: 'street', walk: 'street', trade: 'street', secondhand: 'street', office: 'street', work: 'street', post: 'street',
-  park: 'park', home: 'park', hotel: 'spain', boat: 'seaside', ...Object.fromEntries(PLACE_IDS.map((id) => [id, id])) };
+  park: 'park', home: 'park', boat: 'seaside', ...Object.fromEntries(PLACE_IDS.map((id) => [id, id])) };
+
+const hotelDoorX = (g) => g.hotel.outside.x ?? g.street?.fronts.find((f) => f.kind === 'hotel')?.doorX ?? 400;
 
 export function snapshot(g) {
   if (!g.character || !g.world) return null;
   // A shift or an interview is not saved part-way: a refresh puts you back on the street.
   // Over the phone or in a taxi, you are saved where you were, or where the taxi was going.
   // On the bus or the train, you are saved where it was going: a street, or the seaside.
-  const at = { confirm: g.confirm?.back, phone: g.phone?.back, taxi: g.taxi?.to,
+  // In a hotel (D130), you are saved just outside its door, still holding your room.
+  const inHotel = ['lobby', 'lift', 'room'].includes(g.state) && g.hotel;
+  const at = inHotel ? g.hotel.outside.state : { confirm: g.confirm?.back, phone: g.phone?.back, taxi: g.taxi?.to,
     bus: PLACE_OF_STOP[g.bus?.to] ?? 'bus' }[g.state] ?? g.state;
   const place = g.state === 'select' ? null : PLACE[at] ?? 'street';
   if (!place) return null;
@@ -63,10 +68,11 @@ export function snapshot(g) {
       x: s.x, side: s.side, wants: ids(s.wants), got: ids(s.got), gaveUpOn: [...(s.gaveUpOn ?? [])],
     })),
     place,
-    player: { x: g.player.x, side: g.player.side, level: g.player.level, facing: g.player.facing },
+    player: { x: inHotel ? hotelDoorX(g) : g.player.x, side: g.player.side, level: g.player.level, facing: g.player.facing },
+    booking: g.booking ? { hotel: g.booking.hotel, room: g.booking.room, day: g.booking.day, key: !!g.booking.key } : null,
     streetSeed: g.streetSeed ?? null,
     // Walking home, you are saved home: on your own street.
-    streetId: g.state === 'bus' ? g.bus.to : g.state === 'walk' ? 'home' : g.street?.id ?? 'home',
+    streetId: g.state === 'bus' ? g.bus.to : g.state === 'walk' ? 'home' : inHotel && at === 'street' ? 'high' : g.street?.id ?? 'home',
     // Requesters are rebuilt from `requests`, so only the ordinary crowd is stored here.
     // Off the bus you meet that street's own crowd, not the one you left.
     people: place === 'street' && g.street && !['bus', 'walk'].includes(g.state) ? g.street.people.filter((p) => !p.request).map((p) => ({
@@ -171,6 +177,9 @@ export function restore(saved, deps) {
     ownList,
     place: saved.place,
     planeTicket: saved.planeTicket === true,
+    // A room you cannot find again is dropped.
+    booking: HOTELS[saved.booking?.hotel] && roomOf(saved.booking.room) && Number.isInteger(saved.booking.day)
+      ? { hotel: saved.booking.hotel, room: saved.booking.room, day: saved.booking.day, key: saved.booking.key === true } : null,
     player: saved.player,
   };
 }

@@ -3,11 +3,13 @@
 
 import { drawCharacter } from './character.js';
 import { lookFromSeed } from './looks.js';
+import { hotelFront } from './hotel.js';
 
 export const ITALY = {
   groundY: 452,
   width: 2200,
   gateX: 200,        // the airport: the flight home
+  hotelX: 480,       // Hotel Roma (D130)
   gelatoX: 760,
   pizzaX: 1200,
   fountainX: 1600,
@@ -47,10 +49,12 @@ export function drawItaly(ctx, view, t) {
   ctx.translate(-cam, 0);
   for (let i = 0; i < 9; i++) {
     const x = 380 + i * 200;
-    if (Math.abs(x + 85 - ITALY.fountainX) < 140 || Math.abs(x + 85 - ITALY.pizzaX) < 220 || x > ITALY.churchX - 220) continue;
+    if (Math.abs(x + 85 - ITALY.fountainX) < 140 || Math.abs(x + 85 - ITALY.pizzaX) < 220 || x > ITALY.churchX - 220
+      || Math.abs(x + 85 - ITALY.hotelX) < 200) continue;
     house(ctx, x, 150 + (i % 3) * 30, HOUSES[i % HOUSES.length], i);
   }
   aeroporto(ctx, ITALY.gateX);
+  hotelFront(ctx, ITALY.hotelX, g, 'Hotel Roma', '#C9674A', '#F0D9A8');
   pizzeria(ctx, ITALY.pizzaX);
   church(ctx, ITALY.churchX, t);
   fountain(ctx, ITALY.fountainX, t);

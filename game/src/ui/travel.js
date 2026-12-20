@@ -429,3 +429,25 @@ export function drawBoatRide(ctx, { view, t, look, progress, push }) {
   ctx.fillStyle = '#2C7AB8';
   ctx.fillRect(px + 30, py + 62, 340 * progress, 10);
 }
+
+// The front desk's list of rooms for tonight (D130): what each has, its price, and how busy
+// the hotel is.
+export function drawRoomMenu(ctx, view, { title, busy, guests, rooms, index, purse }) {
+  ctx.fillStyle = 'rgba(28, 24, 18, 0.35)';
+  ctx.fillRect(0, 0, view.width, view.height);
+  const w = 460, h = 110 + rooms.length * 62, x = (view.width - w) / 2, y = 60;
+  panel(ctx, x, y, w, h, 0.97);
+  text(ctx, `🛎️ ${title}`, x + w / 2, y + 34, { size: 18, weight: 700, align: 'center' });
+  text(ctx, `${busy ? 'Busy' : 'Quiet'}: ${guests}${busy ? ' (£1 extra tonight)' : ''}  ·  You have £${purse.toFixed(2)}`,
+    x + w / 2, y + 56, { size: 12, colour: busy ? '#B5392F' : '#1F7A5A', align: 'center' });
+  rooms.forEach((r, i) => {
+    const ry = y + 72 + i * 62, on = i === index;
+    ctx.fillStyle = on ? '#FFF1C8' : '#FFFFFF';
+    roundRect(ctx, x + 20, ry, w - 40, 52, 10); ctx.fill();
+    if (on) { ctx.strokeStyle = '#C89A2A'; ctx.lineWidth = 2; ctx.stroke(); }
+    text(ctx, `${['🛏️', '📺', '👑'][i] ?? ''} ${r.name}`, x + 36, ry + 22, { size: 15, weight: 700 });
+    text(ctx, r.has, x + 36, ry + 41, { size: 11, colour: '#6B6257' });
+    text(ctx, `£${r.price}`, x + w - 36, ry + 32, { size: 18, weight: 800, align: 'right' });
+  });
+  text(ctx, '↑ ↓ to choose  ·  Enter to book  ·  Esc to go back', x + w / 2, y + h - 14, { size: 11, colour: '#6B6257', align: 'center' });
+}

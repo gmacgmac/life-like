@@ -1,6 +1,8 @@
 // The street outside the shop: where the surplus gets sold. Same flat, bright treatment as
 // the shop interior, but cold — winter sky, snow underfoot, lit windows.
 
+import { hotelFront } from './hotel.js';
+
 export const STREET = {
   groundY: 452,      // the pavement the player stands on
   kerbY: 486,
@@ -132,6 +134,7 @@ function shopfronts(ctx, street, view, t) {
     if (front.kind === 'bus') { busStop(ctx, front, x); continue; }
     if (front.kind === 'train') { station(ctx, front, x, t); continue; }
     if (front.kind === 'walk') { footpath(ctx, front.doorX - view.camera); continue; }
+    if (front.kind === 'hotel') { hotelFront(ctx, front.doorX - view.camera, STREET.groundY, front.name, front.signColour); continue; }
     const top = STREET.groundY - front.height;
     const sign = front.signColour ?? C.sign;
 
