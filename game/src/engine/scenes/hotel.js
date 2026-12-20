@@ -1,36 +1,58 @@
-// Inside a Stay Away hotel (D130): the lobby, the tiny lift and your room. You book at the
-// front desk, or check in there if you booked on your phone, and get your key; the lift takes
-// you up; you sleep in your room and wake there the next morning. Installed by game.js.
+// Inside a Stay Away hotel (D130, D131): the lobby, the tiny lift and your room. Book at the
+// front desk or on your phone for one night or more; check in at the desk for your key; the
+// lift takes you up. In your room you sleep, cook from the fridge (full again every morning) or
+// your own shopping, watch TV; in the suite, dine at the posh table, ring for room service, sit
+// in the garden and pick a flower. On the last morning you check out with your Loyds card.
+// Installed by game.js.
 
-import { HOTELS, ROOMS, guestsAt, isBusy, guestsText, roomPrice, bookRoom, bookedHere } from '../hotels.js';
-import { canSleep, FULL_ENERGY, MIDNIGHT, clockText } from '../daytime.js';
-import { OFF_THE_BUS } from '../travel.js';
-import { money } from '../catalogue.js';
+import { HOTELS, ROOMS, guestsAt, isBusy, guestsText, roomPrice, bookRoom, bookedHere, stayOver, checkOut, bill, cardWorks,
+  MAX_NIGHTS, fridgeFor, POSH_TABLE_BONUS, ROOM_SERVICE, payCardOrPurse, TV_CALM_PER_SECOND, CHANNELS } from '../hotels.js';
+import { canSleep, FULL_ENERGY, MIDNIGHT, clockText, TIRED_BELOW } from '../daytime.js';
+import { OFF_THE_BUS, restOnBench, doneToday, markDone } from '../travel.js';
+import { cook, eatSnack, kitchenChoices } from '../home.js';
+import { money, productName } from '../catalogue.js';
 import { beep } from '../audio.js';
-import { LOBBY, ROOM_LAYOUT, drawLobby, drawLiftRide, drawRoom } from '../../art/hotel.js';
+import { RECIPES, SNACKS } from '../../../data/recipes.js';
+import { FAMILIES } from '../../../data/products.js';
+import { LOBBY, ROOM_LAYOUT, TABLE_SEAT, drawLobby, drawLiftRide, drawRoom, seatedPerson, drawPlate, drawWaiter } from '../../art/hotel.js';
 import { drawStreetHud } from '../../ui/screens.js';
 import { tummy } from '../../ui/home.js';
-import { drawWalker, drawHotelNight, HOTEL_NIGHT, drawRoomMenu } from '../../ui/travel.js';
+import { drawWalker, drawHotelNight, HOTEL_NIGHT, drawListMenu, drawCardTap } from '../../ui/travel.js';
 
 const NEAR = 70;
 const LIFT_SECS = 2.4;
+const TAP_SECS = 2;
+const SERVICE = { walk: 3.5, eat: 2.5 };
+const nounOf = (id) => FAMILIES.find((f) => f.id === id)?.noun ?? id;
 
 export function installHotelScene(core) {
   const { g, ctx, input, VIEW, say, newPlayer, clamp, carriedLetters } = core;
   const hotel = () => HOTELS[g.hotel.at];
   const guests = () => guestsAt(g.hotel.at, g.day, g.time);
   const mine = () => bookedHere(g.booking, g.hotel.at, g.day);
+  const due = () => g.booking?.hotel === g.hotel.at && stayOver(g.booking, g.day);
   const ding = () => beep({ freq: 1320, length: 0.25, type: 'sine', gain: 0.05 });
+  const H = () => g.hotel;
+  const nightsLeft = () => g.booking.day + g.booking.nights - g.day;
 
   // In through the hotel's door. `outside` is where you go back to: a place, or the High Street.
   function enterHotel(at, outside) {
-    g.hotel = { at, outside, lift: null, night: null, desk: null, roomType: null };
+    g.hotel = { at, outside, lift: null, night: null, desk: null, menu: null, tap: null, doing: null, plate: null, roomType: null };
     g.player = { ...newPlayer(), x: LOBBY.doorX + 70, facing: 1 };
     g.state = 'lobby';
     say(`Welcome to ${hotel().name}! ${isBusy(guests()) ? "It's busy today: look at the staff rushing about!" : "It's nice and quiet today."}`, 3);
   }
 
+  // A stay that is over and not checked out goes on your card: walking out on the last
+  // morning, or never coming back to the hotel.
+  function settleStay() {
+    const name = HOTELS[g.booking.hotel].name, out = checkOut(g);
+    Object.assign(g, { booking: out.booking, card: out.card });
+    if (out.due) say(`Your stay at ${name} is over: ${money(out.due)} went on your Loyds card 💳`, 3.5);
+  }
+
   function leave() {
+    if (due()) settleStay();
     const out = g.hotel.outside;
     g.hotel = null;
     if (out.state !== 'street') {
@@ -51,97 +73,214 @@ export function installHotelScene(core) {
     beep({ freq: 880, length: 0.12, type: 'sine', gain: 0.04 });
   }
 
-  // The front desk: check in with the room you booked on your phone, or book one here.
+  // The front desk: check out on your last morning, check in for the key, or book a stay.
   function desk() {
-    if (g.booking?.day === g.day && !mine()) {
-      say(`You already have a room tonight at ${HOTELS[g.booking.hotel].name}!`, 3);
+    if (due()) {
+      const amount = bill(g.booking);
+      if (amount > 0) { H().tap = { t: 0, amount }; return; }
+      g.booking = null;
+      say(`All paid already. Thank you for staying at ${hotel().name}! 👋`, 3);
+    } else if (g.booking && !mine()) {
+      say(`You already have a stay booked at ${HOTELS[g.booking.hotel].name}!`, 3);
     } else if (mine()) {
       if (!g.booking.key) say('Checked in! Here is your key 🔑. Take the lift up to your room.', 3);
       else say('You have your key 🔑. The lift is on the right!', 2.5);
       g.booking = { ...g.booking, key: true };
       ding();
     } else {
-      g.hotel.desk = { index: 0 };
+      H().desk = { index: 0, nights: 1 };
     }
   }
 
+  // Check-out: your card comes out of your purse and taps the little machine. Beep!
+  function updateTap(dt) {
+    const tap = H().tap;
+    const was = tap.t;
+    tap.t += dt;
+    if (was < TAP_SECS * 0.6 && tap.t >= TAP_SECS * 0.6) beep({ freq: 1760, length: 0.15, type: 'square', gain: 0.03 });
+    if (tap.t < TAP_SECS) return;
+    H().tap = null;
+    Object.assign(g, (({ booking, card }) => ({ booking, card }))(checkOut(g)));
+    say(`Beep! ✔ ${money(tap.amount)} on your Loyds card. Thank you for staying at ${hotel().name}! 👋`, 3.5);
+  }
+
   function updateDesk() {
-    const d = g.hotel.desk;
-    if (input.tapped('Escape') || input.tapped('Backspace')) { g.hotel.desk = null; return; }
+    const d = H().desk;
+    if (input.tapped('Escape') || input.tapped('Backspace')) { H().desk = null; return; }
     if (input.tapped('ArrowUp')) d.index = (d.index + ROOMS.length - 1) % ROOMS.length;
     if (input.tapped('ArrowDown')) d.index = (d.index + 1) % ROOMS.length;
+    if (input.tapped('ArrowLeft')) d.nights = Math.max(1, d.nights - 1);
+    if (input.tapped('ArrowRight')) d.nights = Math.min(MAX_NIGHTS, d.nights + 1);
     if (!input.tapped('Enter') && !input.tapped('Space')) return;
-    const out = bookRoom(g, g.hotel.at, ROOMS[d.index].id, g.day, g.time);
-    if (out.why === 'money') { say(`That room is ${money(out.price)}. You have ${money(g.purse)}.`, 3); return; }
+    const out = bookRoom(g, g.hotel.at, ROOMS[d.index].id, g.day, g.time, d.nights);
+    if (out.why === 'money') { say(`Your card isn't working, and that's ${money(out.price)}. You have ${money(g.purse)}.`, 3.5); return; }
     g.purse = out.purse;
     g.booking = { ...out.booking, key: true };
-    g.hotel.desk = null;
+    H().desk = null;
     ding();
-    say(`Booked! Here is your key 🔑. Take the lift up to your ${ROOMS[d.index].short}.`, 3.5);
+    const nights = d.nights === 1 ? 'tonight' : `for ${d.nights} nights`;
+    say(`Booked ${nights}! ${out.onCard ? 'You pay with your card when you check out.' : 'Paid.'} Here is your key 🔑`, 4);
   }
 
   function liftDoor() {
-    if (!mine()) say('You need a room first! Book one at the front desk, or on Stay Away on your phone.', 3.5);
+    if (!mine() && !due()) say('You need a room first! Book one at the front desk, or on Stay Away on your phone.', 3.5);
+    else if (due()) say('Your stay is over. Check out at the front desk with your card 💳', 3);
     else if (!g.booking.key) say('Check in at the front desk first to get your key 🔑', 3);
     else lift(true);
   }
 
   // What is where: walk up to it and press Enter.
   const LOBBY_SPOTS = [
-    { x: LOBBY.doorX, act: leave, prompt: () => 'The way out: press Enter to go back outside' },
-    { x: LOBBY.deskX - 60, act: desk, prompt: () => (mine() ? 'Front desk: press Enter to check in' : 'Front desk: press Enter to book a room') },
+    { x: LOBBY.doorX, act: leave, prompt: () => (due() ? 'The way out: your stay goes on your card as you leave' : 'The way out: press Enter to go back outside') },
+    { x: LOBBY.deskX - 60, act: desk, prompt: () => (due() ? 'Front desk: press Enter to check out with your card 💳'
+      : mine() ? 'Front desk: press Enter to check in' : 'Front desk: press Enter to book a room') },
     { x: LOBBY.liftX, act: liftDoor, prompt: () => 'The lift: press Enter to go up to your room' },
   ];
   function roomSpots() {
-    const L = ROOM_LAYOUT[g.hotel.roomType];
+    const L = ROOM_LAYOUT[H().roomType], down = { x: L.doorX, act: () => lift(false), prompt: () => 'The door: press Enter to take the lift back down' };
+    if (!mine()) return [{ ...down, prompt: () => 'Your stay is over: take the lift down and check out at the desk' }];
+    const plate = H().plate;
     return [
-      { x: L.doorX, act: () => lift(false), prompt: () => 'The door: press Enter to take the lift back down' },
+      down,
       { x: L.bedX, act: goToBed, prompt: () => 'Your bed: press Enter to sleep' },
-      { x: L.kitchenX, prompt: () => 'Your little kitchen: cooking here is coming next!' },
-      ...(L.tvX ? [{ x: L.tvX, prompt: () => 'Your TV: watching it is coming next!' }] : []),
-      ...(L.tableX ? [{ x: L.tableX, prompt: () => 'The posh dinner table, under a sparkling chandelier ✨' }] : []),
-      ...(L.gardenX ? [{ x: L.gardenX, prompt: () => 'Your very own garden 🌸' }] : []),
+      { x: L.kitchenX, act: openKitchen, prompt: () => (plate ? 'Take your plate to the posh table to eat it' : 'Your kitchen: press Enter to eat or cook something') },
+      ...(L.sofaX ? [{ x: L.sofaX + 40, act: () => sit('tv'), prompt: () => 'The sofa: press Enter to watch TV' }] : []),
+      ...(L.tableX ? [{ x: L.tableX + TABLE_SEAT, act: dine, key: roomService,
+        prompt: () => (plate ? `Posh table: press Enter to sit and eat ${plate.name}` : `Posh table: R for room service (${money(ROOM_SERVICE.price)}), or bring food from the kitchen`) }] : []),
+      ...(L.benchX ? [{ x: L.benchX, act: () => sit('rest'), prompt: () => 'Garden bench: press Enter to sit in the sunshine' }] : []),
+      ...(L.flowersX ? [{ x: L.flowersX, act: pickFlower, prompt: () => (g.booking.flowerDay === g.day ? 'You picked a flower today. More tomorrow!' : 'Flowers: press Enter to pick one for your room') }] : []),
     ];
   }
   const spotAt = (spots) => spots.find((s) => Math.abs(g.player.x - s.x) < NEAR) ?? null;
 
   function goToBed() {
-    if (!canSleep(g.time, g.energy)) { say(`It's ${clockText(g.time)}, too early for bed! Bed is from 7:00 pm.`, 3); return; }
-    g.hotel.night = 0;
+    if (!canSleep(g.time, g.energy)) { say(`It's ${clockText(g.time)}, too early for bed! Bed is from 7:00 pm, or when you're sleepy.`, 3); return; }
+    H().night = 0;
+  }
+
+  // The kitchen: the fridge (food from here, full again every morning) and your own shopping.
+  function kitchenRows() {
+    const ate = doneToday(g.booking.ate, g.day);
+    const fridge = fridgeFor(g.hotel.at, H().roomType).filter((f) => !ate.includes(f.id))
+      .map((f) => ({ kind: 'fridge', food: f, name: f.name, note: 'From the fridge', icon: '🧊' }));
+    const mine = kitchenChoices('', { stock: g.stock, store: [] }, { recipes: RECIPES, snacks: SNACKS, nameOf: productName, nounOf })
+      .filter((c) => c.can).map((c) => ({ kind: c.kind, pick: c, name: c.name, note: c.kind === 'meal' ? 'Cook from your shopping' : 'From your shopping', icon: '🛍️' }));
+    return [...fridge, ...mine];
+  }
+  function openKitchen() {
+    if (H().plate) { say('Take your plate to the posh table first!', 2.5); return; }
+    if (!kitchenRows().length) { say("The fridge is empty for today, and you've no shopping to cook. It fills up again in the morning!", 3.5); return; }
+    H().menu = { index: 0 };
+  }
+  function updateKitchen() {
+    const m = H().menu, rows = kitchenRows();
+    if (input.tapped('Escape') || input.tapped('Backspace') || !rows.length) { H().menu = null; return; }
+    if (input.tapped('ArrowUp')) m.index = (m.index + rows.length - 1) % rows.length;
+    if (input.tapped('ArrowDown')) m.index = (m.index + 1) % rows.length;
+    if (!input.tapped('Enter') && !input.tapped('Space')) return;
+    const row = rows[Math.min(m.index, rows.length - 1)];
+    let fill;
+    if (row.kind === 'fridge') {
+      g.booking = { ...g.booking, ate: markDone(g.booking.ate, g.day, row.food.id) };
+      fill = row.food.fill;
+    } else {
+      const have = { stock: g.stock, store: [], hunger: 0 };
+      const out = row.kind === 'snack' ? eatSnack(row.pick.snack, have) : cook(row.pick.recipe, have);
+      g.stock = out.stock;
+      fill = out.hunger;
+    }
+    H().menu = null;
+    beep({ freq: 880, length: 0.12, type: 'sine', gain: 0.04 });
+    // In the suite you carry it to the posh table; anywhere else you eat it there and then.
+    if (H().roomType === 'suite') { H().plate = { name: row.name, fill }; say(`Mmm, ${row.name}! Take it to the posh table 🍽️`, 3); return; }
+    g.hunger = Math.min(100, g.hunger + fill);
+    say(`Yum! ${row.name}.`, 2.5);
+  }
+
+  // Sitting down: on the sofa watching TV (it calms you down: the Awake bar goes down), on the
+  // garden bench in the sunshine (it goes up a little), or at the posh table to eat.
+  function sit(what) { H().doing = { what, t: 0, channel: 0 }; }
+  function dine() {
+    if (!H().plate) { say(`Cook something in the kitchen and bring it here, or press R for room service (${money(ROOM_SERVICE.price)})`, 3.5); return; }
+    sit('dine');
+  }
+  function roomService() {
+    if (H().plate) { say('Eat your plate first!', 2); return; }
+    const out = payCardOrPurse(g, ROOM_SERVICE.price);
+    if (!out) { say(`Room service is ${money(ROOM_SERVICE.price)}. Your card isn't working and you have ${money(g.purse)}.`, 3.5); return; }
+    Object.assign(g, { purse: out.purse, card: out.card });
+    ding();
+    say(`🛎️ Room service is on its way! ${out.onCard ? '(on your Loyds card)' : ''}`, 3);
+    sit('service');
+  }
+  function pickFlower() {
+    if (g.booking.flowerDay === g.day) { say('You picked a flower today. More tomorrow!', 2.5); return; }
+    g.booking = { ...g.booking, flowers: (g.booking.flowers ?? 0) + 1, flowerDay: g.day };
+    say('🌷 A flower for the vase in your room!', 2.5);
+  }
+
+  function updateDoing(dt) {
+    const d = H().doing;
+    d.t += dt;
+    g.player.breath += dt * 2.1;
+    if (d.what === 'tv') {
+      if (input.tapped('ArrowLeft')) d.channel = (d.channel + CHANNELS.length - 1) % CHANNELS.length;
+      if (input.tapped('ArrowRight')) d.channel = (d.channel + 1) % CHANNELS.length;
+      const before = g.energy;
+      g.energy = Math.max(0, g.energy - TV_CALM_PER_SECOND * dt);
+      if (before >= TIRED_BELOW && g.energy < TIRED_BELOW) say('You feel nice and sleepy. Time for bed! 😴', 3);
+      if (input.tapped('Escape') || input.tapped('Enter')) H().doing = null;
+      return;
+    }
+    if (d.what !== 'service' && input.tapped('Escape')) { H().doing = null; return; }
+    if (d.what === 'rest' && d.t >= 3) {
+      Object.assign(g, restOnBench(g));
+      H().doing = null;
+      say('☀️ Lovely sunshine. You feel a bit more awake.', 2.5);
+    } else if (d.what === 'dine' && d.t >= 3) {
+      g.hunger = Math.min(100, g.hunger + H().plate.fill + POSH_TABLE_BONUS);
+      say(`🍽️ What a posh dinner! ${H().plate.name}, eaten properly at the table: it fills you up more.`, 3.5);
+      Object.assign(H(), { plate: null, doing: null });
+    } else if (d.what === 'service' && d.t >= SERVICE.walk + SERVICE.eat) {
+      g.hunger = Math.min(100, g.hunger + ROOM_SERVICE.fill);
+      H().doing = null;
+      say('🛎️ A posh meal from room service! Your tummy is full.', 3);
+    }
   }
 
   function updateNight(dt) {
-    g.hotel.night += dt;
-    if (g.hotel.night < HOTEL_NIGHT.morning && !(g.hotel.night > 1 && input.tapped('Enter'))) return;
+    H().night += dt;
+    if (H().night < HOTEL_NIGHT.morning && !(H().night > 1 && input.tapped('Enter'))) return;
     const name = hotel().name;
     core.startDay(FULL_ENERGY);
-    g.booking = null;
-    g.hotel.night = null;
-    say(`Good morning at ${name}! ☀️ Time to check out.`, 3);
+    H().night = null;
+    if (due()) say(`Good morning at ${name}! ☀️ Your stay is over: check out at the front desk with your card.`, 4);
+    else say(`Good morning at ${name}! ☀️ The fridge is full again. ${nightsLeft()} more night${nightsLeft() === 1 ? '' : 's'} here.`, 4);
   }
 
   function updateLobby(dt) {
     // Still up at midnight: to bed if you have a room here, or asleep where you stand.
     if (g.time >= MIDNIGHT) {
-      if (mine()) { Object.assign(g.hotel, { roomType: g.booking.room, night: 0 }); g.state = 'room'; g.player.x = ROOM_LAYOUT[g.booking.room].bedX; } else core.fallAsleep();
+      if (mine()) { Object.assign(H(), { roomType: g.booking.room, night: 0, desk: null }); g.state = 'room'; g.player.x = ROOM_LAYOUT[g.booking.room].bedX; } else core.fallAsleep();
       return;
     }
-    if (g.hotel.desk) { updateDesk(); return; }
+    if (H().tap) { updateTap(dt); return; }
+    if (H().desk) { updateDesk(); return; }
     core.walk(dt, 40, LOBBY.width - 40);
     if (input.tapped('Enter')) spotAt(LOBBY_SPOTS)?.act?.();
   }
 
   function updateLift(dt) {
-    const l = g.hotel.lift;
+    const l = H().lift;
     l.t += dt;
     if (l.t < LIFT_SECS) return;
     ding();
-    g.hotel.lift = null;
+    H().lift = null;
     if (l.up) {
-      g.hotel.roomType = g.booking.room;
-      g.player = { ...newPlayer(), x: ROOM_LAYOUT[g.booking.room].doorX + 70, facing: 1 };
+      H().roomType = g.booking.room;
+      g.player = { ...newPlayer(), x: ROOM_LAYOUT[H().roomType].doorX + 70, facing: 1 };
       g.state = 'room';
-      say(`Your ${ROOMS.find((r) => r.id === g.hotel.roomType).short}! 🛏️`, 2.5);
+      say(`Your ${ROOMS.find((r) => r.id === H().roomType).short}! 🛏️`, 2.5);
     } else {
       g.player = { ...newPlayer(), x: LOBBY.liftX - 80, facing: -1 };
       g.state = 'lobby';
@@ -149,12 +288,14 @@ export function installHotelScene(core) {
   }
 
   function updateRoom(dt) {
-    if (g.hotel.night !== null) { updateNight(dt); return; }
-    if (g.time >= MIDNIGHT) { g.hotel.night = 0; return; }
-    // After the night the room is no longer yours: only the way out works.
-    const L = ROOM_LAYOUT[g.hotel.roomType];
-    core.walk(dt, 40, L.width - 40);
-    if (input.tapped('Enter')) spotAt(g.booking ? roomSpots() : [{ x: L.doorX, act: () => lift(false) }])?.act?.();
+    if (H().night !== null) { updateNight(dt); return; }
+    if (g.time >= MIDNIGHT && mine()) { Object.assign(H(), { night: 0, doing: null, menu: null }); return; }
+    if (H().doing) { updateDoing(dt); return; }
+    if (H().menu) { updateKitchen(); return; }
+    core.walk(dt, 40, ROOM_LAYOUT[H().roomType].width - 40);
+    const spot = spotAt(roomSpots());
+    if (input.tapped('Enter')) spot?.act?.();
+    if (input.tapped('KeyR')) spot?.key?.();
   }
 
   function hud(prompt) {
@@ -169,35 +310,68 @@ export function installHotelScene(core) {
     const nearLift = Math.abs(g.player.x - LOBBY.liftX) < 160 && mine() && g.booking.key;
     drawLobby(ctx, VIEW, { t: g.clock, name: hotel().name, guests: n, busy: isBusy(n), liftOpen: nearLift ? 1 : 0 });
     drawWalker(ctx, g.character.look, g.player, g.stock, g.player.x, LOBBY.groundY);
-    hud(g.hotel.desk ? null : spotAt(LOBBY_SPOTS)?.prompt() ?? null);
-    if (g.hotel.desk) {
-      const busy = isBusy(n);
-      drawRoomMenu(ctx, VIEW, {
-        title: `${hotel().name}: a room for tonight`,
-        busy, guests: guestsText(n), index: g.hotel.desk.index, purse: g.purse,
-        rooms: ROOMS.map((r) => ({ ...r, price: roomPrice(g.hotel.at, r.id, busy) })),
+    const busy = H().desk || H().tap;
+    hud(busy ? null : spotAt(LOBBY_SPOTS)?.prompt() ?? null);
+    if (H().tap) drawCardTap(ctx, VIEW, { f: H().tap.t / TAP_SECS, amount: money(H().tap.amount), name: hotel().name });
+    if (H().desk) {
+      const d = H().desk, busyNow = isBusy(n), card = cardWorks(g.card);
+      drawListMenu(ctx, VIEW, {
+        title: `🛎️ ${hotel().name}: book a stay`,
+        subtitle: `Nights: ◀ ${d.nights} ▶  ·  ${busyNow ? 'Busy' : 'Quiet'}, ${guestsText(n)}${busyNow ? ' (£1 extra a night)' : ''}`,
+        warn: busyNow,
+        note: card ? 'You pay with your Loyds card when you check out 💳' : `Your card has stopped: you pay now from your purse (${money(g.purse)})`,
+        index: d.index,
+        rows: ROOMS.map((r, i) => {
+          const price = roomPrice(g.hotel.at, r.id, busyNow);
+          return { icon: ['🛏️', '📺', '👑'][i], name: r.name, note: d.nights > 1 ? `${r.has} · £${price} a night` : r.has, right: `£${price * d.nights}` };
+        }),
+        keys: '↑ ↓ room  ·  ← → nights  ·  Enter to book  ·  Esc back',
       });
     }
   }
 
+  const DOING_WORDS = {
+    tv: (d) => `Watching ${CHANNELS[d.channel]} 📺  ← → change channel · Esc to get up`,
+    rest: () => 'Sitting in the sunshine... (Esc to get up)',
+    dine: () => 'Eating at the posh table... (Esc to stop)',
+    service: (d) => (d.t < SERVICE.walk ? 'Room service is coming... 🛎️' : 'Eating a posh meal...'),
+  };
+
   function drawRoomScene() {
-    const type = g.hotel.roomType;
-    const L = ROOM_LAYOUT[type];
+    const type = H().roomType, L = ROOM_LAYOUT[type], d = H().doing;
     const camera = clamp(g.player.x - VIEW.width / 2, 0, L.width - VIEW.width);
-    drawRoom(ctx, VIEW, { room: type, t: g.clock, camera, dark: g.time >= 19 * 60 ? 1 : 0 });
-    if (g.hotel.night === null) drawWalker(ctx, g.character.look, g.player, g.stock, g.player.x - camera, LOBBY.groundY);
-    hud(g.hotel.night !== null ? null
-      : spotAt(g.booking ? roomSpots() : [{ x: L.doorX, prompt: () => 'The door: press Enter to take the lift down and check out' }])?.prompt() ?? null);
-    if (g.hotel.night !== null) drawHotelNight(ctx, VIEW, g.hotel.night, hotel().name);
+    drawRoom(ctx, VIEW, { room: type, t: g.clock, camera, dark: g.time >= 19 * 60 ? 1 : 0,
+      channel: d?.what === 'tv' ? d.channel : null, flowers: g.booking?.flowers ?? 0 });
+    ctx.save(); ctx.translate(-camera, 0);
+    const look = g.character.look, chair = L.tableX + TABLE_SEAT;
+    if (d?.what === 'tv') seatedPerson(ctx, look, L.sofaX - 10, g.player.breath, 1);
+    else if (d?.what === 'rest') seatedPerson(ctx, look, L.benchX, g.player.breath, 1);
+    else if (d?.what === 'dine' || d?.what === 'service') {
+      seatedPerson(ctx, look, chair, g.player.breath, -1);
+      if (d.what === 'dine' || d.t >= SERVICE.walk) drawPlate(ctx, L.tableX + 44, g.clock);
+      if (d.what === 'service' && d.t < SERVICE.walk) drawWaiter(ctx, L.doorX + (L.tableX - 60 - L.doorX) * (d.t / SERVICE.walk), g.clock, 1);
+    } else if (H().night === null) {
+      drawWalker(ctx, look, g.player, g.stock, g.player.x, LOBBY.groundY);
+      if (H().plate) drawPlate(ctx, g.player.x + g.player.facing * 34, g.clock);
+    }
+    ctx.restore();
+    hud(H().night !== null || H().menu ? null : d ? DOING_WORDS[d.what](d) : spotAt(roomSpots())?.prompt() ?? null);
+    if (H().menu) {
+      drawListMenu(ctx, VIEW, {
+        title: '🍳 Your kitchen', subtitle: 'The fridge fills up again every morning', index: H().menu.index,
+        rows: kitchenRows(), keys: '↑ ↓ to choose  ·  Enter to eat  ·  Esc back',
+      });
+    }
+    if (H().night !== null) drawHotelNight(ctx, VIEW, H().night, hotel().name);
   }
 
-  Object.assign(core, { enterHotel });
+  Object.assign(core, { enterHotel, settleStay });
 
   return {
     update: { lobby: updateLobby, lift: updateLift, room: updateRoom },
     draw: {
       lobby: drawLobbyScene,
-      lift: () => drawLiftRide(ctx, VIEW, { f: g.hotel.lift.t / LIFT_SECS, up: g.hotel.lift.up, look: g.character.look, t: g.clock }),
+      lift: () => drawLiftRide(ctx, VIEW, { f: H().lift.t / LIFT_SECS, up: H().lift.up, look: g.character.look, t: g.clock }),
       room: drawRoomScene,
     },
     click: {},

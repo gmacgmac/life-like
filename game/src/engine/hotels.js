@@ -33,12 +33,59 @@ export function roomPrice(hotelId, roomId, busy) {
   return roomOf(roomId).price[HOTELS[hotelId].abroad ? 'abroad' : 'home'] + (busy ? 1 : 0);
 }
 
-// A room is for tonight, the day you book it. One room a night: a second is refused.
-export function bookRoom({ purse, booking }, hotelId, roomId, day, time) {
-  if (booking?.day === day) return { why: 'booked' };
+// A stay is one night or more, from the day you book it. On your Loyds card it is paid at
+// the end, when you check out; with the card stopped, you pay it all from your purse first.
+// One stay at a time: a second is refused until the first is checked out.
+export const MAX_NIGHTS = 7;
+export function bookRoom({ purse, booking, card }, hotelId, roomId, day, time, nights = 1) {
+  if (booking) return { why: 'booked' };
   const price = roomPrice(hotelId, roomId, isBusy(guestsAt(hotelId, day, time)));
-  if (purse < price) return { why: 'money', price };
-  return { purse: Math.round((purse - price) * 100) / 100, booking: { hotel: hotelId, room: roomId, day }, price };
+  const total = price * nights;
+  const stay = { hotel: hotelId, room: roomId, day, nights, price };
+  if (cardWorks(card)) return { purse, booking: { ...stay, paid: false }, total, onCard: true };
+  if (purse < total) return { why: 'money', price: total };
+  return { purse: round2(purse - total), booking: { ...stay, paid: true }, total, onCard: false };
 }
-export const bookedHere = (booking, hotelId, day) => booking?.hotel === hotelId && booking.day === day;
+// The morning after the last night: time to check out.
+export const stayEnd = (b) => b.day + (b.nights ?? 1);
+export const bookedHere = (booking, hotelId, day) => booking?.hotel === hotelId && day >= booking.day && day < stayEnd(booking);
+export const stayOver = (booking, day) => !!booking && day >= stayEnd(booking);
+export const bill = (b) => (b.paid || !Number.isFinite(b.price) ? 0 : b.price * (b.nights ?? 1));
+export function checkOut({ booking, card }) {
+  const due = bill(booking);
+  return { booking: null, card: { owed: round2((card?.owed ?? 0) + due) }, due };
+}
 
+// Loyds (D131): your bank and credit card. Pay back whenever you like; owe more than £20 and the
+// card stops working until you pay some back.
+export const CARD_LIMIT = 20;
+export const cardWorks = (card) => (card?.owed ?? 0) <= CARD_LIMIT;
+export function payBack({ purse, card }, amount) {
+  const pay = round2(Math.min(amount, purse, card?.owed ?? 0));
+  return { purse: round2(purse - pay), card: { owed: round2((card?.owed ?? 0) - pay) }, pay };
+}
+// Something paid for by card if it works, otherwise from your purse; null if neither can.
+export function payCardOrPurse({ purse, card }, price) {
+  if (cardWorks(card)) return { purse, card: { owed: round2((card?.owed ?? 0) + price) }, onCard: true };
+  if (purse < price) return null;
+  return { purse: round2(purse - price), card: card ?? { owed: 0 }, onCard: false };
+}
+const round2 = (n) => Math.round(n * 100) / 100;
+
+// The fridge: food from that country, full again every morning. The suite's has more.
+export const FRIDGE = {
+  seaside: [{ id: 'fishChips', name: 'fish and chips', fill: 50 }, { id: 'trifle', name: 'a strawberry trifle', fill: 25, suite: true }],
+  high: [{ id: 'beansToast', name: 'beans on toast', fill: 50 }, { id: 'roast', name: 'a roast dinner', fill: 75, suite: true }],
+  italy: [{ id: 'pasta', name: 'a bowl of pasta', fill: 50 }, { id: 'pizza', name: 'a pizza', fill: 50, suite: true }, { id: 'tiramisu', name: 'a tiramisu', fill: 25, suite: true }],
+  france: [{ id: 'croissant', name: 'a croissant', fill: 25 }, { id: 'crepe', name: 'a crêpe', fill: 25, suite: true }, { id: 'cake', name: 'a little cake', fill: 25, suite: true }],
+  spain: [{ id: 'tortilla', name: 'a tortilla', fill: 50 }, { id: 'paella', name: 'a paella', fill: 75, suite: true }, { id: 'churros', name: 'churros', fill: 25, suite: true }],
+};
+export const fridgeFor = (hotelId, roomId) => FRIDGE[hotelId].filter((f) => !f.suite || roomId === 'suite');
+
+// The suite: eating sat at the posh table fills you more; room service is a posh meal that
+// fills you right up.
+export const POSH_TABLE_BONUS = 15;
+export const ROOM_SERVICE = { price: 5, fill: 100 };
+// Watching TV calms you down: the Awake bar goes down while it is on, ready for bed.
+export const TV_CALM_PER_SECOND = 4;
+export const CHANNELS = ['Cartoons', 'The news', 'Nature'];

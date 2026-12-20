@@ -7,11 +7,12 @@ import { lookFromSeed } from './looks.js';
 
 const GROUND = 452;
 export const LOBBY = { width: 960, groundY: GROUND, doorX: 90, deskX: 520, liftX: 860 };
-// The suite is bigger than the other rooms: you walk past the posh table into the garden.
+// The TV room has a sofa facing the TV; the suite is bigger again: past the posh table, glass
+// doors open onto your own garden with a bench and a flower bed.
 export const ROOM_LAYOUT = {
   simple: { width: 960, doorX: 80, bedX: 340, kitchenX: 700 },
-  tv: { width: 960, doorX: 80, bedX: 300, kitchenX: 560, tvX: 800 },
-  suite: { width: 1500, doorX: 80, bedX: 300, kitchenX: 560, tvX: 800, tableX: 1060, gardenX: 1340 },
+  tv: { width: 1180, doorX: 80, bedX: 300, kitchenX: 560, sofaX: 820, tvX: 980 },
+  suite: { width: 1840, doorX: 80, bedX: 300, kitchenX: 560, sofaX: 820, tvX: 980, tableX: 1220, glassX: 1420, benchX: 1580, flowersX: 1720 },
 };
 
 function sign(ctx, x, y, w, words, colour, size = 14) {
@@ -192,36 +193,58 @@ export function drawLiftRide(ctx, view, { f, up, look, t }) {
 
 const DUVET = { simple: '#7FA8D6', tv: '#7FB06A', suite: '#8E5AA8' };
 
-// Your room. Every room has a bed and a kitchen; the TV room has a television; the suite has
-// gold wallpaper, a posh dinner table under a sparkling chandelier, and glass doors to a garden.
-export function drawRoom(ctx, view, { room, t, camera = 0, dark = 0 }) {
+// Someone sat down, drawn whole and cut off at the seat, so the seat in front hides the legs.
+export function seatedPerson(ctx, look, x, t, facing = 1, seat = GROUND - 40) {
+  ctx.save();
+  ctx.beginPath(); ctx.rect(x - 90, 0, 180, seat); ctx.clip();
+  drawCharacter(ctx, look, { x, y: seat + 56, height: 180, facing, pose: { breath: t } });
+  ctx.restore();
+}
+
+// Your room. Every room has a bed and a kitchen; the TV room adds a sofa and a TV; the suite has
+// gold wallpaper, a posh dinner table under a chandelier, and glass doors to a garden.
+// `channel` is what is on the TV (none: it is off), `flowers` how many are in the vase.
+export function drawRoom(ctx, view, { room, t, camera = 0, dark = 0, channel = null, flowers = 0 }) {
   const L = ROOM_LAYOUT[room], g = GROUND, posh = room === 'suite';
+  const wallTo = L.glassX ?? L.width;
   ctx.save();
   ctx.translate(-camera, 0);
   ctx.fillStyle = posh ? '#F4E6C8' : '#E9E1D2';
-  ctx.fillRect(0, 0, L.width, g);
+  ctx.fillRect(0, 0, wallTo, g);
   ctx.fillStyle = posh ? 'rgba(217,176,74,0.35)' : 'rgba(150,140,120,0.15)';
-  for (let x = 0; x < L.width; x += posh ? 30 : 60) ctx.fillRect(x, 0, posh ? 4 : 20, g);
+  for (let x = 0; x < wallTo; x += posh ? 30 : 60) ctx.fillRect(x, 0, posh ? 4 : 20, g);
   ctx.fillStyle = posh ? '#7A3A4A' : '#B48A5E';
-  ctx.fillRect(0, g, L.width, view.height - g);
+  ctx.fillRect(0, g, wallTo, view.height - g);
   ctx.fillStyle = 'rgba(0,0,0,0.08)';
-  for (let x = 0; x < L.width; x += 80) ctx.fillRect(x, g, 2, view.height - g);
-  // A window over the bed, dark at night.
+  for (let x = 0; x < wallTo; x += 80) ctx.fillRect(x, g, 2, view.height - g);
+  // A window over the bed, dark at night, with the vase of flowers you picked on the sill.
   ctx.fillStyle = '#5A3A2C'; ctx.fillRect(L.bedX - 70, 110, 140, 120);
   ctx.fillStyle = dark > 0.3 ? '#1E2A4A' : '#A9D4EE'; ctx.fillRect(L.bedX - 62, 118, 124, 104);
+  ctx.fillStyle = '#5A3A2C'; ctx.fillRect(L.bedX - 80, 228, 160, 8);
+  if (flowers > 0) vase(ctx, L.bedX + 40, 228, flowers);
   // The door out, to the lift.
   ctx.fillStyle = '#6B4A32'; ctx.fillRect(L.doorX - 40, g - 190, 80, 190);
   ctx.fillStyle = '#D9B04A'; ctx.beginPath(); ctx.arc(L.doorX + 26, g - 95, 5, 0, Math.PI * 2); ctx.fill();
   sign(ctx, L.doorX, g - 226, 90, 'WAY OUT', '#2F6B2F', 11);
-  // The bed.
-  const b = L.bedX;
+  bed(ctx, L.bedX, room);
+  kitchen(ctx, L.kitchenX);
+  if (L.tvX) { sofa(ctx, L.sofaX); tv(ctx, L.tvX, t, channel); }
+  if (posh) { table(ctx, L.tableX); chandelier(ctx, L.tableX, t); garden(ctx, L, view, t); }
+  ctx.restore();
+}
+
+function bed(ctx, b, room) {
+  const g = GROUND;
   ctx.fillStyle = '#6B4A32'; ctx.fillRect(b - 100, g - 130, 16, 130);
   ctx.fillStyle = '#FBF8F2'; ctx.fillRect(b - 84, g - 70, 184, 40);
   ctx.beginPath(); ctx.ellipse(b - 56, g - 76, 26, 12, 0, 0, Math.PI * 2); ctx.fill();
   ctx.fillStyle = DUVET[room]; ctx.fillRect(b - 30, g - 74, 130, 44);
   ctx.fillStyle = '#6B4A32'; ctx.fillRect(b - 84, g - 30, 184, 10); ctx.fillRect(b - 84, g - 20, 10, 20); ctx.fillRect(b + 90, g - 20, 10, 20);
-  // The little kitchen: a cupboard, a fridge, a counter with a hob and a sink.
-  const k = L.kitchenX;
+}
+
+// The little kitchen: a cupboard, a fridge, a counter with a hob and a sink.
+function kitchen(ctx, k) {
+  const g = GROUND;
   ctx.fillStyle = '#C9C2B4'; ctx.fillRect(k - 90, g - 200, 140, 50);
   ctx.fillStyle = '#FFFFFF'; ctx.fillRect(k + 56, g - 150, 50, 150);
   ctx.fillStyle = '#B9B9B9'; ctx.fillRect(k + 98, g - 120, 4, 30);
@@ -230,39 +253,74 @@ export function drawRoom(ctx, view, { room, t, camera = 0, dark = 0 }) {
   ctx.fillStyle = '#2B2B2E';
   ctx.beginPath(); ctx.arc(k - 64, g - 88, 10, Math.PI, 0); ctx.arc(k - 34, g - 88, 10, Math.PI, 0); ctx.fill();
   ctx.fillStyle = '#9FB8C8'; ctx.fillRect(k - 4, g - 90, 40, 6);
-  if (L.tvX) {
-    // The TV, with a cartoon on.
-    const v = L.tvX;
-    ctx.fillStyle = '#6B4A32'; ctx.fillRect(v - 70, g - 60, 140, 60);
-    ctx.fillStyle = '#1E1E22'; ctx.fillRect(v - 80, g - 170, 160, 104);
-    const hue = (t * 40) % 360;
-    ctx.fillStyle = `hsl(${hue}, 60%, 60%)`; ctx.fillRect(v - 72, g - 162, 144, 88);
-    ctx.fillStyle = '#FFE08A';
-    ctx.beginPath(); ctx.arc(v - 30 + Math.sin(t * 2) * 30, g - 118, 14, 0, Math.PI * 2); ctx.fill();
+}
+
+// A sofa, seen from the side, facing the TV on the right.
+function sofa(ctx, x) {
+  const g = GROUND;
+  ctx.fillStyle = '#5A7FA8';
+  ctx.fillRect(x - 60, g - 44, 110, 30);
+  ctx.fillRect(x - 70, g - 110, 22, 96);
+  ctx.fillStyle = '#4A6A90'; ctx.fillRect(x - 60, g - 18, 110, 8);
+  ctx.fillStyle = '#3A2A22'; ctx.fillRect(x - 64, g - 10, 8, 10); ctx.fillRect(x + 42, g - 10, 8, 10);
+}
+
+// The TV on its stand: off, or one of the channels.
+function tv(ctx, v, t, channel) {
+  const g = GROUND, sx = v - 72, sy = g - 162, sw = 144, sh = 88;
+  ctx.fillStyle = '#6B4A32'; ctx.fillRect(v - 70, g - 60, 140, 60);
+  ctx.fillStyle = '#1E1E22'; ctx.fillRect(v - 80, g - 170, 160, 104);
+  ctx.fillStyle = '#2E3238'; ctx.fillRect(sx, sy, sw, sh);
+  if (channel === null) return;
+  ctx.save(); ctx.beginPath(); ctx.rect(sx, sy, sw, sh); ctx.clip();
+  if (channel === 0) {
+    // Cartoons: a bouncing ball in a bright land.
+    ctx.fillStyle = `hsl(${(t * 40) % 360}, 60%, 70%)`; ctx.fillRect(sx, sy, sw, sh);
+    ctx.fillStyle = '#7FB06A'; ctx.fillRect(sx, sy + sh - 18, sw, 18);
+    ctx.fillStyle = '#E0457B';
+    ctx.beginPath(); ctx.arc(sx + 20 + ((t * 50) % (sw - 40)), sy + sh - 30 - Math.abs(Math.sin(t * 4)) * 40, 10, 0, Math.PI * 2); ctx.fill();
+  } else if (channel === 1) {
+    // The news: a presenter at a desk and a ticker along the bottom.
+    ctx.fillStyle = '#2C5A8C'; ctx.fillRect(sx, sy, sw, sh);
+    ctx.fillStyle = '#E8C9A0'; ctx.beginPath(); ctx.arc(v, sy + 34, 12, 0, Math.PI * 2); ctx.fill();
+    ctx.fillStyle = '#2B2B2E'; ctx.fillRect(v - 16, sy + 46, 32, 24);
+    ctx.fillStyle = '#FBF8F2'; ctx.fillRect(sx, sy + 58, sw, 12);
+    ctx.fillStyle = '#C0392B'; ctx.fillRect(sx, sy + sh - 16, sw, 16);
+    ctx.fillStyle = '#FFFFFF'; ctx.font = '700 9px system-ui, sans-serif';
+    ctx.fillText('NEWS · SUNNY TOMORROW · NEWS · TRAINS ON TIME', sx + sw - ((t * 40) % 360), sy + sh - 5);
+  } else {
+    // Nature: green hills, a tree and a bird flying across.
+    ctx.fillStyle = '#A9D4EE'; ctx.fillRect(sx, sy, sw, sh);
+    ctx.fillStyle = '#6FAF5A'; ctx.beginPath(); ctx.ellipse(v, sy + sh + 10, 110, 40, 0, Math.PI, 0); ctx.fill();
+    ctx.fillStyle = '#3F7A2A'; ctx.beginPath(); ctx.arc(sx + 30, sy + 50, 14, 0, Math.PI * 2); ctx.fill();
+    ctx.strokeStyle = '#2B2B2E'; ctx.lineWidth = 2;
+    const bx = sx + ((t * 30) % sw), by = sy + 24 + Math.sin(t * 3) * 4, flap = Math.sin(t * 10) * 4;
+    ctx.beginPath(); ctx.moveTo(bx - 8, by - flap); ctx.lineTo(bx, by); ctx.lineTo(bx + 8, by - flap); ctx.stroke();
   }
-  if (posh) poshExtras(ctx, L, view, t);
   ctx.restore();
 }
 
-function poshExtras(ctx, L, view, t) {
-  const g = GROUND, x = L.tableX;
-  // The garden, through glass doors: grass, flowers and a little fountain.
-  const gx = L.gardenX;
-  ctx.fillStyle = '#A9D4EE'; ctx.fillRect(gx - 120, 60, L.width - gx + 120, g - 60);
-  ctx.fillStyle = '#6FAF5A'; ctx.fillRect(gx - 120, g - 90, L.width - gx + 120, 90);
-  for (let k = 0; k < 9; k++) {
-    ctx.fillStyle = ['#E0457B', '#F2D04A', '#FFFFFF'][k % 3];
-    ctx.beginPath(); ctx.arc(gx - 100 + k * 30, g - 40 - (k % 2) * 16, 6, 0, Math.PI * 2); ctx.fill();
+// A vase on the windowsill with a flower for each one you picked.
+function vase(ctx, x, sill, n) {
+  const colours = ['#E0457B', '#F2D04A', '#FFFFFF', '#8E5AA8', '#F28C3A'];
+  for (let k = 0; k < Math.min(n, 7); k++) {
+    const fx = x - 12 + k * 4, fy = sill - 40 - (k % 3) * 8;
+    ctx.strokeStyle = '#3F7A2A'; ctx.lineWidth = 2;
+    ctx.beginPath(); ctx.moveTo(x, sill - 14); ctx.lineTo(fx, fy); ctx.stroke();
+    ctx.fillStyle = colours[k % colours.length];
+    ctx.beginPath(); ctx.arc(fx, fy, 5, 0, Math.PI * 2); ctx.fill();
   }
-  ctx.fillStyle = '#C9C2B4'; ctx.fillRect(gx + 20, g - 50, 60, 30);
-  ctx.fillStyle = '#9FD4E8';
-  for (let k = 0; k < 3; k++) { ctx.beginPath(); ctx.arc(gx + 50 + (k - 1) * 10, g - 70 - Math.abs(Math.sin(t * 4 + k)) * 16, 4, 0, Math.PI * 2); ctx.fill(); }
-  ctx.strokeStyle = '#D9B04A'; ctx.lineWidth = 6;
-  ctx.strokeRect(gx - 120, 60, 240, g - 60);
-  ctx.beginPath(); ctx.moveTo(gx, 60); ctx.lineTo(gx, g); ctx.stroke();
-  // The posh dinner table: a white cloth, candles, plates and two tall chairs.
-  for (const cx of [x - 110, x + 110]) {
-    ctx.fillStyle = '#7A3A2C'; ctx.fillRect(cx - 14, g - 150, 28, 150);
+  ctx.fillStyle = '#7FA8D6';
+  ctx.beginPath(); ctx.moveTo(x - 9, sill); ctx.lineTo(x - 12, sill - 18); ctx.lineTo(x + 12, sill - 18); ctx.lineTo(x + 9, sill); ctx.fill();
+}
+
+// The posh dinner table: a white cloth, candles and plates, with a tall chair each end.
+export const TABLE_SEAT = 110;
+function table(ctx, x) {
+  const g = GROUND;
+  for (const cx of [x - TABLE_SEAT, x + TABLE_SEAT]) {
+    ctx.fillStyle = '#7A3A2C'; ctx.fillRect(cx + (cx < x ? -14 : 6), g - 150, 10, 150);
+    ctx.fillRect(cx - 22, g - 44, 44, 8); ctx.fillRect(cx - 20, g - 36, 6, 36); ctx.fillRect(cx + 14, g - 36, 6, 36);
   }
   ctx.fillStyle = '#FFFFFF'; ctx.fillRect(x - 90, g - 90, 180, 24);
   ctx.fillRect(x - 90, g - 66, 10, 46); ctx.fillRect(x + 80, g - 66, 10, 46);
@@ -271,10 +329,22 @@ function poshExtras(ctx, L, view, t) {
   ctx.beginPath(); ctx.ellipse(x - 44, g - 92, 18, 5, 0, 0, Math.PI * 2); ctx.ellipse(x + 44, g - 92, 18, 5, 0, 0, Math.PI * 2); ctx.fill();
   for (const cx of [x - 10, x + 10]) {
     ctx.fillStyle = '#FBF8F2'; ctx.fillRect(cx - 3, g - 120, 6, 28);
-    ctx.fillStyle = '#FFB03A'; ctx.beginPath(); ctx.ellipse(cx, g - 126 + Math.sin(t * 9 + cx) * 1.5, 3, 6, 0, 0, Math.PI * 2); ctx.fill();
+    ctx.fillStyle = '#FFB03A'; ctx.beginPath(); ctx.ellipse(cx, g - 126, 3, 6, 0, 0, Math.PI * 2); ctx.fill();
   }
-  // The chandelier over the table: a gold stem, two tiers of curved arms with candle bulbs,
-  // and strings of crystals that sparkle.
+}
+
+// Your dinner on the table in front of you, steaming.
+export function drawPlate(ctx, x, t) {
+  const g = GROUND;
+  ctx.fillStyle = '#FFFFFF'; ctx.beginPath(); ctx.ellipse(x, g - 94, 24, 7, 0, 0, Math.PI * 2); ctx.fill();
+  ctx.fillStyle = '#C97A3A'; ctx.beginPath(); ctx.ellipse(x, g - 98, 14, 6, 0, 0, Math.PI * 2); ctx.fill();
+  ctx.strokeStyle = 'rgba(255,255,255,0.6)'; ctx.lineWidth = 2;
+  for (let k = -1; k <= 1; k++) { ctx.beginPath(); ctx.moveTo(x + k * 8, g - 108); ctx.quadraticCurveTo(x + k * 8 + Math.sin(t * 3 + k) * 5, g - 118, x + k * 8, g - 128); ctx.stroke(); }
+}
+
+// The chandelier over the table: a gold stem, two tiers of curved arms with candle bulbs, and
+// strings of crystals that sparkle.
+function chandelier(ctx, x, t) {
   ctx.fillStyle = '#D9B04A';
   ctx.fillRect(x - 2, 0, 4, 80);
   ctx.beginPath(); ctx.ellipse(x, 84, 14, 10, 0, 0, Math.PI * 2); ctx.fill();
@@ -291,10 +361,51 @@ function poshExtras(ctx, L, view, t) {
   for (let k = -4; k <= 4; k++) {
     const cx = x + k * 20, top = 112 + (4 - Math.abs(k)) * 6;
     for (let d = 0; d < 3; d++) {
-      const sparkle = Math.sin(t * 5 + k * 1.7 + d) > 0.7;
-      ctx.fillStyle = sparkle ? '#FFFFFF' : '#CFE8F4';
+      ctx.fillStyle = Math.sin(t * 5 + k * 1.7 + d) > 0.7 ? '#FFFFFF' : '#CFE8F4';
       const cy = top + d * 12;
       ctx.beginPath(); ctx.moveTo(cx, cy); ctx.lineTo(cx + 4, cy + 5); ctx.lineTo(cx, cy + 10); ctx.lineTo(cx - 4, cy + 5); ctx.fill();
     }
   }
+}
+
+// Through the glass doors: your own garden, sunny by day, with a bench, a flower bed and a
+// little fountain.
+function garden(ctx, L, view, t) {
+  const g = GROUND, from = L.glassX;
+  ctx.fillStyle = '#A9D4EE'; ctx.fillRect(from, 0, L.width - from, g);
+  ctx.fillStyle = '#FFE58A'; ctx.beginPath(); ctx.arc(L.width - 120, 80, 30, 0, Math.PI * 2); ctx.fill();
+  ctx.fillStyle = '#3F7A2A'; ctx.fillRect(from, g - 120, L.width - from, 40);
+  ctx.fillStyle = '#6FAF5A'; ctx.fillRect(from, g - 80, L.width - from, view.height - g + 80);
+  // The flower bed.
+  ctx.fillStyle = '#8A5A3A'; ctx.fillRect(L.flowersX - 70, g - 20, 140, 20);
+  for (let k = 0; k < 7; k++) {
+    const fx = L.flowersX - 60 + k * 20, fy = g - 34 - (k % 2) * 10;
+    ctx.strokeStyle = '#3F7A2A'; ctx.lineWidth = 2; ctx.beginPath(); ctx.moveTo(fx, g - 20); ctx.lineTo(fx, fy); ctx.stroke();
+    ctx.fillStyle = ['#E0457B', '#F2D04A', '#FFFFFF', '#8E5AA8'][k % 4];
+    ctx.beginPath(); ctx.arc(fx, fy, 6, 0, Math.PI * 2); ctx.fill();
+  }
+  // The bench.
+  const b = L.benchX;
+  ctx.fillStyle = '#8A5A3A';
+  ctx.fillRect(b - 60, g - 44, 120, 10); ctx.fillRect(b - 60, g - 80, 120, 8); ctx.fillRect(b - 60, g - 64, 120, 8);
+  ctx.fillStyle = '#2B2B2E'; ctx.fillRect(b - 54, g - 34, 6, 34); ctx.fillRect(b + 48, g - 34, 6, 34);
+  // The fountain.
+  const fx = L.width - 60;
+  ctx.fillStyle = '#C9C2B4'; ctx.fillRect(fx - 34, g - 40, 68, 40);
+  ctx.fillStyle = '#9FD4E8';
+  for (let k = 0; k < 3; k++) { ctx.beginPath(); ctx.arc(fx + (k - 1) * 12, g - 50 - Math.abs(Math.sin(t * 4 + k)) * 20, 4, 0, Math.PI * 2); ctx.fill(); }
+  // The glass doors, wide open onto it.
+  ctx.strokeStyle = '#D9B04A'; ctx.lineWidth = 8;
+  ctx.strokeRect(from - 4, 60, 8, g - 60);
+  ctx.fillStyle = 'rgba(200,230,245,0.35)'; ctx.fillRect(from + 4, 60, 30, g - 60);
+}
+
+// The waiter bringing room service: a silver dome on a tray.
+export function drawWaiter(ctx, x, t, facing) {
+  const g = GROUND;
+  drawCharacter(ctx, lookFromSeed(55), { x, y: g + 10, height: 180, facing, pose: { phase: t * 6, walk: 0.8, breath: t } });
+  const tx = x + facing * 30;
+  ctx.fillStyle = '#B9B9B9'; ctx.fillRect(tx - 26, g - 112, 52, 5);
+  ctx.fillStyle = '#D8D8DC'; ctx.beginPath(); ctx.arc(tx, g - 112, 20, Math.PI, 0); ctx.fill();
+  ctx.fillStyle = '#9A9AA2'; ctx.beginPath(); ctx.arc(tx, g - 134, 4, 0, Math.PI * 2); ctx.fill();
 }

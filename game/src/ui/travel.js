@@ -430,24 +430,51 @@ export function drawBoatRide(ctx, { view, t, look, progress, push }) {
   ctx.fillRect(px + 30, py + 62, 340 * progress, 10);
 }
 
-// The front desk's list of rooms for tonight (D130): what each has, its price, and how busy
-// the hotel is.
-export function drawRoomMenu(ctx, view, { title, busy, guests, rooms, index, purse }) {
+// A list to choose from over the scene (D130, D131): the rooms at the front desk, or what is in
+// your kitchen. Each row has an icon, a name, a note and something on the right (a price).
+export function drawListMenu(ctx, view, { title, subtitle, warn = false, note = null, rows, index, keys }) {
   ctx.fillStyle = 'rgba(28, 24, 18, 0.35)';
   ctx.fillRect(0, 0, view.width, view.height);
-  const w = 460, h = 110 + rooms.length * 62, x = (view.width - w) / 2, y = 60;
+  const shown = rows.slice(0, 6), top = note ? 92 : 72;
+  const w = 480, h = top + shown.length * 62 + 34, x = (view.width - w) / 2, y = 50;
   panel(ctx, x, y, w, h, 0.97);
-  text(ctx, `🛎️ ${title}`, x + w / 2, y + 34, { size: 18, weight: 700, align: 'center' });
-  text(ctx, `${busy ? 'Busy' : 'Quiet'}: ${guests}${busy ? ' (£1 extra tonight)' : ''}  ·  You have £${purse.toFixed(2)}`,
-    x + w / 2, y + 56, { size: 12, colour: busy ? '#B5392F' : '#1F7A5A', align: 'center' });
-  rooms.forEach((r, i) => {
-    const ry = y + 72 + i * 62, on = i === index;
+  text(ctx, title, x + w / 2, y + 32, { size: 18, weight: 700, align: 'center' });
+  text(ctx, subtitle, x + w / 2, y + 54, { size: 12, weight: 600, colour: warn ? '#B5392F' : '#1F7A5A', align: 'center' });
+  if (note) text(ctx, note, x + w / 2, y + 74, { size: 11, colour: '#6B6257', align: 'center' });
+  shown.forEach((r, i) => {
+    const ry = y + top + i * 62, on = i === index;
     ctx.fillStyle = on ? '#FFF1C8' : '#FFFFFF';
     roundRect(ctx, x + 20, ry, w - 40, 52, 10); ctx.fill();
     if (on) { ctx.strokeStyle = '#C89A2A'; ctx.lineWidth = 2; ctx.stroke(); }
-    text(ctx, `${['🛏️', '📺', '👑'][i] ?? ''} ${r.name}`, x + 36, ry + 22, { size: 15, weight: 700 });
-    text(ctx, r.has, x + 36, ry + 41, { size: 11, colour: '#6B6257' });
-    text(ctx, `£${r.price}`, x + w - 36, ry + 32, { size: 18, weight: 800, align: 'right' });
+    text(ctx, `${r.icon ?? ''} ${r.name}`, x + 36, ry + 22, { size: 15, weight: 700 });
+    text(ctx, r.note ?? '', x + 36, ry + 41, { size: 11, colour: '#6B6257' });
+    if (r.right) text(ctx, r.right, x + w - 36, ry + 32, { size: 18, weight: 800, align: 'right' });
   });
-  text(ctx, '↑ ↓ to choose  ·  Enter to book  ·  Esc to go back', x + w / 2, y + h - 14, { size: 11, colour: '#6B6257', align: 'center' });
+  text(ctx, keys, x + w / 2, y + h - 12, { size: 11, colour: '#6B6257', align: 'center' });
+}
+
+// Checking out (D131): your Loyds card comes out of your purse and taps the little card
+// machine on the desk. `f` runs 0 to 1; the machine beeps and shows a tick part way.
+export function drawCardTap(ctx, view, { f, amount, name }) {
+  ctx.fillStyle = 'rgba(28, 24, 18, 0.45)';
+  ctx.fillRect(0, 0, view.width, view.height);
+  const cx = view.width / 2, cy = view.height / 2;
+  panel(ctx, cx - 230, cy - 150, 460, 300, 0.98);
+  text(ctx, `Checking out of ${name}`, cx, cy - 116, { size: 17, weight: 700, align: 'center' });
+  // The machine.
+  ctx.fillStyle = '#2B2B2E'; roundRect(ctx, cx + 40, cy - 80, 120, 180, 14); ctx.fill();
+  const paid = f >= 0.6;
+  ctx.fillStyle = paid ? '#7FD08A' : '#9FB8C8'; ctx.fillRect(cx + 54, cy - 66, 92, 52);
+  text(ctx, paid ? '✔ PAID' : amount, cx + 100, cy - 34, { size: 16, weight: 800, align: 'center', colour: '#1E1E22' });
+  ctx.fillStyle = '#44464B';
+  for (let r = 0; r < 3; r++) for (let c = 0; c < 3; c++) { roundRect(ctx, cx + 56 + c * 30, cy + 4 + r * 26, 24, 18, 4); ctx.fill(); }
+  // The purse, open, and the card sliding out of it and onto the machine.
+  ctx.fillStyle = '#C0392B'; roundRect(ctx, cx - 200, cy + 20, 130, 80, 16); ctx.fill();
+  ctx.fillStyle = '#8E2A20'; ctx.fillRect(cx - 200, cy + 20, 130, 12);
+  const k = Math.min(1, f / 0.5), ease = k * k * (3 - 2 * k);
+  const cardX = cx - 180 + ease * 232, cardY = cy + 30 - Math.sin(k * Math.PI) * 60;
+  ctx.fillStyle = '#1F6B4A'; roundRect(ctx, cardX, cardY, 96, 60, 8); ctx.fill();
+  text(ctx, 'LOYDS', cardX + 10, cardY + 20, { size: 12, weight: 800, colour: '#FFFFFF' });
+  ctx.fillStyle = '#E8C46A'; ctx.fillRect(cardX + 10, cardY + 30, 20, 14);
+  if (paid) text(ctx, 'Beep! 🔊', cx + 100, cy + 130, { size: 16, weight: 800, align: 'center', colour: '#1F7A5A' });
 }

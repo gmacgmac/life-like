@@ -69,7 +69,9 @@ export function snapshot(g) {
     })),
     place,
     player: { x: inHotel ? hotelDoorX(g) : g.player.x, side: g.player.side, level: g.player.level, facing: g.player.facing },
-    booking: g.booking ? { hotel: g.booking.hotel, room: g.booking.room, day: g.booking.day, key: !!g.booking.key } : null,
+    booking: g.booking ? { hotel: g.booking.hotel, room: g.booking.room, day: g.booking.day, nights: g.booking.nights ?? 1,
+      price: g.booking.price ?? 0, paid: g.booking.paid !== false, key: !!g.booking.key, flowers: g.booking.flowers ?? 0, flowerDay: g.booking.flowerDay ?? null } : null,
+    card: { owed: g.card?.owed ?? 0 },
     streetSeed: g.streetSeed ?? null,
     // Walking home, you are saved home: on your own street.
     streetId: g.state === 'bus' ? g.bus.to : g.state === 'walk' ? 'home' : inHotel && at === 'street' ? 'high' : g.street?.id ?? 'home',
@@ -179,7 +181,13 @@ export function restore(saved, deps) {
     planeTicket: saved.planeTicket === true,
     // A room you cannot find again is dropped.
     booking: HOTELS[saved.booking?.hotel] && roomOf(saved.booking.room) && Number.isInteger(saved.booking.day)
-      ? { hotel: saved.booking.hotel, room: saved.booking.room, day: saved.booking.day, key: saved.booking.key === true } : null,
+      ? { hotel: saved.booking.hotel, room: saved.booking.room, day: saved.booking.day,
+        nights: Number.isInteger(saved.booking.nights) && saved.booking.nights > 0 ? saved.booking.nights : 1,
+        price: Number.isFinite(saved.booking.price) ? saved.booking.price : 0,
+        // A stay from before the card was paid when it was booked.
+        paid: saved.booking.paid !== false, key: saved.booking.key === true,
+        flowers: Number.isInteger(saved.booking.flowers) ? saved.booking.flowers : 0, flowerDay: saved.booking.flowerDay ?? null } : null,
+    card: { owed: Number.isFinite(saved.card?.owed) && saved.card.owed > 0 ? saved.card.owed : 0 },
     player: saved.player,
   };
 }

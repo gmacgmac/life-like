@@ -3,7 +3,7 @@
 
 import { timetable, nextBuses, arrivesAt, STREET_NAMES, RIDES, PLACE_IDS, ABROAD } from '../travel.js';
 import { rng } from '../list.js';
-import { HOTELS, HOTEL_IDS, ROOMS, guestsAt, isBusy, guestsText, roomPrice, bookRoom } from '../hotels.js';
+import { HOTELS, HOTEL_IDS, ROOMS, guestsAt, isBusy, guestsText, roomPrice, bookRoom, MAX_NIGHTS, cardWorks, payBack, bill, CARD_LIMIT } from '../hotels.js';
 import { takeBeep, tillDone, beep } from '../audio.js';
 import { drawTillPrompt } from '../../ui/hud.js';
 import { drawStreetHud } from '../../ui/screens.js';
@@ -264,11 +264,12 @@ export function installHomeScene(core) {
       if (input.tapped('ArrowUp')) ph.index = (ph.index + PHONE_APPS.length - 1) % PHONE_APPS.length;
       if (input.tapped('ArrowDown')) ph.index = (ph.index + 1) % PHONE_APPS.length;
       if (enter) Object.assign(ph, { app: PHONE_APPS[ph.index].id, index: 0, message: null });
-      if (enter && ph.app === 'stayaway') Object.assign(ph, { hotel: null, index: Math.max(0, HOTEL_IDS.indexOf(phoneHere())) });
+      if (enter && ph.app === 'stayaway') Object.assign(ph, { hotel: null, nights: 1, index: Math.max(0, HOTEL_IDS.indexOf(phoneHere())) });
       if (enter && ph.app === 'taxi' && skipsFares()) ph.message = `B: ride without paying (\u2212${REPUTATION_FOR_HABIT} reputation)`;
       return;
     }
     if (ph.app === 'stayaway') { stayAway(ph, enter, close); return; }
+    if (ph.app === 'loyds') { loyds(ph, enter, close); return; }
     if (input.tapped('Escape') || input.tapped('Backspace')) { Object.assign(ph, { app: null, index: 0, message: null }); return; }
     if (input.tapped('KeyP')) { close(); return; }
     if (ph.app === 'bustum' && input.tapped('ArrowLeft')) ph.index = (ph.index + KINDS.length - 1) % KINDS.length;
@@ -311,15 +312,18 @@ export function installHomeScene(core) {
     const n = ph.hotel ? ROOMS.length : HOTEL_IDS.length;
     if (input.tapped('ArrowUp')) ph.index = (ph.index + n - 1) % n;
     if (input.tapped('ArrowDown')) ph.index = (ph.index + 1) % n;
+    if (ph.hotel && input.tapped('ArrowLeft')) ph.nights = Math.max(1, ph.nights - 1);
+    if (ph.hotel && input.tapped('ArrowRight')) ph.nights = Math.min(MAX_NIGHTS, ph.nights + 1);
     if (!enter) return;
     if (!ph.hotel) { Object.assign(ph, { hotel: HOTEL_IDS[ph.index], index: 0, message: null }); return; }
-    const room = ROOMS[ph.index], out = bookRoom(g, ph.hotel, room.id, g.day, g.time);
-    if (out.why === 'booked') ph.message = `You already have a room tonight at ${HOTELS[g.booking.hotel].name}!`;
-    else if (out.why === 'money') ph.message = `That's ${money(out.price)}. You have ${money(g.purse)}.`;
+    const room = ROOMS[ph.index], out = bookRoom(g, ph.hotel, room.id, g.day, g.time, ph.nights);
+    if (out.why === 'booked') ph.message = `You already have a stay at ${HOTELS[g.booking.hotel].name}!`;
+    else if (out.why === 'money') ph.message = `Card stopped, and that's ${money(out.price)}.`;
     else {
       Object.assign(g, { purse: out.purse, booking: out.booking });
       beep({ freq: 1320, length: 0.2, type: 'sine', gain: 0.04 });
-      say(`Booked! A ${room.short} at ${HOTELS[ph.hotel].name} tonight. Check in at the front desk for your key 🔑`, 4);
+      const when = ph.nights === 1 ? 'tonight' : `for ${ph.nights} nights`;
+      say(`Booked! A ${room.short} at ${HOTELS[ph.hotel].name} ${when}. ${out.onCard ? 'You pay with your card at check-out. ' : ''}Check in at the front desk for your key 🔑`, 4.5);
       close();
     }
   }
@@ -329,17 +333,41 @@ export function installHomeScene(core) {
     const busyAt = (id) => { const guests = guestsAt(id, g.day, g.time); return { guests, busy: isBusy(guests) }; };
     if (ph.hotel) {
       const { guests, busy } = busyAt(ph.hotel);
-      return { chosen: { name: HOTELS[ph.hotel].name, guests: guestsText(guests), busy,
-        rooms: ROOMS.map((r) => ({ name: r.name, note: r.has, price: roomPrice(ph.hotel, r.id, busy) })) } };
+      return { chosen: { name: HOTELS[ph.hotel].name, guests: guestsText(guests), busy, nights: ph.nights,
+        rooms: ROOMS.map((r) => ({ name: r.name, note: r.has, price: roomPrice(ph.hotel, r.id, busy) * ph.nights })) } };
     }
     return {
-      booked: g.booking?.day === g.day ? `Tonight you're at ${HOTELS[g.booking.hotel].name}` : null,
+      booked: g.booking ? `Your stay: ${HOTELS[g.booking.hotel].name}` : null,
       list: HOTEL_IDS.map((id) => {
         const { guests, busy } = busyAt(id);
         return { name: HOTELS[id].name, busy, note: `${HOTELS[id].place} · ${busy ? 'Busy' : 'Quiet'}, ${guestsText(guests)}${id === phoneHere() ? ' · here' : ''}` };
       }),
     };
   };
+
+  // Loyds (D131): what you owe on your card, and paying it back from your purse.
+  const LOYDS_ROWS = [{ name: 'Pay back £5', amount: 5 }, { name: 'Pay back all of it', amount: Infinity }];
+  function loyds(ph, enter, close) {
+    if (input.tapped('KeyP')) { close(); return; }
+    if (input.tapped('Escape') || input.tapped('Backspace')) { Object.assign(ph, { app: null, index: 0, message: null }); return; }
+    if (input.tapped('ArrowUp') || input.tapped('ArrowDown')) ph.index = 1 - ph.index;
+    if (!enter) return;
+    const owed = g.card?.owed ?? 0;
+    if (!owed) { ph.message = "You don't owe anything!"; return; }
+    if (!g.purse) { ph.message = 'Your purse is empty.'; return; }
+    const out = payBack(g, LOYDS_ROWS[ph.index].amount);
+    Object.assign(g, { purse: out.purse, card: out.card });
+    beep({ freq: 980, length: 0.15, type: 'sine', gain: 0.04 });
+    ph.message = null;
+    say(`Paid back ${money(out.pay)}. ${out.card.owed ? `You still owe ${money(out.card.owed)}.` : 'All paid off! 🎉'}`, 3);
+  }
+  const loydsView = () => ({
+    owed: g.card?.owed ?? 0,
+    works: cardWorks(g.card),
+    limit: CARD_LIMIT,
+    stay: g.booking && bill(g.booking) ? `${HOTELS[g.booking.hotel].name}: ${money(bill(g.booking))} at check-out` : null,
+    rows: LOYDS_ROWS.map((r) => r.name),
+  });
 
   const skipsFares = () => g.character.habit === 'skipFares';
 
@@ -414,7 +442,7 @@ export function installHomeScene(core) {
     drawPhone(ctx, {
       phone: g.phone, here: phoneHere(), purse: g.purse, reputation: g.reputation, day: g.day,
       hunger: g.hunger, job: getJob(g.job?.id)?.name ?? null, stock: g.stock,
-      letters: carriedLetters(), view: VIEW, buses: bustum(), hotels: stayAwayView(),
+      letters: carriedLetters(), view: VIEW, buses: bustum(), hotels: stayAwayView(), bank: loydsView(),
     });
   }
 

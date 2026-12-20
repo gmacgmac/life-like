@@ -27,6 +27,7 @@ import { installPostScene } from './scenes/post.js';
 import { installHomeScene } from './scenes/home.js';
 import { installPlacesScene } from './scenes/places.js';
 import { installHotelScene } from './scenes/hotel.js';
+import { stayOver } from './hotels.js';
 import { PLACE_IDS } from './travel.js';
 
 const VIEW = { width: 960, height: 540 };
@@ -161,6 +162,9 @@ export function createGame(canvas) {
       input.endFrame();
       return;
     }
+    // A hotel stay that ended while you were away from that hotel goes on your card (D131).
+    const atHotel = ['lobby', 'lift', 'room'].includes(g.state) && g.hotel?.at === g.booking?.hotel;
+    if (g.booking && stayOver(g.booking, g.day) && !atHotel) core.settleStay();
     if (g.state === 'confirm') updateConfirm();
     else UPDATE[g.state]?.(dt);
     input.endFrame();
@@ -244,7 +248,7 @@ export function createGame(canvas) {
       stock: r.stock, bag: r.bag, flyers: [],
       player: { ...newPlayer(), ...r.player },
       state: r.place, camera: 0,
-      day: r.day, hunger: r.hunger, store: r.store, graffiti: r.graffiti, tab: r.tab, time: r.time, energy: r.energy, lists: r.lists, ownList: r.ownList, planeTicket: r.planeTicket, booking: r.booking,
+      day: r.day, hunger: r.hunger, store: r.store, graffiti: r.graffiti, tab: r.tab, time: r.time, energy: r.energy, lists: r.lists, ownList: r.ownList, planeTicket: r.planeTicket, booking: r.booking, card: r.card,
     });
     if (g.state === 'park' || PLACE_IDS.includes(g.state)) g.street = null;
     else if (g.state === 'street' && !g.street) core.arriveStreet(g.player.x);
