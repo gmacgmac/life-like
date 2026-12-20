@@ -1,0 +1,68 @@
+*{box-sizing:border-box}
+body{margin:0;color:#fff;font:16px system-ui;overflow:hidden;--ink:#0a162d;--yellow:#ffdf26}
+canvas,.shade,.overlay{position:fixed;inset:0;width:100%;height:100%}
+.shade{background:linear-gradient(99deg,#050f26fa,#071636d9 26%,#0d183826 63%,transparent)}
+header,.row,.stats{display:flex;align-items:center;justify-content:space-between;gap:8px}
+header{position:fixed;inset:3% 4% auto;letter-spacing:2px;font-style:italic}
+.brand{font-weight:1000}
+button,select,input{background:#1a2c49;color:white;border:1px solid #ffffff42;border-radius:9px;padding:12px 16px;font:800 15px system-ui;cursor:pointer;min-width:0;transition:background .13s}
+button:hover:not(:disabled),button.active{background:#385183;outline:2px solid white}
+button:disabled{opacity:.53;cursor:default}
+button.primary,button.primary:hover{background:var(--yellow);color:var(--ink)}
+.home,.panel{position:absolute;left:8%;top:52%;transform:translateY(-50%);width:min(39vw,510px)}
+.home button,article button{width:100%;margin-top:10px;font-size:clamp(16px,2.6vh,23px);font-weight:1000;font-style:italic;letter-spacing:.04em}
+.home button{display:block;max-width:370px;transform:skew(-7deg);text-align:left;padding:1.6vh 6%}
+button span{float:right}
+.home .plain{font-size:14px;text-align:center;background:#0b1a31aa}
+.tag,.sub{letter-spacing:.18em;font-size:clamp(10px,1.55vh,16px);font-weight:900}
+.tag,.cash,em{color:var(--yellow)}
+h1,h2,.cue{font-family:Arial,sans-serif;font-weight:1000;letter-spacing:-.065em;transform:skew(-11deg)}
+h1{font-size:min(11vw,16vh);line-height:.81;margin:3vh 0;text-shadow:0 .065em #162544;-webkit-text-stroke:.03em}
+em{font-style:normal;font-size:1.2em}
+.sub{margin:0 0 3vh}
+.panel,article{width:min(500px,94vw);background:#09162eef;border:1px solid #ffffff36;border-radius:20px;padding:22px;max-height:89vh;overflow:auto}
+.panel{top:54%}
+h2{font-size:36px;margin:8px 0 18px;text-transform:uppercase}
+.row{margin:9px 0}
+.row>*{flex:1}
+.row .cash{text-align:right}
+label{display:flex;gap:12px;align-items:center}
+input{flex:1;cursor:text}
+h3{margin:16px 0 6px}
+.grid{display:grid;grid-template-columns:repeat(4,1fr);gap:6px;margin:10px 0 16px}
+.grid button{font-size:13px;padding:8px 0}
+i{display:block;width:18px;height:18px;margin:0 auto 4px;border-radius:50%}
+p{color:#dbe7fa;font-size:14px;line-height:1.5}
+section{position:absolute;height:100%;text-align:center;pointer-events:none;display:flex;flex-direction:column;align-items:center;padding:18px 10px}
+section+section{border-left:4px solid white}
+.stats,.energy{background:#0b192ef2;padding:12px 17px;border-radius:14px;width:min(78%,400px);flex-wrap:wrap;font-weight:bold}
+.stats strong{font-size:22px;font-style:italic}
+progress{display:block;width:100%;height:12px;accent-color:#ffdc27}
+.energy{margin-top:auto;width:min(100%,320px)}
+.energy progress{accent-color:#45edc8;height:18px;margin:3px 0}
+.cue{margin-top:5vh;color:#ffe82e;font-size:clamp(28px,5vw,74px);text-shadow:0 4px #041529;-webkit-text-stroke:1.5px #051832}
+.pause,aside{position:fixed;right:10px;top:12px}
+aside{z-index:5;background:maroon}
+.overlay{display:grid;place-items:center;background:#06122bb5}
+article{text-align:center;position:relative}
+.podium{display:flex;align-items:end;justify-content:center}
+.podium b{background:#455675;width:32%;padding:6px;overflow:hidden}
+.podium b:nth-child(2){background:var(--yellow);color:var(--ink)}
+.confetti{width:10px;height:15px;position:absolute;top:-16px;animation:fall 3s linear infinite}
+@keyframes fall{to{transform:translateY(110vh) rotate(640deg)}}
+@media(max-aspect-ratio:1/1){
+ .home{width:77vw;top:59%}
+ h1{font-size:min(18vw,14vh)}
+ .panel{left:3%}
+ .shade{background:linear-gradient(90deg,#081632ed,#08163233)}
+ .stats{font-size:12px;width:94%;margin-top:40px}
+}
+@media(max-height:600px){.home{top:56%}.tag,.sub{display:none}.energy{padding:5px}.panel{top:50%}}
+.audio{display:flex;gap:7px}
+.audio button{font:800 14px system-ui;letter-spacing:0;padding:10px 13px;width:auto}
+.audio button[aria-pressed=true]{color:var(--yellow)}
+article .audio button{flex:1}
+@media(max-width:550px){
+ .brand{font-size:11px;letter-spacing:0}
+ .audio button{padding:9px;font-size:12px}
+}

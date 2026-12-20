@@ -45,6 +45,14 @@ name + a terse scope. Full paths/docs/handlers for each live in `REGISTRY.md`.
 | `game-content` | Shops, products, lists, prices, presets |
 | `game-art` | Code-drawn rig, part paths, palettes |
 | `game-ui` | Screens, HUD, list, till, receipt |
+| `eli-engine` | Runtime, camera, input, physics and persistence |
+| `eli-gameplay` | Game rules, mechanics and interactions |
+| `eli-world` | Scenes, environments and level layout |
+| `eli-characters` | Character behaviour, rigs and animation |
+| `eli-art` | Models, textures and visual effects |
+| `eli-content` | Game data and definitions |
+| `eli-ui` | Interface, menus and player feedback |
+| `eli-audio` | Sound playback, music and effects |
 
 ---
 

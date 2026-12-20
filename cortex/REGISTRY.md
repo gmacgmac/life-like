@@ -32,6 +32,14 @@ categories:
   game-content: { paths: [game/data/] }
   game-art:     { paths: [game/src/art/] }
   game-ui:      { paths: [game/src/ui/] }
+  eli-engine: { paths: [eli/src/engine/, eli/src/persistence/] }
+  eli-gameplay: { paths: [eli/src/gameplay/] }
+  eli-world: { paths: [eli/src/world/] }
+  eli-characters: { paths: [eli/src/characters/, eli/src/animation/, eli/assets/animations/] }
+  eli-art: { paths: [eli/src/effects/, eli/assets/models/, eli/assets/textures/] }
+  eli-content: { paths: [eli/data/] }
+  eli-ui: { paths: [eli/src/ui/] }
+  eli-audio: { paths: [eli/src/engine/audio/, eli/assets/audio/] }
 ```
 
 ---
@@ -51,6 +59,8 @@ docs:
     - /README.md
     - game/README.md
     - game/docs/
+    - eli/README.md
+    - eli/docs/
 
   # FLAGGED — read + drift-checked + reported as [needs-human-input]; NEVER edited.
   # For protected files: project rules, decision registers, principles.
@@ -63,6 +73,7 @@ docs:
 
   # OFF-LIMITS — never drift-checked, never written. Kernel defaults; add project paths.
   exclude: [
+    eli/node_modules/, eli/dist/, eli/coverage/,
     cortex/,                  # kernel + data — never project content
     cortex-tasks/,            # historical record; "fixing" a completed task destroys the audit trail
     "**/cortex-*"              # kernel skills/rules/steering mirrored into .agent/ .claude/ .kiro/ —

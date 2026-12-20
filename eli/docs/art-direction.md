@@ -1,0 +1,5 @@
+# Urban Dash art direction
+
+The target is a realistic sunny city with skyscrapers and busy streets. The playtest uses stylised procedural buildings, trees, parked vehicle hazards and jointed runners. The opening camera descends between towers. Yellow warnings and navy panels keep race information visible on bright roads.
+
+Future refinements include traffic movement, district landmarks, realistic materials, character animation polish, recorded rock instruments and crowd cheers.
