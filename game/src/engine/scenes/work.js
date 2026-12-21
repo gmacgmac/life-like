@@ -19,6 +19,7 @@ import { abroadJob, pickAbroadQuestions, abroadPassed, hireAbroad, makeGreeting,
 import { euro } from '../currency.js';
 import { planMistakes, makeStep, afterTraining, traineeOf, helperPay, TRAIN_STEPS, STEP_SECONDS } from '../training.js';
 import { CHARACTERS } from '../../../data/characters.js';
+import { gotCar } from '../driving.js';
 import { afterShift, payFor, rankOf, isBoss, makeShelves, makeStackItem, rightShelf, makeDelivery, rightDeliveryAnswer, ALL_HERE } from '../promotion.js';
 
 export function installWorkScene(core) {
@@ -235,6 +236,8 @@ export function installWorkScene(core) {
       }
       // A finished training shift: one of three, or the worker is trained (D140).
       if (w.kind === 'train') w.bell.trained = { name: w.trainee.name, ...afterTraining(g.job) };
+      // The fifth van round earns your own car (D141).
+      if (w.kind === 'van' && !g.car && gotCar((g.vanRounds ?? 0) + 1)) w.bell.car = true;
       w.bell.hint = shiftHabitHint();
     } else if (bell === 'lunch') {
       const noun = { sort: 'letters', van: 'deliveries', bake: 'orders', stack: 'things to stack', deliveries: 'deliveries' }[w.kind] ?? 'customers';
@@ -459,7 +462,7 @@ export function installWorkScene(core) {
       w.bell.t = (w.bell.t ?? 0) + dt;
       if (w.bell.kind === 'home' && input.tapped('KeyB')) { shiftHabit(); return; }
       if (!input.tapped('Enter') && !input.tapped('Space')) return;
-      const { kind, pay, tips = 0, rating, promo, trained } = w.bell;
+      const { kind, pay, tips = 0, rating, promo, trained, car } = w.bell;
       w.bell = null;
       if (kind === 'lunch') { w.lunch = { left: LUNCH_SECONDS, index: 0, ate: null }; return; }
       if (kind === 'home') {
@@ -467,7 +470,10 @@ export function installWorkScene(core) {
         let job = w.abroad ? jobRec() : afterShift(g.job, rating).job;
         if (trained) job = afterTraining(job).job;
         setJobRec({ ...job, shifts: job.shifts + 1 });
-        say(trained?.trained ? `🎓 ${trained.name} is trained! You earned ${cash(pay)} and a ${cash(trained.bonus)} bonus.`
+        if (w.kind === 'van') g.vanRounds = (g.vanRounds ?? 0) + 1;
+        if (car) g.car = true;
+        say(car ? `🚙 You earned ${cash(pay)}, and the post office gave you a car! Drive it from your phone (P).`
+          : trained?.trained ? `🎓 ${trained.name} is trained! You earned ${cash(pay)} and a ${cash(trained.bonus)} bonus.`
           : promo?.change === 'up' ? `🎉 You earned ${cash(pay)}, and you're a ${promo.rank} now!`
           : `You earned ${cash(pay)}${tips ? ` and ${cash(tips)} in tips` : ''}!`, 3.5);
       } else {

@@ -318,6 +318,8 @@ function morning(ctx, view, day, fellAsleep) {
 export const PHONE_APPS = [
   // The ride app is called Uber, like the real one (D121); inside the game it is still the taxi.
   { id: 'taxi', name: 'Uber', icon: '🚗', colour: '#F2D04A' },
+  // Your own car (D141), from the post office after five van rounds.
+  { id: 'car', name: 'My car', icon: '🚙', colour: '#E8A06A' },
   { id: 'bustum', name: 'Bustum', icon: '🚌', colour: '#F0A8A0' },
   { id: 'wallet', name: 'Wallet', icon: '👛', colour: '#7FB06A' },
   { id: 'things', name: 'My things', icon: '📝', colour: '#9CC4E8' },
@@ -332,7 +334,7 @@ export const TAXI_STOPS = [
 ];
 
 // The phone, held up on the right of the screen (D89).
-export function drawPhone(ctx, { phone, here, purse, reputation, day, hunger, job, stock, letters, view, buses, hotels, bank, home = 'caravan', euros = 0 }) {
+export function drawPhone(ctx, { phone, here, purse, reputation, day, hunger, job, stock, letters, view, buses, hotels, bank, home = 'caravan', euros = 0, car = null }) {
   ctx.fillStyle = 'rgba(28, 24, 18, 0.35)';
   ctx.fillRect(0, 0, view.width, view.height);
   const x = view.width - 330, y = 30, w = 270, h = 480;
@@ -347,14 +349,16 @@ export function drawPhone(ctx, { phone, here, purse, reputation, day, hunger, jo
 
   if (!phone.app) {
     title('My phone');
+    // The apps share the screen: more apps, slimmer rows.
+    const row = Math.min(48, Math.floor((h - 128) / PHONE_APPS.length)), tall = row - 6;
     PHONE_APPS.forEach((a, i) => {
-      const ay = y + 88 + i * 48;
+      const ay = y + 88 + i * row;
       const on = i === phone.index;
       ctx.fillStyle = a.colour;
-      roundRect(ctx, ix, ay, iw, 42, 14); ctx.fill();
+      roundRect(ctx, ix, ay, iw, tall, 14); ctx.fill();
       if (on) { ctx.strokeStyle = INK; ctx.lineWidth = 3; ctx.stroke(); }
-      text(ctx, a.icon, ix + 38, ay + 30, { size: 22, align: 'center' });
-      text(ctx, a.name, ix + 76, ay + 27, { size: 17, weight: on ? 700 : 500 });
+      text(ctx, a.icon, ix + 38, ay + tall / 2 + 8, { size: 22, align: 'center' });
+      text(ctx, a.name, ix + 76, ay + tall / 2 + 6, { size: 17, weight: on ? 700 : 500 });
     });
   } else if (phone.app === 'taxi') {
     title('🚗  Uber');
@@ -368,6 +372,26 @@ export function drawPhone(ctx, { phone, here, purse, reputation, day, hunger, jo
       text(ctx, s.name, ix + 14, sy + 22, { size: 15, weight: 600 });
       text(ctx, s.id === here ? "You're here" : 'Enter to go', ix + 14, sy + 40, { size: 11, colour: MUTED });
     });
+  } else if (phone.app === 'car' && car) {
+    title('🚙  My car');
+    if (!car.has) {
+      text(ctx, 'No car yet!', x + w / 2, y + 130, { size: 17, weight: 700, align: 'center' });
+      text(ctx, 'Do 5 van rounds at the post office', x + w / 2, y + 160, { size: 12, align: 'center' });
+      text(ctx, 'and they give you a car for free.', x + w / 2, y + 178, { size: 12, align: 'center' });
+      text(ctx, `Van rounds: ${Math.min(car.rounds, 5)} of 5`, x + w / 2, y + 214, { size: 15, weight: 700, colour: GOOD, align: 'center' });
+    } else {
+      text(ctx, 'Where to? Enter to drive there', x + w / 2, y + 100, { size: 12, colour: MUTED, align: 'center' });
+      car.stops.forEach((s, i) => {
+        const sy = y + 112 + i * 42, on = i === phone.index;
+        ctx.fillStyle = on ? '#FCE3CF' : '#FFFFFF';
+        roundRect(ctx, ix, sy, iw, 36, 10); ctx.fill();
+        if (on) { ctx.strokeStyle = '#C0703A'; ctx.lineWidth = 2; ctx.stroke(); }
+        text(ctx, s.name, ix + 14, sy + 23, { size: 14, weight: 600 });
+        if (s.id === car.here) text(ctx, "You're here", ix + iw - 12, sy + 23, { size: 11, colour: MUTED, align: 'right' });
+      });
+      const last = car.fines[car.fines.length - 1];
+      text(ctx, `Fines: ${car.fines.length}${last ? `  ·  last: ${last.reason}` : ''}`, x + w / 2, y + 340, { size: 10, colour: last ? BAD : MUTED, align: 'center' });
+    }
   } else if (phone.app === 'bustum') {
     // Bus and train times (D120, D124): the next from each stop, and which are late.
     title('🚌  Bustum');

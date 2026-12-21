@@ -37,7 +37,8 @@ export function snapshot(g) {
   // In a mobile home (D133), you are saved outside its door, like the caravan.
   const inHotel = ['lobby', 'lift', 'room'].includes(g.state) && g.hotel;
   // A shift or an interview abroad (D136) is saved outside the place you came from.
-  const at = inHotel ? g.hotel.outside.state : { confirm: g.confirm?.back, phone: g.phone?.back, taxi: g.taxi?.to,
+  // In your car (D141), you are saved where you set off from: the drive starts again.
+  const at = inHotel ? g.hotel.outside.state : { confirm: g.confirm?.back, phone: g.phone?.back, taxi: g.taxi?.to, drive: g.drive?.back,
     work: g.work?.back, office: g.office?.back,
     dock: g.dock?.back, river: g.river?.back,
     bus: PLACE_OF_STOP[g.bus?.to] ?? 'bus' }[g.state] ?? g.state;
@@ -85,6 +86,7 @@ export function snapshot(g) {
     euros: g.euros ?? 0,
     ecard: { owed: g.ecard?.owed ?? 0 },
     abroadJobs: Object.fromEntries(Object.values(g.abroadJobs ?? {}).map(({ id, mistakes, shifts }) => [id, { id, mistakes, shifts }])),
+    vanRounds: g.vanRounds ?? 0, car: !!g.car, fines: (g.fines ?? []).map(({ day, reason }) => ({ day, reason })),
     outsideHome,
     player: { x: inHotel ? hotelDoorX(g) : outsideHome && outsideHome !== 'street' ? homeOf(g.home).x : g.player.x, side: g.player.side, level: g.player.level, facing: g.player.facing },
     booking: g.booking ? { hotel: g.booking.hotel, room: g.booking.room, day: g.booking.day, nights: g.booking.nights ?? 1,
@@ -217,6 +219,10 @@ export function restore(saved, deps) {
     abroadJobs: Object.fromEntries(Object.values(saved.abroadJobs ?? {})
       .filter((j) => abroadJob(j?.id) && Number.isInteger(j.mistakes) && Number.isInteger(j.shifts))
       .map(({ id, mistakes, shifts }) => [id, { id, mistakes, shifts }])),
+    vanRounds: Number.isInteger(saved.vanRounds) && saved.vanRounds > 0 ? saved.vanRounds : 0,
+    car: saved.car === true,
+    fines: (Array.isArray(saved.fines) ? saved.fines : [])
+      .filter((f) => Number.isInteger(f?.day) && typeof f.reason === 'string').slice(-20).map(({ day, reason }) => ({ day, reason })),
   };
 }
 

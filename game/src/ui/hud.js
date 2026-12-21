@@ -508,10 +508,17 @@ const HELP = {
   ],
   phone: [
     ['\u2191 \u2193', 'choose'],
-    ['Enter', 'open, ride, book, pay back, swap money'],
+    ['Enter', 'open, ride, drive, book, pay back, swap money'],
     ['\u2190 \u2192', 'nights in Stay Away; bus or train'],
     ['Esc', 'back'],
     ['P', 'put the phone away'],
+  ],
+  drive: [
+    ['\u2190 \u2192', 'steer: keep the car in its lane'],
+    ['\u2191', 'go faster (watch the speed limit)'],
+    ['\u2193', 'brake: stop at red lights'],
+    ['Lanes', 'the blue sign says where each lane goes'],
+    ['Esc', 'park and get out'],
   ],
   post: [
     ['\u2191 \u2193', 'choose a letter'],
@@ -530,7 +537,7 @@ const HELP = {
 const HELP_FOR = {
   shop: 'shop', info: 'shop', putback: 'till', scan: 'till', receipt: 'till',
   street: 'street', confirm: 'street', trade: 'trade', secondhand: 'secondhand',
-  office: 'office', work: 'work', post: 'post', park: 'park', home: 'home', phone: 'phone', taxi: 'park', bus: 'street', seaside: 'seaside', walk: 'street', airport: 'places', italy: 'places', france: 'places', spain: 'places', lobby: 'hotel', lift: 'hotel', room: 'hotel', boat: 'places', river: 'river', dock: 'dock', estate: 'estate', stampsell: 'stampsell', moneyshop: 'moneyshop',
+  office: 'office', work: 'work', post: 'post', park: 'park', home: 'home', phone: 'phone', taxi: 'park', bus: 'street', seaside: 'seaside', walk: 'street', airport: 'places', italy: 'places', france: 'places', spain: 'places', lobby: 'hotel', lift: 'hotel', room: 'hotel', boat: 'places', river: 'river', dock: 'dock', estate: 'estate', stampsell: 'stampsell', moneyshop: 'moneyshop', drive: 'drive',
 };
 
 export const HELP_BUTTON = { x: 30, y: -30, r: 15 };   // y is measured from the bottom

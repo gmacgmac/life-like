@@ -31,6 +31,7 @@ import { installPlacesScene } from './scenes/places.js';
 import { installHotelScene } from './scenes/hotel.js';
 import { installRiverScene } from './scenes/river.js';
 import { installHomesScene } from './scenes/homes.js';
+import { installDriveScene } from './scenes/drive.js';
 import { tireMinutes } from './homes.js';
 import { stayOver } from './hotels.js';
 import { createErrorGuard } from './guard.js';
@@ -64,6 +65,7 @@ export function createGame(canvas) {
     day: 1, hunger: 100, store: [], homeUi: null, phone: null, taxi: null, graffiti: [], tab: null,
     time: WAKE, energy: FULL_ENERGY, lists: [null, null], ownList: null, planeTicket: false,
     home: 'caravan', stamps: [], stampSales: null, euros: 0, ecard: { owed: 0 }, abroadJobs: {}, moneyShop: null,
+    vanRounds: 0, car: false, fines: [], drive: null,
     clock: 0,
     view: { ...VIEW, camera: 0 },
   };
@@ -107,7 +109,7 @@ export function createGame(canvas) {
   core.catalogue = catalogueFor(core.shop);
 
   // Each scene installs its actions on `core` and returns what it does in each state.
-  const scenes = [installShopScene, installStreetScene, installWorkScene, installPostScene, installHomeScene, installPlacesScene, installHotelScene, installRiverScene, installHomesScene]
+  const scenes = [installShopScene, installStreetScene, installWorkScene, installPostScene, installHomeScene, installPlacesScene, installHotelScene, installRiverScene, installHomesScene, installDriveScene]
     .map((install) => install(core));
   const handlers = (kind) => Object.assign({}, ...scenes.map((s) => s[kind]));
   const UPDATE = handlers('update');
@@ -288,6 +290,7 @@ export function createGame(canvas) {
       state: r.place, camera: 0,
       day: r.day, hunger: r.hunger, store: r.store, graffiti: r.graffiti, tab: r.tab, time: r.time, energy: r.energy, lists: r.lists, ownList: r.ownList, planeTicket: r.planeTicket, booking: r.booking, card: r.card,
       home: r.home, stamps: r.stamps, stampSales: r.stampSales, euros: r.euros, ecard: r.ecard, abroadJobs: r.abroadJobs,
+      vanRounds: r.vanRounds, car: r.car, fines: r.fines,
     });
     if (g.state === 'park' || PLACE_IDS.includes(g.state)) g.street = null;
     else if (g.state === 'street' && !g.street) core.arriveStreet(g.player.x);

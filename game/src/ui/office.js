@@ -320,7 +320,8 @@ function workPrompt(ctx, work, view, cash) {
 function bellPanel(ctx, bell, view, cash = money) {
   ctx.fillStyle = 'rgba(28, 24, 18, 0.45)';
   ctx.fillRect(0, 0, view.width, view.height);
-  const news = bell.trained ? trainedNews(bell.trained) : bell.promo ? promoNews(bell.promo) : null;
+  const news = bell.car ? { text: '🚙 The post office gives you your own car!', good: true }
+    : bell.trained ? trainedNews(bell.trained) : bell.promo ? promoNews(bell.promo) : null;
   const w = 580, h = news ? 284 : 250;
   const x = view.width / 2 - w / 2, y = view.height / 2 - h / 2;
   ctx.fillStyle = '#FFFDF7';

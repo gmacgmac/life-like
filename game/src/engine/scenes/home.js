@@ -26,6 +26,7 @@ import { DESK_COLS } from '../../ui/desk.js';
 import { drawPark, PARK } from '../../art/park.js';
 import { drawWalker } from '../../ui/travel.js';
 import { homeOf, cupboardFull, isAbroad } from '../homes.js';
+import { CAR_STOPS, VAN_ROUNDS_FOR_CAR } from '../driving.js';
 import { SWAPS, SWAP_FEE, swapMoney, euro, E_CARD_LIMIT } from '../currency.js';
 import { drawHome, tummy, drawPhone, drawTaxiRide, PHONE_APPS, TAXI_STOPS } from '../../ui/home.js';
 
@@ -268,6 +269,27 @@ export function installHomeScene(core) {
   // Uber's Home stop is wherever you live (D133): once you have moved, the park is not home.
   const uberHere = () => (g.phone.back === 'park' && homeOf(g.home).place ? 'old-park' : phoneHere());
 
+  // Your own car (D141) goes anywhere there is a road; home is not one of them once you live
+  // over the sea.
+  const CAR_FROM = { street: 'street', high: 'high', seaside: 'sea', airport: 'airport', park: 'home', home: 'home' };
+  const carHere = () => CAR_FROM[phoneHere()] ?? null;
+  const carStops = () => CAR_STOPS.filter((s) => s.id !== 'home' || !isAbroad(g.home));
+  const carView = () => ({ has: !!g.car, rounds: g.vanRounds ?? 0, stops: carStops(), here: carHere(), fines: g.fines ?? [] });
+
+  function carApp(ph, enter) {
+    const stops = carStops();
+    if (input.tapped('ArrowUp')) ph.index = (ph.index + stops.length - 1) % stops.length;
+    if (input.tapped('ArrowDown')) ph.index = (ph.index + 1) % stops.length;
+    if (!enter) return;
+    const stop = stops[ph.index], from = carHere();
+    if (!g.car) ph.message = `Do ${VAN_ROUNDS_FOR_CAR} van rounds at the post office to get a car.`;
+    else if (['lobby', 'room'].includes(ph.back)) ph.message = 'Walk outside the hotel to your car.';
+    else if (ABROAD.includes(phoneHere())) ph.message = "Your car is at home: it can't cross the sea!";
+    else if (!from) ph.message = 'Get back to a street to drive.';
+    else if (stop.id === from) ph.message = "You're already here!";
+    else { g.phone = null; core.startDriving(from, stop.id, ph.back, stops.map((s) => s.id)); }
+  }
+
   function updatePhone() {
     const ph = g.phone;
     const close = () => { const back = ph.back; g.phone = null; g.state = back; };
@@ -286,6 +308,7 @@ export function installHomeScene(core) {
     if (input.tapped('Escape') || input.tapped('Backspace')) { Object.assign(ph, { app: null, index: 0, message: null }); return; }
     if (input.tapped('KeyP')) { close(); return; }
     if (ph.app === 'wallet') { swapIn(ph, enter, SWAP_FEE); return; }
+    if (ph.app === 'car') { carApp(ph, enter); return; }
     if (ph.app === 'bustum' && input.tapped('ArrowLeft')) ph.index = (ph.index + KINDS.length - 1) % KINDS.length;
     if (ph.app === 'bustum' && input.tapped('ArrowRight')) ph.index = (ph.index + 1) % KINDS.length;
     if (ph.app !== 'taxi') { if (enter) Object.assign(ph, { app: null, index: 0 }); return; }
@@ -482,7 +505,7 @@ export function installHomeScene(core) {
     drawPhone(ctx, {
       phone: g.phone, here: uberHere(), purse: g.purse, reputation: g.reputation, day: g.day,
       hunger: g.hunger, job: g.job ? `${getJob(g.job.id)?.name} · ${rankOf(g.job).name}${toNext(g.job) === null ? '' : ` (${toNext(g.job)} to go)`}${isBoss(g.job) ? ` · Training ${g.job.trainShifts ?? 0}/3${g.job.helpers ? ` · Helpers ${g.job.helpers}` : ''}` : ''}` : null, stock: g.stock,
-      letters: carriedLetters(), view: VIEW, buses: bustum(), hotels: stayAwayView(), bank: loydsView(), home: g.home ?? 'caravan', euros: g.euros ?? 0,
+      letters: carriedLetters(), view: VIEW, buses: bustum(), hotels: stayAwayView(), bank: loydsView(), home: g.home ?? 'caravan', euros: g.euros ?? 0, car: carView(),
     });
   }
 
