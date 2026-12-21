@@ -147,6 +147,7 @@ mechanic works.
 | D135 | **E-Loyds pays for everything abroad.** A second Loyds card, in euros. Abroad, food, rides and the boat home come out of the E-purse first; when it runs short, E-Loyds pays. Hotels abroad are now in euros (€2, €3 and €6 a night) and go on E-Loyds, as hotels in England go on Loyds. E-Loyds stops working once you owe more than €24 (the same as Loyds' £20); you pay it back from your E-purse in the Loyds app, which shows both cards. Replaces D134's "hotels stay in pounds" | "everything." (asked what E-Loyds should pay for: food abroad on credit, or hotels abroad in euros) |
 | D136 | **Jobs abroad, part 1: the Café de Paris.** You ask for a job at the café itself (Enter, then J) and have a short interview: one money question in euros and one language question. Then W works a shift: five customers, each saying hello in their own language (Bonjour, or "Hello" from an English tourist); pick the right word from three for a €1 tip, or the customer teaches you the word, with no tip. Then serve from a menu of six and count the change in euros. Pay is €20, €30 or €40, more than at home because it is harder, into the E-purse. A job abroad is kept apart from your job at home, so you can have both. Part 2 is the churros stall in Spain and the gelato cart in Italy | "B, have a short interview there first. Like the job offers at home", "a mix of money questions and language questions", "The customer teaches you the right word but you get no tip", "just the words bonjour hola and ciao and hello", "More than home because it's harder. So like 20, 30 or 40 plus a one pound tip" (made €1, as pay abroad is in euros), "Small menu of like five to six things", "Just go ahead, start building it" |
 | D137 | **Jobs abroad, part 2: the churros stall and the gelato cart.** The same job as the Café de Paris, in Spain and Italy. Customers say "Hola" or "Ciao" (or a tourist's "Hello"). The churros stall sells churros, chocolate dip, orange juice, paella and an ice lolly; the gelato cart sells five flavours of gelato and a cone with sprinkles. Like their food, the stall and the cart shut at night, and offer no job then | "Yes, build them" |
+| D138 | **Promotions at work, part 1: the ladder and stacking shelves.** At your job at home, good shifts (any that are not lazy) move you up: 5 to Supervisor, 10 more to Manager, 15 more to Boss. Each step pays £10 more a shift (Boss: £40, £50 or £60), wears something smarter (a silver star, a gold star, then a suit and tie) and unlocks new work: Supervisors stack shelves, Managers check deliveries, the Boss trains new staff. Four lazy shifts in a row drop you a step; losing the job starts you again as Staff. The boss tells you at home time; as Boss, the old boss and the bodyguard step aside. Part 2 is checking deliveries, part 3 training new staff | "Mmm, letter A" (enough good shifts), "You can get like A, B and C. It's like all of them really" (more pay, a title and uniform, new work), "Three steps", "No, I wouldn't change any of them, they're perfectly fine" (the new work), "10 pound more in each set", "5, 10, then 15, so it gets harder", "After four lazy shifts in a row" |
 | D42 | The game is called **Life**, and it is one game, not two: you go to the shops in real life, where you both work a list and spot a bargain | The designer's correction to an earlier framing of mine |
 | D43 | **Every shopper has their own shopping list.** The crowd is the market, and the crowd is the clock — dawdle and they take your items | Demand has to come from somewhere real |
 | D44 | **You see what people take, never how much money they have** | "If you saw how much money they had you wouldn't sell to the rich people — they just want it cheaper" |
@@ -541,6 +542,7 @@ At the post office door you choose to work a shift at the counter or post your l
 | **Going home early** | Esc, and you get half of what the day so far would pay, judged on the customers served. Nothing if you have not served anyone yet |
 | **Fired** | On the tenth mistake: the shift stops and there is no pay that day |
 | **Not saved part-way** | A refresh during a shift or an interview puts you back on the street (abroad, outside the café); the job and its mistakes are kept |
+| **Promotions** | At your job at home, every shift that is not lazy counts: 5 make you a Supervisor, 10 more a Manager, 15 more the Boss (D138). Each step pays £10 more a shift and shows on your uniform: a silver star, a gold star, then a suit and tie. Supervisors and up can stack shelves (A at the work door): the shelves are four of the shop's aisles (the post office's by kind), and 1 to 4 puts the thing on the trolley on its shelf; a wrong shelf is a mistake. Ten things, lunch after five, the pace of sorting. Four lazy shifts in a row drop a step. The boss tells you on the home-time bell; as Boss, the old boss and the bodyguard are not there. The Wallet app shows your step and the good shifts still to go. Checking deliveries and training new staff come next |
 | **Jobs abroad** | At the Café de Paris, the churros stall in Spain or the gelato cart in Italy (D137): Enter, then J to ask for a job; the stall and the cart only while they are open. The interview is one money question in euros and one language question, and both must be right. Hired, Enter then W works a shift: each customer says hello first (Bonjour, Hola or Ciao, or Hello from an English tourist one time in four); the right word back from three earns a €1 tip, a wrong one is taught to you with no tip and no telling off. No polite-saying step; each menu is five or six things from €1.20 to €4. Pay is €20, €30 or €40 plus tips, into the E-purse; going home early keeps your tips. Mistakes and firing work as at home, counted for that job alone. Your job at home is kept, and you can hold all three jobs abroad |
 
 Choices I made where the designer did not say, to check with them: wrong change is tried again rather
@@ -565,6 +567,21 @@ at are open.
 the corner shop`, `one silly interview answer is forgiven, two fail`, `only jobs with a shop or a counter to
 work at are open`).
 
+### Promotions (D138)
+
+**Property** — the ladder is Staff, Supervisor, Manager and Boss after 5, 10 and 15 good shifts,
+and nothing is above Boss; each step pays £10 more, up to £60; four lazy shifts in a row drop a
+step, three are forgiven, a good one starts the run again, and Staff goes no lower; stacking is
+unlocked at Supervisor and stays unlocked above; a shop's shelves are four of its aisles and
+each thing has exactly one right shelf; the post office's things are shelved by kind; your step
+is saved with your job.
+**Where** — `game/src/engine/promotion.js` (`RANKS`, `LAZY_TO_DROP`, `payFor`, `toNext`,
+`afterShift`, `canDo`, `makeShelves`, `makeStackItem`, `rightShelf`), `game/src/engine/office.js`
+(`SHIFTS`), `game/src/engine/scenes/work.js` (`installWorkScene`), `game/src/ui/stacking.js`
+(`drawStacking`), `game/src/art/parts.js` (`RANK_STAR`).
+**Proven by** — `game/tests/promotion.test.mjs` (all six), and `your job, its mistakes and your
+step up the ladder are saved, and a shift is never resumed half way` in `game/tests/save.test.mjs`.
+
 ### A job abroad (D136)
 
 **Property** — a job in each country, the café in Paris, the churros stall in Spain and the
@@ -585,7 +602,8 @@ home abroad a refresh puts you outside it in that country` in `game/tests/save.t
 
 **Property** — staff prices are half; a customer always pays enough and only the exact change
 is right; exactly one thing to say is polite; the bell rings for lunch after two and home after
-five; pay is £30 for fast with no mistakes, £20 for a good pace, £10 otherwise; the tenth
+five; pay as Staff is £30 for fast with no mistakes, £20 for a good pace, £10 otherwise, and £10 more
+for each step up (D138); the tenth
 mistake loses the job and not before; the job and its mistakes are saved, a shift is not.
 A post office customer buys only counter things, at the counter's price; a shop job still
 works in its own shop. The lunch clock shows 15 minutes and counts down to 0; lunch fills the
@@ -609,7 +627,7 @@ minutes and counts down to 0`, `lunch fills the tummy by the food, never past fu
 home after ten, at a quicker pace per letter`, `going home early pays half, and
 nothing before the first customer`, and the
 remaining five), `game/tests/save.test.mjs`
-(`your job and its mistakes are saved, and a shift is never resumed half way`),
+(`your job, its mistakes and your step up the ladder are saved, and a shift is never resumed half way`),
 `game/tests/bakery.test.mjs` (all five), `game/tests/van.test.mjs` (all four, including `delivering counts only at the right door: the
 wrong door is wrong, the road between is nowhere`).
 
@@ -1086,3 +1104,4 @@ Raised in playtesting and not yet built:
 | 2026-12-21 | 1.41 | E-Loyds: a euro card for everything abroad, and hotels abroad in euros (D135) |
 | 2026-12-21 | 1.42 | Jobs abroad, part 1: the Café de Paris, greeting customers in their language, paid in euros (D136) |
 | 2026-12-21 | 1.43 | Jobs abroad, part 2: the churros stall in Spain and the gelato cart in Italy (D137) |
+| 2026-12-21 | 1.44 | Promotions, part 1: Staff to Boss, £10 more a step, badges, going down, stacking shelves (D138) |

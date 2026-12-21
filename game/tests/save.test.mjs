@@ -184,14 +184,14 @@ test('a save with a missing item in it still saves, skipping the missing one', (
   assert.equal(saved.stock.length, g.stock.length - 1);
 });
 
-test('your job and its mistakes are saved, and a shift is never resumed half way', () => {
+test('your job, its mistakes and your step up the ladder are saved, and a shift is never resumed half way', () => {
   const random = rng(9);
   const list = generateList(shop, catalogueFor(shop), 20, random);
   const g = {
     state: 'work', character: CHARACTERS[0], world: buildWorld(shop, catalogueFor(shop), list, random),
     street: { people: [] }, shopId: shop.id, purse: 5, budget: 5, budgetAtStart: 20, shopSeed: 9,
     stock: [], bag: [], player: { x: 1, side: 0, level: 1, facing: 1 },
-    job: { id: 'superdrug', shopId: 'superdrug-easy', mistakes: 4, shifts: 2 },
+    job: { id: 'superdrug', shopId: 'superdrug-easy', mistakes: 4, shifts: 2, rank: 2, good: 3, lazyRun: 1 },
   };
   const saved = snapshot(g);
   assert.equal(saved.place, 'street');

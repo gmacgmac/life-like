@@ -45,8 +45,11 @@ export function drawBaking(ctx, { work, job, look, view, t }) {
   drawCharacter(ctx, look, { x: 70, y: FLOOR + 4, height: 186, facing: 1, pose: { breath: t * 2 } });
   const cross = work.scold?.t > 0;
   const shake = cross ? Math.sin(t * 40) * 3 : 0;
-  drawCharacter(ctx, BOSS_LOOK, { x: 820 + shake, y: FLOOR + 4, height: 192, facing: -1, pose: { breath: t * 2 } });
-  drawCharacter(ctx, BODYGUARD_LOOK, { x: 905, y: FLOOR + 4, height: 192, facing: -1, pose: { breath: t * 2 + 2 } });
+  // As Boss (D138) you run the place: the old boss and the bodyguard step aside.
+  if (!job.boss) {
+    drawCharacter(ctx, BOSS_LOOK, { x: 820 + shake, y: FLOOR + 4, height: 192, facing: -1, pose: { breath: t * 2 } });
+    drawCharacter(ctx, BODYGUARD_LOOK, { x: 905, y: FLOOR + 4, height: 192, facing: -1, pose: { breath: t * 2 + 2 } });
+  }
 
   ctx.fillStyle = '#B98B5E';
   ctx.fillRect(120, TABLE, 440, 14);
@@ -56,7 +59,7 @@ export function drawBaking(ctx, { work, job, look, view, t }) {
   if (work.order) work.order.bowls.forEach((b, i) => bowl(ctx, b, i, work.order, work.flash?.bowl === i ? work.flash : null));
   oven(ctx, work, t);
 
-  if (cross) bubble(ctx, 820, 200, work.scold.text, { max: 280, cross: true });
+  if (cross) bubble(ctx, job.boss ? 90 : 820, 200, work.scold.text, { max: 280, cross: true });
   if (work.order && !work.bell) {
     const words = work.phase === 'oven'
       ? 'Watch the heat. Press Space when it is in the golden zone!'

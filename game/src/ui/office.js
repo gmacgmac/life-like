@@ -11,6 +11,7 @@ import { JOBS, BOSS_LOOK, BODYGUARD_LOOK, INTERVIEWER_LOOK, LUNCH_MENU } from '.
 import { panel } from './hud.js';
 import { tummy } from './home.js';
 import { drawSorting } from './sorting.js';
+import { drawStacking } from './stacking.js';
 import { drawBaking } from './bakery.js';
 import { drawVanRound } from './van.js';
 
@@ -228,8 +229,8 @@ const THANKS = { france: 'Merci!', spain: '¡Gracias!', italy: 'Grazie!', englan
 
 export function drawWork(ctx, { work, job, look, view, t, hunger, day, energy, time, cash = money }) {
   if (work.lunch) { drawLunch(ctx, { lunch: work.lunch, look, view, t, hunger, day, energy, time }); return; }
-  if (work.kind === 'sort' || work.kind === 'van' || work.kind === 'bake') {
-    ({ sort: drawSorting, van: drawVanRound, bake: drawBaking })[work.kind](ctx, { work, job, look, view, t });
+  if (work.kind === 'sort' || work.kind === 'van' || work.kind === 'bake' || work.kind === 'stack') {
+    ({ sort: drawSorting, van: drawVanRound, bake: drawBaking, stack: drawStacking })[work.kind](ctx, { work, job, look, view, t });
     if (work.bell) bellPanel(ctx, work.bell, view, cash);
     return;
   }
@@ -267,10 +268,13 @@ export function drawWork(ctx, { work, job, look, view, t, hunger, day, energy, t
   // The boss shakes when cross; the bodyguard just stands there holding the case.
   const cross = work.scold?.t > 0;
   const shake = cross ? Math.sin(t * 40) * 3 : 0;
-  drawCharacter(ctx, BOSS_LOOK, { x: 800 + shake, y: FLOOR + 4, height: 192, facing: -1, pose: { breath: t * 2 } });
-  drawCharacter(ctx, BODYGUARD_LOOK, { x: 892, y: FLOOR + 4, height: 192, facing: -1, pose: { breath: t * 2 + 2 } });
-  suitcase(ctx, 900, FLOOR - 96);
-  if (cross) bubble(ctx, 800, 200, work.scold.text, { max: 300, cross: true });
+  // As Boss (D138) you run the place: the old boss and the bodyguard step aside.
+  if (!job.boss) {
+    drawCharacter(ctx, BOSS_LOOK, { x: 800 + shake, y: FLOOR + 4, height: 192, facing: -1, pose: { breath: t * 2 } });
+    drawCharacter(ctx, BODYGUARD_LOOK, { x: 892, y: FLOOR + 4, height: 192, facing: -1, pose: { breath: t * 2 + 2 } });
+    suitcase(ctx, 900, FLOOR - 96);
+  }
+  if (cross) bubble(ctx, job.boss ? 690 : 800, 200, work.scold.text, { max: 300, cross: true });
   else if (c && work.phase === 'greet') bubble(ctx, 120, 210, `${c.greeting.word}!`, { max: 200 });
   else if (c && work.taught) bubble(ctx, 120, 210, work.taught.english ? `I'm from England: we say "${work.taught.word}"!`
     : `Here we say "${work.taught.word}"!`, { max: 230 });
@@ -280,7 +284,7 @@ export function drawWork(ctx, { work, job, look, view, t, hunger, day, energy, t
   calculator(ctx, work.calc, work.phase === 'pay');
 
   panel(ctx, 16, 14, 272, 100);
-  text(ctx, `${job.name}  ·  Customer ${Math.min(work.served + 1, SHIFT_CUSTOMERS)} of ${SHIFT_CUSTOMERS}`, 32, 40, { size: 15, weight: 600 });
+  text(ctx, `${job.name}${job.rank && job.rank !== 'Staff' ? ` (${job.rank})` : ''}  ·  Customer ${Math.min(work.served + 1, SHIFT_CUSTOMERS)} of ${SHIFT_CUSTOMERS}`, 32, 40, { size: 15, weight: 600 });
   text(ctx, `Mistakes: ${job.mistakes} of ${MAX_MISTAKES}`, 32, 64, { size: 13, weight: 600, colour: job.mistakes >= 7 ? BAD : MUTED });
   const s = Math.floor(work.seconds);
   text(ctx, `Time: ${Math.floor(s / 60)}:${String(s % 60).padStart(2, '0')}`, 32, 86, { size: 13, colour: MUTED });
@@ -313,7 +317,7 @@ function workPrompt(ctx, work, view, cash) {
 function bellPanel(ctx, bell, view, cash = money) {
   ctx.fillStyle = 'rgba(28, 24, 18, 0.45)';
   ctx.fillRect(0, 0, view.width, view.height);
-  const w = 580, h = 250;
+  const w = 580, h = bell.promo ? 284 : 250;
   const x = view.width / 2 - w / 2, y = view.height / 2 - h / 2;
   ctx.fillStyle = '#FFFDF7';
   roundRect(ctx, x, y, w, h, 16); ctx.fill();
@@ -329,6 +333,10 @@ function bellPanel(ctx, bell, view, cash = money) {
   text(ctx, lines[0], view.width / 2, top, { size: 24, weight: 700, colour: bell.kind === 'fired' ? BAD : GOOD, align: 'center' });
   text(ctx, lines[1], view.width / 2, top + 38, { size: 15, align: 'center' });
   text(ctx, lines[2], view.width / 2, top + 64, { size: 16, weight: 600, align: 'center' });
+  // A step up or down the ladder (D138), told by the boss at home time.
+  if (bell.promo) text(ctx, bell.promo.change === 'up' ? `🎉 You've been promoted to ${bell.promo.rank}! £10 more a shift.`
+    : `Four lazy shifts in a row: you're back to ${bell.promo.rank}.`, view.width / 2, top + 98,
+    { size: 16, weight: 700, colour: bell.promo.change === 'up' ? GOOD : BAD, align: 'center' });
   const extra = bell.note ?? bell.hint;
   if (extra) text(ctx, extra, view.width / 2, y + h - 48, { size: 12, weight: 600, colour: BAD, align: 'center' });
   text(ctx, 'Press Enter', view.width / 2, y + h - 22, { size: 13, colour: MUTED, align: 'center' });

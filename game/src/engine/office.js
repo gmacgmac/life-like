@@ -78,6 +78,8 @@ export const rightChange = (given, customer) => Math.abs(given - changeDue(custo
 export const SHIFTS = {
   counter: { size: SHIFT_CUSTOMERS, lunch: LUNCH_AFTER, fast: FAST_SECONDS, slow: SLOW_SECONDS },
   sort: { size: 10, lunch: 5, fast: 6, slow: 15 },
+  // Stacking shelves (D138): like sorting, one thing at a time onto its shelf.
+  stack: { size: 10, lunch: 5, fast: 6, slow: 15 },
   van: { size: 6, lunch: 3, fast: 12, slow: 30 },
   // Two bowls and about three seconds in the oven an order, so fast is about 8 seconds.
   bake: { size: 10, lunch: 5, fast: 8, slow: 18 },

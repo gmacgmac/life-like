@@ -48,7 +48,7 @@ keywords: [life game, eli, designer, open items]
 Last task audit: none yet
 
 Moving up has begun (D133, D134): mobile homes in England and abroad, stamps and euros are
-built. Next is promotions (B), then the designer's own ideas (C) (N1).
+built. Promotions have begun (D138). Next is checking deliveries, then training new staff, then the designer's own ideas (C) (N1).
 
 ---
 
@@ -56,7 +56,7 @@ built. Next is promotions (B), then the designer's own ideas (C) (N1).
 
 | ID | Item | Why | Source |
 |---|---|---|---|
-| N1 | Build the rest of the agreed goal | **Problem:** the home ladder's first step is built in England and abroad (D133, D134), with a job in each country abroad (D136, D137); the flats and up, and story missions, are not. **Next, agreed in order:** B, promotions at work; then C, the designer's own ideas (Sainsbury's, a car). Drawing your own stamps comes later. **To check with the designer:** the interviews abroad happen in the job office room; a room of their own could come later | Old log, 2026-11-15; parent, 2026-12-20; designer, 2026-12-21 (D133, D134, D136, D137) |
+| N1 | Build the rest of the agreed goal | **Problem:** the home ladder's first step is built in England and abroad (D133, D134), with a job in each country abroad (D136, D137), and the promotion ladder with stacking shelves (D138); the flats and up, and story missions, are not. **Next, agreed in order:** promotions part 2, checking deliveries (the Manager's work), then part 3, training new staff (the Boss's); then C, the designer's own ideas (Sainsbury's, a car). Drawing your own stamps comes later. **To check with the designer:** the interviews abroad happen in the job office room; a room of their own could come later | Old log, 2026-11-15; parent, 2026-12-20; designer, 2026-12-21 (D133, D134, D136, D137, D138) |
 | N2 | Choose the rest of the story missions | **Problem:** only Baz's missions 1 to 3 are agreed; his 4 to 6 and the other six characters' are not. **Solution:** one character at a time with the designer | Old log, 2026-11-15 |
 
 ## MEDIUM TERM

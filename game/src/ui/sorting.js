@@ -40,13 +40,16 @@ export function drawSorting(ctx, { work, job, look, view, t }) {
   drawCharacter(ctx, look, { x: 70, y: FLOOR + 4, height: 186, facing: 1, pose: { breath: t * 2 } });
   const cross = work.scold?.t > 0;
   const shake = cross ? Math.sin(t * 40) * 3 : 0;
-  drawCharacter(ctx, BOSS_LOOK, { x: 800 + shake, y: FLOOR + 4, height: 192, facing: -1, pose: { breath: t * 2 } });
-  drawCharacter(ctx, BODYGUARD_LOOK, { x: 892, y: FLOOR + 4, height: 192, facing: -1, pose: { breath: t * 2 + 2 } });
+  // As Boss (D138) you run the place: the old boss and the bodyguard step aside.
+  if (!job.boss) {
+    drawCharacter(ctx, BOSS_LOOK, { x: 800 + shake, y: FLOOR + 4, height: 192, facing: -1, pose: { breath: t * 2 } });
+    drawCharacter(ctx, BODYGUARD_LOOK, { x: 892, y: FLOOR + 4, height: 192, facing: -1, pose: { breath: t * 2 + 2 } });
+  }
 
   SORT_SACKS.forEach((s, i) => sack(ctx, s, i, work.flash?.sack === i ? work.flash : null));
   if (work.letter) letter(ctx, work.letter.address, 340, 168);
 
-  if (cross) bubble(ctx, 800, 200, work.scold.text, { max: 280, cross: true });
+  if (cross) bubble(ctx, job.boss ? 90 : 800, 200, work.scold.text, { max: 280, cross: true });
   if (work.letter && !work.bell) {
     panel(ctx, 150, FLOOR + 40, 570, 40);
     text(ctx, 'Read the address, check the guide, then press 1, 2, 3 or 4 for its sack',

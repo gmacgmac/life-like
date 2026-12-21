@@ -1,6 +1,7 @@
 // Out on the street: people to sell to, requests and letters to take, doors to go in by.
 // Installed by game.js, which owns the shared state and the frame loop.
 
+import { canDo } from '../promotion.js';
 import { money, productName, catalogueFor } from '../catalogue.js';
 import { listForShop, LIST_NAMES } from '../lists.js';
 import { describeList } from '../../ui/desk.js';
@@ -45,6 +46,9 @@ export function installStreetScene(core) {
   const goToPark = (...a) => core.goToPark(...a);
   const startRun = (...a) => core.startRun(...a);
   const startShift = (...a) => core.startShift(...a);
+  // Work your step has unlocked (D138), offered at your work door beside the usual.
+  const stackAlt = () => (canDo(g.job, 'stack') ? [{ code: 'KeyA', run: () => startShift('stack') }] : []);
+  const stackKey = () => (canDo(g.job, 'stack') ? 'A  stack shelves     ' : '');
 
   function updateStreetState(dt) {
     const { player, street } = g;
@@ -100,13 +104,14 @@ export function installStreetScene(core) {
         g.confirm = {
           title: 'Post office: you work here',
           body: 'Which job today? Or post your own letters.',
-          keys: 'Enter  counter     S  sorting     V  van     P  post     Esc  back',
+          keys: `Enter  counter     S  sorting     V  van     ${stackKey()}P  post     Esc  back`,
           back: 'street',
           yes: () => startShift('counter'),
           alt: [
             { code: 'KeyS', run: () => startShift('sort') },
             { code: 'KeyV', run: () => startShift('van') },
             { code: 'KeyP', run: () => { g.state = 'street'; postLetters(); } },
+            ...stackAlt(),
           ],
         };
         g.state = 'confirm';
@@ -119,13 +124,14 @@ export function installStreetScene(core) {
         g.confirm = {
           title: `${front.name}: you work here`,
           body: 'Work the till, bake in the kitchen, or go shopping at half price?',
-          keys: 'Enter / T  till     K  bake     S  shop     Esc  back',
+          keys: `Enter / T  till     K  bake     ${stackKey()}S  shop     Esc  back`,
           back: 'street',
           yes: () => startShift('counter'),
           alt: [
             { code: 'KeyT', run: () => startShift('counter') },
             { code: 'KeyK', run: () => startShift('bake') },
             { code: 'KeyS', run: () => shopWith(front) },
+            ...stackAlt(),
           ],
         };
         g.state = 'confirm';
@@ -133,10 +139,10 @@ export function installStreetScene(core) {
         g.confirm = {
           title: `${front.name}: you work here`,
           body: 'Work a shift at the till, or go shopping at half price?',
-          keys: 'Enter  work          S  shop          Esc  back',
+          keys: `Enter  work     ${stackKey()}S  shop     Esc  back`,
           back: 'street',
-          yes: startShift,
-          alt: { code: 'KeyS', run: () => shopWith(front) },
+          yes: () => startShift('counter'),
+          alt: [{ code: 'KeyS', run: () => shopWith(front) }, ...stackAlt()],
         };
         g.state = 'confirm';
       } else if (front?.kind === 'shop' && (g.lists ?? []).some(Boolean)) {

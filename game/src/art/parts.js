@@ -173,6 +173,10 @@ export const EXTRA = {
   scarf: 'M40 64H62L65 78H37Z',
 };
 
+// A star on the chest, clear of the near arm, for a step up at work (D138): silver for a Supervisor, gold above.
+export const RANK_STAR = 'M34.0 80.5L35.6 84.7L40.2 85.0L36.7 87.9L37.8 92.3L34.0 89.8L30.2 92.3L31.3 87.9L27.8 85.0L32.4 84.7Z';
+export const RANK_COLOUR = { silver: '#9EA6B0', gold: '#E2B33C' };
+
 // Uniform badges and the like, worn on the chest clear of the near arm. Each is a list of
 // [path, colour] so a badge can carry its own brand colours whatever the top is.
 export const BADGE = {

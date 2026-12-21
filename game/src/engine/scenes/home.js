@@ -1,6 +1,7 @@
 // The park, the caravan (bed, cupboard, cooker), the phone and the taxi.
 // Installed by game.js, which owns the shared state and the frame loop.
 
+import { rankOf, toNext } from '../promotion.js';
 import { timetable, nextBuses, arrivesAt, STREET_NAMES, RIDES, PLACE_IDS, ABROAD } from '../travel.js';
 import { rng } from '../list.js';
 import { HOTELS, HOTEL_IDS, ROOMS, guestsAt, isBusy, guestsText, roomPrice, bookRoom, MAX_NIGHTS, cardWorks, payBack, bill, CARD_LIMIT,
@@ -480,7 +481,7 @@ export function installHomeScene(core) {
     else drawHomeScene();
     drawPhone(ctx, {
       phone: g.phone, here: uberHere(), purse: g.purse, reputation: g.reputation, day: g.day,
-      hunger: g.hunger, job: getJob(g.job?.id)?.name ?? null, stock: g.stock,
+      hunger: g.hunger, job: g.job ? `${getJob(g.job.id)?.name} · ${rankOf(g.job).name}${toNext(g.job) === null ? '' : ` (${toNext(g.job)} to go)`}` : null, stock: g.stock,
       letters: carriedLetters(), view: VIEW, buses: bustum(), hotels: stayAwayView(), bank: loydsView(), home: g.home ?? 'caravan', euros: g.euros ?? 0,
     });
   }

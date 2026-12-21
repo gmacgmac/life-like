@@ -2,6 +2,7 @@
 // shop, the street, the office and work, the post office, home) is a scene module in
 // ./scenes/ that handles its own keys, drawing and clicks; this file decides which one runs.
 
+import { rankOf, RANKS } from './promotion.js';
 import { CHARACTERS } from '../../data/characters.js';
 import { getShop, SHOPS } from '../../data/shops.js';
 import { getJob } from '../../data/jobs.js';
@@ -92,7 +93,8 @@ export function createGame(canvas) {
     // Staff pay half price in the shop they work in (D72).
     shopFor: (id) => (g.job?.shopId === id ? staffShop(getShop(id)) : getShop(id)),
     // You wear the uniform only in the place you work (D73).
-    uniformLook: (job) => ({ ...g.character.look, ...(job?.uniform ?? {}) }),
+    // Your step at your job at home dresses you up (D138); a job abroad keeps its own uniform.
+    uniformLook: (job) => ({ ...g.character.look, ...(job?.uniform ?? {}), ...(job && g.job?.id === job.id ? rankOf(g.job).look ?? {} : {}) }),
     playerLook: () => (g.state !== 'street' && g.job?.shopId === core.shop.id
       ? core.uniformLook(getJob(g.job.id)) : g.character.look),
     // Number keys on either the top row or the number pad, as the digit they stand for.
@@ -262,6 +264,10 @@ export function createGame(canvas) {
     const saved = readSave();
     // A job is only kept if it is still one you can have.
     g.job = getJob(saved?.job?.id)?.open ? saved.job : null;
+    if (g.job) {
+      const count = (n) => (Number.isInteger(n) && n >= 0 ? n : 0);
+      g.job = { ...g.job, rank: Math.min(RANKS.length - 1, count(g.job.rank)), good: count(g.job.good), lazyRun: count(g.job.lazyRun) };
+    }
     const r = restore(saved, {
       characters: CHARACTERS, getShop: core.shopFor, catalogueFor, allProducts: ALL_PRODUCTS,
       generateList, buildWorld, buildStreet, placeRequesters, rng,

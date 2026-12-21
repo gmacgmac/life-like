@@ -60,7 +60,8 @@ export function snapshot(g) {
     store: carried(g.store),
     tab: g.tab ? { owed: g.tab.owed, reputation: g.tab.reputation } : null,
     graffiti: (g.graffiti ?? []).map(({ after, at, front, word, colour }) => ({ after, at, front, word, colour })),
-    job: g.job ? { id: g.job.id, shopId: g.job.shopId, mistakes: g.job.mistakes, shifts: g.job.shifts } : null,
+    job: g.job ? { id: g.job.id, shopId: g.job.shopId, mistakes: g.job.mistakes, shifts: g.job.shifts,
+      rank: g.job.rank ?? 0, good: g.job.good ?? 0, lazyRun: g.job.lazyRun ?? 0 } : null,
     letters: (g.letters ?? []).map(({ id, x, distance, address, pay, look, carried, stamped }) =>
       ({ id, x, distance, address, pay, look, carried, stamped })),
     requests: (g.requests ?? []).map(({ id, productId, reward, look, x, street }) => ({ id, productId, reward, look, x, street })),

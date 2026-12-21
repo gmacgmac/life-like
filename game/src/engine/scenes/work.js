@@ -17,6 +17,7 @@ import { doHabit, addToTab, FLOAT, BOX_PAY, REPUTATION_FOR_HABIT, REPUTATION_FOR
 import { drawOffice, drawWork, calcButtons } from '../../ui/office.js';
 import { abroadJob, pickAbroadQuestions, abroadPassed, hireAbroad, makeGreeting, greetBack, ABROAD_PAY } from '../workabroad.js';
 import { euro } from '../currency.js';
+import { afterShift, payFor, rankOf, isBoss, makeShelves, makeStackItem, rightShelf } from '../promotion.js';
 
 export function installWorkScene(core) {
   const { g, ctx, input, VIEW, say, round2, digitTapped, uniformLook } = core;
@@ -119,6 +120,16 @@ export function installWorkScene(core) {
       g.state = 'work';
       return;
     }
+    if (kind === 'stack') {
+      const random = rng(Date.now()), { catalogue } = workPlace(job), shelves = makeShelves(catalogue, random);
+      g.work = {
+        kind, signColour: job.signColour, random, catalogue, shelves, item: makeStackItem(catalogue, shelves, random), served: 0,
+        placed: shelves.map(() => []),
+        seconds: 0, mistakesToday: 0, scold: null, bell: null, flash: null,
+      };
+      g.state = 'work';
+      return;
+    }
     if (kind === 'sort') {
       const random = rng(Date.now());
       g.work = {
@@ -192,10 +203,15 @@ export function installWorkScene(core) {
     if (bell) bellRing();
     if (bell === 'home') {
       w.bell = { kind: 'home', tips: w.tips ?? 0,
-        ...shiftPay({ mistakes: w.mistakesToday, seconds: w.seconds, customers: shift.size, pace: shift, pays: w.abroad ? ABROAD_PAY : undefined }) };
+        ...shiftPay({ mistakes: w.mistakesToday, seconds: w.seconds, customers: shift.size, pace: shift, pays: w.abroad ? ABROAD_PAY : payFor(g.job) }) };
+      // The boss says at home time if this shift moves you up or down a step (D138).
+      if (!w.abroad) {
+        const out = afterShift(g.job, w.bell.rating);
+        if (out.change) w.bell.promo = { change: out.change, rank: rankOf(out.job).name };
+      }
       w.bell.hint = shiftHabitHint();
     } else if (bell === 'lunch') {
-      const noun = { sort: 'letters', van: 'deliveries', bake: 'orders' }[w.kind] ?? 'customers';
+      const noun = { sort: 'letters', van: 'deliveries', bake: 'orders', stack: 'things to stack' }[w.kind] ?? 'customers';
       w.bell = { kind: 'lunch', left: shift.size - w.served, noun };
     }
     return bell;
@@ -281,6 +297,25 @@ export function installWorkScene(core) {
     else w.letter = null;
   }
 
+  // Stacking shelves (D138): press 1-4 for the shelf the thing on the trolley goes on. A wrong
+  // shelf is a mistake and the same thing comes back to try again.
+  function updateStack(dt) {
+    const w = g.work;
+    if (w.flash) { w.flash.t -= dt; if (w.flash.t <= 0) w.flash = null; }
+    const d = digitTapped();
+    if (!(d >= 1 && d <= w.shelves.length)) return;
+    if (!rightShelf(w.item, w.shelves, d - 1)) {
+      w.flash = { shelf: d - 1, good: false, t: 0.6 };
+      mistake(`That doesn't go on that shelf!`);
+      return;
+    }
+    w.flash = { shelf: d - 1, good: true, t: 0.6 };
+    w.placed[d - 1].push(w.item);
+    beep({ freq: 620, length: 0.06, type: 'triangle', gain: 0.04 });
+    if (finishOne() !== 'home') w.item = makeStackItem(w.catalogue, w.shelves, w.random);
+    else w.item = null;
+  }
+
   // Baking: press 1-4 to put the ticket's two ingredients in, then Space to take it out of the
   // oven in the golden zone. Raw or burnt is a mistake and the same order goes back in.
   function updateBake(dt) {
@@ -326,13 +361,15 @@ export function installWorkScene(core) {
       w.bell.t = (w.bell.t ?? 0) + dt;
       if (w.bell.kind === 'home' && input.tapped('KeyB')) { shiftHabit(); return; }
       if (!input.tapped('Enter') && !input.tapped('Space')) return;
-      const { kind, pay, tips = 0 } = w.bell;
+      const { kind, pay, tips = 0, rating, promo } = w.bell;
       w.bell = null;
       if (kind === 'lunch') { w.lunch = { left: LUNCH_SECONDS, index: 0, ate: null }; return; }
       if (kind === 'home') {
         earn(pay + tips);
-        setJobRec({ ...jobRec(), shifts: jobRec().shifts + 1 });
-        say(`You earned ${cash(pay)}${tips ? ` and ${cash(tips)} in tips` : ''}!`, 3);
+        const job = w.abroad ? jobRec() : afterShift(g.job, rating).job;
+        setJobRec({ ...job, shifts: job.shifts + 1 });
+        say(promo?.change === 'up' ? `🎉 You earned ${cash(pay)}, and you're a ${promo.rank} now!`
+          : `You earned ${cash(pay)}${tips ? ` and ${cash(tips)} in tips` : ''}!`, 3.5);
       } else {
         loseJob();
       }
@@ -341,7 +378,7 @@ export function installWorkScene(core) {
     }
     if (input.tapped('Escape')) {
       const pay = round2(earlyPay({ mistakes: w.mistakesToday, seconds: w.seconds, served: w.served,
-        pace: SHIFTS[w.kind ?? 'counter'], pays: w.abroad ? ABROAD_PAY : undefined }) + (w.tips ?? 0));
+        pace: SHIFTS[w.kind ?? 'counter'], pays: w.abroad ? ABROAD_PAY : payFor(g.job) }) + (w.tips ?? 0));
       g.confirm = {
         title: 'Go home early?',
         body: pay > 0 ? `You get half pay${w.tips ? ', and your tips' : ''}: ${cash(pay)}.` : 'You have not done any work yet, so there is no pay.',
@@ -360,6 +397,7 @@ export function installWorkScene(core) {
     w.seconds += dt;
     if (w.scold) { w.scold.t -= dt; if (w.scold.t <= 0) w.scold = null; }
     if (w.kind === 'sort') { updateSort(dt); return; }
+    if (w.kind === 'stack') { updateStack(dt); return; }
     if (w.kind === 'van') { updateVan(dt); return; }
     if (w.kind === 'bake') { updateBake(dt); return; }
     w.thanks = Math.max(0, w.thanks - dt);
@@ -428,7 +466,8 @@ export function installWorkScene(core) {
   function drawWorkScene() {
     const job = (g.work?.abroad ? abroadJob(g.work.abroad) : getJob(g.job?.id)) ?? JOBS[0];
     drawWork(ctx, {
-      work: g.work, job: { name: job.name, mistakes: jobRec()?.mistakes ?? 0 }, hunger: g.hunger, day: g.day, energy: g.energy, time: g.time,
+      work: g.work, job: { name: job.name, mistakes: jobRec()?.mistakes ?? 0, rank: g.work?.abroad ? null : rankOf(g.job).name,
+        boss: !g.work?.abroad && isBoss(g.job) }, hunger: g.hunger, day: g.day, energy: g.energy, time: g.time,
       look: uniformLook(job), view: VIEW, t: g.clock, cash,
     });
   }
