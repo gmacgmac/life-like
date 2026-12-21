@@ -13,6 +13,7 @@ import { tummy } from './home.js';
 import { drawSorting } from './sorting.js';
 import { drawStacking } from './stacking.js';
 import { drawDeliveries } from './deliveries.js';
+import { drawTraining } from './training.js';
 import { drawBaking } from './bakery.js';
 import { drawVanRound } from './van.js';
 
@@ -202,7 +203,7 @@ function calculator(ctx, calc, canGive) {
   }
 }
 
-function shopWall(ctx, view, colour) {
+export function shopWall(ctx, view, colour) {
   ctx.fillStyle = '#EDE6D8';
   ctx.fillRect(0, 0, view.width, FLOOR);
   ctx.fillStyle = colour;
@@ -230,7 +231,7 @@ const THANKS = { france: 'Merci!', spain: '¡Gracias!', italy: 'Grazie!', englan
 
 export function drawWork(ctx, { work, job, look, view, t, hunger, day, energy, time, cash = money }) {
   if (work.lunch) { drawLunch(ctx, { lunch: work.lunch, look, view, t, hunger, day, energy, time }); return; }
-  const screen = { sort: drawSorting, van: drawVanRound, bake: drawBaking, stack: drawStacking, deliveries: drawDeliveries }[work.kind];
+  const screen = { sort: drawSorting, van: drawVanRound, bake: drawBaking, stack: drawStacking, deliveries: drawDeliveries, train: drawTraining }[work.kind];
   if (screen) {
     screen(ctx, { work, job, look, view, t });
     if (work.bell) bellPanel(ctx, work.bell, view, cash);
@@ -319,7 +320,8 @@ function workPrompt(ctx, work, view, cash) {
 function bellPanel(ctx, bell, view, cash = money) {
   ctx.fillStyle = 'rgba(28, 24, 18, 0.45)';
   ctx.fillRect(0, 0, view.width, view.height);
-  const w = 580, h = bell.promo ? 284 : 250;
+  const news = bell.trained ? trainedNews(bell.trained) : bell.promo ? promoNews(bell.promo) : null;
+  const w = 580, h = news ? 284 : 250;
   const x = view.width / 2 - w / 2, y = view.height / 2 - h / 2;
   ctx.fillStyle = '#FFFDF7';
   roundRect(ctx, x, y, w, h, 16); ctx.fill();
@@ -336,13 +338,20 @@ function bellPanel(ctx, bell, view, cash = money) {
   text(ctx, lines[1], view.width / 2, top + 38, { size: 15, align: 'center' });
   text(ctx, lines[2], view.width / 2, top + 64, { size: 16, weight: 600, align: 'center' });
   // A step up or down the ladder (D138), told by the boss at home time.
-  if (bell.promo) text(ctx, bell.promo.change === 'up' ? `🎉 You've been promoted to ${bell.promo.rank}! £10 more a shift.`
-    : `Four lazy shifts in a row: you're back to ${bell.promo.rank}.`, view.width / 2, top + 98,
-    { size: 16, weight: 700, colour: bell.promo.change === 'up' ? GOOD : BAD, align: 'center' });
+  // Training news (D140) comes first; a step down while training is told by the toast.
+  if (news) text(ctx, news.text, view.width / 2, top + 98, { size: 16, weight: 700, colour: news.good ? GOOD : BAD, align: 'center' });
   const extra = bell.note ?? bell.hint;
   if (extra) text(ctx, extra, view.width / 2, y + h - 48, { size: 12, weight: 600, colour: BAD, align: 'center' });
   text(ctx, 'Press Enter', view.width / 2, y + h - 22, { size: 13, colour: MUTED, align: 'center' });
 }
+
+const promoNews = (promo) => (promo.change === 'up'
+  ? { text: `🎉 You've been promoted to ${promo.rank}! £10 more a shift.`, good: true }
+  : { text: `Four lazy shifts in a row: you're back to ${promo.rank}.`, good: false });
+
+const trainedNews = (t) => (t.trained
+  ? { text: `🎓 ${t.name} is trained! £${t.bonus} bonus, and a helper.`, good: true }
+  : { text: `${t.name} has had ${t.job.trainShifts} of 3 training shifts.`, good: true });
 
 // A gold handbell hung from its handle, swinging hard when rung and settling to a sway.
 function handbell(ctx, cx, top, since) {

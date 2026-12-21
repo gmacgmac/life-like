@@ -340,7 +340,10 @@ export function drawToast(ctx, view, toast) {
 export function drawConfirm(ctx, view, confirm) {
   ctx.fillStyle = 'rgba(28, 24, 18, 0.5)';
   ctx.fillRect(0, 0, view.width, view.height);
-  const w = 400, h = 150;
+  // Wide enough for its longest line: a work door can offer many kinds of work (D138, D140).
+  const keys = confirm.keys ?? 'Enter  yes          Esc  no';
+  ctx.font = '500 13px ui-sans-serif, system-ui, sans-serif';
+  const w = Math.min(view.width - 40, Math.max(400, ctx.measureText(keys).width + 60)), h = 150;
   const x = view.width / 2 - w / 2;
   const y = view.height / 2 - h / 2;
   ctx.fillStyle = '#FFFDF7';
@@ -354,7 +357,7 @@ export function drawConfirm(ctx, view, confirm) {
   ctx.fillText(confirm.body, view.width / 2, y + 74);
   ctx.fillStyle = INK;
   ctx.font = '500 13px ui-sans-serif, system-ui, sans-serif';
-  ctx.fillText(confirm.keys ?? 'Enter  yes          Esc  no', view.width / 2, y + 116);
+  ctx.fillText(keys, view.width / 2, y + 116);
   ctx.textAlign = 'left';
 }
 
@@ -398,8 +401,10 @@ const HELP = {
     ['← →', 'walk along the street'],
     ['Enter', 'talk to the person with the yellow circle'],
     ['Enter', 'at a door: go into that shop'],
-    ['A', 'at your work door, from Supervisor up: stack shelves'],
-    ['D', 'at your work door, from Manager up: check deliveries'],
+    ['A', 'work door, Supervisor: stack shelves'],
+    ['D', 'work door, Manager: check deliveries'],
+    ['N', 'work door, Boss: train new staff'],
+    ['R', 'work door: your helper works (half pay)'],
     ['!', 'someone with a request: bring it for a reward'],
     ['P', 'your phone: Uber, Bustum, Stay Away, Loyds, Homes, wallet, things'],
     ['G', 'by a brick wall: spray your name (bad!)'],
@@ -450,7 +455,9 @@ const HELP = {
     ['Space', 'give the change'],
     ['1 2 3 4', 'sorting letters: drop it in that sack'],
     ['1 2 3 4', 'stacking shelves: put it on that shelf'],
-    ['1 2 3 4', 'deliveries: the line that is short, or 4 if it is all there'],
+    ['1 2 3 4', 'deliveries: the short line, or 4 if all there'],
+    ['Space', 'training: stop the new worker going wrong'],
+    ['1 2 3', 'training: pick the right way to teach them'],
     ['\u2190 \u2192', 'post van: drive along the street'],
     ['Space', 'post van: deliver at this door'],
     ['B', 'at home time: your bad habit, if it is a work one'],

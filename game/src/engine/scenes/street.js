@@ -2,6 +2,7 @@
 // Installed by game.js, which owns the shared state and the frame loop.
 
 import { canDo } from '../promotion.js';
+import { helperFree } from '../training.js';
 import { money, productName, catalogueFor } from '../catalogue.js';
 import { listForShop, LIST_NAMES } from '../lists.js';
 import { describeList } from '../../ui/desk.js';
@@ -48,12 +49,15 @@ export function installStreetScene(core) {
   const startShift = (...a) => core.startShift(...a);
   // Work your step has unlocked (D138), offered at your work door beside the usual.
   const STEP_WORK = [
-    { work: 'stack', code: 'KeyA', words: 'A  stack shelves' },
+    { work: 'stack', code: 'KeyA', words: 'A  stack' },
     { work: 'deliveries', code: 'KeyD', words: 'D  deliveries' },
+    { work: 'train', code: 'KeyN', words: 'N  train' },
   ];
   const unlocked = () => STEP_WORK.filter((s) => canDo(g.job, s.work));
-  const stackAlt = () => unlocked().map((s) => ({ code: s.code, run: () => startShift(s.work) }));
-  const stackKey = () => unlocked().map((s) => `${s.words}     `).join('');
+  // A worker you trained can work a shift for you, once a day (D140). R for rest: H pins the help.
+  const helper = () => (helperFree(g.job, g.day) ? [{ code: 'KeyR', run: () => core.helperShift() }] : []);
+  const stackAlt = () => [...unlocked().map((s) => ({ code: s.code, run: () => startShift(s.work) })), ...helper()];
+  const stackKey = () => [...unlocked().map((s) => s.words), ...(helper().length ? ['R  helper'] : [])].map((w) => `${w}     `).join('');
 
   function updateStreetState(dt) {
     const { player, street } = g;

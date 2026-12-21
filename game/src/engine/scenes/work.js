@@ -17,6 +17,8 @@ import { doHabit, addToTab, FLOAT, BOX_PAY, REPUTATION_FOR_HABIT, REPUTATION_FOR
 import { drawOffice, drawWork, calcButtons } from '../../ui/office.js';
 import { abroadJob, pickAbroadQuestions, abroadPassed, hireAbroad, makeGreeting, greetBack, ABROAD_PAY } from '../workabroad.js';
 import { euro } from '../currency.js';
+import { planMistakes, makeStep, afterTraining, traineeOf, helperPay, TRAIN_STEPS, STEP_SECONDS } from '../training.js';
+import { CHARACTERS } from '../../../data/characters.js';
 import { afterShift, payFor, rankOf, isBoss, makeShelves, makeStackItem, rightShelf, makeDelivery, rightDeliveryAnswer, ALL_HERE } from '../promotion.js';
 
 export function installWorkScene(core) {
@@ -120,6 +122,19 @@ export function installWorkScene(core) {
       g.state = 'work';
       return;
     }
+    if (kind === 'train') {
+      const { shop: workShop, catalogue } = workPlace(job), random = rng(Date.now());
+      const who = traineeOf(g.job, CHARACTERS, g.character.id);
+      g.work = {
+        kind, signColour: job.signColour, workShop, catalogue, random, served: 0,
+        trainee: { name: who.name, look: { ...who.look, ...(job.uniform ?? {}) }, shift: (g.job.trainShifts ?? 0) + 1 },
+        plan: planMistakes(g.job.trainShifts ?? 0, random), customer: null, step: null, stepIndex: 0, stepT: 0,
+        asking: null, index: 0, praise: 0, seconds: 0, mistakesToday: 0, scold: null, bell: null,
+      };
+      newTrainCustomer();
+      g.state = 'work';
+      return;
+    }
     if (kind === 'deliveries') {
       const random = rng(Date.now()), { catalogue } = workPlace(job);
       g.work = {
@@ -218,6 +233,8 @@ export function installWorkScene(core) {
         const out = afterShift(g.job, w.bell.rating);
         if (out.change) w.bell.promo = { change: out.change, rank: rankOf(out.job).name };
       }
+      // A finished training shift: one of three, or the worker is trained (D140).
+      if (w.kind === 'train') w.bell.trained = { name: w.trainee.name, ...afterTraining(g.job) };
       w.bell.hint = shiftHabitHint();
     } else if (bell === 'lunch') {
       const noun = { sort: 'letters', van: 'deliveries', bake: 'orders', stack: 'things to stack', deliveries: 'deliveries' }[w.kind] ?? 'customers';
@@ -325,6 +342,59 @@ export function installWorkScene(core) {
     else w.item = null;
   }
 
+  // Training new staff (D140): the new worker does each step on their own; you have a few
+  // seconds to stop a wrong one with Space, then pick the tip that puts it right.
+  function newTrainCustomer() {
+    const w = g.work;
+    w.customer = makeCustomer(w.catalogue, w.workShop, w.random, Math.floor(w.random() * 1e6));
+    w.stepIndex = 0;
+    trainStep();
+  }
+
+  function trainStep() {
+    const w = g.work;
+    const slot = w.served * TRAIN_STEPS.length + w.stepIndex;
+    w.step = makeStep(TRAIN_STEPS[w.stepIndex], w.plan.has(slot), w.customer, w.random);
+    w.stepT = STEP_SECONDS;
+  }
+
+  function nextTrainStep() {
+    const w = g.work;
+    w.stepIndex += 1;
+    if (w.stepIndex < TRAIN_STEPS.length) { trainStep(); return; }
+    if (finishOne() !== 'home') newTrainCustomer();
+    else { w.customer = null; w.step = null; }
+  }
+
+  function updateTrain(dt) {
+    const w = g.work;
+    w.praise = Math.max(0, w.praise - dt);
+    if (w.asking) {
+      const n = w.asking.tip.choices.length;
+      if (input.tapped('ArrowUp')) w.index = (w.index + n - 1) % n;
+      if (input.tapped('ArrowDown')) w.index = (w.index + 1) % n;
+      const d = digitTapped();
+      if (d >= 1 && d <= n) w.index = d - 1;
+      else if (!input.tapped('Enter') && !input.tapped('Space')) return;
+      if (w.asking.tip.choices[w.index].good) { w.praise = 1.6; beep({ freq: 760, length: 0.1, type: 'sine', gain: 0.04 }); }
+      else mistake('That is not the right way to do it!');
+      w.asking = null;
+      w.index = 0;
+      nextTrainStep();
+      return;
+    }
+    if (!w.step) return;
+    if (input.tapped('Space')) {
+      if (w.step.wrong) { w.asking = w.step; w.index = 0; beep({ freq: 520, length: 0.08, type: 'triangle', gain: 0.04 }); }
+      else { mistake('They did that right!'); nextTrainStep(); }
+      return;
+    }
+    w.stepT -= dt;
+    if (w.stepT > 0) return;
+    if (w.step.wrong) mistake(`You missed ${w.trainee.name}'s mistake!`);
+    nextTrainStep();
+  }
+
   // Checking deliveries (D138): count the boxes against the note, then press the number of
   // the line that is short, or 4 if everything is here. A wrong answer is a mistake and the
   // same delivery waits to be counted again.
@@ -389,14 +459,16 @@ export function installWorkScene(core) {
       w.bell.t = (w.bell.t ?? 0) + dt;
       if (w.bell.kind === 'home' && input.tapped('KeyB')) { shiftHabit(); return; }
       if (!input.tapped('Enter') && !input.tapped('Space')) return;
-      const { kind, pay, tips = 0, rating, promo } = w.bell;
+      const { kind, pay, tips = 0, rating, promo, trained } = w.bell;
       w.bell = null;
       if (kind === 'lunch') { w.lunch = { left: LUNCH_SECONDS, index: 0, ate: null }; return; }
       if (kind === 'home') {
-        earn(pay + tips);
-        const job = w.abroad ? jobRec() : afterShift(g.job, rating).job;
+        earn(pay + tips + (trained?.bonus ?? 0));
+        let job = w.abroad ? jobRec() : afterShift(g.job, rating).job;
+        if (trained) job = afterTraining(job).job;
         setJobRec({ ...job, shifts: job.shifts + 1 });
-        say(promo?.change === 'up' ? `🎉 You earned ${cash(pay)}, and you're a ${promo.rank} now!`
+        say(trained?.trained ? `🎓 ${trained.name} is trained! You earned ${cash(pay)} and a ${cash(trained.bonus)} bonus.`
+          : promo?.change === 'up' ? `🎉 You earned ${cash(pay)}, and you're a ${promo.rank} now!`
           : `You earned ${cash(pay)}${tips ? ` and ${cash(tips)} in tips` : ''}!`, 3.5);
       } else {
         loseJob();
@@ -427,6 +499,7 @@ export function installWorkScene(core) {
     if (w.kind === 'sort') { updateSort(dt); return; }
     if (w.kind === 'stack') { updateStack(dt); return; }
     if (w.kind === 'deliveries') { updateDeliveries(dt); return; }
+    if (w.kind === 'train') { updateTrain(dt); return; }
     if (w.kind === 'van') { updateVan(dt); return; }
     if (w.kind === 'bake') { updateBake(dt); return; }
     w.thanks = Math.max(0, w.thanks - dt);
@@ -501,7 +574,16 @@ export function installWorkScene(core) {
     });
   }
 
-  Object.assign(core, { startShift, startAbroadShift, startInterview });
+  // A worker you trained works today's shift for you, at half pay, once a day (D140).
+  function helperShift() {
+    const pay = helperPay(g.job);
+    earn(pay);
+    g.job = { ...g.job, helperDay: g.day, shifts: g.job.shifts + 1 };
+    g.state = 'street';
+    say(`Your helper worked your shift while you rested. You earned ${money(pay)} (half pay).`, 3.5);
+  }
+
+  Object.assign(core, { startShift, startAbroadShift, startInterview, helperShift });
 
   return {
     update: { office: updateOffice, work: updateWork },

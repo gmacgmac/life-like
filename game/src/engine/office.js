@@ -83,6 +83,8 @@ export const SHIFTS = {
   // Checking deliveries (D138): counting takes a while, like a van drop.
   deliveries: { size: 6, lunch: 3, fast: 15, slow: 35 },
   van: { size: 6, lunch: 3, fast: 12, slow: 30 },
+  // Training new staff (D140): three steps of a few seconds a customer, and a tip now and then.
+  train: { size: SHIFT_CUSTOMERS, lunch: LUNCH_AFTER, fast: 20, slow: 40 },
   // Two bowls and about three seconds in the oven an order, so fast is about 8 seconds.
   bake: { size: 10, lunch: 5, fast: 8, slow: 18 },
 };

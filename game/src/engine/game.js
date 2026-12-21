@@ -3,6 +3,7 @@
 // ./scenes/ that handles its own keys, drawing and clicks; this file decides which one runs.
 
 import { rankOf, RANKS } from './promotion.js';
+import { TRAIN_SHIFTS } from './training.js';
 import { CHARACTERS } from '../../data/characters.js';
 import { getShop, SHOPS } from '../../data/shops.js';
 import { getJob } from '../../data/jobs.js';
@@ -266,7 +267,8 @@ export function createGame(canvas) {
     g.job = getJob(saved?.job?.id)?.open ? saved.job : null;
     if (g.job) {
       const count = (n) => (Number.isInteger(n) && n >= 0 ? n : 0);
-      g.job = { ...g.job, rank: Math.min(RANKS.length - 1, count(g.job.rank)), good: count(g.job.good), lazyRun: count(g.job.lazyRun) };
+      g.job = { ...g.job, rank: Math.min(RANKS.length - 1, count(g.job.rank)), good: count(g.job.good), lazyRun: count(g.job.lazyRun),
+        trainShifts: Math.min(TRAIN_SHIFTS - 1, count(g.job.trainShifts)), trainee: count(g.job.trainee), helpers: count(g.job.helpers), helperDay: count(g.job.helperDay) };
     }
     const r = restore(saved, {
       characters: CHARACTERS, getShop: core.shopFor, catalogueFor, allProducts: ALL_PRODUCTS,

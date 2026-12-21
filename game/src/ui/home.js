@@ -402,7 +402,11 @@ export function drawPhone(ctx, { phone, here, purse, reputation, day, hunger, jo
       text(ctx, k, ix + i * (half + 8) + 10, y + 106, { size: 11, weight: 700, colour: '#FFFFFF' });
       text(ctx, v, ix + i * (half + 8) + 10, y + 131, { size: 15, weight: 800, colour: '#FFFFFF' });
     });
-    text(ctx, `Job: ${job ?? 'none yet'}`, x + w / 2, y + 160, { size: 11, colour: MUTED, align: 'center' });
+    // A Boss's line carries their training too (D140), so it shrinks to fit the screen.
+    const jobLine = `Job: ${job ?? 'none yet'}`;
+    let size = 11;
+    for (; size > 8; size -= 0.5) { ctx.font = `400 ${size}px ui-sans-serif, system-ui, sans-serif`; if (ctx.measureText(jobLine).width <= iw) break; }
+    text(ctx, jobLine, x + w / 2, y + 160, { size, colour: MUTED, align: 'center' });
     text(ctx, `Swap money (${money(SWAP_FEE)} fee, free at the airport)`, x + w / 2, y + 180, { size: 10, weight: 700, align: 'center' });
     SWAPS.forEach((s, i) => {
       const sy = y + 188 + i * 34, on = i === phone.index;
