@@ -130,14 +130,15 @@ export function drawOffice(ctx, { office, character, job, view, t, uniformLook }
     choices(ctx, q.answers, office.index, 152, 60, 366);
     text(ctx, '↑ ↓ or a number to choose  ·  Enter to answer', 335, 76 + q.answers.length * 34, { size: 11, colour: MUTED, align: 'center' });
   } else if (office.mode === 'result') {
-    const { name, counter } = office.job;
-    // A counter has nothing on shelves, so there is no staff discount to mention.
-    const perk = counter ? 'Wear your uniform at work.' : 'Wear your uniform at work, and you pay half price there.';
+    const { name, counter, place } = office.job;
+    // A counter or a job abroad has nothing on shelves, so there is no staff discount to mention.
+    const perk = counter || place ? 'Wear your uniform at work.' : 'Wear your uniform at work, and you pay half price there.';
     bubble(ctx, interviewerX + 40, FLOOR - 186, office.passed
       ? `You're hired! Welcome to ${name}. ${perk}`
       : 'Sorry, not this time. You can try again!', { max: 360 });
     panel(ctx, view.width / 2 - 220, view.height - 74, 440, 52);
-    text(ctx, office.passed ? `Enter: back to the street  ·  go to work at the ${counter ? 'post office' : 'shop'} door`
+    text(ctx, office.passed ? (place ? `Enter: back outside  ·  press Enter at ${name} to work a shift`
+      : `Enter: back to the street  ·  go to work at the ${counter ? 'post office' : 'shop'} door`)
       : 'Enter: try again  ·  Esc: leave', view.width / 2, view.height - 43, { size: 13, weight: 500, align: 'center' });
   }
 }
@@ -222,11 +223,14 @@ function suitcase(ctx, x, y) {
 
 const BELT = 366;
 
-export function drawWork(ctx, { work, job, look, view, t, hunger, day, energy, time }) {
+// How a thank-you sounds in each customer's language (D136).
+const THANKS = { france: 'Merci!', spain: '¡Gracias!', italy: 'Grazie!', england: 'Thank you!' };
+
+export function drawWork(ctx, { work, job, look, view, t, hunger, day, energy, time, cash = money }) {
   if (work.lunch) { drawLunch(ctx, { lunch: work.lunch, look, view, t, hunger, day, energy, time }); return; }
   if (work.kind === 'sort' || work.kind === 'van' || work.kind === 'bake') {
     ({ sort: drawSorting, van: drawVanRound, bake: drawBaking })[work.kind](ctx, { work, job, look, view, t });
-    if (work.bell) bellPanel(ctx, work.bell, view);
+    if (work.bell) bellPanel(ctx, work.bell, view, cash);
     return;
   }
   const c = work.customer;
@@ -248,12 +252,12 @@ export function drawWork(ctx, { work, job, look, view, t, hunger, day, energy, t
   if (c) {
     const running = c.items.slice(0, work.scanned).reduce((n, i) => n + i.price, 0);
     text(ctx, 'TOTAL', 570, BELT - 64, { size: 9, weight: 700, colour: '#7FD4A8' });
-    text(ctx, money(Math.round(running * 100) / 100), 627, BELT - 46, { size: 14, weight: 700, colour: '#7FD4A8', align: 'right' });
+    text(ctx, cash(Math.round(running * 100) / 100), 627, BELT - 46, { size: 14, weight: 700, colour: '#7FD4A8', align: 'right' });
     c.items.forEach((item, i) => {
       const done = i < work.scanned;
       const x = done ? 520 - (work.scanned - 1 - i) * 56 : 220 + (i - work.scanned) * 60;
       drawProduct(ctx, item.product, x, BELT - 6, 1.4);
-      if (done) text(ctx, money(item.price), x, BELT + 22, { size: 11, weight: 700, align: 'center' });
+      if (done) text(ctx, cash(item.price), x, BELT + 22, { size: 11, weight: 700, align: 'center' });
     });
   }
 
@@ -267,8 +271,11 @@ export function drawWork(ctx, { work, job, look, view, t, hunger, day, energy, t
   drawCharacter(ctx, BODYGUARD_LOOK, { x: 892, y: FLOOR + 4, height: 192, facing: -1, pose: { breath: t * 2 + 2 } });
   suitcase(ctx, 900, FLOOR - 96);
   if (cross) bubble(ctx, 800, 200, work.scold.text, { max: 300, cross: true });
-  else if (c && work.phase === 'pay') bubble(ctx, 120, 210, `Here's ${money(c.paidWith)}!`, { max: 200 });
-  else if (c && work.thanks > 0) bubble(ctx, 120, 210, 'Thank you!', { max: 200 });
+  else if (c && work.phase === 'greet') bubble(ctx, 120, 210, `${c.greeting.word}!`, { max: 200 });
+  else if (c && work.taught) bubble(ctx, 120, 210, work.taught.english ? `I'm from England: we say "${work.taught.word}"!`
+    : `Here we say "${work.taught.word}"!`, { max: 230 });
+  else if (c && work.phase === 'pay') bubble(ctx, 120, 210, `Here's ${cash(c.paidWith)}!`, { max: 200 });
+  else if (c && work.thanks > 0) bubble(ctx, 120, 210, work.abroad ? `${THANKS[c.greeting?.from] ?? 'Thank you!'} Here's a ${cash(1)} tip` : 'Thank you!', { max: 230 });
 
   calculator(ctx, work.calc, work.phase === 'pay');
 
@@ -277,29 +284,33 @@ export function drawWork(ctx, { work, job, look, view, t, hunger, day, energy, t
   text(ctx, `Mistakes: ${job.mistakes} of ${MAX_MISTAKES}`, 32, 64, { size: 13, weight: 600, colour: job.mistakes >= 7 ? BAD : MUTED });
   const s = Math.floor(work.seconds);
   text(ctx, `Time: ${Math.floor(s / 60)}:${String(s % 60).padStart(2, '0')}`, 32, 86, { size: 13, colour: MUTED });
-  text(ctx, 'Esc: go home early (half pay)', 32, 106, { size: 11, colour: MUTED });
+  text(ctx, work.abroad ? `Tips: ${cash(work.tips)}  ·  Esc: go home early` : 'Esc: go home early (half pay)', 32, 106, { size: 11, colour: MUTED });
 
-  workPrompt(ctx, work, view);
-  if (work.bell) bellPanel(ctx, work.bell, view);
+  workPrompt(ctx, work, view, cash);
+  if (work.bell) bellPanel(ctx, work.bell, view, cash);
 }
 
-function workPrompt(ctx, work, view) {
+function workPrompt(ctx, work, view, cash) {
   const c = work.customer;
   if (!c || work.bell) return;
   const y = FLOOR + 14;
-  if (work.phase === 'scan') {
+  if (work.phase === 'greet') {
+    panel(ctx, 180, y - 30, 600, 26);
+    text(ctx, 'Say hello back in their language: pick the right word', 480, y - 12, { size: 13, weight: 600, align: 'center' });
+    choices(ctx, c.greeting.choices.map((w) => ({ text: w })), work.index, 180, y - 4, 600, { row: 32 });
+  } else if (work.phase === 'scan') {
     panel(ctx, 180, y, 600, 40);
     text(ctx, `Press Space to scan the next thing  (${c.items.length - work.scanned} left)`, 480, y + 26, { size: 15, weight: 600, align: 'center' });
   } else if (work.phase === 'say') {
     choices(ctx, c.saying, work.index, 180, y - 4, 600, { row: 32 });
   } else if (work.phase === 'pay') {
     panel(ctx, 150, y, 660, 58);
-    text(ctx, `The total is ${money(c.total)}. They gave you ${money(c.paidWith)}.`, 480, y + 24, { size: 15, weight: 600, align: 'center' });
+    text(ctx, `The total is ${cash(c.total)}. They gave you ${cash(c.paidWith)}.`, 480, y + 24, { size: 15, weight: 600, align: 'center' });
     text(ctx, 'Work out the change on the calculator, then press Space to give it.', 480, y + 46, { size: 13, colour: MUTED, align: 'center' });
   }
 }
 
-function bellPanel(ctx, bell, view) {
+function bellPanel(ctx, bell, view, cash = money) {
   ctx.fillStyle = 'rgba(28, 24, 18, 0.45)';
   ctx.fillRect(0, 0, view.width, view.height);
   const w = 580, h = 250;
@@ -310,7 +321,7 @@ function bellPanel(ctx, bell, view) {
   const lines = {
     lunch: () => ['Ding ding! Lunch time!', 'Off to the cafeteria for 15 minutes.', `${bell.left} more ${bell.noun} after lunch.`],
     home: () => ['Ding ding! Home time!', `You worked ${bell.rating === 'great' ? 'really well' : bell.rating === 'good' ? 'at a good pace' : 'lazily'}.`,
-      `You get paid ${money(bell.pay)}.`],
+      bell.tips ? `You get paid ${cash(bell.pay)}, and ${cash(bell.tips)} in tips.` : `You get paid ${cash(bell.pay)}.`],
     fired: () => ['You lost the job!', 'That was ten mistakes. The boss is very cross.', 'No pay today. Try the office for another job.'],
   }[bell.kind]();
   if (bell.kind !== 'fired') handbell(ctx, view.width / 2, y + 14, bell.t ?? 0);

@@ -19,7 +19,7 @@ const NOTES = [5, 10, 20, 50];
 
 const round2 = (n) => Math.round(n * 100) / 100;
 
-function shuffled(list, random) {
+export function shuffled(list, random) {
   const out = [...list];
   for (let i = out.length - 1; i > 0; i--) {
     const j = Math.floor(random() * (i + 1));
@@ -83,11 +83,11 @@ export const SHIFTS = {
   bake: { size: 10, lunch: 5, fast: 8, slow: 18 },
 };
 
-export function shiftPay({ mistakes, seconds, customers = SHIFT_CUSTOMERS, pace = SHIFTS.counter }) {
+export function shiftPay({ mistakes, seconds, customers = SHIFT_CUSTOMERS, pace = SHIFTS.counter, pays = PAY }) {
   const each = seconds / Math.max(1, customers);
-  if (mistakes === 0 && each <= pace.fast) return { pay: PAY.great, rating: 'great' };
-  if (mistakes <= 2 && each <= pace.slow) return { pay: PAY.good, rating: 'good' };
-  return { pay: PAY.lazy, rating: 'lazy' };
+  if (mistakes === 0 && each <= pace.fast) return { pay: pays.great, rating: 'great' };
+  if (mistakes <= 2 && each <= pace.slow) return { pay: pays.good, rating: 'good' };
+  return { pay: pays.lazy, rating: 'lazy' };
 }
 
 // Lunch is 15 minutes on the cafeteria clock, played in LUNCH_SECONDS so it is a break and
@@ -101,9 +101,9 @@ export const eatLunch = (hunger, food) => Math.min(FULL, hunger + food.fill);
 
 // Going home early pays half of what the day so far would earn. Nobody served yet means
 // nothing to pay for, so walking in and straight out earns nothing.
-export function earlyPay({ mistakes, seconds, served, pace = SHIFTS.counter }) {
+export function earlyPay({ mistakes, seconds, served, pace = SHIFTS.counter, pays = PAY }) {
   if (served <= 0) return 0;
-  return Math.round(shiftPay({ mistakes, seconds, customers: served, pace }).pay / 2 * 100) / 100;
+  return Math.round(shiftPay({ mistakes, seconds, customers: served, pace, pays }).pay / 2 * 100) / 100;
 }
 
 // What the bell means after this many customers.

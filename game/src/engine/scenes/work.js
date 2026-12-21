@@ -15,14 +15,39 @@ import { makeRound, deliver, drive } from '../van.js';
 import { makeOrder, addBowl, heatAt, takeOut, bakeOf, INGREDIENTS, BOWLS } from '../bakery.js';
 import { doHabit, addToTab, FLOAT, BOX_PAY, REPUTATION_FOR_HABIT, REPUTATION_FOR_CAUGHT } from '../habits.js';
 import { drawOffice, drawWork, calcButtons } from '../../ui/office.js';
+import { abroadJob, pickAbroadQuestions, abroadPassed, hireAbroad, makeGreeting, greetBack, ABROAD_PAY } from '../workabroad.js';
+import { euro } from '../currency.js';
 
 export function installWorkScene(core) {
   const { g, ctx, input, VIEW, say, round2, digitTapped, uniformLook } = core;
 
+  // A shift is for your job at home or for a job abroad (D136), kept apart so you can have both.
+  // Abroad you are paid in euros, into the E-purse, and go back to the place you came from.
+  const jobRec = () => (g.work?.abroad ? g.abroadJobs?.[g.work.abroad] : g.job);
+  function setJobRec(job) {
+    if (g.work?.abroad) g.abroadJobs = { ...g.abroadJobs, [g.work.abroad]: job };
+    else g.job = job;
+  }
+  function loseJob() {
+    if (!g.work?.abroad) { g.job = null; return; }
+    const { [g.work.abroad]: _gone, ...rest } = g.abroadJobs;
+    g.abroadJobs = rest;
+  }
+  const cash = (n) => (g.work?.abroad ? euro(n) : money(n));
+  function earn(n) {
+    if (g.work?.abroad) g.euros = round2((g.euros ?? 0) + n);
+    else g.purse = round2(g.purse + n);
+  }
+  function endShift() {
+    const back = g.work?.back ?? 'street';
+    g.work = null;
+    g.state = back;
+  }
+
   // The office: pick a job on the screen, then answer the interviewer's questions.
   function updateOffice() {
     const o = g.office;
-    if (input.tapped('Escape') || input.tapped('Backspace')) { g.office = null; g.state = 'street'; return; }
+    if (input.tapped('Escape') || input.tapped('Backspace')) { g.state = o.back ?? 'street'; g.office = null; return; }
     if (o.mode === 'jobs') {
       if (input.tapped('ArrowUp')) o.index = (o.index + JOBS.length - 1) % JOBS.length;
       if (input.tapped('ArrowDown')) o.index = (o.index + 1) % JOBS.length;
@@ -43,17 +68,33 @@ export function installWorkScene(core) {
       o.q += 1;
       o.index = 0;
       if (o.q < o.questions.length) return;
-      o.passed = interviewPassed(o.chosen);
+      o.passed = (o.job.place ? abroadPassed : interviewPassed)(o.chosen);
       o.mode = 'result';
-      if (o.passed) { g.job = hire(o.job); tillDone(); }
+      if (o.passed && o.job.place) { g.abroadJobs = { ...g.abroadJobs, [o.job.id]: hireAbroad(o.job) }; tillDone(); }
+      else if (o.passed) { g.job = hire(o.job); tillDone(); }
       else beep({ freq: 200, length: 0.2, type: 'sawtooth', gain: 0.04 });
     } else if (o.mode === 'result' && (input.tapped('Enter') || input.tapped('Space'))) {
-      if (o.passed) { g.office = null; g.state = 'street'; } else startInterview(o.job);
+      if (o.passed) { g.state = o.back ?? 'street'; g.office = null; } else startInterview(o.job, o.back);
     }
   }
 
-  function startInterview(job) {
-    g.office = { mode: 'interview', job, questions: pickQuestions(job, rng(Date.now())), q: 0, index: 0, chosen: [] };
+  function startInterview(job, back) {
+    const random = rng(Date.now());
+    g.office = { mode: 'interview', job, questions: job.place ? pickAbroadQuestions(job, random) : pickQuestions(job, random),
+      q: 0, index: 0, chosen: [], back };
+    g.state = 'office';
+  }
+
+  // A shift at a café or stall abroad: the counter shift, with a hello first and euros.
+  function startAbroadShift(id, back) {
+    const job = abroadJob(id);
+    g.work = {
+      abroad: id, back, place: job.place, signColour: job.signColour, workShop: { priceMultiplier: 1 }, catalogue: job.menu,
+      random: rng(Date.now()), served: 0, customer: null, phase: 'greet', scanned: 0, index: 0, calc: newCalc(),
+      seconds: 0, mistakesToday: 0, scold: null, bell: null, thanks: 0, tips: 0, taught: null,
+    };
+    nextCustomer();
+    g.state = 'work';
   }
 
   // A shift at the till: five customers, a bell for lunch and a bell for home (D74, D78).
@@ -101,7 +142,8 @@ export function installWorkScene(core) {
   function nextCustomer() {
     const w = g.work;
     w.customer = makeCustomer(w.catalogue, w.workShop, w.random, Math.floor(w.random() * 1e6));
-    w.phase = 'scan';
+    if (w.abroad) w.customer.greeting = makeGreeting(w.place, w.random);
+    w.phase = w.abroad ? 'greet' : 'scan';
     w.scanned = 0;
     w.index = 0;
     w.calc = newCalc();
@@ -109,10 +151,10 @@ export function installWorkScene(core) {
 
   function mistake(text) {
     const w = g.work;
-    const out = addMistake(g.job);
-    g.job = out.job;
+    const out = addMistake(jobRec());
+    setJobRec(out.job);
     w.mistakesToday += 1;
-    w.scold = { text: `${text} That's ${g.job.mistakes} of ${MAX_MISTAKES}!`, t: 3 };
+    w.scold = { text: `${text} That's ${out.job.mistakes} of ${MAX_MISTAKES}!`, t: 3 };
     beep({ freq: 150, length: 0.25, type: 'sawtooth', gain: 0.05 });
     if (out.fired) { w.bell = { kind: 'fired' }; w.scold = null; }
   }
@@ -149,7 +191,8 @@ export function installWorkScene(core) {
     const bell = bellAfter(w.served, shift);
     if (bell) bellRing();
     if (bell === 'home') {
-      w.bell = { kind: 'home', ...shiftPay({ mistakes: w.mistakesToday, seconds: w.seconds, customers: shift.size, pace: shift }) };
+      w.bell = { kind: 'home', tips: w.tips ?? 0,
+        ...shiftPay({ mistakes: w.mistakesToday, seconds: w.seconds, customers: shift.size, pace: shift, pays: w.abroad ? ABROAD_PAY : undefined }) };
       w.bell.hint = shiftHabitHint();
     } else if (bell === 'lunch') {
       const noun = { sort: 'letters', van: 'deliveries', bake: 'orders' }[w.kind] ?? 'customers';
@@ -161,6 +204,7 @@ export function installWorkScene(core) {
   // B at home time: Yemi takes from the till after a till or counter shift, Tev drops off a
   // secret box after a van round (D106).
   function shiftHabitKind() {
+    if (g.work.abroad) return null;
     const kind = g.work.kind ?? 'counter';
     const habit = g.character.habit;
     if (habit === 'tillFloat' && kind === 'counter') return habit;
@@ -282,31 +326,30 @@ export function installWorkScene(core) {
       w.bell.t = (w.bell.t ?? 0) + dt;
       if (w.bell.kind === 'home' && input.tapped('KeyB')) { shiftHabit(); return; }
       if (!input.tapped('Enter') && !input.tapped('Space')) return;
-      const { kind, pay } = w.bell;
+      const { kind, pay, tips = 0 } = w.bell;
       w.bell = null;
       if (kind === 'lunch') { w.lunch = { left: LUNCH_SECONDS, index: 0, ate: null }; return; }
       if (kind === 'home') {
-        g.purse = round2(g.purse + pay);
-        g.job = { ...g.job, shifts: g.job.shifts + 1 };
-        say(`You earned ${money(pay)}!`, 3);
+        earn(pay + tips);
+        setJobRec({ ...jobRec(), shifts: jobRec().shifts + 1 });
+        say(`You earned ${cash(pay)}${tips ? ` and ${cash(tips)} in tips` : ''}!`, 3);
       } else {
-        g.job = null;
+        loseJob();
       }
-      g.work = null;
-      g.state = 'street';
+      endShift();
       return;
     }
     if (input.tapped('Escape')) {
-      const pay = earlyPay({ mistakes: w.mistakesToday, seconds: w.seconds, served: w.served, pace: SHIFTS[w.kind ?? 'counter'] });
+      const pay = round2(earlyPay({ mistakes: w.mistakesToday, seconds: w.seconds, served: w.served,
+        pace: SHIFTS[w.kind ?? 'counter'], pays: w.abroad ? ABROAD_PAY : undefined }) + (w.tips ?? 0));
       g.confirm = {
         title: 'Go home early?',
-        body: pay > 0 ? `You get half pay: ${money(pay)}.` : 'You have not done any work yet, so there is no pay.',
+        body: pay > 0 ? `You get half pay${w.tips ? ', and your tips' : ''}: ${cash(pay)}.` : 'You have not done any work yet, so there is no pay.',
         back: 'work',
         yes: () => {
-          g.purse = round2(g.purse + pay);
-          if (pay > 0) say(`You earned ${money(pay)}. Half pay for going home early.`, 3);
-          g.work = null;
-          g.state = 'street';
+          earn(pay);
+          if (pay > 0) say(`You earned ${cash(pay)}. Half pay for going home early.`, 3);
+          endShift();
         },
       };
       g.state = 'confirm';
@@ -320,12 +363,27 @@ export function installWorkScene(core) {
     if (w.kind === 'van') { updateVan(dt); return; }
     if (w.kind === 'bake') { updateBake(dt); return; }
     w.thanks = Math.max(0, w.thanks - dt);
+    if (w.taught) { w.taught.t -= dt; if (w.taught.t <= 0) w.taught = null; }
     const c = w.customer;
 
-    if (w.phase === 'scan' && input.tapped('Space')) {
+    // Abroad the customer says hello first: the right word back earns a tip; a wrong one is
+    // taught to you, with no tip and no telling off (D136).
+    if (w.phase === 'greet') {
+      const gr = c.greeting;
+      if (input.tapped('ArrowUp')) w.index = (w.index + gr.choices.length - 1) % gr.choices.length;
+      if (input.tapped('ArrowDown')) w.index = (w.index + 1) % gr.choices.length;
+      const d = digitTapped();
+      if (d >= 1 && d <= gr.choices.length) w.index = d - 1;
+      else if (!input.tapped('Enter') && !input.tapped('Space')) return;
+      const tip = greetBack(gr, gr.choices[w.index]);
+      if (tip) { w.tips += tip; w.thanks = 1.6; w.taught = null; beep({ freq: 880, length: 0.1, type: 'sine', gain: 0.04 }); }
+      else w.taught = { word: gr.word, english: gr.from === 'england', t: 4 };
+      w.phase = 'scan';
+      w.index = 0;
+    } else if (w.phase === 'scan' && input.tapped('Space')) {
       w.scanned += 1;
       scanBeep();
-      if (w.scanned >= c.items.length) w.phase = 'say';
+      if (w.scanned >= c.items.length) w.phase = w.abroad ? 'pay' : 'say';
     } else if (w.phase === 'say') {
       if (input.tapped('ArrowUp')) w.index = (w.index + c.saying.length - 1) % c.saying.length;
       if (input.tapped('ArrowDown')) w.index = (w.index + 1) % c.saying.length;
@@ -368,14 +426,14 @@ export function installWorkScene(core) {
   }
 
   function drawWorkScene() {
-    const job = getJob(g.job?.id) ?? JOBS[0];
+    const job = (g.work?.abroad ? abroadJob(g.work.abroad) : getJob(g.job?.id)) ?? JOBS[0];
     drawWork(ctx, {
-      work: g.work, job: { name: job.name, mistakes: g.job?.mistakes ?? 0 }, hunger: g.hunger, day: g.day, energy: g.energy, time: g.time,
-      look: uniformLook(job), view: VIEW, t: g.clock,
+      work: g.work, job: { name: job.name, mistakes: jobRec()?.mistakes ?? 0 }, hunger: g.hunger, day: g.day, energy: g.energy, time: g.time,
+      look: uniformLook(job), view: VIEW, t: g.clock, cash,
     });
   }
 
-  Object.assign(core, { startShift });
+  Object.assign(core, { startShift, startAbroadShift, startInterview });
 
   return {
     update: { office: updateOffice, work: updateWork },

@@ -52,6 +52,35 @@ export const POST_COUNTER = [
 ];
 
 
+// Jobs abroad (D136): you ask at the place itself and have a short interview there. Paid in
+// euros. The menus are the place's own prices, in euros, with cents so the change takes counting.
+export const ABROAD_JOBS = [
+  {
+    id: 'cafe-paris', name: 'Café de Paris', place: 'france', open: true,
+    uniform: { top: 'tee', topColour: 'white', trimColour: 'red', badge: 'apron' },
+    signColour: '#C8322B',
+    menu: [
+      { id: 'hot-chocolate', name: 'Hot chocolate', price: 2.5, shape: 'tub', colour: '#6B3A1E' },
+      { id: 'croissant', name: 'Croissant', price: 1.5, shape: 'croissant', colour: '#D9A04E' },
+      { id: 'pain-au-chocolat', name: 'Pain au chocolat', price: 1.8, shape: 'roll', colour: '#C98B45' },
+      { id: 'crepe', name: 'Crêpe', price: 3.2, shape: 'pie', colour: '#E8C27A' },
+      { id: 'baguette', name: 'Baguette', price: 1.2, shape: 'loaf', colour: '#D6A35C' },
+      { id: 'little-cake', name: 'Little cake', price: 2.2, shape: 'cupcake', colour: '#E7A3B5' },
+    ],
+  },
+  { id: 'churros', name: 'Churros stall', place: 'spain', open: false },
+  { id: 'gelato', name: 'Gelato cart', place: 'italy', open: false },
+];
+
+// The language half of an interview abroad: only the hello words (D136).
+export const LANGUAGE_QUESTIONS = [
+  { ask: 'How do you say hello in France?', answers: [{ text: 'Bonjour', good: true }, { text: 'Hola', good: false }, { text: 'Ciao', good: false }] },
+  { ask: 'How do you say hello in Spain?', answers: [{ text: 'Hola', good: true }, { text: 'Ciao', good: false }, { text: 'Bonjour', good: false }] },
+  { ask: 'How do you say hello in Italy?', answers: [{ text: 'Ciao', good: true }, { text: 'Bonjour', good: false }, { text: 'Hola', good: false }] },
+  { ask: 'What does "Bonjour" mean?', answers: [{ text: 'Hello', good: true }, { text: 'Thank you', good: false }, { text: 'Cheese', good: false }] },
+  { ask: 'A tourist from England says "Hello". What do you say?', answers: [{ text: 'Hello', good: true }, { text: 'Hola', good: false }, { text: 'Ciao', good: false }] },
+];
+
 export const getJob = (id) => JOBS.find((j) => j.id === id) ?? null;
 export const jobForShop = (shopId) => JOBS.find((j) => j.shopId === shopId) ?? null;
 

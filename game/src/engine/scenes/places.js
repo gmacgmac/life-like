@@ -8,6 +8,7 @@ import { buyFood, ICE_CREAM, ICE_CREAM_FILL, ITALY_FOOD, RIDES, STREET_NAMES, OF
   PARIS_PRICES, pay, LAVENDER, pickLavender, sellLavender, BOAT, boatStep, RIVER, HOT_CHOCOLATE_ENERGY } from '../travel.js';
 import { money } from '../catalogue.js';
 import { euro, usesEuros, payEuros } from '../currency.js';
+import { abroadJobAt } from '../workabroad.js';
 import { HOMES } from '../homes.js';
 import { mobileHome } from '../../art/homes.js';
 import { SWAPS } from '../currency.js';
@@ -87,6 +88,23 @@ export function installPlacesScene(core) {
     view: { secs: 8, words: 'The whole of Paris! ✨ (Esc to go back down)',
       done: () => say('\u{1F5FC} What a view! The lift takes you back down.', 3) },
   };
+  // A place abroad you can work at (D136): buy something there, ask for a job, or work a shift.
+  function workHere(buy, what) {
+    const job = abroadJobAt(g.state), back = g.state;
+    if (!job) { buy(); return; }
+    const hired = g.abroadJobs?.[job.id];
+    g.confirm = {
+      title: hired ? `${job.name}: you work here` : job.name,
+      body: hired ? `Work a shift (paid in euros, with tips), or buy ${what}?` : `Buy ${what}, or ask for a job?`,
+      keys: hired ? 'Enter  buy     W  work a shift     Esc  back' : 'Enter  buy     J  ask for a job     Esc  back',
+      back,
+      yes: () => { g.state = back; buy(); },
+      alt: hired ? { code: 'KeyW', run: () => core.startAbroadShift(job.id, back) }
+        : { code: 'KeyJ', run: () => core.startInterview(job, back) },
+    };
+    g.state = 'confirm';
+  }
+
   // A ride or a ticket you pay for before it starts.
   const paid = (price, what, words) => () => {
     if (!spend(price)) { say(short(price), 4); return; }
@@ -230,9 +248,10 @@ export function installPlacesScene(core) {
           prompt: () => `The boat: press Enter to paddle home to the seaside in England (${cash(BOAT.fare)})` },
         { x: FRANCE.carouselX, act: paid(PARIS_PRICES.carousel, 'carousel', 'Hop on!'),
           prompt: () => `Merry-go-round: press Enter for a ride (${cash(PARIS_PRICES.carousel)})` },
-        { x: FRANCE.cafeX, act: () => {
+        { x: FRANCE.cafeX, act: () => workHere(() => {
           if (eat(FRANCE_FOOD.hotChocolate, '☕ Mmm, a warm hot chocolate! A quarter of your tummy filled, and you feel more awake.', true)()) g.energy = Math.min(FULL_ENERGY, g.energy + HOT_CHOCOLATE_ENERGY);
-        }, prompt: () => `Café: press Enter for ${FRANCE_FOOD.hotChocolate.name} (${cash(FRANCE_FOOD.hotChocolate.price)})` },
+        }, `${FRANCE_FOOD.hotChocolate.name} (${cash(FRANCE_FOOD.hotChocolate.price)})`),
+        prompt: () => `Café: press Enter for ${FRANCE_FOOD.hotChocolate.name} (${cash(FRANCE_FOOD.hotChocolate.price)}), or a job` },
         { x: FRANCE.bakeryX, act: eat(FRANCE_FOOD.painAuChocolat, '\u{1F950} Délicieux! A quarter of your tummy filled.', true),
           prompt: () => `Boulangerie: press Enter for ${FRANCE_FOOD.painAuChocolat.name} (${cash(FRANCE_FOOD.painAuChocolat.price)})` },
         { x: FRANCE.towerX, act: paid(PARIS_PRICES.tower, 'view', 'Up you go in the lift!'),
@@ -271,7 +290,7 @@ export function installPlacesScene(core) {
     place.spots.push({ x: home.x, act: () => core.atMobileHome(id), prompt: () => core.mobilePrompt(id) });
   }
 
-  const here = () => PLACES[g.state] ?? PLACES[g.phone?.back] ?? PLACES[g.dock?.back] ?? PLACES[g.moneyShop?.back] ?? PLACES[PLACE_OF_STOP[g.bus?.from]];
+  const here = () => PLACES[g.state] ?? PLACES[g.phone?.back] ?? PLACES[g.dock?.back] ?? PLACES[g.moneyShop?.back] ?? PLACES[g.confirm?.back] ?? PLACES[PLACE_OF_STOP[g.bus?.from]];
   // Someone to sell to comes first; otherwise the nearest thing to do where you stand.
   const spotAt = (place, x) => place.extraSpot?.() ?? place.spots.find((s) => Math.abs(x - s.x) < (s.range ?? NEAR)) ?? null;
 

@@ -383,5 +383,9 @@ test('your euros are saved; in a mobile home abroad a refresh puts you outside i
   assert.equal(r.player.x, 2200);
   assert.equal(roundTrip({ ...midRun('street'), euros: -3 }).euros, 0, 'a bad amount is none');
   assert.deepEqual(roundTrip({ ...midRun('street'), ecard: { owed: 7.5 } }).ecard, { owed: 7.5 }, 'what you owe on E-Loyds is kept');
+  const job = { id: 'cafe-paris', mistakes: 2, shifts: 3 };
+  const atWork = roundTrip({ ...midRun('street'), state: 'work', work: { back: 'france' }, abroadJobs: { 'cafe-paris': job, fake: { id: 'fake', mistakes: 0, shifts: 0 } } });
+  assert.equal(atWork.place, 'france', 'a shift abroad is saved outside the café');
+  assert.deepEqual(atWork.abroadJobs, { 'cafe-paris': job }, 'your job abroad is kept; a made-up one is dropped');
   assert.equal(roundTrip({ ...midRun('street'), state: 'moneyshop', moneyShop: { back: 'airport' } }).place, 'airport');
 });

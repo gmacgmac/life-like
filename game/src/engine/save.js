@@ -11,6 +11,7 @@ import { WAKE, MIDNIGHT, FULL_ENERGY } from './daytime.js';
 import { listForShop } from './lists.js';
 import { HOTELS, roomOf } from './hotels.js';
 import { HOMES, homeOf } from './homes.js';
+import { abroadJob } from './workabroad.js';
 import { isStamp, MAX_STAMPS } from './stamps.js';
 
 export const SAVE_KEY = 'life.save.v1';
@@ -35,7 +36,9 @@ export function snapshot(g) {
   // On the river boat (D132), you are saved back at the dock you left, with the fare back.
   // In a mobile home (D133), you are saved outside its door, like the caravan.
   const inHotel = ['lobby', 'lift', 'room'].includes(g.state) && g.hotel;
+  // A shift or an interview abroad (D136) is saved outside the place you came from.
   const at = inHotel ? g.hotel.outside.state : { confirm: g.confirm?.back, phone: g.phone?.back, taxi: g.taxi?.to,
+    work: g.work?.back, office: g.office?.back,
     dock: g.dock?.back, river: g.river?.back,
     bus: PLACE_OF_STOP[g.bus?.to] ?? 'bus' }[g.state] ?? g.state;
   const outsideHome = at === 'home' ? homeOf(g.home).place ?? null : null;
@@ -79,6 +82,7 @@ export function snapshot(g) {
     stampSales: g.stampSales ?? null,
     euros: g.euros ?? 0,
     ecard: { owed: g.ecard?.owed ?? 0 },
+    abroadJobs: Object.fromEntries(Object.values(g.abroadJobs ?? {}).map(({ id, mistakes, shifts }) => [id, { id, mistakes, shifts }])),
     outsideHome,
     player: { x: inHotel ? hotelDoorX(g) : outsideHome && outsideHome !== 'street' ? homeOf(g.home).x : g.player.x, side: g.player.side, level: g.player.level, facing: g.player.facing },
     booking: g.booking ? { hotel: g.booking.hotel, room: g.booking.room, day: g.booking.day, nights: g.booking.nights ?? 1,
@@ -208,6 +212,9 @@ export function restore(saved, deps) {
     stampSales: Number.isInteger(saved.stampSales?.day) ? saved.stampSales : null,
     euros: Number.isFinite(saved.euros) && saved.euros > 0 ? saved.euros : 0,
     ecard: { owed: Number.isFinite(saved.ecard?.owed) && saved.ecard.owed > 0 ? saved.ecard.owed : 0 },
+    abroadJobs: Object.fromEntries(Object.values(saved.abroadJobs ?? {})
+      .filter((j) => abroadJob(j?.id) && Number.isInteger(j.mistakes) && Number.isInteger(j.shifts))
+      .map(({ id, mistakes, shifts }) => [id, { id, mistakes, shifts }])),
   };
 }
 

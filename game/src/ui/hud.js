@@ -440,6 +440,7 @@ const HELP = {
   work: [
     ['Space', 'scan the next thing'],
     ['1 2 3', 'say something to the customer'],
+    ['1 2 3', 'abroad: say hello back in their language (a \u20AC1 tip)'],
     ['0\u20139 .', 'type on the calculator'],
     ['Q W E', 'times, add, take away'],
     ['Enter', 'equals'],
@@ -465,6 +466,7 @@ const HELP = {
   places: [
     ['\u2190 \u2192', 'walk along, or paddle a boat'],
     ['Enter', 'at a gate, a station or a stall: use it'],
+    ['J  W', 'at the café in Paris: ask for a job, then work a shift'],
     ['Esc', 'stand up from a seat or a bench'],
     ['P', 'your phone: Uber, Bustum, Stay Away, Loyds, Homes, wallet, things'],
   ],
