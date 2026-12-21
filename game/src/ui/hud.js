@@ -466,7 +466,7 @@ const HELP = {
   places: [
     ['\u2190 \u2192', 'walk along, or paddle a boat'],
     ['Enter', 'at a gate, a station or a stall: use it'],
-    ['J  W', 'at the café in Paris: ask for a job, then work a shift'],
+    ['J  W', 'at the café, the churros stall or the gelato cart: ask for a job, then work'],
     ['Esc', 'stand up from a seat or a bench'],
     ['P', 'your phone: Uber, Bustum, Stay Away, Loyds, Homes, wallet, things'],
   ],

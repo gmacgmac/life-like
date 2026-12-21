@@ -6,12 +6,16 @@ import {
   ABROAD_PAY, TIP, GREETINGS, abroadJob, abroadJobAt, makeGreeting, greetBack, moneyQuestion, pickAbroadQuestions, abroadPassed,
 } from '../src/engine/workabroad.js';
 
-test('the café in Paris is open for work; the churros stall and the gelato cart come next', () => {
+test('a job in each country: the café in Paris, the churros stall in Spain, the gelato cart in Italy', () => {
   assert.equal(abroadJobAt('france').id, 'cafe-paris');
-  assert.equal(abroadJobAt('spain'), null);
-  assert.equal(abroadJobAt('italy'), null);
-  const menu = abroadJob('cafe-paris').menu;
-  assert.ok(menu.length >= 5 && menu.length <= 6, 'a small menu of five or six things');
+  assert.equal(abroadJobAt('spain').id, 'churros');
+  assert.equal(abroadJobAt('italy').id, 'gelato');
+  assert.equal(abroadJobAt('seaside'), null);
+  for (const id of ['cafe-paris', 'churros', 'gelato']) {
+    const menu = abroadJob(id).menu;
+    assert.ok(menu.length >= 5 && menu.length <= 6, `${id}: a small menu of five or six things`);
+    assert.ok(menu.every((m) => m.price >= 1 && m.price <= 4), `${id}: prices from €1 to €4`);
+  }
 });
 
 test('a customer says hello in their language, mostly the country\'s own; one of your three words is right', () => {
@@ -25,6 +29,8 @@ test('a customer says hello in their language, mostly the country\'s own; one of
     assert.equal(gr.word, GREETINGS[gr.from]);
   }
   assert.deepEqual([...seen].sort(), ['Bonjour', 'Hello'], 'in France: Bonjour, or a tourist\'s Hello');
+  assert.ok(Array.from({ length: 50 }, () => makeGreeting('italy', random).word).includes('Ciao'));
+  assert.ok(Array.from({ length: 50 }, () => makeGreeting('spain', random).word).includes('Hola'));
 });
 
 test('the right word back earns a €1 tip; a wrong one earns nothing', () => {

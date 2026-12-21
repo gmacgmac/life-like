@@ -105,6 +105,9 @@ export function installPlacesScene(core) {
     g.state = 'confirm';
   }
 
+  // A stall that shuts at night offers its job only while it is open; closed, it says so.
+  const openToWork = (buy, what) => () => (open() ? workHere(buy, what()) : buy());
+
   // A ride or a ticket you pay for before it starts.
   const paid = (price, what, words) => () => {
     if (!spend(price)) { say(short(price), 4); return; }
@@ -217,8 +220,8 @@ export function installPlacesScene(core) {
         hotelSpot('italy', ITALY.hotelX),
         { x: ITALY.gateX, act: fly('airport', 'italy'),
           prompt: () => `Gate 2: press Enter to wait for the plane home (${g.planeTicket ? 'on your return ticket' : money(RIDES.plane.fare)})` },
-        { x: ITALY.gelatoX, act: eat(ITALY_FOOD.gelato, '\u{1F368} Delizioso! A quarter of your tummy filled.'),
-          prompt: () => (open() ? `Gelato: press Enter for ${ITALY_FOOD.gelato.name} (${cash(ITALY_FOOD.gelato.price)})` : 'The gelato cart is closed for the night') },
+        { x: ITALY.gelatoX, act: openToWork(eat(ITALY_FOOD.gelato, '\u{1F368} Delizioso! A quarter of your tummy filled.'), () => `${ITALY_FOOD.gelato.name} (${cash(ITALY_FOOD.gelato.price)})`),
+          prompt: () => (open() ? `Gelato: press Enter for ${ITALY_FOOD.gelato.name} (${cash(ITALY_FOOD.gelato.price)}), or a job` : 'The gelato cart is closed for the night') },
         { x: ITALY.pizzaX, act: eat(ITALY_FOOD.pizza, '\u{1F355} Buonissimo! Half your tummy filled.'),
           prompt: () => (open() ? `Pizzeria: press Enter for ${ITALY_FOOD.pizza.name} (${cash(ITALY_FOOD.pizza.price)})` : 'The pizzeria is closed for the night') },
         { x: ITALY.fountainX, act: () => say('You make a wish at the fountain. ✨', 2.5),
@@ -267,8 +270,8 @@ export function installPlacesScene(core) {
       spots: [
         { x: SPAIN.gateX, act: fly('airport', 'spain'),
           prompt: () => `Gate 1: press Enter to wait for the plane home (${g.planeTicket ? 'on your return ticket' : money(RIDES.plane.fare)})` },
-        { x: SPAIN.churrosX, act: eat(SPAIN_FOOD.churros, '\u{1F369} ¡Qué rico! A quarter of your tummy filled.'),
-          prompt: () => (open() ? `Churros: press Enter for ${SPAIN_FOOD.churros.name} (${cash(SPAIN_FOOD.churros.price)})` : 'The churros stall is closed for the night') },
+        { x: SPAIN.churrosX, act: openToWork(eat(SPAIN_FOOD.churros, '\u{1F369} ¡Qué rico! A quarter of your tummy filled.'), () => `${SPAIN_FOOD.churros.name} (${cash(SPAIN_FOOD.churros.price)})`),
+          prompt: () => (open() ? `Churros: press Enter for ${SPAIN_FOOD.churros.name} (${cash(SPAIN_FOOD.churros.price)}), or a job` : 'The churros stall is closed for the night') },
         { x: SPAIN.swimX, act: start('swim'), prompt: () => 'The sea: press Enter to go for a swim' },
         ...SPAIN.castles.map(castleSpot),
         { x: SPAIN.cafeX, act: eat(SPAIN_FOOD.paella, '\u{1F958} ¡Delicioso! Three quarters of your tummy filled.'),

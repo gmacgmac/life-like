@@ -68,8 +68,31 @@ export const ABROAD_JOBS = [
       { id: 'little-cake', name: 'Little cake', price: 2.2, shape: 'cupcake', colour: '#E7A3B5' },
     ],
   },
-  { id: 'churros', name: 'Churros stall', place: 'spain', open: false },
-  { id: 'gelato', name: 'Gelato cart', place: 'italy', open: false },
+  {
+    id: 'churros', name: 'Churros stall', place: 'spain', open: true,
+    uniform: { top: 'tee', topColour: 'mustard', trimColour: 'red', badge: 'apron' },
+    signColour: '#C8402A',
+    menu: [
+      { id: 'churros', name: 'Churros', price: 2, shape: 'sausageroll', colour: '#D9A04E' },
+      { id: 'chocolate-dip', name: 'Chocolate dip', price: 1.5, shape: 'tub', colour: '#5A2E17' },
+      { id: 'orange-juice', name: 'Orange juice', price: 2.2, shape: 'carton', colour: '#F2992E' },
+      { id: 'paella', name: 'Paella', price: 4, shape: 'pizza', colour: '#E8B83A' },
+      { id: 'ice-lolly', name: 'Ice lolly', price: 1.3, shape: 'candle', colour: '#E24A5A' },
+    ],
+  },
+  {
+    id: 'gelato', name: 'Gelato cart', place: 'italy', open: true,
+    uniform: { top: 'tee', topColour: 'white', trimColour: 'teal', badge: 'apron' },
+    signColour: '#2E8B6E',
+    menu: [
+      { id: 'gelato-strawberry', name: 'Strawberry gelato', price: 2, shape: 'tub', colour: '#E8889A' },
+      { id: 'gelato-chocolate', name: 'Chocolate gelato', price: 2, shape: 'tub', colour: '#6B3A1E' },
+      { id: 'gelato-lemon', name: 'Lemon gelato', price: 1.8, shape: 'tub', colour: '#F2E27A' },
+      { id: 'gelato-pistachio', name: 'Pistachio gelato', price: 2.5, shape: 'tub', colour: '#A8C97A' },
+      { id: 'gelato-vanilla', name: 'Vanilla gelato', price: 1.8, shape: 'tub', colour: '#F4EBCF' },
+      { id: 'sprinkle-cone', name: 'Cone with sprinkles', price: 2.3, shape: 'cupcake', colour: '#D9A86A' },
+    ],
+  },
 ];
 
 // The language half of an interview abroad: only the hello words (D136).
