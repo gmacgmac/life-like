@@ -2,3 +2,5 @@
 .DS_Store
 # Personal Claude Code settings
 .claude/settings.local.json
+# Cortex chat board: local, per machine
+cortex-tasks/chat-board/

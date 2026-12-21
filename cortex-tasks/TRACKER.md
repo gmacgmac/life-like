@@ -1,0 +1,83 @@
+---
+category: game-engine
+type: tracker
+status: active          # active | paused | archived
+created: 2026-12-20
+last_updated: 2026-12-20
+scope: Open items for the life game and Eli
+keywords: [life game, eli, designer, open items]
+---
+
+# Kids games — Tracker
+
+> **A list of open items.** A row is a note, not an instruction. This file is live state only. The history of what landed is the
+> task files under `cortex-tasks/` plus the git history. Decisions, architecture and detail
+> belong elsewhere. Keep it short — aim for under ~250 lines.
+
+---
+
+## How this file works
+
+1. **The owner decides what is worked, and when.** Work that is taken on goes into a Cortex
+   task, one item at a time or similar items batched, or into a trivial change.
+2. **On completion, delete the row** and its detail block. Never strike through or mark done.
+3. **A row is removed when a completed task references it** (the task's `tracker:` field), when
+   a trivial change fixed it, or when the owner says it is settled. The
+   commit that acts on a row names its ID: that commit is the record.
+4. **A dropped item** (duplicate, won't do, no longer matters) is deleted, and the commit that
+   deletes it says why: `Dropped {ID}: {reason}`.
+5. **IDs are stable and never reused.** The prefix is the bucket the item started in; an item that
+   moves bucket keeps its ID. Cross-reference by ID and title. For the next free number, check
+   the deleted rows too: `git log -p -- <this file>`.
+6. **New items land in the bucket that matches**, not at the bottom.
+7. **A problem found outside the current task, or a question nobody was there to answer, becomes a row**: the problem and an example. Add a
+   solution if known — "unknown" is a valid answer.
+8. **A workaround is recorded when it is taken**, with how it ends.
+
+| Bucket | Prefix | Means |
+|---|---|---|
+| **Near Term** | N | Bites soon in real use |
+| **Medium Term** | M | Real debt with a known shape; costs more the longer it waits |
+| **Long Term** | L | Needs something else to exist first, or is a bet |
+| **Parked** | — | Waiting on a gate: a decision made elsewhere. Keeps its original ID |
+
+---
+
+## Status — 2026-12-20
+
+Last task audit: none yet
+
+Moved to Cortex 5.5 today; these rows are the old log's open questions that still stand. The
+High Street bridge and boat to the seaside is planned and waiting for the designer's go-ahead.
+The agreed goal (N1) is the strongest depth round on the list.
+
+---
+
+## NEAR TERM
+
+| ID | Item | Why | Source |
+|---|---|---|---|
+| N1 | Build the agreed goal | **Problem:** the game has places but no pull; the goal (homes from the caravan up, promotions, your own shop, story missions) is agreed in `game/docs/game-design-vision.md` § The goal but not built. **Solution:** a play session to judge what is fun, then build it in rounds | Old log, 2026-11-15; parent, 2026-12-20 |
+| N2 | Choose the rest of the story missions | **Problem:** only Baz's missions 1 to 3 are agreed; his 4 to 6 and the other six characters' are not. **Solution:** one character at a time with the designer | Old log, 2026-11-15 |
+| N3 | The design doc's Still to come is out of date | **Problem:** `game/docs/game-design-vision.md` § Still to come lists the airport, a bus stop and a train station, which are built. **Solution:** the doc audit (`cortex-docs`) | Found in the Cortex 5.5 migration, 2026-12-20 |
+
+## MEDIUM TERM
+
+| ID | Item | Why | Source |
+|---|---|---|---|
+| M1 | Check three office defaults with the designer | Wrong change is retried rather than the customer leaving; being fired loses that day's pay; good work does not raise reputation yet. Built as defaults, never ratified | Old log, 2026-11-15 |
+| M2 | Check the home defaults with the designer | Taxi £4, walking home free, cooking uses the cupboard first. Built as defaults, never ratified | Old log, 2026-11-15 |
+
+## LONG TERM
+
+| ID | Item | Why | Source |
+|---|---|---|---|
+| L1 | The pharmacy counter | Talk to a pharmacist at the back of Superdrug and pre-order medicines (`game/docs/game-design-vision.md` § Still to come) | Old log, 2026-11-14 |
+| L2 | The car and the car park | Last of the agreed travel order; the bus, train, plane and boat are built | Old log, 2026-11-15 |
+
+## PARKED
+
+| ID | Item | Waiting on | Source |
+|---|---|---|---|
+| L3 | Decorating the caravan (furniture shop, phone orders, morning delivery) | The parent's go-ahead: it was put on hold so the goal and the fun come first | Old log, 2026-11-15 |
+| L4 | A named makeup brand section | The designer confirming the brand's name | Old log, 2026-11-14 |
