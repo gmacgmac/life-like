@@ -124,10 +124,49 @@ export function sellLavender({ purse, bunches }) {
 // on its own in about forty seconds; paddling (← and → in turn) gets you there in about twelve.
 // Each stroke gives a push that fades over half a second or so.
 export const BOAT = { fare: 7, drift: 40, paddled: 12 };
-export function boatStep({ progress, push }, dt, stroke) {
+export function boatStep({ progress, push }, dt, stroke, { drift, paddled } = BOAT) {
   const now = Math.min(1, push + (stroke ? 0.5 : 0));
-  const speed = 1 / BOAT.drift + now * (1 / BOAT.paddled - 1 / BOAT.drift);
+  const speed = 1 / drift + now * (1 / paddled - 1 / drift);
   return { progress: Math.min(1, progress + speed * dt), push: Math.max(0, now - dt * 1.6) };
+}
+
+// The river boat (D132): down the river from the High Street to the seaside, or back up it.
+// It drifts there in about thirty seconds; paddling well takes about ten. Ducks, rocks and logs
+// sit in the river: ↑ ↓ steer round them, and bumping one stops your paddling and slows you
+// right down for a second. In a race the other boat takes fifteen seconds, so only paddling
+// and steering well beats it, and beating it gives you the fare back.
+// `reach` is how near (in progress) and `width` how near (in lanes, 0 to 1) counts as a bump.
+export const RIVER = { fare: 2, drift: 30, paddled: 10, rival: 15, steer: 1.4, bump: 1, slow: 0.25, reach: 0.016, width: 0.16 };
+const IN_THE_RIVER = ['duck', 'rock', 'log'];
+export function riverRide(from, mode, random) {
+  const obstacles = [];
+  for (let at = 0.1; at < 0.94; at += 0.07 + random() * 0.05) {
+    obstacles.push({ at, lane: random(), kind: IN_THE_RIVER[Math.floor(random() * IN_THE_RIVER.length)], hit: false });
+  }
+  return { from, to: from === 'high' ? 'sea' : 'high', mode, t: 0, progress: 0, push: 0, last: null, lane: 0.5,
+    bump: 0, hit: null, bumped: null, rival: mode === 'race' ? 0 : null, obstacles, done: false, won: false };
+}
+// Ducks paddle about a little; rocks and logs stay where they are.
+export const laneOf = (o, t) => (o.kind === 'duck' ? Math.min(1, Math.max(0, o.lane + 0.08 * Math.sin(t * 1.3 + o.at * 40))) : o.lane);
+export function riverStep(ride, dt, { stroke = false, steer = 0 } = {}) {
+  const t = ride.t + dt;
+  const lane = Math.min(1, Math.max(0, ride.lane + steer * RIVER.steer * dt));
+  const slowed = ride.bump > 0;
+  const moved = boatStep({ progress: ride.progress, push: slowed ? 0 : ride.push }, dt, stroke && !slowed, RIVER);
+  const progress = slowed ? ride.progress + (moved.progress - ride.progress) * RIVER.slow : moved.progress;
+  let bump = Math.max(0, ride.bump - dt), hit = null;
+  const obstacles = ride.obstacles.map((o) => {
+    if (o.hit || Math.abs(o.at - progress) > RIVER.reach || Math.abs(laneOf(o, t) - lane) > RIVER.width) return o;
+    hit = o.kind;
+    bump = RIVER.bump;
+    return { ...o, hit: true };
+  });
+  const rival = ride.rival === null ? null : Math.min(1, ride.rival + dt / RIVER.rival);
+  const done = progress >= 1;
+  // A dead heat goes to you.
+  const won = done && ride.mode === 'race' && ride.rival < 1;
+  // `hit` is what you bumped this very moment; `bumped` is the last thing, for as long as it shows.
+  return { ...ride, t, lane, progress, push: hit || slowed ? 0 : moved.push, bump, hit, bumped: hit ?? ride.bumped, obstacles, rival, done, won };
 }
 // Sitting on the bench to watch the sunset: half an hour goes by, you get a little less
 // sleepy and a little hungrier. Never past midnight.

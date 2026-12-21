@@ -141,6 +141,7 @@ mechanic works.
 | D129 | **A bigger France, and the boat home.** France becomes a long road into Paris, still always sunset: after the plains, a lavender field (pick up to five bunches; each person walking by buys one a day for £1, so you can earn your way home), a river under a stone bridge with a boat to the seaside in England (£7; it drifts across in about forty seconds, and pressing ← and → in turn paddles it there in about twelve), then Paris: a merry-go-round (£1 a ride), a café (hot chocolate £2: a quarter of your tummy and a little more awake), a bakery (pain au chocolat £2), and the Eiffel Tower (£2 for the lift, to see all of Paris from the top). Taking the boat home ends the plane ticket. Also: planes fly nose first | "In France it was such a small road and you couldn't do anything", "A, B, C and D... all of them", "Sell flowers to make money to get home", "Paddle the boat and go back to the seaside, but it costs money", "C. Both", "In the middle of five and ten", "The plane went backwards" |
 | D130 | **Stay Away: a hotel everywhere.** A hotel at the seaside (Seaview Hotel), on the High Street (Town Hotel), in Italy (Hotel Roma), in Paris (Hôtel Lumière) and in Spain (Hotel Sol, which was £1 a night), so you can always stay the night when you can't afford the ride home. Book a room for tonight on the new Stay Away phone app or at the front desk; check in at the desk for your key; the tiny lift takes you up. Rooms: simple (bed and kitchen) £1 at home, £2 abroad; TV room (adds a TV) £2 / £3; suite (adds a garden, a posh dinner table and a chandelier, posher than your house) £4 / £6; a pound more when the hotel is busy (four guests or more; more come in the evening), when the porters hurry about. Sleep from 7 pm or when worn out; you wake in the room the next morning, fully rested, and the room is no longer yours. Part 1: the kitchen, the TV and the suite's extras are to look at; using them comes in part 2 | "On the phone you can book a hotel... this app called Stay Away", "Every country gets a hotel, including at home", "Cheaper at home, more abroad... depends on how many customers", "Every room has a bed and a kitchen", "A suite... a garden, a very posh dinner table, a chandelier", "The people working there are hurrying around", "Both" |
 | D131 | **Stay Away part 2, and the Loyds card.** Book one to seven nights; the room is yours all stay. You pay at the end: on the last morning check out at the front desk, where your Loyds card comes out of your purse and taps the little card machine (walk out, or never come back, and it goes on the card anyway). The Loyds phone app shows what you owe and pays it back, £5 or all of it; owe more than £20 and the card stops until you pay some back, and then a stay is paid from your purse when you book. The kitchen: a fridge of food from that country, full again every morning, fuller in the suite, and anything from your shopping. The TV: sit on the sofa, pick a channel (cartoons, the news, nature), and it calms you down, so the Awake bar goes down, ready for bed. The suite: eat at the posh table and it fills you more; ring for room service (£5 on the card, fills you right up); sit on the garden bench in the sunshine (Awake goes up a little); pick one flower a day for the vase in your room, but not while sat on the bench | "Every day it fills up again... plan how many days you're staying", "You pay at the end on your credit card", "It's called Loyds... you take your credit card out of your purse and you scan it on this mini machine", "Both", "Your Awake bar goes down instead because it's calming you down", "Both a fancy dinner and a room service", "You cannot pick a flower whilst you're sitting on the bench" |
+| D132 | **The river boat, with a race.** A river runs under the High Street, between the library and the Town Hotel: a stone bridge, a dock, and a rowing boat to the seaside for £2; at the seaside a little jetty by the pier takes you back. At the dock you choose a calm ride or a race. On the river, ← and → in turn paddle and ↑ ↓ steer round ducks, rocks and logs; bump one and you stop and slow right down for a second ("Quack!"). Drifting takes about thirty seconds, paddling well about ten. In a race another boat takes fifteen: beat it and you get your £2 back. Refresh mid-ride and you are back at the dock you left, with the £2 | "The bridge in the river with a boat to the seaside", "£2 and you can paddle faster", "Yes. A." (both ways), "I think I can choose all of them except D" (a calm ride, things to steer round, and a race) |
 | D42 | The game is called **Life**, and it is one game, not two: you go to the shops in real life, where you both work a list and spot a bargain | The designer's correction to an earlier framing of mine |
 | D43 | **Every shopper has their own shopping list.** The crowd is the market, and the crowd is the clock — dawdle and they take your items | Demand has to come from somewhere real |
 | D44 | **You see what people take, never how much money they have** | "If you saw how much money they had you wouldn't sell to the rich people — they just want it cheaper" |
@@ -698,8 +699,8 @@ is saved, and one with nothing owed and no reputation, or bad numbers, is droppe
 | **Bus times** | Every 5 to 15 game minutes, never one pattern, now and then two together. About a third are stuck in traffic, 3 to 12 minutes late. Each stop has its own times for the day |
 | **Bustum** | An app on the phone (P): the next three buses from each stop, on time or "Late: stuck in traffic", in the order they will really come. ← → switches to trains, which can be "Late: signal problems" |
 | **The train** | A station on the High Street, next to the bus stop. Trains every 20 to 40 game minutes, about a quarter held up by signal problems, 4 to 15 minutes late. Sit on the platform bench, pay £3 as you get on, and ride out through fields to the sea. Trains back from the seaside station the same way, and you step off beside the High Street station |
-| **The seaside** | A promenade along the sand and the sea, with umbrellas, sandcastles and seagulls. The ice cream van: £1.50, fills a quarter of your tummy, gone home at night. The pier, with an arch and a pavilion at the end: Enter to look out to sea. People out for the day stroll along; nobody asks for things. Uber home works from here, and midnight sends you to sleep as anywhere |
-| **The High Street** | Sainsbury's ("Opening soon"), a toy shop, a shoe shop, a pet shop and a library (scenery for now), passers-by, and two people of its own asking for things. No park gate: home is by bus or the taxi. Letters to post are only brought to you on your own street |
+| **The seaside** | A promenade along the sand and the sea, with umbrellas, sandcastles and seagulls. The ice cream van: £1.50, fills a quarter of your tummy, gone home at night. The pier, with an arch and a pavilion at the end: Enter to look out to sea. A little jetty by the pier, where the river boat goes up to the High Street (£2). People out for the day stroll along; nobody asks for things. Uber home works from here, and midnight sends you to sleep as anywhere |
+| **The High Street** | Sainsbury's ("Opening soon"), a toy shop, a shoe shop, a pet shop and a library (scenery for now), the river under its stone bridge with the boat to the seaside (£2), passers-by, and two people of its own asking for things. No park gate: home is by bus or the taxi. Letters to post are only brought to you on your own street |
 | **Walking home** | A footpath sign at the far end of the seaside and of the High Street, for when you cannot pay the fare. Free, and slow: from the seaside a minute of walking while 2½ hours go by, past the coast, fields and town; from the High Street 20 seconds and half an hour. You get hungrier and sleepier as the clock runs, and arrive by your street's bus stop |
 | **The airport** | By train from the High Street (the station asks: Enter the seaside, A the airport, both £3) or by Uber (£4). A glass terminal with a departures board, the control tower and planes on the runway, the station back, an Uber pick-up and a footpath home (45 seconds, an hour and a half) |
 | **The plane** | To Italy from Gate 1, every one to two hours, about a fifth late from bad weather. £30 return: paid as you board going out, free coming home; the ticket is saved. Take-off, above the clouds over the sea, then landing (Enter lands sooner) |
@@ -775,6 +776,21 @@ refresh.
 `game/src/ui/travel.js` (`drawListMenu`, `drawCardTap`), `game/src/engine/game.js` (`update`), `game/src/engine/save.js` (`snapshot`, `restore`).
 **Proven by** — `game/tests/hotels.test.mjs` (all nine), the two hotel tests in
 `game/tests/save.test.mjs` above, and `what you owe on your Loyds card survives a refresh`.
+
+### The river boat (D132)
+
+**Rule** — the boat runs both ways for £2; drifting takes thirty seconds and paddling well ten;
+ducks, rocks and logs lie in the river from a tenth of the way to near the end, and bumping one
+stops your paddling and slows you to a quarter for a second; ↑ ↓ steer across the river and the
+banks stop you; in a race the other boat takes fifteen seconds, and beating it gives the fare
+back (a dead heat goes to you); a refresh mid-ride puts you back at the dock you left, with the
+fare back.
+**Where** — `game/src/engine/travel.js` (`RIVER`, `riverRide`, `riverStep`, `laneOf`, `boatStep`),
+`game/src/engine/scenes/river.js` (`installRiverScene`, `openDock`), `game/src/art/river.js` (`riverFront`,
+`seaJetty`, `boatSign`), `game/src/ui/travel.js` (`drawRiverRide`), `game/src/engine/street.js` (`HIGH_FRONTS`),
+`game/src/engine/save.js` (`snapshot`).
+**Proven by** — `game/tests/river.test.mjs` (all seven), and `on the river boat, a refresh puts you
+back at the dock you left, with the fare back` in `game/tests/save.test.mjs`.
 
 ## Home
 
@@ -936,13 +952,11 @@ Raised in playtesting and not yet built:
 - **More jobs**: stacking shelves, then selling and telling people about products (D71).
 - **Sainsbury's**, with a job there.
 - **Decorating the caravan** (a bed, a sofa, pictures), with a furniture shop to buy from.
-- The car, the car park and the airport; a bus stop and a train station.
+- The car and the car park.
 - A phone that pre-orders medicines from a pharmacy by the till, with a storeroom holding five of every medicine.
 - The **bakery**.
-- The **boss** sometimes giving you a holiday, an **airport**, and other lands to visit.
-- A **home** to go to after work, a **bus stop**, a **train station**, **taxis**, a **car
-  park**, and a **car shop** with fancy cars and very expensive flying cars. Each player buys
-  their own car.
+- The **boss** sometimes giving you a holiday.
+- A **car shop** with fancy cars and very expensive flying cars. Each player buys their own car.
 - **Clothes shops** selling ties, socks and sunglasses.
 - A **church**.
 - **Prettier, more detailed characters**, in our own style.
@@ -952,7 +966,7 @@ Raised in playtesting and not yet built:
 - **Swapping** on the street.
 - **Writing your own shopping list** at home, for a household with children, a partner and
   a pet; or an online delivery you wait in for.
-- A **pet shop**, and pet food.
+- **Pet food**, and going into the pet shop (it is scenery for now).
 - Seeing the **checkout straight ahead** with both sides of the aisle visible at once. This
   needs a different projection and is the largest open item.
 - A **named makeup brand section**, once the brand is confirmed.
@@ -1003,3 +1017,4 @@ Raised in playtesting and not yet built:
 | 2026-12-20 | 1.35 | A bigger France: lavender, the boat home, Paris and the Eiffel Tower (D129) |
 | 2026-12-20 | 1.36 | Stay Away part 1: a hotel in five places, the phone app, lobby, lift and rooms (D130) |
 | 2026-12-20 | 1.37 | Stay Away part 2: longer stays, the Loyds card, the kitchen, the TV and the suite (D131) |
+| 2026-12-21 | 1.38 | The river boat under the High Street, with a calm ride, a race, and ducks to steer round (D132) |

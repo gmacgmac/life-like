@@ -341,3 +341,19 @@ test('a room in a hotel that is not there any more is dropped', () => {
   const r = roundTrip({ ...midRun('street'), booking: { hotel: 'mars', room: 'suite', day: 1 } });
   assert.equal(r.booking, null);
 });
+
+test('on the river boat, a refresh puts you back at the dock you left, with the fare back', () => {
+  const g = midRun('street');
+  g.street = buildStreet(g.world, rng(77), shop.id, 'high');
+  const purse = g.purse;
+  const fromHigh = roundTrip({ ...g, state: 'river', purse: purse - 2, river: { back: 'street', to: 'sea' } });
+  assert.equal(fromHigh.place, 'street');
+  assert.equal(fromHigh.street.id, 'high');
+  assert.equal(fromHigh.purse, purse);
+  const fromSea = roundTrip({ ...midRun('street'), state: 'river', purse: 3, river: { back: 'seaside', to: 'high' } });
+  assert.equal(fromSea.place, 'seaside');
+  assert.equal(fromSea.purse, 5);
+  const choosing = roundTrip({ ...midRun('street'), state: 'dock', purse: 3, dock: { back: 'seaside', from: 'sea', index: 0 } });
+  assert.equal(choosing.place, 'seaside');
+  assert.equal(choosing.purse, 3);
+});

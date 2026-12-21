@@ -3,7 +3,7 @@ category: game-engine
 type: tracker
 status: active          # active | paused | archived
 created: 2026-12-20
-last_updated: 2026-12-20
+last_updated: 2026-12-21
 scope: Open items for the life game and Eli
 keywords: [life game, eli, designer, open items]
 ---
@@ -47,9 +47,8 @@ keywords: [life game, eli, designer, open items]
 
 Last task audit: none yet
 
-Moved to Cortex 5.5 today; these rows are the old log's open questions that still stand. The
-High Street bridge and boat to the seaside is planned and waiting for the designer's go-ahead.
-The agreed goal (N1) is the strongest depth round on the list.
+The river boat with its race is built (D132). These rows are the old log's open questions that
+still stand. The agreed goal (N1) is the strongest depth round on the list.
 
 ---
 
@@ -59,7 +58,6 @@ The agreed goal (N1) is the strongest depth round on the list.
 |---|---|---|---|
 | N1 | Build the agreed goal | **Problem:** the game has places but no pull; the goal (homes from the caravan up, promotions, your own shop, story missions) is agreed in `game/docs/game-design-vision.md` § The goal but not built. **Solution:** a play session to judge what is fun, then build it in rounds | Old log, 2026-11-15; parent, 2026-12-20 |
 | N2 | Choose the rest of the story missions | **Problem:** only Baz's missions 1 to 3 are agreed; his 4 to 6 and the other six characters' are not. **Solution:** one character at a time with the designer | Old log, 2026-11-15 |
-| N3 | The design doc's Still to come is out of date | **Problem:** `game/docs/game-design-vision.md` § Still to come lists the airport, a bus stop and a train station, which are built. **Solution:** the doc audit (`cortex-docs`) | Found in the Cortex 5.5 migration, 2026-12-20 |
 
 ## MEDIUM TERM
 

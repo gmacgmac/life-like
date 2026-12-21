@@ -4,6 +4,8 @@
 import { STREET } from '../art/street.js';
 import { plane } from '../art/airport.js';
 import { boat } from '../art/france.js';
+import { lookFromSeed } from '../art/looks.js';
+import { laneOf } from '../engine/travel.js';
 import { drawCharacter, handPoints } from '../art/character.js';
 import { drawShoppingBag, drawGroundShadow } from '../art/effects.js';
 import { shoppingBags } from '../engine/street.js';
@@ -366,6 +368,32 @@ export function drawHotelNight(ctx, view, t, name) {
   ctx.globalAlpha = 1;
 }
 
+// Someone rowing a boat: rowing harder when they paddle, rocking on the water, with a wake
+// behind. `scale` makes a boat further off smaller.
+function rower(ctx, look, bx, by, t, push, scale = 1) {
+  const rock = Math.sin(t * 1.6) * 0.07;
+  const stroke = Math.sin(t * (2 + push * 6)) * (0.35 + push * 0.4);
+  ctx.save();
+  ctx.translate(bx, by); ctx.scale(scale, scale);
+  ctx.save();
+  ctx.rotate(rock);
+  ctx.save();
+  ctx.beginPath(); ctx.rect(-90, -200, 180, 174); ctx.clip();
+  drawCharacter(ctx, look, { x: 0, y: 30, height: 170, facing: 1, pose: { breath: t } });
+  ctx.restore();
+  ctx.strokeStyle = '#8A6040'; ctx.lineWidth = 5; ctx.lineCap = 'round';
+  for (const side of [-1, 1]) {
+    ctx.beginPath(); ctx.moveTo(side * 10, -50);
+    ctx.lineTo(side * 10 + Math.cos(stroke) * 110 * side, 6 + Math.sin(stroke) * 20); ctx.stroke();
+  }
+  ctx.lineCap = 'butt';
+  ctx.restore();
+  boat(ctx, 0, 0, rock);
+  ctx.fillStyle = 'rgba(255,255,255,0.7)';
+  for (let k = 0; k < 3 + Math.round(push * 4); k++) { ctx.beginPath(); ctx.arc(-80 - k * 16, 4 + (k % 2) * 6, 3, 0, Math.PI * 2); ctx.fill(); }
+  ctx.restore();
+}
+
 // The boat home (D129): out on the sea from France's sunset into an English morning. France
 // slips away on the left, the white cliffs come in on the right. You sit in the boat, rowing
 // harder when you paddle, and it rocks on the waves.
@@ -401,25 +429,7 @@ export function drawBoatRide(ctx, { view, t, look, progress, push }) {
       ctx.beginPath(); ctx.moveTo(x, y); ctx.quadraticCurveTo(x + 10, y - 5, x + 20, y); ctx.stroke();
     }
   }
-  // You in the boat, rowing.
-  const bx = w / 2, by = sea + 120 + Math.sin(t * 1.8) * 5, rock = Math.sin(t * 1.6) * 0.07;
-  const stroke = Math.sin(t * (2 + push * 6)) * (0.35 + push * 0.4);
-  ctx.save();
-  ctx.translate(bx, by); ctx.rotate(rock);
-  ctx.save();
-  ctx.beginPath(); ctx.rect(-90, -200, 180, 174); ctx.clip();
-  drawCharacter(ctx, look, { x: 0, y: 30, height: 170, facing: 1, pose: { breath: t } });
-  ctx.restore();
-  ctx.strokeStyle = '#8A6040'; ctx.lineWidth = 5; ctx.lineCap = 'round';
-  for (const side of [-1, 1]) {
-    ctx.beginPath(); ctx.moveTo(side * 10, -50);
-    ctx.lineTo(side * 10 + Math.cos(stroke) * 110 * side, 6 + Math.sin(stroke) * 20); ctx.stroke();
-  }
-  ctx.lineCap = 'butt';
-  ctx.restore();
-  boat(ctx, bx, by, rock);
-  ctx.fillStyle = 'rgba(255,255,255,0.7)';
-  for (let k = 0; k < 3 + Math.round(push * 4); k++) { ctx.beginPath(); ctx.arc(bx - 80 - k * 16, by + 4 + (k % 2) * 6, 3, 0, Math.PI * 2); ctx.fill(); }
+  rower(ctx, look, w / 2, sea + 120 + Math.sin(t * 1.8) * 5, t, push);
   const px = w / 2 - 200, py = 22;
   panel(ctx, px, py, 400, 86);
   text(ctx, '⛵  Paddling home to England!', w / 2, py + 28, { size: 17, weight: 700, align: 'center' });
@@ -428,6 +438,106 @@ export function drawBoatRide(ctx, { view, t, look, progress, push }) {
   ctx.fillRect(px + 30, py + 62, 340, 10);
   ctx.fillStyle = '#2C7AB8';
   ctx.fillRect(px + 30, py + 62, 340 * progress, 10);
+}
+
+// The river boat (D132), seen from the bank: the river runs left to right with green banks and
+// trees, the far side up the screen. You row along it, ↑ ↓ moving you nearer or further across.
+// The bridge is at the High Street end; at the other end the banks turn to sand and the river
+// opens into the sea. Ducks, rocks and logs come towards you; in a race, the other boat rows too.
+const RIVER_LONG = 4000, RIVER_TOP = 210, RIVER_BOTTOM = 470, YOU_AT = 300;
+const laneY = (lane) => RIVER_TOP + 20 + lane * (RIVER_BOTTOM - RIVER_TOP - 40);
+const RIVAL = lookFromSeed(11);
+export function drawRiverRide(ctx, { view, t, look, ride }) {
+  const w = view.width, h = view.height, cam = ride.progress * RIVER_LONG - YOU_AT;
+  const sx = (at) => at * RIVER_LONG - cam;
+  // The sea is at progress 1 going down the river, and at 0 coming back up it.
+  const seaX = sx(ride.to === 'sea' ? 1 : 0), seaRight = ride.to === 'sea';
+  const bySea = (x) => (seaRight ? x > seaX : x < seaX);
+  const sky = ctx.createLinearGradient(0, 0, 0, RIVER_TOP);
+  sky.addColorStop(0, '#8FC1E6'); sky.addColorStop(1, '#DDEEF6');
+  ctx.fillStyle = sky; ctx.fillRect(0, 0, w, RIVER_TOP);
+  // The banks: grass, turning to sand by the sea.
+  for (let x = 0; x < w; x += 20) {
+    ctx.fillStyle = bySea(x) ? '#EAD7AE' : '#8DB872';
+    ctx.fillRect(x, RIVER_TOP - 50, 20, 50); ctx.fillRect(x, RIVER_BOTTOM, 20, h - RIVER_BOTTOM);
+  }
+  // Trees on the far bank, and reeds on the near one, going by.
+  for (let wx = Math.floor(cam / 160) * 160; wx < cam + w + 160; wx += 160) {
+    const x = wx - cam;
+    if (bySea(x)) continue;
+    const s = 0.8 + ((wx / 160) % 3) * 0.15;
+    ctx.fillStyle = '#6B4E32'; ctx.fillRect(x - 4, RIVER_TOP - 40 - 22 * s, 8, 22 * s);
+    ctx.fillStyle = '#4F8A44'; ctx.beginPath(); ctx.arc(x, RIVER_TOP - 40 - 34 * s, 22 * s, 0, Math.PI * 2); ctx.fill();
+    ctx.strokeStyle = '#5E8A3E'; ctx.lineWidth = 3;
+    for (let r = 0; r < 4; r++) { ctx.beginPath(); ctx.moveTo(x + 40 + r * 7, RIVER_BOTTOM + 6); ctx.lineTo(x + 36 + r * 9, RIVER_BOTTOM - 14 - (r % 2) * 8); ctx.stroke(); }
+  }
+  // The water, opening into the sea at one end.
+  ctx.fillStyle = '#5E8FB8';
+  ctx.fillRect(0, RIVER_TOP, w, RIVER_BOTTOM - RIVER_TOP);
+  ctx.fillStyle = '#3F86B8';
+  if (seaRight) ctx.fillRect(Math.max(0, seaX), RIVER_TOP - 50, w, RIVER_BOTTOM - RIVER_TOP + 50);
+  else ctx.fillRect(0, RIVER_TOP - 50, Math.max(0, Math.min(w, seaX)), RIVER_BOTTOM - RIVER_TOP + 50);
+  ctx.strokeStyle = 'rgba(255,255,255,0.4)'; ctx.lineWidth = 2;
+  for (let row = 0; row < 6; row++) {
+    const y = RIVER_TOP + 22 + row * 42, step = 90 + row * 14;
+    for (let x = -((cam * (0.6 + row * 0.08) + t * 20) % step); x < w; x += step) {
+      ctx.beginPath(); ctx.moveTo(x, y); ctx.quadraticCurveTo(x + 10, y - 5, x + 20, y); ctx.stroke();
+    }
+  }
+  // The stone bridge across the river at the High Street end.
+  const bridgeX = sx(ride.to === 'sea' ? 0 : 1) + (ride.to === 'sea' ? -60 : 60);
+  if (bridgeX > -120 && bridgeX < w + 120) {
+    ctx.fillStyle = '#C9B48E'; ctx.fillRect(bridgeX - 70, RIVER_TOP - 60, 140, h - RIVER_TOP + 60);
+    ctx.fillStyle = '#B39C76';
+    for (let y = RIVER_TOP - 50; y < h; y += 26) ctx.fillRect(bridgeX - 70, y, 140, 3);
+    for (let y = RIVER_TOP - 50, k = 0; y < h; y += 26, k++) ctx.fillRect(bridgeX - 40 + (k % 2) * 40, y, 3, 26);
+    // The arch you row under, dark in its own shadow.
+    ctx.fillStyle = '#2F4F6E';
+    roundRect(ctx, bridgeX - 46, RIVER_TOP + 8, 92, RIVER_BOTTOM - RIVER_TOP - 16, 46); ctx.fill();
+    ctx.strokeStyle = '#8F7A58'; ctx.lineWidth = 4; ctx.stroke();
+    ctx.fillStyle = '#FFFFFF'; ctx.fillRect(bridgeX - 74, RIVER_TOP - 66, 148, 8);
+  }
+  // Everything on the water, further across first so nearer things are drawn over it.
+  const things = ride.obstacles.map((o) => ({ y: laneY(laneOf(o, ride.t)), draw: (y) => inTheRiver(ctx, o, sx(o.at), y, t) }));
+  if (ride.rival !== null) things.push({ y: laneY(0.04), draw: (y) => rower(ctx, RIVAL, sx(ride.rival), y, t + 1, 0.8, 0.5) });
+  const shake = ride.bump > 0 ? Math.sin(t * 60) * 4 * ride.bump : 0;
+  things.push({ y: laneY(ride.lane), draw: (y) => rower(ctx, look, YOU_AT + shake, y, t, ride.push, 0.5 + ride.lane * 0.2) });
+  things.sort((a, b) => a.y - b.y).forEach((it) => it.draw(it.y));
+  if (ride.bump > 0) text(ctx, ride.bumped === 'duck' ? 'Quack! 🦆' : 'Bump!', YOU_AT, laneY(ride.lane) - 120, { size: 20, weight: 800, align: 'center', colour: '#B5392F' });
+  // Where you are, and in a race where they are.
+  const px = w / 2 - 210, py = 16;
+  panel(ctx, px, py, 420, 86);
+  const title = ride.to === 'sea' ? '⛵  Down the river to the seaside!' : '⛵  Up the river to the High Street!';
+  text(ctx, ride.rival === null ? title : `🏁  ${title.slice(3)}`, w / 2, py + 28, { size: 17, weight: 700, align: 'center' });
+  text(ctx, '← → in turn to paddle  ·  ↑ ↓ to steer', w / 2, py + 50, { size: 12, colour: '#6B6257', align: 'center' });
+  ctx.fillStyle = '#E6DED0'; ctx.fillRect(px + 30, py + 62, 360, 10);
+  ctx.fillStyle = '#2C7AB8'; ctx.fillRect(px + 30, py + 62, 360 * ride.progress, 10);
+  if (ride.rival !== null) {
+    ctx.fillStyle = '#C8322B';
+    ctx.beginPath(); ctx.arc(px + 30 + 360 * ride.rival, py + 67, 6, 0, Math.PI * 2); ctx.fill();
+  }
+}
+
+// A duck bobbing, a grey rock, or a floating log, at (x, y) on the water. A duck you bumped
+// flaps off up and away.
+function inTheRiver(ctx, o, x, y, t) {
+  if (x < -80 || x > 1400) return;
+  if (o.kind === 'rock') {
+    ctx.fillStyle = '#8A8D92';
+    ctx.beginPath(); ctx.ellipse(x, y, 34, 20, 0, Math.PI, 0); ctx.fill();
+    ctx.fillStyle = 'rgba(255,255,255,0.5)'; ctx.fillRect(x - 38, y - 2, 76, 4);
+  } else if (o.kind === 'log') {
+    ctx.fillStyle = '#7A5230'; roundRect(ctx, x - 50, y - 12, 100, 18, 9); ctx.fill();
+    ctx.fillStyle = '#A07A52'; ctx.beginPath(); ctx.ellipse(x + 46, y - 3, 5, 9, 0, 0, Math.PI * 2); ctx.fill();
+  } else {
+    const dy = o.hit ? -120 : Math.sin(t * 3 + o.at * 50) * 2;
+    ctx.globalAlpha = o.hit ? 0.5 : 1;
+    ctx.fillStyle = '#F2D04A'; ctx.beginPath(); ctx.ellipse(x, y - 8 + dy, 20, 12, 0, 0, Math.PI * 2); ctx.fill();
+    ctx.beginPath(); ctx.arc(x - 16, y - 22 + dy, 9, 0, Math.PI * 2); ctx.fill();
+    ctx.fillStyle = '#E8892A'; ctx.beginPath(); ctx.moveTo(x - 24, y - 23 + dy); ctx.lineTo(x - 33, y - 20 + dy); ctx.lineTo(x - 24, y - 18 + dy); ctx.fill();
+    ctx.fillStyle = '#2B2620'; ctx.beginPath(); ctx.arc(x - 18, y - 24 + dy, 1.8, 0, Math.PI * 2); ctx.fill();
+    ctx.globalAlpha = 1;
+  }
 }
 
 // How many nights to stay (D131): a big ◀ n nights ▶ chooser, so it is plain that ← → change it.

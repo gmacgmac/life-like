@@ -6,7 +6,7 @@
 // Someone half way through reaching for a shelf will not resume mid-reach; everything that
 // matters to the game does.
 
-import { PLACE_IDS, PLACE_OF_STOP, ABROAD } from './travel.js';
+import { PLACE_IDS, PLACE_OF_STOP, ABROAD, RIVER } from './travel.js';
 import { WAKE, MIDNIGHT, FULL_ENERGY } from './daytime.js';
 import { listForShop } from './lists.js';
 import { HOTELS, roomOf } from './hotels.js';
@@ -30,8 +30,10 @@ export function snapshot(g) {
   // Over the phone or in a taxi, you are saved where you were, or where the taxi was going.
   // On the bus or the train, you are saved where it was going: a street, or the seaside.
   // In a hotel (D130), you are saved just outside its door, still holding your room.
+  // On the river boat (D132), you are saved back at the dock you left, with the fare back.
   const inHotel = ['lobby', 'lift', 'room'].includes(g.state) && g.hotel;
   const at = inHotel ? g.hotel.outside.state : { confirm: g.confirm?.back, phone: g.phone?.back, taxi: g.taxi?.to,
+    dock: g.dock?.back, river: g.river?.back,
     bus: PLACE_OF_STOP[g.bus?.to] ?? 'bus' }[g.state] ?? g.state;
   const place = g.state === 'select' ? null : PLACE[at] ?? 'street';
   if (!place) return null;
@@ -55,7 +57,7 @@ export function snapshot(g) {
     letters: (g.letters ?? []).map(({ id, x, distance, address, pay, look, carried, stamped }) =>
       ({ id, x, distance, address, pay, look, carried, stamped })),
     requests: (g.requests ?? []).map(({ id, productId, reward, look, x, street }) => ({ id, productId, reward, look, x, street })),
-    purse: g.purse,
+    purse: g.state === 'river' ? g.purse + RIVER.fare : g.purse,
     budget: g.budget,
     budgetAtStart: g.budgetAtStart,
     shopSeed: g.shopSeed,

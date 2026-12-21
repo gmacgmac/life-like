@@ -27,6 +27,7 @@ import { installPostScene } from './scenes/post.js';
 import { installHomeScene } from './scenes/home.js';
 import { installPlacesScene } from './scenes/places.js';
 import { installHotelScene } from './scenes/hotel.js';
+import { installRiverScene } from './scenes/river.js';
 import { stayOver } from './hotels.js';
 import { createErrorGuard } from './guard.js';
 import { PLACE_IDS } from './travel.js';
@@ -100,7 +101,7 @@ export function createGame(canvas) {
   core.catalogue = catalogueFor(core.shop);
 
   // Each scene installs its actions on `core` and returns what it does in each state.
-  const scenes = [installShopScene, installStreetScene, installWorkScene, installPostScene, installHomeScene, installPlacesScene, installHotelScene]
+  const scenes = [installShopScene, installStreetScene, installWorkScene, installPostScene, installHomeScene, installPlacesScene, installHotelScene, installRiverScene]
     .map((install) => install(core));
   const handlers = (kind) => Object.assign({}, ...scenes.map((s) => s[kind]));
   const UPDATE = handlers('update');

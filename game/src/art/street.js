@@ -2,6 +2,7 @@
 // the shop interior, but cold — winter sky, snow underfoot, lit windows.
 
 import { hotelFront } from './hotel.js';
+import { riverFront } from './river.js';
 
 export const STREET = {
   groundY: 452,      // the pavement the player stands on
@@ -134,6 +135,7 @@ function shopfronts(ctx, street, view, t) {
     if (front.kind === 'bus') { busStop(ctx, front, x); continue; }
     if (front.kind === 'train') { station(ctx, front, x, t); continue; }
     if (front.kind === 'walk') { footpath(ctx, front.doorX - view.camera); continue; }
+    if (front.kind === 'river') { riverFront(ctx, front, x, STREET.groundY, t); continue; }
     if (front.kind === 'hotel') { hotelFront(ctx, front.doorX - view.camera, STREET.groundY, front.name, front.signColour); continue; }
     const top = STREET.groundY - front.height;
     const sign = front.signColour ?? C.sign;
@@ -437,6 +439,8 @@ function signposts(ctx, street, view) {
     if (x < -120 || x > view.width + 120) continue;
     // Not on top of a bus stop, which stands out on the pavement.
     if (doors.some((f) => f.kind === 'bus' && Math.abs(f.doorX - wx) < 160)) continue;
+    // Nor in the middle of the river.
+    if (doors.some((f) => f.kind === 'river' && wx > f.x - 20 && wx < f.x + f.width + 20)) continue;
     ctx.fillStyle = '#4A4A52';
     ctx.fillRect(x - 3, STREET.groundY - tall, 6, tall);
     doors.forEach((f, i) => {

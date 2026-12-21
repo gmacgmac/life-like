@@ -6,12 +6,14 @@ import { drawCharacter } from './character.js';
 import { lookFromSeed } from './looks.js';
 import { hotelFront } from './hotel.js';
 import { station, footpath } from './street.js';
+import { seaJetty, boatSign } from './river.js';
 
 export const SEASIDE = {
   groundY: 452,
   width: 2300,
   stationX: 200,    // the station door: the train back to the High Street
   vanX: 980,        // the ice cream van's hatch
+  riverX: 1290,     // the jetty for the river boat to the High Street (D132)
   pierX: 1420,      // where the pier leaves the promenade
   hotelX: 1720,     // the Seaview Hotel (D130)
   footpathX: 2200,  // the long walk home (D125)
@@ -45,6 +47,7 @@ export function drawSeaside(ctx, view, t, { vanOpen = true } = {}) {
   ctx.save();
   ctx.translate(-cam, 0);
   pier(ctx, SEASIDE.pierX, t);
+  seaJetty(ctx, SEASIDE.riverX, g, t);
   for (const x of [560, 1180, 1960]) umbrella(ctx, x, x % 3 ? '#D64545' : '#2C7AB8');
   sandcastle(ctx, 760);
   sandcastle(ctx, 2020);
@@ -60,11 +63,12 @@ export function drawSeaside(ctx, view, t, { vanOpen = true } = {}) {
   ctx.strokeStyle = '#5A8CA8'; ctx.lineWidth = 3;
   ctx.beginPath(); ctx.moveTo(0, g - 30); ctx.lineTo(SEASIDE.width, g - 30); ctx.stroke();
   for (let x = 0; x < SEASIDE.width; x += 50) {
-    if (Math.abs(x - SEASIDE.pierX - 40) < 60) continue;
+    if (Math.abs(x - SEASIDE.pierX - 40) < 60 || Math.abs(x - SEASIDE.riverX) < 36) continue;
     ctx.beginPath(); ctx.moveTo(x, g - 30); ctx.lineTo(x, g); ctx.stroke();
   }
   station(ctx, { ...STATION, x: SEASIDE.stationX - STATION.width / 2 }, SEASIDE.stationX - STATION.width / 2, t, g);
   van(ctx, SEASIDE.vanX, t, vanOpen);
+  boatSign(ctx, SEASIDE.riverX - 50, g, '⛵ BOAT TO THE HIGH ST £2');
   hotelFront(ctx, SEASIDE.hotelX, g, 'Seaview Hotel', '#2C7AB8', '#FBF8F2');
   footpath(ctx, SEASIDE.footpathX, g);
   // People out for the day, strolling along.

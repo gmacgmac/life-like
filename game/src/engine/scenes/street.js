@@ -32,11 +32,11 @@ import { isNight, tooSleepy, darkness, clockText, getTireder, MINUTES_PER_SECOND
 import { getHungrier } from '../home.js';
 import { drawNight } from '../../art/night.js';
 import { topUpRequests } from '../requests.js';
-import { BUS_FARE, TRAIN_FARE, busAt, canPayFare, STREET_NAMES, timetable, nextBuses, arrivesAt, OFF_THE_BUS, RIDES, WALKS, walkClock, walkDone, PLACE_OF_STOP } from '../travel.js';
+import { RIVER, BUS_FARE, TRAIN_FARE, busAt, canPayFare, STREET_NAMES, timetable, nextBuses, arrivesAt, OFF_THE_BUS, RIDES, WALKS, walkClock, walkDone, PLACE_OF_STOP } from '../travel.js';
 import { drawBusComing, drawBusRide, drawWaiting, drawSeated, drawTrainComing, drawTrainRide, drawWalker, drawWalkHome, drawPlaneComing, drawFlight } from '../../ui/travel.js';
 
 // The park gate and the bus never shut, so you can always get home at night.
-const OPEN_LATE = ['park', 'bus', 'train', 'walk', 'hotel'];
+const OPEN_LATE = ['park', 'bus', 'train', 'walk', 'hotel', 'river'];
 
 export function installStreetScene(core) {
   const { g, ctx, input, VIEW, say, newPlayer, clamp, round2, walkSpeed, carriedLetters, productById, npcLook, ALL_PRODUCTS, makeRequestId } = core;
@@ -83,6 +83,8 @@ export function installStreetScene(core) {
         chooseTrain();
       } else if (front?.kind === 'walk') {
         walkHome('high');
+      } else if (front?.kind === 'river') {
+        core.openDock('high');
       } else if (front?.kind === 'hotel') {
         core.enterHotel(front.hotel, { state: 'street' });
       } else if (front?.kind === 'soon') {
@@ -349,7 +351,7 @@ export function installStreetScene(core) {
 
     drawStreetHud(ctx, {
       stock: g.stock, purse: g.purse, reputation: g.reputation, view,
-      prompt: g.state === 'bus' ? null : streetPrompt(front, target), letters: carriedLetters().length,
+      prompt: ['bus', 'dock'].includes(g.state) ? null : streetPrompt(front, target), letters: carriedLetters().length,
     });
     tummy(ctx, 16, carriedLetters().length ? 162 : 128, g.hunger, g.day, g.energy, g.time);
     drawStreetBanner(ctx, view, street.bannerT ?? 0);
@@ -465,6 +467,7 @@ export function installStreetScene(core) {
     if (front?.kind === 'park') return 'The park: press Enter to walk home';
     if (front?.kind === 'bus') return `Bus stop: press Enter to sit and wait for the bus to ${STREET_NAMES[front.to]} (${money(BUS_FARE)})`;
     if (front?.kind === 'hotel') return `${front.name}: press Enter to go in`;
+    if (front?.kind === 'river') return `River boat: press Enter to row to the seaside (${money(RIVER.fare)})`;
     if (front?.kind === 'walk') return 'Footpath: press Enter to walk home (free, but it takes a while)';
     if (front?.kind === 'train') return `Station: press Enter for trains to the seaside or the airport (${money(TRAIN_FARE)})`;
     if (front?.kind === 'soon') return `${front.name}: opening soon!`;

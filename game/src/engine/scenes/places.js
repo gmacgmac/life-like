@@ -5,7 +5,7 @@
 
 import { buyFood, ICE_CREAM, ICE_CREAM_FILL, ITALY_FOOD, RIDES, STREET_NAMES, OFF_THE_BUS, flightFare, PLACE_OF_STOP, ABROAD, FRANCE_FOOD, restOnBench,
   SPAIN_FOOD, swimInSea, doneToday, markDone,
-  PARIS_PRICES, pay, LAVENDER, pickLavender, sellLavender, BOAT, boatStep, HOT_CHOCOLATE_ENERGY } from '../travel.js';
+  PARIS_PRICES, pay, LAVENDER, pickLavender, sellLavender, BOAT, boatStep, RIVER, HOT_CHOCOLATE_ENERGY } from '../travel.js';
 import { money } from '../catalogue.js';
 import { isNight, darkness, FULL_ENERGY } from '../daytime.js';
 import { beep } from '../audio.js';
@@ -130,13 +130,15 @@ export function installPlacesScene(core) {
   const PLACES = {
     seaside: {
       stop: 'sea', layout: SEASIDE, draw: drawSeaside, welcome: 'Welcome to the seaside! \u{1F3D6}️',
-      arrive: { train: SEASIDE.stationX, boat: SEASIDE.pierX },
+      arrive: { train: SEASIDE.stationX, boat: SEASIDE.pierX, river: SEASIDE.riverX },
       spots: [
         hotelSpot('seaside', SEASIDE.hotelX),
         { x: SEASIDE.stationX, act: () => waitFor('train', 'high', 'sea'),
           prompt: () => `Station: press Enter to wait for the train to ${STREET_NAMES.high} (${money(RIDES.train.fare)})` },
         { x: SEASIDE.vanX, act: eat(ICE, '\u{1F366} Yum! A quarter of your tummy filled.'),
           prompt: () => (open() ? `Ice cream van: press Enter for an ice cream (${money(ICE_CREAM)})` : 'The ice cream van is closed for the night') },
+        { x: SEASIDE.riverX - 30, range: 50, act: () => core.openDock('sea'),
+          prompt: () => `River boat: press Enter to row to ${STREET_NAMES.high} (${money(RIVER.fare)})` },
         { x: SEASIDE.pierX + 40, range: 60, act: () => say('You look out along the pier at the sea. Lovely!', 2.5),
           prompt: () => 'The pier! Press Enter to look out to sea' },
         { x: SEASIDE.footpathX, act: () => walkHome('sea'),
@@ -234,7 +236,7 @@ export function installPlacesScene(core) {
   };
 
   // Where you are: walking about, sat waiting for a ride, or with your phone out.
-  const here = () => PLACES[g.state] ?? PLACES[g.phone?.back] ?? PLACES[PLACE_OF_STOP[g.bus?.from]];
+  const here = () => PLACES[g.state] ?? PLACES[g.phone?.back] ?? PLACES[g.dock?.back] ?? PLACES[PLACE_OF_STOP[g.bus?.from]];
   // Someone to sell to comes first; otherwise the nearest thing to do where you stand.
   const spotAt = (place, x) => place.extraSpot?.() ?? place.spots.find((s) => Math.abs(x - s.x) < (s.range ?? NEAR)) ?? null;
 

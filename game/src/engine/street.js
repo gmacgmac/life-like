@@ -39,6 +39,8 @@ const HIGH_FRONTS = [
   { name: 'Shoe shop', colour: '#8E9AB0', signColour: '#2C3E63', width: 170, height: 186 },
   { name: 'Pet shop', colour: '#A7B98A', signColour: '#3F7A2A', width: 170, height: 186 },
   { name: 'Library', colour: '#B8A58A', signColour: '#6E4A2A', width: 220, height: 230 },
+  // The river under the High Street, with the boat to the seaside (D132).
+  { name: 'River boat', width: 440, height: 170, signColour: '#2C7AB8', kind: 'river', to: 'sea', sign: '⛵ BOAT TO THE SEASIDE £2' },
   { name: 'Town Hotel', width: 240, height: 320, signColour: '#7A3A4A', kind: 'hotel', hotel: 'high' },
   { name: 'Footpath', width: 90, height: 150, signColour: '#2F6B2F', kind: 'walk', to: 'home' },
 ];
