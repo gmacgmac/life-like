@@ -17,7 +17,7 @@ import { doHabit, addToTab, FLOAT, BOX_PAY, REPUTATION_FOR_HABIT, REPUTATION_FOR
 import { drawOffice, drawWork, calcButtons } from '../../ui/office.js';
 import { abroadJob, pickAbroadQuestions, abroadPassed, hireAbroad, makeGreeting, greetBack, ABROAD_PAY } from '../workabroad.js';
 import { euro } from '../currency.js';
-import { afterShift, payFor, rankOf, isBoss, makeShelves, makeStackItem, rightShelf } from '../promotion.js';
+import { afterShift, payFor, rankOf, isBoss, makeShelves, makeStackItem, rightShelf, makeDelivery, rightDeliveryAnswer, ALL_HERE } from '../promotion.js';
 
 export function installWorkScene(core) {
   const { g, ctx, input, VIEW, say, round2, digitTapped, uniformLook } = core;
@@ -120,6 +120,15 @@ export function installWorkScene(core) {
       g.state = 'work';
       return;
     }
+    if (kind === 'deliveries') {
+      const random = rng(Date.now()), { catalogue } = workPlace(job);
+      g.work = {
+        kind, signColour: job.signColour, random, catalogue, delivery: makeDelivery(catalogue, random), served: 0,
+        seconds: 0, mistakesToday: 0, scold: null, bell: null, flash: null,
+      };
+      g.state = 'work';
+      return;
+    }
     if (kind === 'stack') {
       const random = rng(Date.now()), { catalogue } = workPlace(job), shelves = makeShelves(catalogue, random);
       g.work = {
@@ -211,7 +220,7 @@ export function installWorkScene(core) {
       }
       w.bell.hint = shiftHabitHint();
     } else if (bell === 'lunch') {
-      const noun = { sort: 'letters', van: 'deliveries', bake: 'orders', stack: 'things to stack' }[w.kind] ?? 'customers';
+      const noun = { sort: 'letters', van: 'deliveries', bake: 'orders', stack: 'things to stack', deliveries: 'deliveries' }[w.kind] ?? 'customers';
       w.bell = { kind: 'lunch', left: shift.size - w.served, noun };
     }
     return bell;
@@ -316,6 +325,25 @@ export function installWorkScene(core) {
     else w.item = null;
   }
 
+  // Checking deliveries (D138): count the boxes against the note, then press the number of
+  // the line that is short, or 4 if everything is here. A wrong answer is a mistake and the
+  // same delivery waits to be counted again.
+  function updateDeliveries(dt) {
+    const w = g.work;
+    if (w.flash) { w.flash.t -= dt; if (w.flash.t <= 0) w.flash = null; }
+    const d = digitTapped();
+    if (!(d >= 1 && d <= ALL_HERE + 1)) return;
+    if (d - 1 !== rightDeliveryAnswer(w.delivery)) {
+      w.flash = { answer: d - 1, good: false, t: 0.8 };
+      mistake(d - 1 === ALL_HERE ? 'Something is missing! Count again.' : 'That line is all there! Count again.');
+      return;
+    }
+    w.flash = { answer: d - 1, good: true, t: 0.8 };
+    beep({ freq: 620, length: 0.06, type: 'triangle', gain: 0.04 });
+    if (finishOne() !== 'home') w.delivery = makeDelivery(w.catalogue, w.random);
+    else w.delivery = null;
+  }
+
   // Baking: press 1-4 to put the ticket's two ingredients in, then Space to take it out of the
   // oven in the golden zone. Raw or burnt is a mistake and the same order goes back in.
   function updateBake(dt) {
@@ -398,6 +426,7 @@ export function installWorkScene(core) {
     if (w.scold) { w.scold.t -= dt; if (w.scold.t <= 0) w.scold = null; }
     if (w.kind === 'sort') { updateSort(dt); return; }
     if (w.kind === 'stack') { updateStack(dt); return; }
+    if (w.kind === 'deliveries') { updateDeliveries(dt); return; }
     if (w.kind === 'van') { updateVan(dt); return; }
     if (w.kind === 'bake') { updateBake(dt); return; }
     w.thanks = Math.max(0, w.thanks - dt);

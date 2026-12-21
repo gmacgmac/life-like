@@ -12,6 +12,7 @@ import { panel } from './hud.js';
 import { tummy } from './home.js';
 import { drawSorting } from './sorting.js';
 import { drawStacking } from './stacking.js';
+import { drawDeliveries } from './deliveries.js';
 import { drawBaking } from './bakery.js';
 import { drawVanRound } from './van.js';
 
@@ -229,8 +230,9 @@ const THANKS = { france: 'Merci!', spain: '¡Gracias!', italy: 'Grazie!', englan
 
 export function drawWork(ctx, { work, job, look, view, t, hunger, day, energy, time, cash = money }) {
   if (work.lunch) { drawLunch(ctx, { lunch: work.lunch, look, view, t, hunger, day, energy, time }); return; }
-  if (work.kind === 'sort' || work.kind === 'van' || work.kind === 'bake' || work.kind === 'stack') {
-    ({ sort: drawSorting, van: drawVanRound, bake: drawBaking, stack: drawStacking })[work.kind](ctx, { work, job, look, view, t });
+  const screen = { sort: drawSorting, van: drawVanRound, bake: drawBaking, stack: drawStacking, deliveries: drawDeliveries }[work.kind];
+  if (screen) {
+    screen(ctx, { work, job, look, view, t });
     if (work.bell) bellPanel(ctx, work.bell, view, cash);
     return;
   }

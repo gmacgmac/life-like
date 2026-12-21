@@ -47,8 +47,13 @@ export function installStreetScene(core) {
   const startRun = (...a) => core.startRun(...a);
   const startShift = (...a) => core.startShift(...a);
   // Work your step has unlocked (D138), offered at your work door beside the usual.
-  const stackAlt = () => (canDo(g.job, 'stack') ? [{ code: 'KeyA', run: () => startShift('stack') }] : []);
-  const stackKey = () => (canDo(g.job, 'stack') ? 'A  stack shelves     ' : '');
+  const STEP_WORK = [
+    { work: 'stack', code: 'KeyA', words: 'A  stack shelves' },
+    { work: 'deliveries', code: 'KeyD', words: 'D  deliveries' },
+  ];
+  const unlocked = () => STEP_WORK.filter((s) => canDo(g.job, s.work));
+  const stackAlt = () => unlocked().map((s) => ({ code: s.code, run: () => startShift(s.work) }));
+  const stackKey = () => unlocked().map((s) => `${s.words}     `).join('');
 
   function updateStreetState(dt) {
     const { player, street } = g;

@@ -80,6 +80,8 @@ export const SHIFTS = {
   sort: { size: 10, lunch: 5, fast: 6, slow: 15 },
   // Stacking shelves (D138): like sorting, one thing at a time onto its shelf.
   stack: { size: 10, lunch: 5, fast: 6, slow: 15 },
+  // Checking deliveries (D138): counting takes a while, like a van drop.
+  deliveries: { size: 6, lunch: 3, fast: 15, slow: 35 },
   van: { size: 6, lunch: 3, fast: 12, slow: 30 },
   // Two bowls and about three seconds in the oven an order, so fast is about 8 seconds.
   bake: { size: 10, lunch: 5, fast: 8, slow: 18 },

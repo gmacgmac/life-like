@@ -1,7 +1,7 @@
 import test from 'node:test';
 import assert from 'node:assert/strict';
 import { rng } from '../src/engine/list.js';
-import { RANKS, LAZY_TO_DROP, rankOf, payFor, toNext, afterShift, canDo, isBoss, makeShelves, makeStackItem, rightShelf, shelfOf, SHELVES } from '../src/engine/promotion.js';
+import { makeDelivery, rightDeliveryAnswer, ALL_HERE, DELIVERY_LINES, RANKS, LAZY_TO_DROP, rankOf, payFor, toNext, afterShift, canDo, isBoss, makeShelves, makeStackItem, rightShelf, shelfOf, SHELVES } from '../src/engine/promotion.js';
 import { catalogueFor } from '../src/engine/catalogue.js';
 import { getShop } from '../data/shops.js';
 import { POST_COUNTER } from '../data/jobs.js';
@@ -71,4 +71,34 @@ test('the post office counter has no aisles, so its things are shelved by kind',
   const shelves = makeShelves(POST_COUNTER, rng(2));
   assert.deepEqual([...shelves].sort(), ['box', 'envelope', 'stamp']);
   assert.equal(shelfOf(POST_COUNTER.find((p) => p.id === 'postcard')), 'envelope');
+});
+
+test('a delivery lists three things of different shapes; the lorry brings them all, or one line short', () => {
+  const random = rng(11), catalogue = catalogueFor(getShop('waitrose'));
+  let shorts = 0;
+  for (let i = 0; i < 200; i++) {
+    const d = makeDelivery(catalogue, random);
+    assert.equal(d.lines.length, DELIVERY_LINES);
+    assert.equal(new Set(d.lines.map((l) => l.product.shape)).size, DELIVERY_LINES);
+    d.lines.forEach((l, k) => {
+      assert.ok(l.ordered >= 2 && l.ordered <= 5);
+      assert.equal(d.boxes.filter((b) => b === l.product).length, l.delivered);
+      if (k === d.short) assert.ok(l.delivered < l.ordered && l.delivered >= 0);
+      else assert.equal(l.delivered, l.ordered);
+    });
+    assert.equal(rightDeliveryAnswer(d), d.short ?? ALL_HERE);
+    if (d.short !== null) shorts += 1;
+  }
+  assert.ok(shorts > 100 && shorts < 180, 'mostly one line short, sometimes all there');
+});
+
+test('the post office counter has three shapes, enough for a delivery note', () => {
+  const d = makeDelivery(POST_COUNTER, rng(4));
+  assert.equal(d.lines.length, 3);
+});
+
+test('checking deliveries is unlocked at Manager', () => {
+  assert.equal(canDo(job(1), 'deliveries'), false);
+  assert.equal(canDo(job(2), 'deliveries'), true);
+  assert.equal(canDo(job(3), 'deliveries'), true);
 });
