@@ -37,6 +37,7 @@ const HIGH_FRONTS = [
   { name: "Sainsbury's", colour: '#E2DCCC', signColour: '#E07A2A', width: 300, height: 220, kind: 'soon' },
   { name: 'Toy shop', colour: '#C98A9A', signColour: '#7F3FA8', width: 180, height: 190 },
   { name: 'Shoe shop', colour: '#8E9AB0', signColour: '#2C3E63', width: 170, height: 186 },
+  { name: 'Estate agent', colour: '#D9CDB4', signColour: '#2F5D50', width: 190, height: 200, kind: 'estate' },
   { name: 'Pet shop', colour: '#A7B98A', signColour: '#3F7A2A', width: 170, height: 186 },
   { name: 'Library', colour: '#B8A58A', signColour: '#6E4A2A', width: 220, height: 230 },
   // The river under the High Street, with the boat to the seaside (D132).
@@ -57,6 +58,9 @@ export function buildStreet(world, random, fromShopId = 'superdrug-easy', id = '
     x += front.width + 110 + Math.floor(random() * 50);
   }
   if (id === 'home') {
+    // The mobile home for sale by the park gate (D133): a goal you pass every day.
+    fronts.push({ name: 'Mobile home', kind: 'mobile', home: 'mobile-street', width: 380, height: 160, x, doorX: x + 200 });
+    x += 380 + 110;
     // The park gate closes the street: you can always walk home, even with no taxi fare (D89).
     fronts.push({ name: 'Park', kind: 'park', colour: '#4A8C4A', signColour: '#2F6B2F',
       width: 200, height: 150, x, doorX: x + 100 });

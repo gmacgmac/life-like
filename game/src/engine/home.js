@@ -133,5 +133,7 @@ export const HOME_SPOTS = [
   { id: 'cooker', x: 650, label: 'Kitchen: press Enter to eat or cook' },
   { id: 'door', x: 870, label: 'Door: press Enter to go outside' },
   { id: 'desk', x: 765, label: 'Desk: press Enter to write a shopping list' },
+  // Only in a home with a making table (D133).
+  { id: 'table', x: 535, label: 'Making table: press Enter to make stamps', table: true },
 ];
-export const spotAt = (x) => HOME_SPOTS.find((s) => Math.abs(s.x - x) < 70) ?? null;
+export const spotAt = (x, table = false) => HOME_SPOTS.find((s) => (table || !s.table) && Math.abs(s.x - x) < 70) ?? null;

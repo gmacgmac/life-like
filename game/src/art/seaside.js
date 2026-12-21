@@ -7,12 +7,15 @@ import { lookFromSeed } from './looks.js';
 import { hotelFront } from './hotel.js';
 import { station, footpath } from './street.js';
 import { seaJetty, boatSign } from './river.js';
+import { mobileHome } from './homes.js';
+import { HOMES } from '../engine/homes.js';
 
 export const SEASIDE = {
   groundY: 452,
   width: 2300,
   stationX: 200,    // the station door: the train back to the High Street
   vanX: 980,        // the ice cream van's hatch
+  homeX: HOMES['mobile-sea'].x,   // the mobile home by the sea (D133)
   riverX: 1290,     // the jetty for the river boat to the High Street (D132)
   pierX: 1420,      // where the pier leaves the promenade
   hotelX: 1720,     // the Seaview Hotel (D130)
@@ -21,7 +24,7 @@ export const SEASIDE = {
 
 const STATION = { width: 240, height: 230, colour: '#E4D6BE', signColour: '#2C5A8C', board: ['HIGH ST', 'TRAINS'] };
 
-export function drawSeaside(ctx, view, t, { vanOpen = true } = {}) {
+export function drawSeaside(ctx, view, t, { vanOpen = true, home = {} } = {}) {
   const cam = view.camera, g = SEASIDE.groundY;
   const sky = ctx.createLinearGradient(0, 0, 0, 260);
   sky.addColorStop(0, '#8FC1E6');
@@ -67,6 +70,7 @@ export function drawSeaside(ctx, view, t, { vanOpen = true } = {}) {
     ctx.beginPath(); ctx.moveTo(x, g - 30); ctx.lineTo(x, g); ctx.stroke();
   }
   station(ctx, { ...STATION, x: SEASIDE.stationX - STATION.width / 2 }, SEASIDE.stationX - STATION.width / 2, t, g);
+  mobileHome(ctx, SEASIDE.homeX, g, { trim: '#2C7AB8', ...home });
   van(ctx, SEASIDE.vanX, t, vanOpen);
   boatSign(ctx, SEASIDE.riverX - 50, g, '⛵ BOAT TO THE HIGH ST £2');
   hotelFront(ctx, SEASIDE.hotelX, g, 'Seaview Hotel', '#2C7AB8', '#FBF8F2');

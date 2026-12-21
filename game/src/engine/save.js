@@ -10,6 +10,8 @@ import { PLACE_IDS, PLACE_OF_STOP, ABROAD, RIVER } from './travel.js';
 import { WAKE, MIDNIGHT, FULL_ENERGY } from './daytime.js';
 import { listForShop } from './lists.js';
 import { HOTELS, roomOf } from './hotels.js';
+import { HOMES, homeOf } from './homes.js';
+import { isStamp, MAX_STAMPS } from './stamps.js';
 
 export const SAVE_KEY = 'life.save.v1';
 const VERSION = 1;
@@ -20,7 +22,7 @@ const ids = (list) => (list ?? []).filter(Boolean).map((p) => p.id);
 const carried = (list) => (list ?? []).filter(Boolean).map((p) => ({ id: p.id, paid: p.paid, slices: p.slices }));
 const PLACE = { shop: 'shop', info: 'shop', putback: 'shop', scan: 'shop', receipt: 'shop',
   street: 'street', bus: 'street', walk: 'street', trade: 'street', secondhand: 'street', office: 'street', work: 'street', post: 'street',
-  park: 'park', home: 'park', boat: 'seaside', ...Object.fromEntries(PLACE_IDS.map((id) => [id, id])) };
+  park: 'park', home: 'park', boat: 'seaside', estate: 'street', stampsell: 'street', ...Object.fromEntries(PLACE_IDS.map((id) => [id, id])) };
 
 const hotelDoorX = (g) => g.hotel.outside.x ?? g.street?.fronts.find((f) => f.kind === 'hotel')?.doorX ?? 400;
 
@@ -31,11 +33,13 @@ export function snapshot(g) {
   // On the bus or the train, you are saved where it was going: a street, or the seaside.
   // In a hotel (D130), you are saved just outside its door, still holding your room.
   // On the river boat (D132), you are saved back at the dock you left, with the fare back.
+  // In a mobile home (D133), you are saved outside its door, like the caravan.
   const inHotel = ['lobby', 'lift', 'room'].includes(g.state) && g.hotel;
   const at = inHotel ? g.hotel.outside.state : { confirm: g.confirm?.back, phone: g.phone?.back, taxi: g.taxi?.to,
     dock: g.dock?.back, river: g.river?.back,
     bus: PLACE_OF_STOP[g.bus?.to] ?? 'bus' }[g.state] ?? g.state;
-  const place = g.state === 'select' ? null : PLACE[at] ?? 'street';
+  const outsideHome = at === 'home' ? homeOf(g.home).place ?? null : null;
+  const place = g.state === 'select' ? null : outsideHome ?? PLACE[at] ?? 'street';
   if (!place) return null;
   return {
     v: VERSION,
@@ -70,13 +74,17 @@ export function snapshot(g) {
       x: s.x, side: s.side, wants: ids(s.wants), got: ids(s.got), gaveUpOn: [...(s.gaveUpOn ?? [])],
     })),
     place,
-    player: { x: inHotel ? hotelDoorX(g) : g.player.x, side: g.player.side, level: g.player.level, facing: g.player.facing },
+    home: g.home ?? 'caravan',
+    stamps: g.stamps ?? [],
+    stampSales: g.stampSales ?? null,
+    outsideHome,
+    player: { x: inHotel ? hotelDoorX(g) : outsideHome === 'seaside' ? HOMES['mobile-sea'].x : g.player.x, side: g.player.side, level: g.player.level, facing: g.player.facing },
     booking: g.booking ? { hotel: g.booking.hotel, room: g.booking.room, day: g.booking.day, nights: g.booking.nights ?? 1,
       price: g.booking.price ?? 0, paid: g.booking.paid !== false, key: !!g.booking.key, flowers: g.booking.flowers ?? 0, flowerDay: g.booking.flowerDay ?? null } : null,
     card: { owed: g.card?.owed ?? 0 },
     streetSeed: g.streetSeed ?? null,
     // Walking home, you are saved home: on your own street.
-    streetId: g.state === 'bus' ? g.bus.to : g.state === 'walk' ? 'home' : inHotel && at === 'street' ? 'high' : g.street?.id ?? 'home',
+    streetId: g.state === 'bus' ? g.bus.to : g.state === 'walk' || outsideHome === 'street' ? 'home' : inHotel && at === 'street' ? 'high' : g.street?.id ?? 'home',
     // Requesters are rebuilt from `requests`, so only the ordinary crowd is stored here.
     // Off the bus you meet that street's own crowd, not the one you left.
     people: place === 'street' && g.street && !['bus', 'walk'].includes(g.state) ? g.street.people.filter((p) => !p.request).map((p) => ({
@@ -148,6 +156,7 @@ export function restore(saved, deps) {
     }
     placeRequesters(street, requests, product);
   }
+  const homeDoor = saved.outsideHome === 'street' ? street?.fronts.find((f) => f.kind === 'mobile')?.doorX : null;
 
   return {
     character, list, world, street, shop, catalogue, requests,
@@ -190,7 +199,11 @@ export function restore(saved, deps) {
         paid: saved.booking.paid !== false, key: saved.booking.key === true,
         flowers: Number.isInteger(saved.booking.flowers) ? saved.booking.flowers : 0, flowerDay: saved.booking.flowerDay ?? null } : null,
     card: { owed: Number.isFinite(saved.card?.owed) && saved.card.owed > 0 ? saved.card.owed : 0 },
-    player: saved.player,
+    player: homeDoor ? { ...saved.player, x: homeDoor + 60 } : saved.player,
+    home: HOMES[saved.home] ? saved.home : 'caravan',
+    // A stamp that is not one the table can make is dropped.
+    stamps: (saved.stamps ?? []).filter(isStamp).slice(0, MAX_STAMPS),
+    stampSales: Number.isInteger(saved.stampSales?.day) ? saved.stampSales : null,
   };
 }
 

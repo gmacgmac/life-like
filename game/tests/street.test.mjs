@@ -16,10 +16,10 @@ const world = (() => {
   return buildWorld(shop, catalogueFor(shop), list, random);
 })();
 
-test('the street has a door into each shop, the second-hand shop, the office, the post office, the bus stop and the park', () => {
+test('the street has a door into each shop, the second-hand shop, the office, the post office, the bus stop, the mobile home and the park', () => {
   const street = buildStreet(world, rng(4));
   const kinds = street.fronts.filter((f) => f.kind).map((f) => f.shopId ?? f.kind);
-  assert.deepEqual(kinds.sort(), ['bakery', 'bus', 'corner-shop', 'office', 'park', 'post', 'secondhand', 'superdrug-easy', 'waitrose']);
+  assert.deepEqual(kinds.sort(), ['bakery', 'bus', 'corner-shop', 'mobile', 'office', 'park', 'post', 'secondhand', 'superdrug-easy', 'waitrose']);
   for (const f of street.fronts.filter((g) => g.kind)) {
     assert.equal(frontAt(street, f.doorX), f, `standing at the ${f.name} door does not find it`);
   }

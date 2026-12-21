@@ -47,8 +47,8 @@ keywords: [life game, eli, designer, open items]
 
 Last task audit: none yet
 
-The river boat with its race is built (D132). These rows are the old log's open questions that
-still stand. The agreed goal (N1) is the strongest depth round on the list.
+Moving up has begun (D133): mobile homes and stamps are built. Next is piece 2, moving abroad,
+then promotions (B), then the designer's own ideas (C), in that order (N1).
 
 ---
 
@@ -56,7 +56,7 @@ still stand. The agreed goal (N1) is the strongest depth round on the list.
 
 | ID | Item | Why | Source |
 |---|---|---|---|
-| N1 | Build the agreed goal | **Problem:** the game has places but no pull; the goal (homes from the caravan up, promotions, your own shop, story missions) is agreed in `game/docs/game-design-vision.md` § The goal but not built. **Solution:** a play session to judge what is fun, then build it in rounds | Old log, 2026-11-15; parent, 2026-12-20 |
+| N1 | Build the rest of the agreed goal | **Problem:** the home ladder's first step is built (D133: two mobile homes, the Homes app, the estate agent, stamps); the flats and up, and story missions, are not. **Next, agreed in order:** piece 2, moving abroad (a moving van, a flight, a new job in that country); then B, promotions at work; then C, the designer's own ideas (Sainsbury's, a car). Drawing your own stamps comes later | Old log, 2026-11-15; parent, 2026-12-20; designer, 2026-12-21 (D133) |
 | N2 | Choose the rest of the story missions | **Problem:** only Baz's missions 1 to 3 are agreed; his 4 to 6 and the other six characters' are not. **Solution:** one character at a time with the designer | Old log, 2026-11-15 |
 
 ## MEDIUM TERM

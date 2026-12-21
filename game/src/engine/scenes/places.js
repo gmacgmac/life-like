@@ -130,13 +130,14 @@ export function installPlacesScene(core) {
   const PLACES = {
     seaside: {
       stop: 'sea', layout: SEASIDE, draw: drawSeaside, welcome: 'Welcome to the seaside! \u{1F3D6}️',
-      arrive: { train: SEASIDE.stationX, boat: SEASIDE.pierX, river: SEASIDE.riverX },
+      arrive: { train: SEASIDE.stationX, boat: SEASIDE.pierX, river: SEASIDE.riverX, home: SEASIDE.homeX - 60 },
       spots: [
         hotelSpot('seaside', SEASIDE.hotelX),
         { x: SEASIDE.stationX, act: () => waitFor('train', 'high', 'sea'),
           prompt: () => `Station: press Enter to wait for the train to ${STREET_NAMES.high} (${money(RIDES.train.fare)})` },
         { x: SEASIDE.vanX, act: eat(ICE, '\u{1F366} Yum! A quarter of your tummy filled.'),
           prompt: () => (open() ? `Ice cream van: press Enter for an ice cream (${money(ICE_CREAM)})` : 'The ice cream van is closed for the night') },
+        { x: SEASIDE.homeX, act: () => core.atMobileHome('mobile-sea'), prompt: () => core.mobilePrompt('mobile-sea') },
         { x: SEASIDE.riverX - 30, range: 50, act: () => core.openDock('sea'),
           prompt: () => `River boat: press Enter to row to ${STREET_NAMES.high} (${money(RIVER.fare)})` },
         { x: SEASIDE.pierX + 40, range: 60, act: () => say('You look out along the pier at the sea. Lovely!', 2.5),
@@ -272,7 +273,8 @@ export function installPlacesScene(core) {
   function drawPlace() {
     const place = here(), view = g.view, ground = place.layout.groundY;
     place.draw(ctx, view, g.clock, {
-      vanOpen: open(), open: open(), built: doneToday(g.castles, g.day), picked: doneToday(g.oranges, g.day),
+      vanOpen: open(), open: open(),
+      home: { forSale: (g.home ?? 'caravan') === 'caravan', lit: g.home === 'mobile-sea' && isNight(g.time) }, built: doneToday(g.castles, g.day), picked: doneToday(g.oranges, g.day),
     });
     const px = g.player.x - view.camera, what = g.player.doing?.what, look = g.character.look;
     if (g.state === 'bus' && g.bus?.waiting) drawSeated(ctx, look, px, ground, g.player.breath);

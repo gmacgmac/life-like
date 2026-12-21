@@ -357,3 +357,21 @@ test('on the river boat, a refresh puts you back at the dock you left, with the 
   assert.equal(choosing.place, 'seaside');
   assert.equal(choosing.purse, 3);
 });
+
+test('your home and stamps are saved; in a mobile home a refresh puts you outside its door, and bad stamps are dropped', () => {
+  const stamps = [{ picture: 'cat', colour: 'red', border: 'gold' }, { picture: 'unicorn', colour: 'red', border: 'plain' }];
+  const g = { ...midRun('street'), state: 'home', home: 'mobile-street', stamps, stampSales: { day: 2, waitrose: 1 } };
+  g.street = buildStreet(g.world, rng(77), shop.id, 'home');
+  g.streetSeed = 77;
+  const r = roundTrip(g);
+  assert.equal(r.home, 'mobile-street');
+  assert.deepEqual(r.stamps, [stamps[0]]);
+  assert.deepEqual(r.stampSales, { day: 2, waitrose: 1 });
+  assert.equal(r.place, 'street');
+  assert.equal(r.street.id, 'home');
+  assert.equal(r.player.x, r.street.fronts.find((f) => f.kind === 'mobile').doorX + 60);
+  const sea = roundTrip({ ...midRun('street'), state: 'home', home: 'mobile-sea' });
+  assert.equal(sea.place, 'seaside');
+  assert.equal(roundTrip({ ...midRun('street'), state: 'home' }).place, 'park', 'the caravan is in the park');
+  assert.equal(roundTrip({ ...midRun('street'), home: 'castle' }).home, 'caravan', 'a home that is not for sale is the caravan');
+});

@@ -72,7 +72,7 @@ export function installShopScene(core) {
       g.requests = [];
       g.letters = [];
       Object.assign(g, {
-        day: 1, hunger: 100, time: WAKE, energy: FULL_ENERGY, store: [], graffiti: [],
+        day: 1, hunger: 100, time: WAKE, energy: FULL_ENERGY, store: [], graffiti: [], home: 'caravan', stamps: [], stampSales: null,
         tab: character.owes ? newTab(character.owes) : null, lists: emptyHands(),
       });
     }

@@ -399,10 +399,21 @@ const HELP = {
     ['Enter', 'talk to the person with the yellow circle'],
     ['Enter', 'at a door: go into that shop'],
     ['!', 'someone with a request: bring it for a reward'],
-    ['P', 'your phone: Uber, Bustum, Stay Away, Loyds, wallet, your things'],
+    ['P', 'your phone: Uber, Bustum, Stay Away, Loyds, Homes, wallet, things'],
     ['G', 'by a brick wall: spray your name (bad!)'],
     ['B', 'your bad habit, where you can do it (bad!)'],
+    ['M', 'at Waitrose or the post office: sell your stamps'],
     ['N', 'start a new game'],
+  ],
+  estate: [
+    ['\u2191 \u2193', 'choose a home'],
+    ['Enter', 'buy it'],
+    ['Esc', 'back'],
+  ],
+  stampsell: [
+    ['\u2191 \u2193', 'choose a stamp'],
+    ['Enter', "sell it (today's favourite sells for double)"],
+    ['Esc', 'back'],
   ],
   secondhand: [
     ['↑ ↓', 'choose something'],
@@ -438,7 +449,7 @@ const HELP = {
   park: [
     ['\u2190 \u2192', 'walk around the park'],
     ['Enter', 'at the caravan: go home; at the gate: the shops'],
-    ['P', 'your phone: Uber, Bustum, Stay Away, Loyds, wallet, your things'],
+    ['P', 'your phone: Uber, Bustum, Stay Away, Loyds, Homes, wallet, things'],
   ],
   seaside: [
     ['\u2190 \u2192', 'walk along the seafront'],
@@ -450,7 +461,7 @@ const HELP = {
     ['\u2190 \u2192', 'walk along, or paddle a boat'],
     ['Enter', 'at a gate, a station or a stall: use it'],
     ['Esc', 'stand up from a seat or a bench'],
-    ['P', 'your phone: Uber, Bustum, Stay Away, Loyds, wallet, your things'],
+    ['P', 'your phone: Uber, Bustum, Stay Away, Loyds, Homes, wallet, things'],
   ],
   river: [
     ['\u2190 \u2192', 'paddle: press them in turn, fast'],
@@ -470,10 +481,11 @@ const HELP = {
     ['P', 'your phone'],
   ],
   home: [
-    ['\u2190 \u2192', 'walk to the bed, cupboard, cooker or door'],
-    ['Enter', 'use it'],
-    ['\u2191 \u2193', 'choose in the cupboard or a dinner'],
-    ['Esc', 'close the cupboard or the cooker'],
+    ['\u2190 \u2192', 'walk to the bed, cupboard, cooker, table or door'],
+    ['Enter', 'use it; at the table, make a stamp'],
+    ['\u2191 \u2193', 'choose in the cupboard, a dinner, or the stamp part'],
+    ['\u2190 \u2192', 'at the table: change the picture, colour or border'],
+    ['Esc', 'close the cupboard, cooker or table'],
     ['P', 'your phone'],
   ],
   phone: [
@@ -500,7 +512,7 @@ const HELP = {
 const HELP_FOR = {
   shop: 'shop', info: 'shop', putback: 'till', scan: 'till', receipt: 'till',
   street: 'street', confirm: 'street', trade: 'trade', secondhand: 'secondhand',
-  office: 'office', work: 'work', post: 'post', park: 'park', home: 'home', phone: 'phone', taxi: 'park', bus: 'street', seaside: 'seaside', walk: 'street', airport: 'places', italy: 'places', france: 'places', spain: 'places', lobby: 'hotel', lift: 'hotel', room: 'hotel', boat: 'places', river: 'river', dock: 'dock',
+  office: 'office', work: 'work', post: 'post', park: 'park', home: 'home', phone: 'phone', taxi: 'park', bus: 'street', seaside: 'seaside', walk: 'street', airport: 'places', italy: 'places', france: 'places', spain: 'places', lobby: 'hotel', lift: 'hotel', room: 'hotel', boat: 'places', river: 'river', dock: 'dock', estate: 'estate', stampsell: 'stampsell',
 };
 
 export const HELP_BUTTON = { x: 30, y: -30, r: 15 };   // y is measured from the bottom

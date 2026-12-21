@@ -11,6 +11,9 @@ import { panel } from './hud.js';
 import { roundRect, text, choices } from './office.js';
 import { drawDesk, deskArt } from './desk.js';
 import { drawNights } from './travel.js';
+import { makingTable, mobileHome } from '../art/homes.js';
+import { HOMES, FOR_SALE, COMING_SOON } from '../engine/homes.js';
+import { drawTablePanel } from './stamps.js';
 
 const INK = '#2B2620';
 const MUTED = '#6B6257';
@@ -18,20 +21,25 @@ const GOOD = '#1F7A5A';
 const BAD = '#B5392F';
 const FLOOR = 440;
 
-function room(ctx, view) {
-  ctx.fillStyle = '#F6EEDD';
+// A mobile home (D133) is a brighter room with a wider window: on the street, the park
+// across the road; by the sea, the sea.
+function room(ctx, view, home = 'caravan') {
+  const mobile = home !== 'caravan';
+  ctx.fillStyle = mobile ? '#EEF4F2' : '#F6EEDD';
   ctx.fillRect(0, 0, view.width, FLOOR);
-  ctx.fillStyle = '#D4537E';
+  ctx.fillStyle = mobile ? '#4A8FD9' : '#D4537E';
   ctx.fillRect(0, 150, view.width, 8);
   ctx.fillStyle = '#B88A5A';
   ctx.fillRect(0, FLOOR, view.width, view.height - FLOOR);
   ctx.strokeStyle = 'rgba(0,0,0,0.08)';
   for (let x = 0; x < view.width; x += 60) { ctx.beginPath(); ctx.moveTo(x, FLOOR); ctx.lineTo(x, view.height); ctx.stroke(); }
-  // A round-cornered caravan window with the park outside.
+  // A round-cornered window: the park outside, or the sea.
+  const wx = mobile ? 640 : 250, ww = mobile ? 200 : 120;
   ctx.fillStyle = '#BFD8EA';
-  roundRect(ctx, 250, 40, 120, 80, 18); ctx.fill();
-  ctx.fillStyle = '#7FB06A';
-  ctx.fillRect(254, 96, 112, 20);
+  roundRect(ctx, wx, 40, ww, 80, 18); ctx.fill();
+  ctx.fillStyle = home === 'mobile-sea' ? '#3E7FB0' : '#7FB06A';
+  ctx.fillRect(wx + 4, 96, ww - 8, 20);
+  if (home === 'mobile-sea') { ctx.fillStyle = '#E8D3A2'; ctx.fillRect(wx + 4, 110, ww - 8, 6); }
 }
 
 function bed(ctx, x) {
@@ -183,10 +191,11 @@ function door(ctx, x) {
   ctx.beginPath(); ctx.arc(x + 24, FLOOR - 100, 4, 0, Math.PI * 2); ctx.fill();
 }
 
-export function drawHome(ctx, { ui, player, look, stock, store, hunger, day, energy, time, view, t, hands, shown, chosen, kitchen, nounOf }) {
-  room(ctx, view);
-  const [b, c, k, d, desk] = HOME_SPOTS;
+export function drawHome(ctx, { ui, player, look, stock, store, hunger, day, energy, time, view, t, hands, shown, chosen, kitchen, nounOf, home = 'caravan', table = null, cupboardSize = null }) {
+  room(ctx, view, home);
+  const [b, c, k, d, desk, tbl] = HOME_SPOTS;
   deskArt(ctx, desk.x, FLOOR);
+  if (home !== 'caravan') makingTable(ctx, tbl.x, FLOOR);
   bed(ctx, b.x);
   cupboard(ctx, c.x);
   cooker(ctx, k.x, t, ui.mode === 'cook');
@@ -207,7 +216,8 @@ export function drawHome(ctx, { ui, player, look, stock, store, hunger, day, ene
   if (night) nightFalls(ctx, view, b.x, night, t);
   wallClock(ctx, 560, 112, now, night?.dark ?? 0);
 
-  if (ui.mode === 'cupboard') cupboardPanel(ctx, ui, stock, store, view);
+  if (ui.mode === 'cupboard') cupboardPanel(ctx, ui, stock, store, view, cupboardSize);
+  else if (ui.mode === 'table' && table) drawTablePanel(ctx, view, table);
   else if (ui.mode === 'cook') cookPanel(ctx, ui, stock, store, kitchen, nounOf, view);
   else if (ui.mode === 'morning') morning(ctx, view, day, ui.fellAsleep);
   else if (ui.mode === 'desk') drawDesk(ctx, { ui, hands, shown, chosen, view });
@@ -251,10 +261,10 @@ function column(ctx, title, items, x, y, w, on, index) {
   if (items.length > ROWS) text(ctx, `${items.length} things`, x, y + 14 + ROWS * 28 + 14, { size: 11, colour: MUTED });
 }
 
-function cupboardPanel(ctx, ui, stock, store, view) {
+function cupboardPanel(ctx, ui, stock, store, view, size) {
   panel(ctx, 120, 70, view.width - 240, 360);
   column(ctx, 'Carrying', stock, 146, 100, 330, ui.col === 0, ui.index);
-  column(ctx, 'In the cupboard', store, 506, 100, 330, ui.col === 1, ui.index);
+  column(ctx, size ? `In the cupboard (${store.length} of ${size})` : 'In the cupboard', store, 506, 100, 330, ui.col === 1, ui.index);
   text(ctx, '← → choose a side  ·  ↑ ↓ choose  ·  Enter to move it  ·  Esc to close',
     view.width / 2, 418, { size: 12, colour: MUTED, align: 'center' });
 }
@@ -312,15 +322,16 @@ export const PHONE_APPS = [
   { id: 'things', name: 'My things', icon: '📝', colour: '#9CC4E8' },
   { id: 'stayaway', name: 'Stay Away', icon: '🏨', colour: '#F4A8C8' },
   { id: 'loyds', name: 'Loyds', icon: '💳', colour: '#7FC4A0' },
+  { id: 'homes', name: 'Homes', icon: '🏡', colour: '#B8D88A' },
 ];
 export const TAXI_STOPS = [
   { id: 'street', name: 'The shops' },
-  { id: 'park', name: 'Home (the park)' },
+  { id: 'park', name: 'Home' },
   { id: 'airport', name: 'The airport' },
 ];
 
 // The phone, held up on the right of the screen (D89).
-export function drawPhone(ctx, { phone, here, purse, reputation, day, hunger, job, stock, letters, view, buses, hotels, bank }) {
+export function drawPhone(ctx, { phone, here, purse, reputation, day, hunger, job, stock, letters, view, buses, hotels, bank, home = 'caravan' }) {
   ctx.fillStyle = 'rgba(28, 24, 18, 0.35)';
   ctx.fillRect(0, 0, view.width, view.height);
   const x = view.width - 330, y = 30, w = 270, h = 480;
@@ -336,13 +347,13 @@ export function drawPhone(ctx, { phone, here, purse, reputation, day, hunger, jo
   if (!phone.app) {
     title('My phone');
     PHONE_APPS.forEach((a, i) => {
-      const ay = y + 90 + i * 56;
+      const ay = y + 88 + i * 48;
       const on = i === phone.index;
       ctx.fillStyle = a.colour;
-      roundRect(ctx, ix, ay, iw, 48, 14); ctx.fill();
+      roundRect(ctx, ix, ay, iw, 42, 14); ctx.fill();
       if (on) { ctx.strokeStyle = INK; ctx.lineWidth = 3; ctx.stroke(); }
-      text(ctx, a.icon, ix + 38, ay + 34, { size: 24, align: 'center' });
-      text(ctx, a.name, ix + 76, ay + 31, { size: 17, weight: on ? 700 : 500 });
+      text(ctx, a.icon, ix + 38, ay + 30, { size: 22, align: 'center' });
+      text(ctx, a.name, ix + 76, ay + 27, { size: 17, weight: on ? 700 : 500 });
     });
   } else if (phone.app === 'taxi') {
     title('🚗  Uber');
@@ -418,6 +429,22 @@ export function drawPhone(ctx, { phone, here, purse, reputation, day, hunger, jo
       text(ctx, r.name, ix + 12, ry + 21, { size: 14, weight: 700 });
       text(ctx, r.note, ix + 12, ry + 39, { size: 10, colour: r.busy ? BAD : MUTED });
       if (r.price != null) text(ctx, money(r.price), ix + iw - 12, ry + 30, { size: 16, weight: 800, align: 'right' });
+    });
+  }
+  if (phone.app === 'homes') {
+    // Homes (D133): what is for sale and what is coming, with pictures; you buy at the estate agent.
+    title('🏡  Homes');
+    text(ctx, 'Buy at the estate agent on the High Street', x + w / 2, y + 96, { size: 10, colour: MUTED, align: 'center' });
+    const rows = [...FOR_SALE.map((id) => ({ id, ...HOMES[id] })), ...COMING_SOON.map((h) => ({ ...h, soon: true }))];
+    rows.forEach((r, i) => {
+      const ry = y + 108 + i * 56;
+      ctx.fillStyle = r.id === home ? '#E3F2D8' : '#FFFFFF';
+      roundRect(ctx, ix, ry, iw, 50, 10); ctx.fill();
+      if (r.soon) text(ctx, '🏢', ix + 30, ry + 34, { size: 24, align: 'center' });
+      else mobileHome(ctx, ix + 34, ry + 42, { scale: 0.13, trim: r.place === 'seaside' ? '#2C7AB8' : '#4A8FD9' });
+      text(ctx, r.short ?? r.name, ix + 64, ry + 20, { size: 12, weight: 700, colour: r.soon ? MUTED : INK });
+      text(ctx, r.id === home ? 'Your home ✓' : r.soon ? 'Coming soon' : r.where, ix + 64, ry + 38, { size: 10, colour: r.id === home ? GOOD : MUTED });
+      text(ctx, money(r.price), ix + iw - 10, ry + 30, { size: 14, weight: 800, align: 'right', colour: r.soon ? MUTED : INK });
     });
   }
   if (phone.app === 'loyds') {

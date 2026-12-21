@@ -29,6 +29,7 @@ import { streetSpawnX, isAtDoor } from '../flow.js';
 import { PARK } from '../../art/park.js';
 import { tummy } from '../../ui/home.js';
 import { isNight, tooSleepy, darkness, clockText, getTireder, MINUTES_PER_SECOND } from '../daytime.js';
+import { tireMinutes } from '../homes.js';
 import { getHungrier } from '../home.js';
 import { drawNight } from '../../art/night.js';
 import { topUpRequests } from '../requests.js';
@@ -36,7 +37,7 @@ import { RIVER, BUS_FARE, TRAIN_FARE, busAt, canPayFare, STREET_NAMES, timetable
 import { drawBusComing, drawBusRide, drawWaiting, drawSeated, drawTrainComing, drawTrainRide, drawWalker, drawWalkHome, drawPlaneComing, drawFlight } from '../../ui/travel.js';
 
 // The park gate and the bus never shut, so you can always get home at night.
-const OPEN_LATE = ['park', 'bus', 'train', 'walk', 'hotel', 'river'];
+const OPEN_LATE = ['park', 'bus', 'train', 'walk', 'hotel', 'river', 'mobile'];
 
 export function installStreetScene(core) {
   const { g, ctx, input, VIEW, say, newPlayer, clamp, round2, walkSpeed, carriedLetters, productById, npcLook, ALL_PRODUCTS, makeRequestId } = core;
@@ -71,6 +72,8 @@ export function installStreetScene(core) {
     const front = frontAt(street, player.x);
     if (input.tapped('KeyG')) sprayHere();
     if (input.tapped('KeyB')) streetHabit(person);
+    // Waitrose and the post office buy the stamps you make (D133).
+    if (input.tapped('KeyM') && stampBuyer(front) && !closedWhy(front)) core.openStampSale(stampBuyer(front));
     if (input.tapped('Enter')) {
       const shut = front && !OPEN_LATE.includes(front.kind) && closedWhy(front);
       if (shut) {
@@ -85,6 +88,10 @@ export function installStreetScene(core) {
         walkHome('high');
       } else if (front?.kind === 'river') {
         core.openDock('high');
+      } else if (front?.kind === 'mobile') {
+        core.atMobileHome(front.home);
+      } else if (front?.kind === 'estate') {
+        core.openEstate();
       } else if (front?.kind === 'hotel') {
         core.enterHotel(front.hotel, { state: 'street' });
       } else if (front?.kind === 'soon') {
@@ -313,6 +320,9 @@ export function installStreetScene(core) {
   function drawStreetScene() {
     const view = g.view;
     const { player, street } = g;
+    for (const f of street.fronts) {
+      if (f.kind === 'mobile') Object.assign(f, { forSale: (g.home ?? 'caravan') === 'caravan', lit: g.home === f.home && isNight(g.time) });
+    }
     drawStreet(ctx, street, view, g.clock, g.graffiti ?? []);
     const front = frontAt(street, player.x);
     const target = g.state === 'trade' ? g.trade.person : front || !peopleOut() ? null : nearestPerson(street, player.x);
@@ -351,7 +361,7 @@ export function installStreetScene(core) {
 
     drawStreetHud(ctx, {
       stock: g.stock, purse: g.purse, reputation: g.reputation, view,
-      prompt: ['bus', 'dock'].includes(g.state) ? null : streetPrompt(front, target), letters: carriedLetters().length,
+      prompt: ['bus', 'dock', 'estate', 'stampsell'].includes(g.state) ? null : streetPrompt(front, target), letters: carriedLetters().length,
     });
     tummy(ctx, 16, carriedLetters().length ? 162 : 128, g.hunger, g.day, g.energy, g.time);
     drawStreetBanner(ctx, view, street.bannerT ?? 0);
@@ -451,9 +461,12 @@ export function installStreetScene(core) {
 
   function streetPrompt(front, target) {
     const habit = habitPrompt(target);
-    const main = mainPrompt(front, target);
+    const sell = g.stamps?.length && stampBuyer(front) && !closedWhy(front) ? 'M to sell your stamps' : null;
+    const main = [mainPrompt(front, target), sell].filter(Boolean).join('  \u00b7  ') || null;
     return habit && main ? `${main}  \u00b7  ${habit}` : habit ?? main;
   }
+
+  const stampBuyer = (front) => (front?.shopId === 'waitrose' ? 'waitrose' : front?.kind === 'post' ? 'post' : null);
 
   function mainPrompt(front, target) {
     const shut = front && !OPEN_LATE.includes(front.kind) && closedWhy(front);
@@ -467,6 +480,8 @@ export function installStreetScene(core) {
     if (front?.kind === 'park') return 'The park: press Enter to walk home';
     if (front?.kind === 'bus') return `Bus stop: press Enter to sit and wait for the bus to ${STREET_NAMES[front.to]} (${money(BUS_FARE)})`;
     if (front?.kind === 'hotel') return `${front.name}: press Enter to go in`;
+    if (front?.kind === 'mobile') return core.mobilePrompt(front.home);
+    if (front?.kind === 'estate') return 'Estate agent: press Enter to buy a home';
     if (front?.kind === 'river') return `River boat: press Enter to row to the seaside (${money(RIVER.fare)})`;
     if (front?.kind === 'walk') return 'Footpath: press Enter to walk home (free, but it takes a while)';
     if (front?.kind === 'train') return `Station: press Enter for trains to the seaside or the airport (${money(TRAIN_FARE)})`;
@@ -550,7 +565,7 @@ export function installStreetScene(core) {
     g.player.breath += dt * 2.1;
     const extra = walkClock(w.start, walk, w.t) - g.time;
     if (extra > 0) {
-      g.energy = getTireder(g.energy, extra);
+      g.energy = getTireder(g.energy, tireMinutes(g.home, extra));
       g.hunger = getHungrier(g.hunger, extra / MINUTES_PER_SECOND);
       g.time += extra;
     }

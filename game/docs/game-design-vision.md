@@ -142,6 +142,7 @@ mechanic works.
 | D130 | **Stay Away: a hotel everywhere.** A hotel at the seaside (Seaview Hotel), on the High Street (Town Hotel), in Italy (Hotel Roma), in Paris (Hôtel Lumière) and in Spain (Hotel Sol, which was £1 a night), so you can always stay the night when you can't afford the ride home. Book a room for tonight on the new Stay Away phone app or at the front desk; check in at the desk for your key; the tiny lift takes you up. Rooms: simple (bed and kitchen) £1 at home, £2 abroad; TV room (adds a TV) £2 / £3; suite (adds a garden, a posh dinner table and a chandelier, posher than your house) £4 / £6; a pound more when the hotel is busy (four guests or more; more come in the evening), when the porters hurry about. Sleep from 7 pm or when worn out; you wake in the room the next morning, fully rested, and the room is no longer yours. Part 1: the kitchen, the TV and the suite's extras are to look at; using them comes in part 2 | "On the phone you can book a hotel... this app called Stay Away", "Every country gets a hotel, including at home", "Cheaper at home, more abroad... depends on how many customers", "Every room has a bed and a kitchen", "A suite... a garden, a very posh dinner table, a chandelier", "The people working there are hurrying around", "Both" |
 | D131 | **Stay Away part 2, and the Loyds card.** Book one to seven nights; the room is yours all stay. You pay at the end: on the last morning check out at the front desk, where your Loyds card comes out of your purse and taps the little card machine (walk out, or never come back, and it goes on the card anyway). The Loyds phone app shows what you owe and pays it back, £5 or all of it; owe more than £20 and the card stops until you pay some back, and then a stay is paid from your purse when you book. The kitchen: a fridge of food from that country, full again every morning, fuller in the suite, and anything from your shopping. The TV: sit on the sofa, pick a channel (cartoons, the news, nature), and it calms you down, so the Awake bar goes down, ready for bed. The suite: eat at the posh table and it fills you more; ring for room service (£5 on the card, fills you right up); sit on the garden bench in the sunshine (Awake goes up a little); pick one flower a day for the vase in your room, but not while sat on the bench | "Every day it fills up again... plan how many days you're staying", "You pay at the end on your credit card", "It's called Loyds... you take your credit card out of your purse and you scan it on this mini machine", "Both", "Your Awake bar goes down instead because it's calming you down", "Both a fancy dinner and a room service", "You cannot pick a flower whilst you're sitting on the bench" |
 | D132 | **The river boat, with a race.** A river runs under the High Street, between the library and the Town Hotel: a stone bridge, a dock, and a rowing boat to the seaside for £2; at the seaside a little jetty by the pier takes you back. At the dock you choose a calm ride or a race. On the river, ← and → in turn paddle and ↑ ↓ steer round ducks, rocks and logs; bump one and you stop and slow right down for a second ("Quack!"). Drifting takes about thirty seconds, paddling well about ten. In a race another boat takes fifteen: beat it and you get your £2 back. Refresh mid-ride and you are back at the dock you left, with the £2 | "The bridge in the river with a boat to the seaside", "£2 and you can paddle faster", "Yes. A." (both ways), "I think I can choose all of them except D" (a calm ride, things to steer round, and a race) |
+| D133 | **Moving up: the first step from the caravan.** The game is built in the order A, B, C: moving up the home ladder, then promotions, then the designer's own ideas. First, two mobile homes: one on your street by the park gate (£150, close to work) and one at the seaside (£200, you sleep even better, but work is a £3 train ride). A Homes app on the phone shows the homes for sale with pictures and what is coming next; you buy at a new estate agent on the High Street. A mobile home is better than the caravan: you sleep better, so the Awake bar runs down more slowly (a fifth slower on the street, a third by the sea); the cupboard holds 40 things, not 20; and a making table to design stamps: pick a picture, a colour and a border. A plain stamp takes 20 minutes and sells for £1, a fancy gold one an hour and £2.50; each day people love one picture, and it sells for double. Waitrose and the post office each buy three a day (M at their doors). Moving abroad, with a moving van, a flight and a new job there, comes next; drawing your own stamps comes later | "A, B and then C", "A bigger cupboard of fridge, you sleep better... there's a little table where you can make things and you can sell it in Waitrose. You can sell stamps at work", "An estate agent, like a new shop on the high street... there's also an app... there'll be some home pictures there", "You can choose where you have your house, so you could move to Spain, you could move to France", "Get a new job in that country", "Go ahead, start with piece one", "Either on the street or by the seaside", "That sounds perfect", "Both pick and mix first and drawing later", "Both. Favorite cheats day and fancy ones take longer" |
 | D42 | The game is called **Life**, and it is one game, not two: you go to the shops in real life, where you both work a list and spot a bargain | The designer's correction to an earlier framing of mine |
 | D43 | **Every shopper has their own shopping list.** The crowd is the market, and the crowd is the clock — dawdle and they take your items | Demand has to come from somewhere real |
 | D44 | **You see what people take, never how much money they have** | "If you saw how much money they had you wouldn't sell to the rich people — they just want it cheaper" |
@@ -792,11 +793,29 @@ fare back.
 **Proven by** — `game/tests/river.test.mjs` (all seven), and `on the river boat, a refresh puts you
 back at the dock you left, with the fare back` in `game/tests/save.test.mjs`.
 
+### Moving up and stamps (D133)
+
+**Rule** — a mobile home costs £150 on the street or £200 by the sea, paid from your purse, and
+you only move up; in it you tire 0.8 times as fast on the street and 0.65 times by the sea, and
+the cupboard holds 40 things (the caravan 20); a plain stamp takes 20 minutes and pays £1, a
+fancy one an hour and £2.50, and the day's favourite picture pays double, never the same picture
+two days running; you carry up to 12 stamps, and each buyer takes three a day; in a mobile home a
+refresh puts you outside its door.
+**Where** — `game/src/engine/homes.js` (`HOMES`, `buyHome`, `tireMinutes`, `cupboardFull`),
+`game/src/engine/stamps.js` (`favouriteOn`, `makeStamp`, `stampPrice`, `sellStamp`), `game/src/engine/scenes/homes.js`
+(`installHomesScene`), `game/src/art/homes.js` (`mobileHome`, `makingTable`), `game/src/ui/stamps.js` (`drawStamp`,
+`drawTablePanel`), `game/src/engine/home.js` (`HOME_SPOTS`, `spotAt`), `game/src/engine/street.js` (`buildStreet`),
+`game/src/engine/save.js` (`snapshot`, `restore`).
+**Proven by** — `game/tests/homes.test.mjs` (all nine), and `your home and stamps are saved; in a
+mobile home a refresh puts you outside its door, and bad stamps are dropped` in `game/tests/save.test.mjs`.
+
 ## Home
 
 | | |
 |---|---|
-| **Getting there** | Walk through the park gate at the end of the street (free), or book an Uber on the phone (£4) |
+| **Getting there** | Walk through the park gate at the end of the street (free), or book an Uber on the phone (£4): its Home stop goes to wherever you live |
+| **Moving up** | The Homes app shows what is for sale; the estate agent on the High Street sells it. A mobile home on your street by the park gate (£150) or at the seaside (£200), each with a FOR SALE board until you buy. In a mobile home the Awake bar runs down more slowly (more so by the sea), the cupboard holds 40 things (the caravan 20), and there is a making table for stamps. Once you move, the caravan is not yours |
+| **Stamps** | At the making table: ↑ ↓ choose the picture, colour or border, ← → change it, Enter makes it. Plain: 20 minutes, £1. Fancy gold: an hour, £2.50. The day's favourite picture sells for double. Carry up to 12; Waitrose and the post office each buy three a day (M at their doors) |
 | **The caravan** | Walk to the bed (sleep, new day: only from 7:00 pm, or when you are tired), the cupboard (put things away or take them out) the kitchen (eat a snack or make a meal), or the desk (write a shopping list) |
 | **Hunger** | The tummy bar shows on the street and in the park. Below 30% you walk at two thirds of your speed; at empty, under half |
 | **The kitchen** | Type to search by name, by meal ("breakfast") or by what goes in it ("cheese"). What you can eat now comes first. A meal uses one of each thing in it (cupboard first) and fills half your tummy; a snack fills a quarter; a birthday cake is six slices. Anything missing is named. Any meal at any time |
@@ -841,6 +860,10 @@ tiredness are saved, and an old save starts the morning rested.
 the park`, `the time and how tired you are are saved; an old save starts the morning rested`).
 
 ## The goal (agreed, not built yet)
+
+Step 2 is built (D133): two mobile homes, £150 on your street or £200 by the sea. The story
+missions are not built yet, so buying one does not start mission 1. The rest of the ladder is
+still to come.
 
 The game is a climb. Every character starts in a caravan with a bad name and £20. You work,
 trade, post letters and help people to save up and move up a ladder of nine homes. Each move
@@ -1018,3 +1041,4 @@ Raised in playtesting and not yet built:
 | 2026-12-20 | 1.36 | Stay Away part 1: a hotel in five places, the phone app, lobby, lift and rooms (D130) |
 | 2026-12-20 | 1.37 | Stay Away part 2: longer stays, the Loyds card, the kitchen, the TV and the suite (D131) |
 | 2026-12-21 | 1.38 | The river boat under the High Street, with a calm ride, a race, and ducks to steer round (D132) |
+| 2026-12-21 | 1.39 | Moving up: two mobile homes, the Homes app, the estate agent, and making and selling stamps (D133) |

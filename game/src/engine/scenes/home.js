@@ -23,6 +23,7 @@ import { emptyHands, aislesOf, pickable, startWriting, toggleItem, MAX_ITEMS } f
 import { DESK_COLS } from '../../ui/desk.js';
 import { drawPark, PARK } from '../../art/park.js';
 import { drawWalker } from '../../ui/travel.js';
+import { homeOf, cupboardFull } from '../homes.js';
 import { drawHome, tummy, drawPhone, drawTaxiRide, PHONE_APPS, TAXI_STOPS } from '../../ui/home.js';
 
 export function installHomeScene(core) {
@@ -57,6 +58,7 @@ export function installHomeScene(core) {
         const gate = g.street.fronts.find((f) => f.kind === 'park');
         g.player.x = gate.doorX - 160;
       } else if (Math.abs(x - PARK.caravanX) < 70) {
+        if (g.home && g.home !== 'caravan') { core.notYours(); return; }
         g.player = { ...newPlayer(), x: 800, facing: -1 };
         g.homeUi = { mode: 'walk' };
         g.state = 'home';
@@ -69,7 +71,7 @@ export function installHomeScene(core) {
   const parkPrompt = () => {
     const x = g.player.x;
     if (Math.abs(x - PARK.gateX) < 80) return 'Press Enter to walk back to the shops';
-    if (Math.abs(x - PARK.caravanX) < 70) return 'Your caravan! Press Enter to go in';
+    if (Math.abs(x - PARK.caravanX) < 70) return g.home && g.home !== 'caravan' ? 'Your old caravan' : 'Your caravan! Press Enter to go in';
     return 'P for your phone';
   };
 
@@ -81,11 +83,12 @@ export function installHomeScene(core) {
     if (ui.mode === 'walk') {
       walk(dt, 60, 900);
       if (!enter) return;
-      const spot = spotAt(g.player.x);
+      const spot = spotAt(g.player.x, homeOf(g.home).table);
       if (spot?.id === 'bed') goToBed();
       else if (spot?.id === 'cupboard') Object.assign(ui, { mode: 'cupboard', col: 0, index: 0 });
       else if (spot?.id === 'cooker') Object.assign(ui, { mode: 'cook', index: 0, search: '' });
-      else if (spot?.id === 'door') goToPark(PARK.caravanX + 60);
+      else if (spot?.id === 'door') core.goHomeOutside(true);
+      else if (spot?.id === 'table') core.openTable(ui);
       else if (spot?.id === 'desk') Object.assign(ui, { mode: 'desk', step: 'hand', index: 0 });
     } else if (ui.mode === 'cupboard') {
       if (back) { ui.mode = 'walk'; return; }
@@ -93,7 +96,9 @@ export function installHomeScene(core) {
       const list = ui.col === 0 ? g.stock : g.store;
       if (input.tapped('ArrowUp')) ui.index = Math.max(0, ui.index - 1);
       if (input.tapped('ArrowDown')) ui.index = Math.min(Math.max(0, list.length - 1), ui.index + 1);
-      if (enter && list.length) {
+      if (enter && list.length && ui.col === 0 && cupboardFull(g.home, g.store)) {
+        say(`Your cupboard is full! It holds ${homeOf(g.home).cupboard} things. A bigger home has a bigger cupboard.`, 3.5);
+      } else if (enter && list.length) {
         const out = moveItem(list, ui.col === 0 ? g.store : g.stock, ui.index);
         if (ui.col === 0) { g.stock = out.from; g.store = out.to; } else { g.store = out.from; g.stock = out.to; }
         ui.index = Math.min(ui.index, Math.max(0, out.from.length - 1));
@@ -106,6 +111,8 @@ export function installHomeScene(core) {
       if (bedtimeAt(ui.t).done || input.tapped('Enter')) sleep(FULL_ENERGY);
     } else if (ui.mode === 'desk') {
       updateDesk(ui);
+    } else if (ui.mode === 'table') {
+      core.updateTable(ui);
     } else if (ui.mode === 'morning' && enter) {
       ui.mode = 'walk';
     }
@@ -255,6 +262,8 @@ export function installHomeScene(core) {
     if (['lobby', 'room'].includes(g.phone.back)) return g.hotel.at;
     return g.phone.back === 'home' ? 'park' : g.phone.back;
   };
+  // Uber's Home stop is wherever you live (D133): once you have moved, the park is not home.
+  const uberHere = () => (g.phone.back === 'park' && homeOf(g.home).place ? 'old-park' : phoneHere());
 
   function updatePhone() {
     const ph = g.phone;
@@ -284,7 +293,7 @@ export function installHomeScene(core) {
     // An Uber comes to the street, not into a hotel.
     if (['lobby', 'room'].includes(ph.back)) ph.message = 'Walk outside the hotel to get an Uber.';
     else if (ABROAD.includes(phoneHere())) ph.message = "Uber can't drive over the sea! Fly home from the airport.";
-    else if (stop.id === phoneHere()) ph.message = "You're already here!";
+    else if (stop.id === uberHere()) ph.message = "You're already here!";
     else if (skip) {
       // Nella's habit (D106): the ride, and no fare.
       g.reputation = doHabit('skipFares', g.reputation, Math.random).reputation;
@@ -403,7 +412,7 @@ export function installHomeScene(core) {
     g.taxi = null;
     if (to === 'street') arriveStreet(null);
     else if (to === 'airport') core.arrivePlace('airport', 'uber');
-    else goToPark(PARK.caravanX - 120);
+    else core.goHomeOutside();
   }
 
   function drawHomeScene() {
@@ -415,10 +424,13 @@ export function installHomeScene(core) {
       nounOf,
       shown: g.homeUi.step === 'pick' ? deskShown(g.homeUi) : [],
       chosen: new Set(g.homeUi.step === 'pick' ? hands()[g.homeUi.hand]?.ids ?? [] : []),
+      home: g.home ?? 'caravan', cupboardSize: homeOf(g.home).cupboard,
+      table: g.homeUi.mode === 'table' ? core.tableView(g.homeUi) : null,
     });
     if (g.homeUi.mode !== 'walk') return;
-    const spot = spotAt(g.player.x);
-    drawTillPrompt(ctx, VIEW, spot?.label ?? 'Walk to the bed, cupboard, cooker or desk  \u00B7  P for your phone');
+    const table = homeOf(g.home).table;
+    const spot = spotAt(g.player.x, table);
+    drawTillPrompt(ctx, VIEW, spot?.label ?? `Walk to the bed, cupboard, cooker${table ? ', table' : ''} or desk  \u00B7  P for your phone`);
   }
 
   function drawParkScene() {
@@ -444,9 +456,9 @@ export function installHomeScene(core) {
     else if (back === 'lobby' || back === 'room') core.drawHotel(back);
     else drawHomeScene();
     drawPhone(ctx, {
-      phone: g.phone, here: phoneHere(), purse: g.purse, reputation: g.reputation, day: g.day,
+      phone: g.phone, here: uberHere(), purse: g.purse, reputation: g.reputation, day: g.day,
       hunger: g.hunger, job: getJob(g.job?.id)?.name ?? null, stock: g.stock,
-      letters: carriedLetters(), view: VIEW, buses: bustum(), hotels: stayAwayView(), bank: loydsView(),
+      letters: carriedLetters(), view: VIEW, buses: bustum(), hotels: stayAwayView(), bank: loydsView(), home: g.home ?? 'caravan',
     });
   }
 
