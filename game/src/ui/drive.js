@@ -2,12 +2,14 @@
 // traffic lights and speed signs coming towards you, and the junction signs that say where
 // each lane goes. Drawing only; the rules are in engine/driving.js.
 
-import { lightAt, limitAt, stopName, ROUTE_LENGTH, LANES } from '../engine/driving.js';
+import { lightAt, limitAt, stopName, tyresWorn, busyDay, ROUTE_LENGTH, LANES, PETROL_PRICE, TRUCK_PRICE } from '../engine/driving.js';
 import { panel } from './hud.js';
 import { text, roundRect } from './office.js';
 
 const MUTED = '#6B6257';
 const BAD = '#B5392F';
+const GOOD = '#1F7A5A';
+export const GARAGE_ROWS = 3;
 const LANE_W = 100;
 const ROAD_X = 330, ROAD_W = LANE_W * LANES;
 const PX = 3;                         // screen pixels a metre
@@ -66,12 +68,12 @@ export function drawDrive(ctx, { drive, view, t }) {
     if (y > -30 && y < view.height + 30) text(ctx, stopName(id).toUpperCase(), ROAD_X + LANE_W / 2 + i * LANE_W, y, { size: 10, weight: 800, colour: '#F4F1E8', align: 'center' });
   });
 
-  car(ctx, laneX(drive.x), CAR_Y, drive.drift);
+  car(ctx, laneX(drive.x), CAR_Y, drive.stuck ? 0 : drive.drift, drive.stuck === 'tyre');
 
   // The dashboard: speed, the limit here, where you are going and how far.
   // On the right-hand grass, clear of the signs by the road.
   const px = 700;
-  panel(ctx, px, 14, 244, 120);
+  panel(ctx, px, 14, 244, 192);
   const limit = limitAt(route, d), fast = drive.mph > limit + 3;
   text(ctx, `To ${stopName(route.to)}`, px + 14, 40, { size: 15, weight: 700 });
   text(ctx, `${Math.round(drive.mph)} mph`, px + 14, 78, { size: 28, weight: 800, colour: fast ? BAD : '#2B2620' });
@@ -81,6 +83,14 @@ export function drawDrive(ctx, { drive, view, t }) {
   ctx.fillStyle = '#E8A06A';
   ctx.fillRect(px + 14, 96, 216 * Math.min(1, d / ROUTE_LENGTH), 8);
   text(ctx, '← → steer  ↑ go  ↓ brake  Esc park', px + 14, 124, { size: 10.5, colour: MUTED });
+  gauges(ctx, drive.car, px + 14, 146);
+
+  if (drive.stuck) {
+    panel(ctx, view.width / 2 - 230, 190, 460, 130);
+    text(ctx, drive.stuck === 'petrol' ? '⛽ Out of petrol!' : '🛞 A worn tyre has gone flat!', view.width / 2, 228, { size: 22, weight: 800, colour: BAD, align: 'center' });
+    text(ctx, "You're stuck by the side of the road.", view.width / 2, 258, { size: 14, align: 'center' });
+    text(ctx, `Enter: phone the breakdown truck (${'£' + TRUCK_PRICE}, and it takes an hour)`, view.width / 2, 296, { size: 14, weight: 700, align: 'center' });
+  }
 
   if (drive.done) {
     panel(ctx, view.width / 2 - 180, 220, 360, 60);
@@ -105,8 +115,23 @@ function trafficLight(ctx, x, y, state) {
   });
 }
 
+// The petrol gauge and the tyres, on the dashboard and at the petrol station.
+function gauges(ctx, car, x, y, w = 216) {
+  const bar = (label, value, colour, by) => {
+    text(ctx, label, x, by + 9, { size: 11, weight: 700 });
+    ctx.fillStyle = '#E4DACA';
+    ctx.fillRect(x + 64, by, w - 64, 10);
+    ctx.fillStyle = colour;
+    ctx.fillRect(x + 64, by, (w - 64) * Math.max(0, value), 10);
+  };
+  bar('⛽ Petrol', car.fuel, car.fuel < 0.25 ? BAD : '#E8A06A', y);
+  bar('🛞 Tyres', car.tyres, tyresWorn(car) ? BAD : GOOD, y + 20);
+  if (tyresWorn(car)) text(ctx, 'Worn tyres! Get new ones', x + w, y + 46, { size: 11, weight: 700, colour: BAD, align: 'right' });
+  else if (car.fuel < 0.25) text(ctx, 'Petrol low! Fill up soon', x + w, y + 46, { size: 11, weight: 700, colour: BAD, align: 'right' });
+}
+
 // Your car from above, nose up the road, leaning a touch the way it is drifting.
-function car(ctx, x, y, drift) {
+function car(ctx, x, y, drift, flat = false) {
   ctx.save();
   ctx.translate(x, y);
   ctx.rotate(Math.max(-0.25, Math.min(0.25, drift * 0.3)));
@@ -119,5 +144,74 @@ function car(ctx, x, y, drift) {
   roundRect(ctx, -21, 18, 42, 12, 5); ctx.fill();
   ctx.fillStyle = '#FFF4B8';
   ctx.fillRect(-22, -46, 10, 5); ctx.fillRect(12, -46, 10, 5);
+  if (flat) { ctx.fillStyle = '#26272B'; ctx.beginPath(); ctx.ellipse(30, 24, 7, 12, 0, 0, Math.PI * 2); ctx.fill(); }
   ctx.restore();
+}
+
+// The petrol station (D142): a canopy over two pumps, the garage with its stack of tyres, and
+// your car on the forecourt. The menu is on the right.
+export function drawGarage(ctx, { ui, car: c, view, t, purse, tyrePrice, day }) {
+  const ground = 420;
+  ctx.fillStyle = '#BFDDF0';
+  ctx.fillRect(0, 0, view.width, ground);
+  ctx.fillStyle = '#B8B2A6';
+  ctx.fillRect(0, ground, view.width, view.height - ground);
+  // The garage: a brick front with a roller door and tyres stacked by it.
+  ctx.fillStyle = '#B5653F';
+  ctx.fillRect(30, 170, 250, ground - 170);
+  ctx.fillStyle = '#D9D4CA';
+  ctx.fillRect(60, 250, 150, ground - 250);
+  ctx.strokeStyle = '#B8B2A6'; ctx.lineWidth = 2;
+  for (let y = 262; y < ground; y += 14) { ctx.beginPath(); ctx.moveTo(60, y); ctx.lineTo(210, y); ctx.stroke(); }
+  text(ctx, 'GARAGE', 155, 220, { size: 22, weight: 800, colour: '#FFF4E0', align: 'center' });
+  for (let k = 0; k < 4; k++) {
+    ctx.fillStyle = '#26272B';
+    ctx.beginPath(); ctx.ellipse(245, ground - 12 - k * 22, 24, 11, 0, 0, Math.PI * 2); ctx.fill();
+    ctx.fillStyle = '#55565C';
+    ctx.beginPath(); ctx.ellipse(245, ground - 12 - k * 22, 10, 5, 0, 0, Math.PI * 2); ctx.fill();
+  }
+  // The canopy and the pumps.
+  ctx.fillStyle = '#2E7D4F';
+  ctx.fillRect(300, 120, 330, 30);
+  text(ctx, 'PETROL', 465, 142, { size: 18, weight: 800, colour: '#FFFFFF', align: 'center' });
+  ctx.fillStyle = '#9A9AA2';
+  ctx.fillRect(330, 150, 10, ground - 150); ctx.fillRect(590, 150, 10, ground - 150);
+  for (const x of [380, 540]) {
+    ctx.fillStyle = '#E3E3E6';
+    roundRect(ctx, x - 22, ground - 110, 44, 110, 6); ctx.fill();
+    ctx.fillStyle = '#2E7D4F';
+    ctx.fillRect(x - 16, ground - 100, 32, 22);
+    text(ctx, `£${PETROL_PRICE}`, x, ground - 84, { size: 11, weight: 800, colour: '#FFFFFF', align: 'center' });
+  }
+  sideCar(ctx, 460, ground);
+
+  // The menu.
+  const x = 650, w = 290;
+  panel(ctx, x, 30, w, 330);
+  text(ctx, 'Petrol station', x + 16, 60, { size: 18, weight: 800 });
+  text(ctx, busyDay(day) ? 'Busy today: tyres are dearer' : 'Quiet today: tyres are cheaper', x + 16, 82, { size: 12, colour: MUTED });
+  gauges(ctx, c, x + 16, 100, w - 32);
+  const rows = [`⛽ Fill up petrol: £${PETROL_PRICE}`, `🛞 Four new tyres: £${tyrePrice}`, '🚙 Drive on'];
+  rows.forEach((label, i) => {
+    const y = 168 + i * 46, on = i === ui.index;
+    ctx.fillStyle = on ? '#FCE3CF' : '#F4EEE2';
+    roundRect(ctx, x + 12, y, w - 24, 38, 8); ctx.fill();
+    if (on) { ctx.strokeStyle = '#C0703A'; ctx.lineWidth = 2; ctx.stroke(); }
+    text(ctx, `${i + 1}  ${label}`, x + 26, y + 24, { size: 14, weight: on ? 700 : 500 });
+  });
+  text(ctx, `Purse: £${purse.toFixed(2)}`, x + 16, 330, { size: 13, weight: 700 });
+  if (ui.message) text(ctx, ui.message, x + w / 2, 352, { size: 12, weight: 700, colour: BAD, align: 'center' });
+  text(ctx, '↑ ↓ choose · Enter · P your phone', x + w / 2, 390, { size: 11, colour: MUTED, align: 'center' });
+}
+
+// Your car from the side, parked at the pump.
+function sideCar(ctx, x, ground) {
+  ctx.fillStyle = '#D23A32';
+  roundRect(ctx, x - 70, ground - 52, 140, 34, 10); ctx.fill();
+  roundRect(ctx, x - 40, ground - 80, 80, 32, 12); ctx.fill();
+  ctx.fillStyle = '#9FD0EA';
+  roundRect(ctx, x - 32, ground - 74, 30, 22, 5); ctx.fill();
+  roundRect(ctx, x + 2, ground - 74, 30, 22, 5); ctx.fill();
+  ctx.fillStyle = '#26272B';
+  for (const wx of [x - 42, x + 42]) { ctx.beginPath(); ctx.arc(wx, ground - 16, 15, 0, Math.PI * 2); ctx.fill(); }
 }

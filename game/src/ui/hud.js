@@ -519,6 +519,13 @@ const HELP = {
     ['\u2193', 'brake: stop at red lights'],
     ['Lanes', 'the blue sign says where each lane goes'],
     ['Esc', 'park and get out'],
+    ['Enter', 'stuck: phone the breakdown truck'],
+  ],
+  garage: [
+    ['\u2191 \u2193', 'choose: petrol, new tyres, or drive on'],
+    ['1 2 3', 'choose by number'],
+    ['Enter', 'buy it, or drive on'],
+    ['P', 'your phone'],
   ],
   post: [
     ['\u2191 \u2193', 'choose a letter'],
@@ -537,7 +544,7 @@ const HELP = {
 const HELP_FOR = {
   shop: 'shop', info: 'shop', putback: 'till', scan: 'till', receipt: 'till',
   street: 'street', confirm: 'street', trade: 'trade', secondhand: 'secondhand',
-  office: 'office', work: 'work', post: 'post', park: 'park', home: 'home', phone: 'phone', taxi: 'park', bus: 'street', seaside: 'seaside', walk: 'street', airport: 'places', italy: 'places', france: 'places', spain: 'places', lobby: 'hotel', lift: 'hotel', room: 'hotel', boat: 'places', river: 'river', dock: 'dock', estate: 'estate', stampsell: 'stampsell', moneyshop: 'moneyshop', drive: 'drive',
+  office: 'office', work: 'work', post: 'post', park: 'park', home: 'home', phone: 'phone', taxi: 'park', bus: 'street', seaside: 'seaside', walk: 'street', airport: 'places', italy: 'places', france: 'places', spain: 'places', lobby: 'hotel', lift: 'hotel', room: 'hotel', boat: 'places', river: 'river', dock: 'dock', estate: 'estate', stampsell: 'stampsell', moneyshop: 'moneyshop', drive: 'drive', garage: 'garage',
 };
 
 export const HELP_BUTTON = { x: 30, y: -30, r: 15 };   // y is measured from the bottom

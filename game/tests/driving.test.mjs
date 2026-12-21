@@ -80,3 +80,64 @@ test('the car wanders on its own, so you have to keep steering', () => {
   assert.ok(moved, 'left alone, it drifts');
   assert.ok(ROUTE_LENGTH > 0);
 });
+
+import { NEW_CAR, tyresWorn, tyrePrice, busyDay, flatChance, WORN } from '../src/engine/driving.js';
+
+const steady = (d) => ({ up: d.mph < 29 });
+
+test('a full tank lasts four drives, and running dry leaves you stuck', () => {
+  let car = { ...NEW_CAR };
+  for (let i = 0; i < 4; i++) {
+    const { s } = (() => { let s = startDrive(plain(), car); for (let t = 0; t < 120 && !s.done && !s.stuck; t += 1 / 30) s = driveStep(s, steady(s), 1 / 30, still).drive; return { s }; })();
+    if (i < 3) assert.equal(s.done, 'sea', `drive ${i + 1} gets there`);
+    car = s.car;
+  }
+  assert.ok(car.fuel < 0.02, 'the fourth drive uses the last of it');
+  let s = startDrive(plain(), { fuel: 0.05, tyres: 1 });
+  for (let t = 0; t < 120 && !s.done && !s.stuck; t += 1 / 30) s = driveStep(s, steady(s), 1 / 30, still).drive;
+  assert.equal(s.stuck, 'petrol');
+  assert.equal(s.done, null);
+});
+
+test('tyres wear out after ten drives', () => {
+  let car = { fuel: 1, tyres: 1 };
+  for (let i = 0; i < 9; i++) {
+    let s = startDrive(plain(), { ...car, fuel: 1 });
+    for (let t = 0; t < 120 && !s.done && !s.stuck; t += 1 / 30) s = driveStep(s, steady(s), 1 / 30, still).drive;
+    car = s.car;
+  }
+  assert.equal(tyresWorn(car), false, 'nine drives in, still good');
+  let s = startDrive(plain(), { ...car, fuel: 1 });
+  for (let t = 0; t < 120 && !s.done && !s.stuck; t += 1 / 30) s = driveStep(s, steady(s), 1 / 30, still).drive;
+  assert.equal(tyresWorn(s.car), true, 'worn after the tenth');
+});
+
+test('worn tyres brake badly, so a late stop slides through the red light', () => {
+  const light = { at: 60, offset: 1.5 };   // red from 5 to 9 seconds in, as the car comes up to it
+  const brakeLate = (d) => (d.d > 48 ? { down: true } : { up: d.mph < 29 });
+  const good = drive(plain({ lights: [light] }), brakeLate, 120);
+  assert.deepEqual(good.fines, [], 'good tyres stop in time');
+  let s = startDrive(plain({ lights: [light] }), { fuel: 1, tyres: 0.1 }); const fines = [];
+  for (let t = 0; t < 120 && !s.done; t += 1 / 30) { const out = driveStep(s, brakeLate(s), 1 / 30, still); s = out.drive; fines.push(...out.fines); }
+  assert.ok(fines.includes('sliding through a red light on worn tyres'));
+});
+
+test('only worn tyres go flat, worse the more worn; a flat leaves you stuck', () => {
+  assert.equal(flatChance({ tyres: 1 }), 0);
+  assert.equal(flatChance({ tyres: WORN }), 0);
+  assert.ok(flatChance({ tyres: 0.2 }) > 0 && flatChance({ tyres: 0 }) > flatChance({ tyres: 0.2 }));
+  const random = rng(6);
+  const good = Array.from({ length: 100 }, () => makeRoute('street', 'sea', random, undefined, { tyres: 1 }));
+  assert.ok(good.every((r) => r.flatAt === null));
+  let s = startDrive(plain({ flatAt: 30 }), { fuel: 1, tyres: 0.1 });
+  for (let t = 0; t < 120 && !s.done && !s.stuck; t += 1 / 30) s = driveStep(s, steady(s), 1 / 30, still).drive;
+  assert.equal(s.stuck, 'tyre');
+});
+
+test('new tyres cost £25 on a busy day and £20 on a quiet one, the same all day', () => {
+  const prices = Array.from({ length: 40 }, (_, i) => tyrePrice(i + 1));
+  assert.ok(prices.every((p) => p === 20 || p === 25));
+  assert.ok(prices.includes(20) && prices.includes(25), 'both kinds of day happen');
+  assert.equal(tyrePrice(7), tyrePrice(7));
+  assert.equal(tyrePrice(7) === 25, busyDay(7));
+});

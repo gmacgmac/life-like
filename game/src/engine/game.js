@@ -145,7 +145,7 @@ export function createGame(canvas) {
       if (justGotHungry(before, g.hunger)) core.say('Your tummy is rumbling! Go home and make dinner', 3.5);
       passTime(dt);
     }
-    if (input.tapped('KeyP') && (['street', 'park', ...PLACE_IDS].includes(g.state)
+    if (input.tapped('KeyP') && (['street', 'park', 'garage', ...PLACE_IDS].includes(g.state)
       || (g.state === 'home' && g.homeUi?.mode === 'walk')
       || (['lobby', 'room'].includes(g.state) && core.phoneFree()))) {
       g.phone = { back: g.state, app: null, index: 0, message: null };

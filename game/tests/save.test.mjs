@@ -391,12 +391,15 @@ test('your euros are saved; in a mobile home abroad a refresh puts you outside i
   assert.equal(roundTrip({ ...midRun('street'), state: 'moneyshop', moneyShop: { back: 'airport' } }).place, 'airport');
 });
 
-test('your car, your van rounds and your fines are saved; a drive is saved where it set off from', () => {
-  const g = { ...midRun('street'), state: 'drive', drive: { back: 'street' }, vanRounds: 6, car: true,
+test('your car with its petrol and tyres, your van rounds and your fines are saved; a drive is saved where it set off from', () => {
+  const g = { ...midRun('street'), state: 'drive', drive: { back: 'street' }, vanRounds: 6, car: { fuel: 0.4, tyres: 0.25 },
     fines: [{ day: 2, reason: 'speeding: 35 in a 30' }, { day: 3, reason: 'going through a red light' }] };
   const r = roundTrip(g);
   assert.equal(r.place, 'street');
-  assert.deepEqual([r.vanRounds, r.car, r.fines], [6, true, g.fines]);
+  assert.deepEqual([r.vanRounds, r.car, r.fines], [6, { fuel: 0.4, tyres: 0.25 }, g.fines]);
   const bad = restore({ ...JSON.parse(JSON.stringify(snapshot(g))), vanRounds: -2, car: 'yes', fines: [{ day: 'x' }, null] }, deps);
-  assert.deepEqual([bad.vanRounds, bad.car, bad.fines], [0, false, []]);
+  assert.deepEqual([bad.vanRounds, bad.car, bad.fines], [0, null, []]);
+  // A car saved before petrol and tyres comes back full, on new tyres.
+  const old = restore({ ...JSON.parse(JSON.stringify(snapshot(g))), car: true }, deps);
+  assert.deepEqual(old.car, { fuel: 1, tyres: 1 });
 });

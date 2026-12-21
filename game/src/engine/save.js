@@ -6,6 +6,7 @@
 // Someone half way through reaching for a shelf will not resume mid-reach; everything that
 // matters to the game does.
 
+import { NEW_CAR } from './driving.js';
 import { PLACE_IDS, PLACE_OF_STOP, ABROAD, RIVER } from './travel.js';
 import { WAKE, MIDNIGHT, FULL_ENERGY } from './daytime.js';
 import { listForShop } from './lists.js';
@@ -26,6 +27,9 @@ const PLACE = { shop: 'shop', info: 'shop', putback: 'shop', scan: 'shop', recei
   park: 'park', home: 'park', boat: 'seaside', estate: 'street', stampsell: 'street', moneyshop: 'airport', ...Object.fromEntries(PLACE_IDS.map((id) => [id, id])) };
 
 const hotelDoorX = (g) => g.hotel.outside.x ?? g.street?.fronts.find((f) => f.kind === 'hotel')?.doorX ?? 400;
+
+// A gauge from 0 (empty, worn) to 1 (full, new); anything else reads as full.
+const unit = (n) => (Number.isFinite(n) ? Math.max(0, Math.min(1, n)) : 1);
 
 export function snapshot(g) {
   if (!g.character || !g.world) return null;
@@ -86,7 +90,7 @@ export function snapshot(g) {
     euros: g.euros ?? 0,
     ecard: { owed: g.ecard?.owed ?? 0 },
     abroadJobs: Object.fromEntries(Object.values(g.abroadJobs ?? {}).map(({ id, mistakes, shifts }) => [id, { id, mistakes, shifts }])),
-    vanRounds: g.vanRounds ?? 0, car: !!g.car, fines: (g.fines ?? []).map(({ day, reason }) => ({ day, reason })),
+    vanRounds: g.vanRounds ?? 0, car: g.car ? { fuel: g.car.fuel ?? 1, tyres: g.car.tyres ?? 1 } : null, fines: (g.fines ?? []).map(({ day, reason }) => ({ day, reason })),
     outsideHome,
     player: { x: inHotel ? hotelDoorX(g) : outsideHome && outsideHome !== 'street' ? homeOf(g.home).x : g.player.x, side: g.player.side, level: g.player.level, facing: g.player.facing },
     booking: g.booking ? { hotel: g.booking.hotel, room: g.booking.room, day: g.booking.day, nights: g.booking.nights ?? 1,
@@ -220,7 +224,9 @@ export function restore(saved, deps) {
       .filter((j) => abroadJob(j?.id) && Number.isInteger(j.mistakes) && Number.isInteger(j.shifts))
       .map(({ id, mistakes, shifts }) => [id, { id, mistakes, shifts }])),
     vanRounds: Number.isInteger(saved.vanRounds) && saved.vanRounds > 0 ? saved.vanRounds : 0,
-    car: saved.car === true,
+    // A car from before petrol and tyres (D142) comes back full and on new tyres.
+    car: saved.car === true ? { ...NEW_CAR } : saved.car && typeof saved.car === 'object'
+      ? { fuel: unit(saved.car.fuel), tyres: unit(saved.car.tyres) } : null,
     fines: (Array.isArray(saved.fines) ? saved.fines : [])
       .filter((f) => Number.isInteger(f?.day) && typeof f.reason === 'string').slice(-20).map(({ day, reason }) => ({ day, reason })),
   };

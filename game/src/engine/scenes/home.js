@@ -271,10 +271,10 @@ export function installHomeScene(core) {
 
   // Your own car (D141) goes anywhere there is a road; home is not one of them once you live
   // over the sea.
-  const CAR_FROM = { street: 'street', high: 'high', seaside: 'sea', airport: 'airport', park: 'home', home: 'home' };
+  const CAR_FROM = { street: 'street', high: 'high', seaside: 'sea', airport: 'airport', park: 'home', home: 'home', garage: 'garage' };
   const carHere = () => CAR_FROM[phoneHere()] ?? null;
   const carStops = () => CAR_STOPS.filter((s) => s.id !== 'home' || !isAbroad(g.home));
-  const carView = () => ({ has: !!g.car, rounds: g.vanRounds ?? 0, stops: carStops(), here: carHere(), fines: g.fines ?? [] });
+  const carView = () => ({ has: !!g.car, rounds: g.vanRounds ?? 0, stops: carStops(), here: carHere(), fines: g.fines ?? [], car: g.car });
 
   function carApp(ph, enter) {
     const stops = carStops();
@@ -498,6 +498,7 @@ export function installHomeScene(core) {
   function drawPhoneScene() {
     const back = g.phone.back;
     if (back === 'street') core.drawStreetScene();
+    else if (back === 'garage') core.drawGarage();
     else if (PLACE_IDS.includes(back)) core.drawPlace();
     else if (back === 'park') drawParkScene();
     else if (back === 'lobby' || back === 'room') core.drawHotel(back);

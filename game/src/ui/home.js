@@ -382,15 +382,21 @@ export function drawPhone(ctx, { phone, here, purse, reputation, day, hunger, jo
     } else {
       text(ctx, 'Where to? Enter to drive there', x + w / 2, y + 100, { size: 12, colour: MUTED, align: 'center' });
       car.stops.forEach((s, i) => {
-        const sy = y + 112 + i * 42, on = i === phone.index;
+        const sy = y + 110 + i * 36, on = i === phone.index;
         ctx.fillStyle = on ? '#FCE3CF' : '#FFFFFF';
-        roundRect(ctx, ix, sy, iw, 36, 10); ctx.fill();
+        roundRect(ctx, ix, sy, iw, 31, 10); ctx.fill();
         if (on) { ctx.strokeStyle = '#C0703A'; ctx.lineWidth = 2; ctx.stroke(); }
-        text(ctx, s.name, ix + 14, sy + 23, { size: 14, weight: 600 });
-        if (s.id === car.here) text(ctx, "You're here", ix + iw - 12, sy + 23, { size: 11, colour: MUTED, align: 'right' });
+        text(ctx, s.name, ix + 14, sy + 21, { size: 14, weight: 600 });
+        if (s.id === car.here) text(ctx, "You're here", ix + iw - 12, sy + 21, { size: 11, colour: MUTED, align: 'right' });
       });
+      // The car's petrol and tyres (D142): look after it at the petrol station.
+      if (car.car) {
+        const worn = car.car.tyres < 0.3;
+        text(ctx, `⛽ Petrol ${Math.round(car.car.fuel * 100)}%   🛞 Tyres ${worn ? 'worn!' : 'good'}`, x + w / 2, y + 362,
+          { size: 11, weight: 700, colour: worn || car.car.fuel < 0.25 ? BAD : GOOD, align: 'center' });
+      }
       const last = car.fines[car.fines.length - 1];
-      text(ctx, `Fines: ${car.fines.length}${last ? `  ·  last: ${last.reason}` : ''}`, x + w / 2, y + 340, { size: 10, colour: last ? BAD : MUTED, align: 'center' });
+      text(ctx, `Fines: ${car.fines.length}${last ? `  ·  last: ${last.reason}` : ''}`, x + w / 2, y + 344, { size: 10, colour: last ? BAD : MUTED, align: 'center' });
     }
   } else if (phone.app === 'bustum') {
     // Bus and train times (D120, D124): the next from each stop, and which are late.

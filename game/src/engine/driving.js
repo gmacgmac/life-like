@@ -5,6 +5,7 @@
 // Pure, so every rule the designer set is pinned by a test.
 
 import { shuffled } from './office.js';
+import { rng } from './list.js';
 
 export const VAN_ROUNDS_FOR_CAR = 5;
 export const FINE = 10;
@@ -16,6 +17,8 @@ export const CAR_STOPS = [
   { id: 'sea', name: 'The seaside' },
   { id: 'airport', name: 'The airport' },
   { id: 'home', name: 'Home' },
+  // Petrol and new tyres (D142); a breakdown truck brings you here too.
+  { id: 'garage', name: 'The petrol station' },
 ];
 export const stopName = (id) => CAR_STOPS.find((s) => s.id === id)?.name ?? id;
 
@@ -33,9 +36,30 @@ export const LIGHT = { green: 5, amber: 1.5, red: 4 };
 
 export const gotCar = (vanRounds) => vanRounds >= VAN_ROUNDS_FOR_CAR;
 
+// Looking after the car (D142). A full tank lasts four drives and is £15 at the petrol station;
+// tyres last ten drives, then they are worn: the brakes grip less, so you can slide through a
+// red light, and a tyre can go flat. Run out of petrol or get a flat and you are stuck: the
+// breakdown truck takes you to the petrol station, for £20 and an hour of your day.
+export const NEW_CAR = { fuel: 1, tyres: 1 };
+export const PETROL_PRICE = 15;
+export const TRUCK_PRICE = 20;
+export const TRUCK_MINUTES = 60;
+export const WORN = 0.3;
+const FUEL_A_METRE = 1 / (ROUTE_LENGTH * 4);
+const WEAR_A_METRE = (1 - WORN) / 10 / ROUTE_LENGTH;   // worn after ten drives
+const WORN_GRIP = 0.3;              // how much of the brakes worn tyres leave
+
+export const tyresWorn = (car) => car.tyres < WORN;
+// Tyres cost more on a day when lots of people are buying them. Each day is one or the other,
+// the same all day.
+export const busyDay = (day) => rng(day * 7919 + 13)() < 0.5;
+export const tyrePrice = (day) => (busyDay(day) ? 25 : 20);
+// The more worn the tyres, the likelier a flat; good tyres never go flat.
+export const flatChance = (car) => (tyresWorn(car) ? 0.25 + (WORN - car.tyres) * 2 : 0);
+
 // One drive: two traffic lights, three speed limit zones, and a junction where each lane goes
 // somewhere different, one of them where you want to go.
-export function makeRoute(from, to, random, stops = CAR_STOPS.map((s) => s.id)) {
+export function makeRoute(from, to, random, stops = CAR_STOPS.map((s) => s.id), car = NEW_CAR) {
   const others = shuffled(stops.filter((id) => id !== to && id !== from), random);
   const limits = [30, 20 + 20 * Math.floor(random() * 2), 30];
   return {
@@ -43,6 +67,8 @@ export function makeRoute(from, to, random, stops = CAR_STOPS.map((s) => s.id)) 
     zones: [{ at: 0, limit: limits[0] }, { at: 150, limit: limits[1] }, { at: 290, limit: limits[2] }],
     lights: [110 + random() * 30, 240 + random() * 30].map((at) => ({ at, offset: random() * 10 })),
     junction: { at: 400, lanes: shuffled([to, others[0], others[1]], random) },
+    // Where a worn tyre goes flat on this drive, if it does.
+    flatAt: random() < flatChance(car) ? 60 + random() * 320 : null,
   };
 }
 
@@ -53,15 +79,18 @@ export function lightAt(light, t) {
 
 export const limitAt = (route, d) => [...route.zones].reverse().find((z) => d >= z.at).limit;
 
-export const startDrive = (route) => ({ route, x: 1, drift: 0, mph: 0, d: 0, t: 0, over: 0, finedZones: [], fines: [], done: null });
+export const startDrive = (route, car = NEW_CAR) =>
+  ({ route, car: { ...car }, x: 1, drift: 0, mph: 0, d: 0, t: 0, over: 0, finedZones: [], fines: [], done: null, stuck: null });
 
 // One moment of driving. controls: { left, right, up, down } held. Returns the drive and any
 // new fines, each with its reason.
 export function driveStep(drive, controls, dt, random) {
-  const s = { ...drive, finedZones: [...drive.finedZones] };
+  const s = { ...drive, finedZones: [...drive.finedZones], car: { ...drive.car } };
+  if (s.stuck || s.done) return { drive: s, fines: [] };
+  const grip = tyresWorn(s.car) ? WORN_GRIP : 1;
   const fines = [];
   s.t += dt;
-  s.mph = Math.max(0, Math.min(MAX_MPH, s.mph + (controls.up ? ACCEL : controls.down ? -BRAKE : -COAST) * dt));
+  s.mph = Math.max(0, Math.min(MAX_MPH, s.mph + (controls.up ? ACCEL : controls.down ? -BRAKE * grip : -COAST) * dt));
   // The car never runs dead straight: it wanders, faster the faster you go, and you steer it back.
   const moving = Math.min(1, s.mph / 30);
   s.drift = s.drift * Math.max(0, 1 - SETTLE * dt) + (random() - 0.5) * WOBBLE * dt * moving;
@@ -70,6 +99,8 @@ export function driveStep(drive, controls, dt, random) {
   if (offRoad(s.x)) s.mph = Math.min(s.mph, GRASS_MPH);
   const before = s.d;
   s.d += s.mph * METRES * dt;
+  s.car.fuel = Math.max(0, s.car.fuel - (s.d - before) * FUEL_A_METRE);
+  s.car.tyres = Math.max(0, s.car.tyres - (s.d - before) * WEAR_A_METRE);
 
   const zone = [...s.route.zones].reverse().find((z) => s.d >= z.at);
   s.over = s.mph > zone.limit + SPEEDING_GRACE ? s.over + dt : 0;
@@ -78,9 +109,11 @@ export function driveStep(drive, controls, dt, random) {
     fines.push(`speeding: ${Math.round(s.mph)} in a ${zone.limit}`);
   }
   for (const light of s.route.lights) {
-    if (before < light.at && s.d >= light.at && lightAt(light, s.t) === 'red') fines.push('going through a red light');
+    if (before < light.at && s.d >= light.at && lightAt(light, s.t) === 'red') fines.push(grip < 1 ? 'sliding through a red light on worn tyres' : 'going through a red light');
   }
-  if (s.d >= ROUTE_LENGTH) s.done = s.route.junction.lanes[laneOf(s.x)];
+  if (s.car.fuel <= 0) { s.stuck = 'petrol'; s.mph = 0; }
+  else if (s.route.flatAt !== null && s.route.flatAt !== undefined && s.d >= s.route.flatAt) { s.stuck = 'tyre'; s.mph = 0; }
+  else if (s.d >= ROUTE_LENGTH) s.done = s.route.junction.lanes[laneOf(s.x)];
   s.fines = [...s.fines, ...fines];
   return { drive: s, fines };
 }

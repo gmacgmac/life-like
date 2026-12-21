@@ -19,7 +19,7 @@ import { abroadJob, pickAbroadQuestions, abroadPassed, hireAbroad, makeGreeting,
 import { euro } from '../currency.js';
 import { planMistakes, makeStep, afterTraining, traineeOf, helperPay, TRAIN_STEPS, STEP_SECONDS } from '../training.js';
 import { CHARACTERS } from '../../../data/characters.js';
-import { gotCar } from '../driving.js';
+import { gotCar, NEW_CAR } from '../driving.js';
 import { afterShift, payFor, rankOf, isBoss, makeShelves, makeStackItem, rightShelf, makeDelivery, rightDeliveryAnswer, ALL_HERE } from '../promotion.js';
 
 export function installWorkScene(core) {
@@ -471,7 +471,7 @@ export function installWorkScene(core) {
         if (trained) job = afterTraining(job).job;
         setJobRec({ ...job, shifts: job.shifts + 1 });
         if (w.kind === 'van') g.vanRounds = (g.vanRounds ?? 0) + 1;
-        if (car) g.car = true;
+        if (car) g.car = { ...NEW_CAR };
         say(car ? `🚙 You earned ${cash(pay)}, and the post office gave you a car! Drive it from your phone (P).`
           : trained?.trained ? `🎓 ${trained.name} is trained! You earned ${cash(pay)} and a ${cash(trained.bonus)} bonus.`
           : promo?.change === 'up' ? `🎉 You earned ${cash(pay)}, and you're a ${promo.rank} now!`
