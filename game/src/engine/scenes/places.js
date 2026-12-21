@@ -7,7 +7,7 @@ import { buyFood, ICE_CREAM, ICE_CREAM_FILL, ITALY_FOOD, RIDES, STREET_NAMES, OF
   SPAIN_FOOD, swimInSea, doneToday, markDone,
   PARIS_PRICES, pay, LAVENDER, pickLavender, sellLavender, BOAT, boatStep, RIVER, HOT_CHOCOLATE_ENERGY } from '../travel.js';
 import { money } from '../catalogue.js';
-import { euro, usesEuros } from '../currency.js';
+import { euro, usesEuros, payEuros } from '../currency.js';
 import { HOMES } from '../homes.js';
 import { mobileHome } from '../../art/homes.js';
 import { SWAPS } from '../currency.js';
@@ -36,18 +36,35 @@ export function installPlacesScene(core) {
   const cash = (n) => (inEuros() ? euro(n) : money(n));
   const wallet = () => (inEuros() ? 'euros' : 'purse');
   const short = (price) => (inEuros()
-    ? `That's ${euro(price)}. Your E-purse has ${euro(g.euros ?? 0)}. Swap some pounds on your phone (P)!`
+    ? `That's ${euro(price)}. Your E-purse has ${euro(g.euros ?? 0)} and E-Loyds has stopped. Pay it back, or swap some pounds (P)!`
     : `That's ${money(price)}. You have ${money(g.purse)}.`);
+  // Paying for something here: abroad from the E-purse, or on E-Loyds when it runs short (D135).
+  function spend(price) {
+    if (inEuros()) {
+      const out = payEuros(g, price);
+      if (!out) return false;
+      Object.assign(g, { euros: out.euros, ecard: out.ecard });
+      if (out.onCard) g.onCardNote = ` (${euro(price)} on E-Loyds 💳)`;
+      return true;
+    }
+    const left = pay(g.purse, price);
+    if (left === null) return false;
+    g.purse = left;
+    return true;
+  }
+  // What you just paid by card, said once after the thanks.
+  const cardNote = () => { const n = g.onCardNote ?? ''; g.onCardNote = null; return n; };
 
   // Something to eat from a van or a cart; they go home for the night, like the shops.
   const open = () => !isNight(g.time);
+  // True when you ate it.
   const eat = (food, yum, always = false) => () => {
-    if (!always && !open()) { say('Closed for the night. Come back tomorrow!', 3); return; }
-    const out = buyFood({ purse: g[wallet()] ?? 0, hunger: g.hunger }, food);
-    if (!out) { say(short(food.price), 3.5); return; }
-    Object.assign(g, { [wallet()]: out.purse, hunger: out.hunger });
+    if (!always && !open()) { say('Closed for the night. Come back tomorrow!', 3); return false; }
+    if (!spend(food.price)) { say(short(food.price), 4); return false; }
+    g.hunger = buyFood({ purse: food.price, hunger: g.hunger }, food).hunger;
     beep({ freq: 880, length: 0.12, type: 'sine', gain: 0.04 });
-    say(yum, 2.5);
+    say(yum + cardNote(), 3);
+    return true;
   };
   const ICE = { price: ICE_CREAM, fill: ICE_CREAM_FILL };
 
@@ -72,10 +89,8 @@ export function installPlacesScene(core) {
   };
   // A ride or a ticket you pay for before it starts.
   const paid = (price, what, words) => () => {
-    const left = pay(g[wallet()] ?? 0, price);
-    if (left === null) { say(short(price), 3.5); return; }
-    g[wallet()] = left;
-    say(words, 2);
+    if (!spend(price)) { say(short(price), 4); return; }
+    say(words + cardNote(), 2.5);
     start(what)();
   };
 
@@ -104,9 +119,8 @@ export function installPlacesScene(core) {
 
   // The boat home to England (D129): pay, push off, and drift or paddle across the sea.
   function boardBoat() {
-    const left = pay(g.euros ?? 0, BOAT.fare);
-    if (left === null) { say(`The boat is ${euro(BOAT.fare)}. Your E-purse has ${euro(g.euros ?? 0)}. Pick lavender and sell it, or swap some pounds!`, 4); return; }
-    g.euros = left;
+    if (!spend(BOAT.fare)) { say(`The boat is ${euro(BOAT.fare)}. Your E-purse has ${euro(g.euros ?? 0)} and E-Loyds has stopped. Sell lavender, or swap some pounds!`, 4); return; }
+    if (g.onCardNote) say(`Off you go!${cardNote()}`, 2.5);
     // Going home by sea: the plane ticket back is no longer needed.
     g.planeTicket = false;
     g.boat = { progress: 0, push: 0, last: null };
@@ -217,9 +231,7 @@ export function installPlacesScene(core) {
         { x: FRANCE.carouselX, act: paid(PARIS_PRICES.carousel, 'carousel', 'Hop on!'),
           prompt: () => `Merry-go-round: press Enter for a ride (${cash(PARIS_PRICES.carousel)})` },
         { x: FRANCE.cafeX, act: () => {
-          const before = g.euros;
-          eat(FRANCE_FOOD.hotChocolate, '☕ Mmm, a warm hot chocolate! A quarter of your tummy filled, and you feel more awake.', true)();
-          if (g.euros < before) g.energy = Math.min(FULL_ENERGY, g.energy + HOT_CHOCOLATE_ENERGY);
+          if (eat(FRANCE_FOOD.hotChocolate, '☕ Mmm, a warm hot chocolate! A quarter of your tummy filled, and you feel more awake.', true)()) g.energy = Math.min(FULL_ENERGY, g.energy + HOT_CHOCOLATE_ENERGY);
         }, prompt: () => `Café: press Enter for ${FRANCE_FOOD.hotChocolate.name} (${cash(FRANCE_FOOD.hotChocolate.price)})` },
         { x: FRANCE.bakeryX, act: eat(FRANCE_FOOD.painAuChocolat, '\u{1F950} Délicieux! A quarter of your tummy filled.', true),
           prompt: () => `Boulangerie: press Enter for ${FRANCE_FOOD.painAuChocolat.name} (${cash(FRANCE_FOOD.painAuChocolat.price)})` },

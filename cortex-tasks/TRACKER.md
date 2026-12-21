@@ -57,7 +57,6 @@ built. Next is jobs abroad, then promotions (B), then the designer's own ideas (
 | ID | Item | Why | Source |
 |---|---|---|---|
 | N1 | Build the rest of the agreed goal | **Problem:** the home ladder's first step is built in England and abroad (D133, D134); the flats and up, and story missions, are not. **Next, agreed in order:** piece 2 part 2, jobs abroad (the café in Paris, the churros stall, a gelato shop), paid in euros, greeting customers in their language from three choices; then B, promotions at work; then C, the designer's own ideas (Sainsbury's, a car). Drawing your own stamps comes later | Old log, 2026-11-15; parent, 2026-12-20; designer, 2026-12-21 (D133, D134) |
-| N4 | E-Loyds, a Loyds card for euros | **Problem:** the designer asked for E-Loyds (D134); the Loyds card only pays hotels and room service, which stay in pounds, so a euro card has nothing to pay for yet. **Solution:** ask the designer what E-Loyds should pay for (food abroad on credit? hotels abroad in euros?) when building the jobs abroad | Designer, 2026-12-21 (D134) |
 | N2 | Choose the rest of the story missions | **Problem:** only Baz's missions 1 to 3 are agreed; his 4 to 6 and the other six characters' are not. **Solution:** one character at a time with the designer | Old log, 2026-11-15 |
 
 ## MEDIUM TERM

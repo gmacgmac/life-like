@@ -61,7 +61,7 @@ export function createGame(canvas) {
     job: null, office: null, work: null, letters: [], post: null,
     day: 1, hunger: 100, store: [], homeUi: null, phone: null, taxi: null, graffiti: [], tab: null,
     time: WAKE, energy: FULL_ENERGY, lists: [null, null], ownList: null, planeTicket: false,
-    home: 'caravan', stamps: [], stampSales: null, euros: 0, moneyShop: null,
+    home: 'caravan', stamps: [], stampSales: null, euros: 0, ecard: { owed: 0 }, moneyShop: null,
     clock: 0,
     view: { ...VIEW, camera: 0 },
   };
@@ -279,7 +279,7 @@ export function createGame(canvas) {
       player: { ...newPlayer(), ...r.player },
       state: r.place, camera: 0,
       day: r.day, hunger: r.hunger, store: r.store, graffiti: r.graffiti, tab: r.tab, time: r.time, energy: r.energy, lists: r.lists, ownList: r.ownList, planeTicket: r.planeTicket, booking: r.booking, card: r.card,
-      home: r.home, stamps: r.stamps, stampSales: r.stampSales, euros: r.euros,
+      home: r.home, stamps: r.stamps, stampSales: r.stampSales, euros: r.euros, ecard: r.ecard,
     });
     if (g.state === 'park' || PLACE_IDS.includes(g.state)) g.street = null;
     else if (g.state === 'street' && !g.street) core.arriveStreet(g.player.x);

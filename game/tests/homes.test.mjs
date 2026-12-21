@@ -1,7 +1,8 @@
 import test from 'node:test';
 import assert from 'node:assert/strict';
 import { HOMES, buyHome, tireMinutes, cupboardFull, homeOf, moveCost, VAN } from '../src/engine/homes.js';
-import { swapMoney, SWAPS, SWAP_FEE, EURO_RATE, usesEuros } from '../src/engine/currency.js';
+import { swapMoney, SWAPS, SWAP_FEE, EURO_RATE, usesEuros, payEuros, E_CARD_LIMIT } from '../src/engine/currency.js';
+import { bookRoom, checkOut, walletFor, fromWallet, isBusy, guestsAt } from '../src/engine/hotels.js';
 import { favouriteOn, makeStamp, stampPrice, sellStamp, soldToday, BORDERS, BUYS_A_DAY, MAX_STAMPS, PICTURES, stampName } from '../src/engine/stamps.js';
 
 test('the two mobile homes cost £150 on the street and £200 by the sea', () => {
@@ -94,4 +95,24 @@ test('each buyer takes three stamps a day, counting afresh the next day', () => 
   assert.ok(sellStamp(have, 0, 'post', 2).paid > 0, 'the post office buys its own three');
   assert.equal(soldToday(have.sales, 'waitrose', 3), 0);
   assert.ok(sellStamp(have, 0, 'waitrose', 3).paid > 0);
+});
+
+test('abroad you pay from the E-purse first, then on E-Loyds until you owe more than €24', () => {
+  assert.deepEqual(payEuros({ euros: 5, ecard: { owed: 0 } }, 2), { euros: 3, ecard: { owed: 0 }, onCard: false });
+  assert.deepEqual(payEuros({ euros: 1, ecard: { owed: 0 } }, 2), { euros: 1, ecard: { owed: 2 }, onCard: true });
+  assert.deepEqual(payEuros({ euros: 0, ecard: { owed: 24 } }, 7), { euros: 0, ecard: { owed: 31 }, onCard: true });
+  assert.equal(payEuros({ euros: 0, ecard: { owed: 24.5 } }, 2), null, 'over €24 the card stops');
+  assert.equal(E_CARD_LIMIT, 24);
+});
+
+test('a hotel abroad is booked and checked out on E-Loyds in euros; at home on Loyds in pounds', () => {
+  const g = { purse: 50, euros: 0, card: { owed: 0 }, ecard: { owed: 0 }, booking: null };
+  const quiet = [...Array(30).keys()].find((d) => !isBusy(guestsAt('spain', d, 600)));
+  const out = bookRoom(walletFor(g, 'spain'), 'spain', 'simple', quiet, 600, 2);
+  assert.equal(out.onCard, true);
+  const done = checkOut(walletFor({ ...g, booking: out.booking }, 'spain'));
+  assert.deepEqual(fromWallet('spain', done), { ecard: { owed: 4 } });
+  assert.deepEqual(fromWallet('high', { purse: 3, card: { owed: 1 } }), { purse: 3, card: { owed: 1 } });
+  const stopped = bookRoom(walletFor({ ...g, ecard: { owed: 30 } }, 'italy'), 'italy', 'simple', quiet, 600);
+  assert.equal(stopped.why, 'money', 'E-Loyds stopped and no euros: even a full purse of pounds cannot pay');
 });

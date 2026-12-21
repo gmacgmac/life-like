@@ -24,3 +24,12 @@ export function swapMoney({ purse, euros }, { toEuros, pounds, euros: e }, fee =
   if (euros < e || purse + pounds < fee) return null;
   return { purse: round2(purse + pounds - fee), euros: round2(euros - e) };
 }
+
+// E-Loyds (D135): the Loyds card for euros. Abroad you pay from the E-purse; when it runs short
+// E-Loyds pays, until you owe more than €24 (the same as Loyds' £20). Null if neither can.
+export const E_CARD_LIMIT = 24;
+export function payEuros({ euros, ecard }, price) {
+  if ((euros ?? 0) >= price) return { euros: round2(euros - price), ecard: ecard ?? { owed: 0 }, onCard: false };
+  if ((ecard?.owed ?? 0) <= E_CARD_LIMIT) return { euros: euros ?? 0, ecard: { owed: round2((ecard?.owed ?? 0) + price) }, onCard: true };
+  return null;
+}

@@ -144,6 +144,7 @@ mechanic works.
 | D132 | **The river boat, with a race.** A river runs under the High Street, between the library and the Town Hotel: a stone bridge, a dock, and a rowing boat to the seaside for £2; at the seaside a little jetty by the pier takes you back. At the dock you choose a calm ride or a race. On the river, ← and → in turn paddle and ↑ ↓ steer round ducks, rocks and logs; bump one and you stop and slow right down for a second ("Quack!"). Drifting takes about thirty seconds, paddling well about ten. In a race another boat takes fifteen: beat it and you get your £2 back. Refresh mid-ride and you are back at the dock you left, with the £2 | "The bridge in the river with a boat to the seaside", "£2 and you can paddle faster", "Yes. A." (both ways), "I think I can choose all of them except D" (a calm ride, things to steer round, and a race) |
 | D133 | **Moving up: the first step from the caravan.** The game is built in the order A, B, C: moving up the home ladder, then promotions, then the designer's own ideas. First, two mobile homes: one on your street by the park gate (£150, close to work) and one at the seaside (£200, you sleep even better, but work is a £3 train ride). A Homes app on the phone shows the homes for sale with pictures and what is coming next; you buy at a new estate agent on the High Street. A mobile home is better than the caravan: you sleep better, so the Awake bar runs down more slowly (a fifth slower on the street, a third by the sea); the cupboard holds 40 things, not 20; and a making table to design stamps: pick a picture, a colour and a border. A plain stamp takes 20 minutes and sells for £1, a fancy gold one an hour and £2.50; each day people love one picture, and it sells for double. Waitrose and the post office each buy three a day (M at their doors). Moving abroad, with a moving van, a flight and a new job there, comes next; drawing your own stamps comes later | "A, B and then C", "A bigger cupboard of fridge, you sleep better... there's a little table where you can make things and you can sell it in Waitrose. You can sell stamps at work", "An estate agent, like a new shop on the high street... there's also an app... there'll be some home pictures there", "You can choose where you have your house, so you could move to Spain, you could move to France", "Get a new job in that country", "Go ahead, start with piece one", "Either on the street or by the seaside", "That sounds perfect", "Both pick and mix first and drawing later", "Both. Favorite cheats day and fancy ones take longer" |
 | D134 | **Moving abroad, part 1: homes abroad, the van and euros.** Every home can be in England or abroad: there is now a mobile home in Italy, France and Spain too (£150 each). The moving van brings your things: £10 within England, £40 to or from abroad; you fly yourself, on the usual £30 return. A mobile home can be moved for just the van and any difference in price; you never move down. Two purses on the phone: your purse (pounds) and your E-purse (euros), at £1 = €1.20. Swap in the Wallet app any time for a 50p fee, or free at the money shop at the airport. Abroad, everything is paid in euros from the E-purse (food, rides, the boat home, lavender sales); plane tickets and hotels stay in pounds. Part 2 is the jobs abroad (the café in Paris, the churros stall, a gelato shop), paid in euros, with customers greeting you in their language | "Every home can be located in England or abroad", "Jobs at the face is already there, like the cafe", "Both" (euros and a new language), "Cheap and fair to move it. 10 pounds to move to England and 40 to move abroad. That's the flight for you, which is 30", "You have two different purses on an app on your phone. One purse is just purse and the other purse is E-Pars. And then on the Lloyds there's E-Loids", "Both the app with the fee and the airport free", "Pick from three ones like Bonjour, Hola or Ciao and Hello" |
+| D135 | **E-Loyds pays for everything abroad.** A second Loyds card, in euros. Abroad, food, rides and the boat home come out of the E-purse first; when it runs short, E-Loyds pays. Hotels abroad are now in euros (€2, €3 and €6 a night) and go on E-Loyds, as hotels in England go on Loyds. E-Loyds stops working once you owe more than €24 (the same as Loyds' £20); you pay it back from your E-purse in the Loyds app, which shows both cards. Replaces D134's "hotels stay in pounds" | "everything." (asked what E-Loyds should pay for: food abroad on credit, or hotels abroad in euros) |
 | D42 | The game is called **Life**, and it is one game, not two: you go to the shops in real life, where you both work a list and spot a bargain | The designer's correction to an earlier framing of mine |
 | D43 | **Every shopper has their own shopping list.** The crowd is the market, and the crowd is the clock — dawdle and they take your items | Demand has to come from somewhere real |
 | D44 | **You see what people take, never how much money they have** | "If you saw how much money they had you wouldn't sell to the rich people — they just want it cheaper" |
@@ -761,7 +762,7 @@ are home`, `in Italy, or on the plane there, a refresh keeps you there with your
 outside its door, still holding your room`, `a room in a hotel that is not there any more is dropped`).
 
 **Hotels (D130)** — A hotel at the seaside, on the High Street and in every country. Rooms cost
-£1, £2 and £4 at home and £2, £3 and £6 abroad, a pound more when the hotel is busy; a hotel has
+£1, £2 and £4 at home and €2, €3 and €6 abroad (D135), one more when the hotel is busy; a hotel has
 the same guests all afternoon and more in the evening, busy from four; a booking takes the price
 and is a room for tonight only, one room a night.
 Part 2 (D131): a stay of several nights costs nothing on the card until check-out, when the
@@ -815,13 +816,18 @@ mobile home a refresh puts you outside its door, and bad stamps are dropped` in 
 **Rule** — the van is £10 within England and £40 if the old or new home is abroad; a home of the
 same kind costs only the difference in price (never less than nothing) plus the van; you never
 move down; £1 swaps for €1.20 either way, in steps of £5, £10 and £20, with a 50p fee on the
-phone and none at the airport; abroad every price is in euros from the E-purse, except plane
-tickets and hotels; with your home abroad, Uber cannot take you home from England.
+phone and none at the airport; abroad every price is in euros, except plane tickets; with your
+home abroad, Uber cannot take you home from England. E-Loyds (D135): abroad you pay from the
+E-purse, and when it is short E-Loyds pays; hotels abroad go on E-Loyds, in euros; it stops
+working once you owe more than €24, and is paid back from the E-purse.
 **Where** — `game/src/engine/currency.js` (`EURO_RATE`, `SWAP_FEE`, `SWAPS`, `swapMoney`, `usesEuros`),
 `game/src/engine/homes.js` (`VAN`, `moveCost`, `buyHome`, `isAbroad`), `game/src/engine/scenes/places.js`
-(`installPlacesScene`), `game/src/engine/scenes/home.js` (`swapIn`), `game/src/art/airport.js` (`AIRPORT`).
+(`installPlacesScene`), `game/src/engine/scenes/home.js` (`swapIn`), `game/src/art/airport.js` (`AIRPORT`),
+`game/src/engine/currency.js` (`payEuros`, `E_CARD_LIMIT`), `game/src/engine/hotels.js` (`payKeys`, `walletFor`, `fromWallet`).
 **Proven by** — `game/tests/homes.test.mjs` (the van, moving, swapping tests), and `your euros are
-saved; in a mobile home abroad a refresh puts you outside it in that country` in `game/tests/save.test.mjs`.
+saved; in a mobile home abroad a refresh puts you outside it in that country` in `game/tests/save.test.mjs`;
+`abroad you pay from the E-purse first, then on E-Loyds until you owe more than €24` and `a hotel abroad
+is booked and checked out on E-Loyds in euros; at home on Loyds in pounds` in `game/tests/homes.test.mjs`.
 
 ## Home
 
@@ -829,7 +835,7 @@ saved; in a mobile home abroad a refresh puts you outside it in that country` in
 |---|---|
 | **Getting there** | Walk through the park gate at the end of the street (free), or book an Uber on the phone (£4): its Home stop goes to wherever you live |
 | **Moving up** | The Homes app shows what is for sale; the estate agent on the High Street sells it. A mobile home on your street by the park gate (£150), at the seaside (£200), or in Italy, France or Spain (£150 each), each with a FOR SALE board until you buy. The van brings your things: £10 in England, £40 to or from abroad, and you fly yourself. A mobile home can be moved for the van and any difference in price. In a mobile home the Awake bar runs down more slowly (more so by the sea), the cupboard holds 40 things (the caravan 20), and there is a making table for stamps. Once you move, the caravan is not yours |
-| **Euros** | Abroad, things cost euros, paid from the E-purse. The Wallet app on the phone shows both purses and swaps £5, £10 or £20 either way at £1 = €1.20, for a 50p fee; the money shop at the airport swaps for free. Plane tickets and hotels are in pounds |
+| **Euros** | Abroad, things cost euros, paid from the E-purse. The Wallet app on the phone shows both purses and swaps £5, £10 or £20 either way at £1 = €1.20, for a 50p fee; the money shop at the airport swaps for free. Plane tickets are in pounds. When the E-purse runs short, E-Loyds pays, up to €24 owed; hotels abroad go on E-Loyds. The Loyds app shows both cards and pays each back |
 | **Stamps** | At the making table: ↑ ↓ choose the picture, colour or border, ← → change it, Enter makes it. Plain: 20 minutes, £1. Fancy gold: an hour, £2.50. The day's favourite picture sells for double. Carry up to 12; Waitrose and the post office each buy three a day (M at their doors) |
 | **The caravan** | Walk to the bed (sleep, new day: only from 7:00 pm, or when you are tired), the cupboard (put things away or take them out) the kitchen (eat a snack or make a meal), or the desk (write a shopping list) |
 | **Hunger** | The tummy bar shows on the street and in the park. Below 30% you walk at two thirds of your speed; at empty, under half |
@@ -1058,3 +1064,4 @@ Raised in playtesting and not yet built:
 | 2026-12-21 | 1.38 | The river boat under the High Street, with a calm ride, a race, and ducks to steer round (D132) |
 | 2026-12-21 | 1.39 | Moving up: two mobile homes, the Homes app, the estate agent, and making and selling stamps (D133) |
 | 2026-12-21 | 1.40 | Moving abroad, part 1: homes in Italy, France and Spain, the moving van, the E-purse and swapping money (D134) |
+| 2026-12-21 | 1.41 | E-Loyds: a euro card for everything abroad, and hotels abroad in euros (D135) |

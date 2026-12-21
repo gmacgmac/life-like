@@ -456,23 +456,24 @@ export function drawPhone(ctx, { phone, here, purse, reputation, day, hunger, jo
     });
   }
   if (phone.app === 'loyds') {
-    // Loyds (D131): your card, what you owe, and paying it back.
+    // Loyds (D131) and E-Loyds (D135): each card, what you owe on it, and paying it back.
     title('💳  Loyds');
-    ctx.fillStyle = bank.works ? '#1F6B4A' : '#7A7A7A';
-    roundRect(ctx, ix, y + 92, iw, 96, 12); ctx.fill();
-    text(ctx, 'LOYDS CREDIT CARD', ix + 14, y + 114, { size: 11, weight: 700, colour: '#FFFFFF' });
-    ctx.fillStyle = '#E8C46A'; ctx.fillRect(ix + 14, y + 124, 26, 18);
-    text(ctx, bank.works ? 'Card working' : 'Card stopped', ix + iw - 14, y + 138, { size: 11, weight: 700, colour: '#FFFFFF', align: 'right' });
-    text(ctx, `You owe ${money(bank.owed)}`, ix + 14, y + 176, { size: 18, weight: 800, colour: '#FFFFFF' });
-    text(ctx, bank.works ? `It stops working if you owe over ${money(bank.limit)}` : 'Pay some back to use it again',
-      x + w / 2, y + 208, { size: 10, colour: bank.works ? MUTED : BAD, align: 'center' });
-    if (bank.stay) text(ctx, bank.stay, x + w / 2, y + 226, { size: 10, colour: MUTED, align: 'center' });
+    bank.cards.forEach((c, i) => {
+      const cy = y + 86 + i * 68;
+      ctx.fillStyle = !c.works ? '#7A7A7A' : i ? '#2C5A8C' : '#1F6B4A';
+      roundRect(ctx, ix, cy, iw, 62, 12); ctx.fill();
+      text(ctx, c.name, ix + 14, cy + 20, { size: 11, weight: 700, colour: '#FFFFFF' });
+      text(ctx, c.works ? `stops over ${c.limit}` : 'Stopped: pay back', ix + iw - 14, cy + 20, { size: 10, weight: 700, colour: '#FFFFFF', align: 'right' });
+      ctx.fillStyle = '#E8C46A'; ctx.fillRect(ix + iw - 40, cy + 32, 26, 18);
+      text(ctx, `You owe ${c.owed}`, ix + 14, cy + 48, { size: 16, weight: 800, colour: '#FFFFFF' });
+    });
+    if (bank.stay) text(ctx, bank.stay, x + w / 2, y + 236, { size: 10, colour: MUTED, align: 'center' });
     bank.rows.forEach((r, i) => {
-      const ry = y + 244 + i * 54, on = i === phone.index;
+      const ry = y + 248 + i * 38, on = i === phone.index;
       ctx.fillStyle = on ? '#DDF2E6' : '#FFFFFF';
-      roundRect(ctx, ix, ry, iw, 44, 10); ctx.fill();
+      roundRect(ctx, ix, ry, iw, 32, 10); ctx.fill();
       if (on) { ctx.strokeStyle = '#1F6B4A'; ctx.lineWidth = 2; ctx.stroke(); }
-      text(ctx, r, x + w / 2, ry + 28, { size: 14, weight: 700, align: 'center' });
+      text(ctx, r, x + w / 2, ry + 21, { size: 13, weight: 700, align: 'center' });
     });
   }
   if (phone.message) text(ctx, phone.message, x + w / 2, y + h - 68, { size: 12, weight: 600, colour: BAD, align: 'center' });

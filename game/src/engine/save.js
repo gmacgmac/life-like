@@ -78,6 +78,7 @@ export function snapshot(g) {
     stamps: g.stamps ?? [],
     stampSales: g.stampSales ?? null,
     euros: g.euros ?? 0,
+    ecard: { owed: g.ecard?.owed ?? 0 },
     outsideHome,
     player: { x: inHotel ? hotelDoorX(g) : outsideHome && outsideHome !== 'street' ? homeOf(g.home).x : g.player.x, side: g.player.side, level: g.player.level, facing: g.player.facing },
     booking: g.booking ? { hotel: g.booking.hotel, room: g.booking.room, day: g.booking.day, nights: g.booking.nights ?? 1,
@@ -206,6 +207,7 @@ export function restore(saved, deps) {
     stamps: (saved.stamps ?? []).filter(isStamp).slice(0, MAX_STAMPS),
     stampSales: Number.isInteger(saved.stampSales?.day) ? saved.stampSales : null,
     euros: Number.isFinite(saved.euros) && saved.euros > 0 ? saved.euros : 0,
+    ecard: { owed: Number.isFinite(saved.ecard?.owed) && saved.ecard.owed > 0 ? saved.ecard.owed : 0 },
   };
 }
 

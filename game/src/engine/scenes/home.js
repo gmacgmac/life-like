@@ -3,7 +3,8 @@
 
 import { timetable, nextBuses, arrivesAt, STREET_NAMES, RIDES, PLACE_IDS, ABROAD } from '../travel.js';
 import { rng } from '../list.js';
-import { HOTELS, HOTEL_IDS, ROOMS, guestsAt, isBusy, guestsText, roomPrice, bookRoom, MAX_NIGHTS, cardWorks, payBack, bill, CARD_LIMIT } from '../hotels.js';
+import { HOTELS, HOTEL_IDS, ROOMS, guestsAt, isBusy, guestsText, roomPrice, bookRoom, MAX_NIGHTS, cardWorks, payBack, bill, CARD_LIMIT,
+  walletFor, fromWallet, cardName, hotelMoney } from '../hotels.js';
 import { takeBeep, tillDone, beep } from '../audio.js';
 import { drawTillPrompt } from '../../ui/hud.js';
 import { drawStreetHud } from '../../ui/screens.js';
@@ -24,7 +25,7 @@ import { DESK_COLS } from '../../ui/desk.js';
 import { drawPark, PARK } from '../../art/park.js';
 import { drawWalker } from '../../ui/travel.js';
 import { homeOf, cupboardFull, isAbroad } from '../homes.js';
-import { SWAPS, SWAP_FEE, swapMoney, euro } from '../currency.js';
+import { SWAPS, SWAP_FEE, swapMoney, euro, E_CARD_LIMIT } from '../currency.js';
 import { drawHome, tummy, drawPhone, drawTaxiRide, PHONE_APPS, TAXI_STOPS } from '../../ui/home.js';
 
 export function installHomeScene(core) {
@@ -331,14 +332,14 @@ export function installHomeScene(core) {
     if (ph.hotel && input.tapped('ArrowRight')) ph.nights = Math.min(MAX_NIGHTS, ph.nights + 1);
     if (!enter) return;
     if (!ph.hotel) { Object.assign(ph, { hotel: HOTEL_IDS[ph.index], index: 0, message: null }); return; }
-    const room = ROOMS[ph.index], out = bookRoom(g, ph.hotel, room.id, g.day, g.time, ph.nights);
+    const room = ROOMS[ph.index], out = bookRoom(walletFor(g, ph.hotel), ph.hotel, room.id, g.day, g.time, ph.nights);
     if (out.why === 'booked') ph.message = `You already have a stay at ${HOTELS[g.booking.hotel].name}!`;
-    else if (out.why === 'money') ph.message = `Card stopped, and that's ${money(out.price)}.`;
+    else if (out.why === 'money') ph.message = `${cardName(ph.hotel)} stopped, and that's ${hotelMoney(ph.hotel, out.price)}.`;
     else {
-      Object.assign(g, { purse: out.purse, booking: out.booking });
+      Object.assign(g, { ...fromWallet(ph.hotel, out), booking: out.booking });
       beep({ freq: 1320, length: 0.2, type: 'sine', gain: 0.04 });
       const when = ph.nights === 1 ? 'tonight' : `for ${ph.nights} nights`;
-      say(`Booked! A ${room.short} at ${HOTELS[ph.hotel].name} ${when}. ${out.onCard ? 'You pay with your card at check-out. ' : ''}Check in at the front desk for your key 🔑`, 4.5);
+      say(`Booked! A ${room.short} at ${HOTELS[ph.hotel].name} ${when}. ${out.onCard ? `You pay with your ${cardName(ph.hotel)} card at check-out. ` : ''}Check in at the front desk for your key 🔑`, 4.5);
       close();
     }
   }
@@ -349,7 +350,7 @@ export function installHomeScene(core) {
     if (ph.hotel) {
       const { guests, busy } = busyAt(ph.hotel);
       return { chosen: { name: HOTELS[ph.hotel].name, guests: guestsText(guests), busy, nights: ph.nights, max: MAX_NIGHTS,
-        rooms: ROOMS.map((r) => ({ name: r.name, note: `${money(roomPrice(ph.hotel, r.id, busy))} a night`, price: roomPrice(ph.hotel, r.id, busy) * ph.nights })) } };
+        rooms: ROOMS.map((r) => ({ name: r.name, note: `${hotelMoney(ph.hotel, roomPrice(ph.hotel, r.id, busy))} a night`, price: roomPrice(ph.hotel, r.id, busy) * ph.nights })) } };
     }
     return {
       booked: g.booking ? `Your stay: ${HOTELS[g.booking.hotel].name}` : null,
@@ -360,27 +361,32 @@ export function installHomeScene(core) {
     };
   };
 
-  // Loyds (D131): what you owe on your card, and paying it back from your purse.
-  const LOYDS_ROWS = [{ name: 'Pay back £5', amount: 5 }, { name: 'Pay back all of it', amount: Infinity }];
+  // Loyds (D131) is paid back from your purse in pounds; E-Loyds (D135) from your E-purse in euros.
+  const CARDS = [
+    { name: 'LOYDS', card: 'card', purse: 'purse', limit: CARD_LIMIT, cash: money, empty: 'Your purse is empty.' },
+    { name: 'E-LOYDS', card: 'ecard', purse: 'euros', limit: E_CARD_LIMIT, cash: euro, empty: 'Your E-purse is empty. Swap some pounds!' },
+  ];
+  const LOYDS_ROWS = CARDS.flatMap((c) => [5, Infinity].map((amount) => ({ c, amount,
+    name: `${c.name === 'LOYDS' ? 'Loyds' : 'E-Loyds'}: pay back ${amount === Infinity ? 'all of it' : c.cash(amount)}` })));
   function loyds(ph, enter, close) {
     if (input.tapped('KeyP')) { close(); return; }
     if (input.tapped('Escape') || input.tapped('Backspace')) { Object.assign(ph, { app: null, index: 0, message: null }); return; }
-    if (input.tapped('ArrowUp') || input.tapped('ArrowDown')) ph.index = 1 - ph.index;
+    if (input.tapped('ArrowUp')) ph.index = (ph.index + LOYDS_ROWS.length - 1) % LOYDS_ROWS.length;
+    if (input.tapped('ArrowDown')) ph.index = (ph.index + 1) % LOYDS_ROWS.length;
     if (!enter) return;
-    const owed = g.card?.owed ?? 0;
-    if (!owed) { ph.message = "You don't owe anything!"; return; }
-    if (!g.purse) { ph.message = 'Your purse is empty.'; return; }
-    const out = payBack(g, LOYDS_ROWS[ph.index].amount);
-    Object.assign(g, { purse: out.purse, card: out.card });
+    const { c, amount } = LOYDS_ROWS[ph.index];
+    if (!(g[c.card]?.owed > 0)) { ph.message = "You don't owe anything on that card!"; return; }
+    if (!(g[c.purse] > 0)) { ph.message = c.empty; return; }
+    const out = payBack({ purse: g[c.purse], card: g[c.card] }, amount);
+    Object.assign(g, { [c.purse]: out.purse, [c.card]: out.card });
     beep({ freq: 980, length: 0.15, type: 'sine', gain: 0.04 });
     ph.message = null;
-    say(`Paid back ${money(out.pay)}. ${out.card.owed ? `You still owe ${money(out.card.owed)}.` : 'All paid off! 🎉'}`, 3);
+    say(`Paid back ${c.cash(out.pay)}. ${out.card.owed ? `You still owe ${c.cash(out.card.owed)}.` : 'All paid off! 🎉'}`, 3);
   }
   const loydsView = () => ({
-    owed: g.card?.owed ?? 0,
-    works: cardWorks(g.card),
-    limit: CARD_LIMIT,
-    stay: g.booking && bill(g.booking) ? `${HOTELS[g.booking.hotel].name}: ${money(bill(g.booking))} at check-out` : null,
+    cards: CARDS.map((c) => ({ name: `💳 ${c.name}`, owed: c.cash(g[c.card]?.owed ?? 0),
+      works: cardWorks(g[c.card], c.limit), limit: c.cash(c.limit) })),
+    stay: g.booking && bill(g.booking) ? `${HOTELS[g.booking.hotel].name}: ${hotelMoney(g.booking.hotel, bill(g.booking))} at check-out` : null,
     rows: LOYDS_ROWS.map((r) => r.name),
   });
 

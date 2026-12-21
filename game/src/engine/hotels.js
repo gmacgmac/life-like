@@ -2,6 +2,9 @@
 // desk. Every room has a bed and a kitchen; a TV room adds a television; the suite is posher
 // than your house. Cheaper at home than abroad, and a pound more when the hotel is busy.
 
+import { E_CARD_LIMIT, euro } from './currency.js';
+import { money } from './catalogue.js';
+
 export const HOTELS = {
   seaside: { name: 'Seaview Hotel', place: 'The seaside', abroad: false, seed: 3 },
   high: { name: 'Town Hotel', place: 'The High Street', abroad: false, seed: 5 },
@@ -37,12 +40,12 @@ export function roomPrice(hotelId, roomId, busy) {
 // the end, when you check out; with the card stopped, you pay it all from your purse first.
 // One stay at a time: a second is refused until the first is checked out.
 export const MAX_NIGHTS = 7;
-export function bookRoom({ purse, booking, card }, hotelId, roomId, day, time, nights = 1) {
+export function bookRoom({ purse, booking, card, limit = CARD_LIMIT }, hotelId, roomId, day, time, nights = 1) {
   if (booking) return { why: 'booked' };
   const price = roomPrice(hotelId, roomId, isBusy(guestsAt(hotelId, day, time)));
   const total = price * nights;
   const stay = { hotel: hotelId, room: roomId, day, nights, price };
-  if (cardWorks(card)) return { purse, booking: { ...stay, paid: false }, total, onCard: true };
+  if (cardWorks(card, limit)) return { purse, booking: { ...stay, paid: false }, total, onCard: true };
   if (purse < total) return { why: 'money', price: total };
   return { purse: round2(purse - total), booking: { ...stay, paid: true }, total, onCard: false };
 }
@@ -59,14 +62,29 @@ export function checkOut({ booking, card }) {
 // Loyds (D131): your bank and credit card. Pay back whenever you like; owe more than £20 and the
 // card stops working until you pay some back.
 export const CARD_LIMIT = 20;
-export const cardWorks = (card) => (card?.owed ?? 0) <= CARD_LIMIT;
+export const cardWorks = (card, limit = CARD_LIMIT) => (card?.owed ?? 0) <= limit;
+
+// A hotel abroad is paid in euros, from the E-purse or on E-Loyds (D135); at home in pounds.
+// `walletFor` hands the rules below the right purse and card; `fromWallet` puts them back.
+export const payKeys = (hotelId) => (HOTELS[hotelId]?.abroad
+  ? { purse: 'euros', card: 'ecard', limit: E_CARD_LIMIT } : { purse: 'purse', card: 'card', limit: CARD_LIMIT });
+export const cardName = (hotelId) => (HOTELS[hotelId]?.abroad ? 'E-Loyds' : 'Loyds');
+export const hotelMoney = (hotelId, n) => (HOTELS[hotelId]?.abroad ? euro(n) : money(n));
+export function walletFor(g, hotelId) {
+  const k = payKeys(hotelId);
+  return { purse: g[k.purse] ?? 0, card: g[k.card] ?? { owed: 0 }, booking: g.booking ?? null, limit: k.limit };
+}
+export function fromWallet(hotelId, { purse, card }) {
+  const k = payKeys(hotelId);
+  return { ...(purse !== undefined && { [k.purse]: purse }), ...(card && { [k.card]: card }) };
+}
 export function payBack({ purse, card }, amount) {
   const pay = round2(Math.min(amount, purse, card?.owed ?? 0));
   return { purse: round2(purse - pay), card: { owed: round2((card?.owed ?? 0) - pay) }, pay };
 }
 // Something paid for by card if it works, otherwise from your purse; null if neither can.
-export function payCardOrPurse({ purse, card }, price) {
-  if (cardWorks(card)) return { purse, card: { owed: round2((card?.owed ?? 0) + price) }, onCard: true };
+export function payCardOrPurse({ purse, card, limit = CARD_LIMIT }, price) {
+  if (cardWorks(card, limit)) return { purse, card: { owed: round2((card?.owed ?? 0) + price) }, onCard: true };
   if (purse < price) return null;
   return { purse: round2(purse - price), card: card ?? { owed: 0 }, onCard: false };
 }

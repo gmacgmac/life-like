@@ -5,12 +5,12 @@
 // in the garden and pick a flower. On the last morning you check out with your Loyds card.
 // Installed by game.js.
 
-import { HOTELS, ROOMS, guestsAt, isBusy, guestsText, roomPrice, bookRoom, bookedHere, stayOver, checkOut, bill, cardWorks,
+import { HOTELS, ROOMS, guestsAt, isBusy, guestsText, roomPrice, bookRoom, bookedHere, stayOver, checkOut, bill, cardWorks, walletFor, fromWallet, cardName, hotelMoney,
   MAX_NIGHTS, fridgeFor, POSH_TABLE_BONUS, ROOM_SERVICE, payCardOrPurse, TV_CALM_PER_SECOND, CHANNELS } from '../hotels.js';
 import { canSleep, FULL_ENERGY, MIDNIGHT, clockText, TIRED_BELOW } from '../daytime.js';
 import { OFF_THE_BUS, restOnBench, doneToday, markDone } from '../travel.js';
 import { cook, eatSnack, kitchenChoices } from '../home.js';
-import { money, productName } from '../catalogue.js';
+import { productName } from '../catalogue.js';
 import { beep } from '../audio.js';
 import { RECIPES, SNACKS } from '../../../data/recipes.js';
 import { FAMILIES } from '../../../data/products.js';
@@ -46,9 +46,9 @@ export function installHotelScene(core) {
   // A stay that is over and not checked out goes on your card: walking out on the last
   // morning, or never coming back to the hotel.
   function settleStay() {
-    const name = HOTELS[g.booking.hotel].name, out = checkOut(g);
-    Object.assign(g, { booking: out.booking, card: out.card });
-    if (out.due) say(`Your stay at ${name} is over: ${money(out.due)} went on your Loyds card 💳`, 3.5);
+    const id = g.booking.hotel, out = checkOut(walletFor(g, id));
+    Object.assign(g, { booking: out.booking, ...fromWallet(id, out) });
+    if (out.due) say(`Your stay at ${HOTELS[id].name} is over: ${hotelMoney(id, out.due)} went on your ${cardName(id)} card 💳`, 3.5);
   }
 
   function leave() {
@@ -100,8 +100,9 @@ export function installHotelScene(core) {
     if (was < TAP_SECS * 0.6 && tap.t >= TAP_SECS * 0.6) beep({ freq: 1760, length: 0.15, type: 'square', gain: 0.03 });
     if (tap.t < TAP_SECS) return;
     H().tap = null;
-    Object.assign(g, (({ booking, card }) => ({ booking, card }))(checkOut(g)));
-    say(`Beep! ✔ ${money(tap.amount)} on your Loyds card. Thank you for staying at ${hotel().name}! 👋`, 3.5);
+    const id = g.booking.hotel, out = checkOut(walletFor(g, id));
+    Object.assign(g, { booking: out.booking, ...fromWallet(id, out) });
+    say(`Beep! ✔ ${hotelMoney(id, tap.amount)} on your ${cardName(id)} card. Thank you for staying at ${hotel().name}! 👋`, 3.5);
   }
 
   function updateDesk() {
@@ -112,14 +113,14 @@ export function installHotelScene(core) {
     if (input.tapped('ArrowLeft')) d.nights = Math.max(1, d.nights - 1);
     if (input.tapped('ArrowRight')) d.nights = Math.min(MAX_NIGHTS, d.nights + 1);
     if (!input.tapped('Enter') && !input.tapped('Space')) return;
-    const out = bookRoom(g, g.hotel.at, ROOMS[d.index].id, g.day, g.time, d.nights);
-    if (out.why === 'money') { say(`Your card isn't working, and that's ${money(out.price)}. You have ${money(g.purse)}.`, 3.5); return; }
-    g.purse = out.purse;
+    const at = g.hotel.at, wallet = walletFor(g, at), out = bookRoom(wallet, at, ROOMS[d.index].id, g.day, g.time, d.nights);
+    if (out.why === 'money') { say(`Your ${cardName(at)} card isn't working, and that's ${hotelMoney(at, out.price)}. You have ${hotelMoney(at, wallet.purse)}.`, 3.5); return; }
+    Object.assign(g, fromWallet(at, out));
     g.booking = { ...out.booking, key: true };
     H().desk = null;
     ding();
     const nights = d.nights === 1 ? 'tonight' : `for ${d.nights} nights`;
-    say(`Booked ${nights}! ${out.onCard ? 'You pay with your card when you check out.' : 'Paid.'} Here is your key 🔑`, 4);
+    say(`Booked ${nights}! ${out.onCard ? `You pay with your ${cardName(at)} card when you check out.` : 'Paid.'} Here is your key 🔑`, 4);
   }
 
   function liftDoor() {
@@ -146,7 +147,7 @@ export function installHotelScene(core) {
       { x: L.kitchenX, act: openKitchen, prompt: () => (plate ? 'Take your plate to the posh table to eat it' : 'Your kitchen: press Enter to eat or cook something') },
       ...(L.sofaX ? [{ x: L.sofaX + 40, act: () => sit('tv'), prompt: () => 'The sofa: press Enter to watch TV' }] : []),
       ...(L.tableX ? [{ x: L.tableX + TABLE_SEAT, act: dine, key: roomService,
-        prompt: () => (plate ? `Posh table: press Enter to sit and eat ${plate.name}` : `Posh table: R for room service (${money(ROOM_SERVICE.price)}), or bring food from the kitchen`) }] : []),
+        prompt: () => (plate ? `Posh table: press Enter to sit and eat ${plate.name}` : `Posh table: R for room service (${hotelMoney(g.hotel.at, ROOM_SERVICE.price)}), or bring food from the kitchen`) }] : []),
       ...(L.benchX ? [{ x: L.benchX, act: () => sit('rest'), prompt: () => 'Garden bench: press Enter to sit in the sunshine' }] : []),
       ...(L.flowersX ? [{ x: L.flowersX, act: pickFlower, prompt: () => (g.booking.flowerDay === g.day ? 'You picked a flower today. More tomorrow!' : 'Flowers: press Enter to pick one for your room') }] : []),
     ];
@@ -201,16 +202,16 @@ export function installHotelScene(core) {
   // garden bench in the sunshine (it goes up a little), or at the posh table to eat.
   function sit(what) { H().doing = { what, t: 0, channel: 0 }; }
   function dine() {
-    if (!H().plate) { say(`Cook something in the kitchen and bring it here, or press R for room service (${money(ROOM_SERVICE.price)})`, 3.5); return; }
+    if (!H().plate) { say(`Cook something in the kitchen and bring it here, or press R for room service (${hotelMoney(g.hotel.at, ROOM_SERVICE.price)})`, 3.5); return; }
     sit('dine');
   }
   function roomService() {
     if (H().plate) { say('Eat your plate first!', 2); return; }
-    const out = payCardOrPurse(g, ROOM_SERVICE.price);
-    if (!out) { say(`Room service is ${money(ROOM_SERVICE.price)}. Your card isn't working and you have ${money(g.purse)}.`, 3.5); return; }
-    Object.assign(g, { purse: out.purse, card: out.card });
+    const at = g.hotel.at, wallet = walletFor(g, at), out = payCardOrPurse(wallet, ROOM_SERVICE.price);
+    if (!out) { say(`Room service is ${hotelMoney(at, ROOM_SERVICE.price)}. Your ${cardName(at)} card isn't working and you have ${hotelMoney(at, wallet.purse)}.`, 3.5); return; }
+    Object.assign(g, fromWallet(at, out));
     ding();
-    say(`🛎️ Room service is on its way! ${out.onCard ? '(on your Loyds card)' : ''}`, 3);
+    say(`🛎️ Room service is on its way! ${out.onCard ? `(on your ${cardName(at)} card)` : ''}`, 3);
     sit('service');
   }
   function pickFlower() {
@@ -301,6 +302,7 @@ export function installHotelScene(core) {
   function hud(prompt) {
     drawStreetHud(ctx, {
       stock: g.stock, purse: g.purse, reputation: g.reputation, view: VIEW, prompt, letters: carriedLetters().length,
+      euros: HOTELS[g.hotel?.at]?.abroad || g.euros > 0 ? g.euros ?? 0 : null,
     });
     tummy(ctx, 16, carriedLetters().length ? 162 : 128, g.hunger, g.day, g.energy, g.time);
   }
@@ -312,19 +314,21 @@ export function installHotelScene(core) {
     drawWalker(ctx, g.character.look, g.player, g.stock, g.player.x, LOBBY.groundY);
     const busy = H().desk || H().tap;
     hud(busy ? null : spotAt(LOBBY_SPOTS)?.prompt() ?? null);
-    if (H().tap) drawCardTap(ctx, VIEW, { f: H().tap.t / TAP_SECS, amount: money(H().tap.amount), name: hotel().name });
+    if (H().tap) drawCardTap(ctx, VIEW, { f: H().tap.t / TAP_SECS, amount: hotelMoney(g.hotel.at, H().tap.amount), name: hotel().name });
     if (H().desk) {
-      const d = H().desk, busyNow = isBusy(n), card = cardWorks(g.card);
+      const d = H().desk, busyNow = isBusy(n), at = g.hotel.at, wallet = walletFor(g, at), card = cardWorks(wallet.card, wallet.limit);
+      const cash = (v) => hotelMoney(at, v);
       drawListMenu(ctx, VIEW, {
         title: `🛎️ ${hotel().name}: book a stay`,
-        subtitle: `${busyNow ? 'Busy' : 'Quiet'}, ${guestsText(n)}${busyNow ? ' (£1 extra a night)' : ''}`,
+        subtitle: `${busyNow ? 'Busy' : 'Quiet'}, ${guestsText(n)}${busyNow ? ` (${cash(1)} extra a night)` : ''}`,
         warn: busyNow,
-        note: card ? 'You pay with your Loyds card when you check out 💳' : `Your card has stopped: you pay now from your purse (${money(g.purse)})`,
+        note: card ? `You pay with your ${cardName(at)} card when you check out 💳`
+          : `Your ${cardName(at)} card has stopped: you pay now from your ${at && HOTELS[at].abroad ? 'E-purse' : 'purse'} (${cash(wallet.purse)})`,
         nights: { nights: d.nights, max: MAX_NIGHTS },
         index: d.index,
         rows: ROOMS.map((r, i) => {
           const price = roomPrice(g.hotel.at, r.id, busyNow);
-          return { icon: ['🛏️', '📺', '👑'][i], name: r.name, note: `${r.has} · £${price} a night`, right: `£${price * d.nights}` };
+          return { icon: ['🛏️', '📺', '👑'][i], name: r.name, note: `${r.has} · ${cash(price)} a night`, right: cash(price * d.nights) };
         }),
         keys: '← → how many nights  ·  ↑ ↓ room  ·  Enter to book  ·  Esc back',
       });
