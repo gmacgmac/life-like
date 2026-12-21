@@ -1,6 +1,7 @@
 import test from 'node:test';
 import assert from 'node:assert/strict';
-import { HOMES, buyHome, tireMinutes, cupboardFull, homeOf } from '../src/engine/homes.js';
+import { HOMES, buyHome, tireMinutes, cupboardFull, homeOf, moveCost, VAN } from '../src/engine/homes.js';
+import { swapMoney, SWAPS, SWAP_FEE, EURO_RATE, usesEuros } from '../src/engine/currency.js';
 import { favouriteOn, makeStamp, stampPrice, sellStamp, soldToday, BORDERS, BUYS_A_DAY, MAX_STAMPS, PICTURES, stampName } from '../src/engine/stamps.js';
 
 test('the two mobile homes cost £150 on the street and £200 by the sea', () => {
@@ -8,15 +9,37 @@ test('the two mobile homes cost £150 on the street and £200 by the sea', () =>
   assert.equal(HOMES['mobile-sea'].price, 200);
 });
 
-test('buying a home takes the price from your purse, and says how much more you need', () => {
-  assert.deepEqual(buyHome(160, 'caravan', 'mobile-street'), { ok: true, purse: 10, home: 'mobile-street' });
-  assert.deepEqual(buyHome(120.5, 'caravan', 'mobile-sea'), { ok: false, why: 'short', short: 79.5 });
+test('buying a home takes the price and the £10 van from your purse, and says how much more you need', () => {
+  assert.deepEqual(buyHome(170, 'caravan', 'mobile-street'), { ok: true, purse: 10, home: 'mobile-street' });
+  assert.deepEqual(buyHome(120.5, 'caravan', 'mobile-sea'), { ok: false, why: 'short', short: 89.5 });
 });
 
-test('you only move up: not into the home you have, nor sideways to the other mobile home', () => {
+test('the van is £10 within England and £40 to or from abroad', () => {
+  assert.equal(moveCost('caravan', 'mobile-sea').van, VAN.england);
+  assert.equal(moveCost('caravan', 'mobile-spain').van, VAN.abroad);
+  assert.equal(moveCost('mobile-italy', 'mobile-street').van, VAN.abroad);
+  assert.equal(VAN.england, 10);
+  assert.equal(VAN.abroad, 40);
+});
+
+test('moving a mobile home costs only the van and any difference in price; you never move down', () => {
+  assert.deepEqual(moveCost('mobile-street', 'mobile-france'), { home: 0, van: 40, total: 40 });
+  assert.deepEqual(moveCost('mobile-street', 'mobile-sea'), { home: 50, van: 10, total: 60 });
+  assert.deepEqual(moveCost('mobile-sea', 'mobile-street'), { home: 0, van: 10, total: 10 });
   assert.equal(buyHome(500, 'mobile-street', 'mobile-street').why, 'yours');
-  assert.equal(buyHome(500, 'mobile-street', 'mobile-sea').why, 'have-one');
-  assert.equal(buyHome(500, 'caravan', 'caravan').ok, false);
+  assert.equal(buyHome(500, 'mobile-street', 'caravan').ok, false);
+});
+
+test('pounds swap into euros at €1.20 each, and back; the phone app takes a 50p fee', () => {
+  const ten = SWAPS.find((s) => s.toEuros && s.pounds === 10);
+  assert.deepEqual(swapMoney({ purse: 20, euros: 0 }, ten), { purse: 10, euros: 12 });
+  assert.deepEqual(swapMoney({ purse: 20, euros: 0 }, ten, SWAP_FEE), { purse: 9.5, euros: 12 });
+  assert.equal(swapMoney({ purse: 10.2, euros: 0 }, ten, SWAP_FEE), null, 'not enough for the fee too');
+  const back = SWAPS.find((s) => !s.toEuros && s.pounds === 5);
+  assert.deepEqual(swapMoney({ purse: 0, euros: 6 }, back, SWAP_FEE), { purse: 4.5, euros: 0 });
+  assert.equal(swapMoney({ purse: 0, euros: 5 }, back), null);
+  assert.equal(EURO_RATE, 1.2);
+  assert.ok(usesEuros('france') && !usesEuros('seaside'));
 });
 
 test('you tire more slowly in a mobile home, most of all by the sea', () => {

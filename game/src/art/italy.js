@@ -210,7 +210,7 @@ function gelato(ctx, x, t) {
   ctx.fillStyle = '#2B2B2E';
   ctx.font = '800 11px ui-sans-serif, system-ui, sans-serif';
   ctx.textAlign = 'center';
-  ctx.fillText('GELATO £2', x, g - 54);
+  ctx.fillText('GELATO €2', x, g - 54);
   ctx.textAlign = 'left';
   ctx.strokeStyle = '#6B6257'; ctx.lineWidth = 3;
   ctx.beginPath(); ctx.moveTo(x, g - 90); ctx.lineTo(x, g - 170); ctx.stroke();

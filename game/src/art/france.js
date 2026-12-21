@@ -341,7 +341,7 @@ function river(ctx, view, t) {
   ctx.fillStyle = '#2C3E7C';
   ctx.font = '800 11px ui-sans-serif, system-ui, sans-serif';
   ctx.textAlign = 'center';
-  ctx.fillText('⛵ BOAT TO ENGLAND £7', d, g - 104);
+  ctx.fillText('⛵ BOAT TO ENGLAND €7', d, g - 104);
   ctx.textAlign = 'left';
   ctx.fillStyle = '#6B6257';
   ctx.fillRect(d - 2, g - 98, 4, 100);
@@ -376,8 +376,8 @@ function city(ctx, cam, view, t) {
     building(ctx, x, 230 + ((x / 200) % 3 | 0) * 30, x);
   }
   carousel(ctx, FRANCE.carouselX, t);
-  shop(ctx, FRANCE.cafeX, 'CAFÉ DE PARIS', '#C8322B', '☕ HOT CHOCOLATE £2');
-  shop(ctx, FRANCE.bakeryX, 'BOULANGERIE', '#2C5A8C', '🥐 PAIN AU CHOCOLAT £2');
+  shop(ctx, FRANCE.cafeX, 'CAFÉ DE PARIS', '#C8322B', '☕ HOT CHOCOLATE €2');
+  shop(ctx, FRANCE.bakeryX, 'BOULANGERIE', '#2C5A8C', '🥐 PAIN AU CHOCOLAT €2');
   hotelFront(ctx, FRANCE.hotelX, g, 'Hôtel Lumière', '#2C3E63', '#EADBC0');
   eiffel(ctx, FRANCE.towerX, t);
 }
@@ -545,7 +545,7 @@ function eiffel(ctx, x, t) {
   ctx.fillStyle = '#2B2B2E';
   ctx.font = '800 11px ui-sans-serif, system-ui, sans-serif';
   ctx.textAlign = 'center';
-  ctx.fillText('LIFT TO THE TOP £2', x, g - 82);
+  ctx.fillText('LIFT TO THE TOP €2', x, g - 82);
   ctx.textAlign = 'left';
 }
 

@@ -13,6 +13,7 @@ import { drawDesk, deskArt } from './desk.js';
 import { drawNights } from './travel.js';
 import { makingTable, mobileHome } from '../art/homes.js';
 import { HOMES, FOR_SALE, COMING_SOON } from '../engine/homes.js';
+import { SWAPS, SWAP_FEE } from '../engine/currency.js';
 import { drawTablePanel } from './stamps.js';
 
 const INK = '#2B2620';
@@ -331,7 +332,7 @@ export const TAXI_STOPS = [
 ];
 
 // The phone, held up on the right of the screen (D89).
-export function drawPhone(ctx, { phone, here, purse, reputation, day, hunger, job, stock, letters, view, buses, hotels, bank, home = 'caravan' }) {
+export function drawPhone(ctx, { phone, here, purse, reputation, day, hunger, job, stock, letters, view, buses, hotels, bank, home = 'caravan', euros = 0 }) {
   ctx.fillStyle = 'rgba(28, 24, 18, 0.35)';
   ctx.fillRect(0, 0, view.width, view.height);
   const x = view.width - 330, y = 30, w = 270, h = 480;
@@ -392,19 +393,25 @@ export function drawPhone(ctx, { phone, here, purse, reputation, day, hunger, jo
       ly += 8;
     }
   } else if (phone.app === 'wallet') {
+    // Two purses (D134): pounds, and euros for abroad, and swapping between them.
     title('👛  Wallet');
-    const rows = [
-      ['Money', money(purse)], ['Reputation', String(reputation)], ['Day', String(day)],
-      ['Tummy', `${Math.round(hunger)}%`], ['Job', job ?? 'none yet'],
-    ];
-    rows.forEach(([k, v], i) => {
-      text(ctx, k, ix, y + 116 + i * 40, { size: 13, colour: MUTED });
-      text(ctx, v, ix + iw, y + 116 + i * 40, { size: 16, weight: 700, align: 'right' });
+    const half = (iw - 8) / 2;
+    [['Purse', money(purse), '#7FB06A'], ['E-purse', `€${euros.toFixed(2)}`, '#6FA0D8']].forEach(([k, v, c], i) => {
+      ctx.fillStyle = c;
+      roundRect(ctx, ix + i * (half + 8), y + 88, half, 54, 10); ctx.fill();
+      text(ctx, k, ix + i * (half + 8) + 10, y + 106, { size: 11, weight: 700, colour: '#FFFFFF' });
+      text(ctx, v, ix + i * (half + 8) + 10, y + 131, { size: 15, weight: 800, colour: '#FFFFFF' });
     });
-    ctx.fillStyle = '#3A72B8';
-    roundRect(ctx, ix, y + 320, iw, 70, 10); ctx.fill();
-    text(ctx, 'BANK CARD', ix + 14, y + 344, { size: 11, weight: 700, colour: '#FFFFFF' });
-    text(ctx, '••••  ••••', ix + 14, y + 374, { size: 15, weight: 700, colour: '#FFFFFF' });
+    text(ctx, `Job: ${job ?? 'none yet'}`, x + w / 2, y + 160, { size: 11, colour: MUTED, align: 'center' });
+    text(ctx, `Swap money (${money(SWAP_FEE)} fee, free at the airport)`, x + w / 2, y + 180, { size: 10, weight: 700, align: 'center' });
+    SWAPS.forEach((s, i) => {
+      const sy = y + 188 + i * 34, on = i === phone.index;
+      ctx.fillStyle = on ? '#E3F2D8' : '#FFFFFF';
+      roundRect(ctx, ix, sy, iw, 30, 8); ctx.fill();
+      if (on) { ctx.strokeStyle = GOOD; ctx.lineWidth = 2; ctx.stroke(); }
+      const [a, b] = s.toEuros ? [money(s.pounds), `€${s.euros.toFixed(2)}`] : [`€${s.euros.toFixed(2)}`, money(s.pounds)];
+      text(ctx, `${a}  →  ${b}`, x + w / 2, sy + 20, { size: 13, weight: on ? 700 : 500, align: 'center' });
+    });
   } else if (phone.app === 'things') {
     title('📝  My things');
     const lines = [
@@ -435,16 +442,17 @@ export function drawPhone(ctx, { phone, here, purse, reputation, day, hunger, jo
     // Homes (D133): what is for sale and what is coming, with pictures; you buy at the estate agent.
     title('🏡  Homes');
     text(ctx, 'Buy at the estate agent on the High Street', x + w / 2, y + 96, { size: 10, colour: MUTED, align: 'center' });
-    const rows = [...FOR_SALE.map((id) => ({ id, ...HOMES[id] })), ...COMING_SOON.map((h) => ({ ...h, soon: true }))];
+    // The homes for sale, and the next step up the ladder to aim for.
+    const rows = [...FOR_SALE.map((id) => ({ id, ...HOMES[id] })), { ...COMING_SOON[0], soon: true }];
     rows.forEach((r, i) => {
-      const ry = y + 108 + i * 56;
+      const ry = y + 106 + i * 50;
       ctx.fillStyle = r.id === home ? '#E3F2D8' : '#FFFFFF';
-      roundRect(ctx, ix, ry, iw, 50, 10); ctx.fill();
-      if (r.soon) text(ctx, '🏢', ix + 30, ry + 34, { size: 24, align: 'center' });
-      else mobileHome(ctx, ix + 34, ry + 42, { scale: 0.13, trim: r.place === 'seaside' ? '#2C7AB8' : '#4A8FD9' });
-      text(ctx, r.short ?? r.name, ix + 64, ry + 20, { size: 12, weight: 700, colour: r.soon ? MUTED : INK });
-      text(ctx, r.id === home ? 'Your home ✓' : r.soon ? 'Coming soon' : r.where, ix + 64, ry + 38, { size: 10, colour: r.id === home ? GOOD : MUTED });
-      text(ctx, money(r.price), ix + iw - 10, ry + 30, { size: 14, weight: 800, align: 'right', colour: r.soon ? MUTED : INK });
+      roundRect(ctx, ix, ry, iw, 45, 10); ctx.fill();
+      if (r.soon) text(ctx, '🏢', ix + 30, ry + 31, { size: 22, align: 'center' });
+      else mobileHome(ctx, ix + 34, ry + 38, { scale: 0.13, trim: r.place === 'seaside' ? '#2C7AB8' : '#4A8FD9' });
+      text(ctx, r.short ?? r.name, ix + 64, ry + 18, { size: 12, weight: 700, colour: r.soon ? MUTED : INK });
+      text(ctx, r.id === home ? 'Your home ✓' : r.soon ? 'Coming soon' : r.where, ix + 64, ry + 35, { size: 10, colour: r.id === home ? GOOD : MUTED });
+      text(ctx, money(r.price), ix + iw - 10, ry + 28, { size: 14, weight: 800, align: 'right', colour: r.soon ? MUTED : INK });
     });
   }
   if (phone.app === 'loyds') {
@@ -468,7 +476,8 @@ export function drawPhone(ctx, { phone, here, purse, reputation, day, hunger, jo
     });
   }
   if (phone.message) text(ctx, phone.message, x + w / 2, y + h - 68, { size: 12, weight: 600, colour: BAD, align: 'center' });
-  const keys = hotels?.chosen ? '← → nights  ·  ↑ ↓ room  ·  Enter book' : phone.app ? 'Esc: back' : '↑ ↓ Enter  ·  P to put away';
+  const keys = hotels?.chosen ? '← → nights  ·  ↑ ↓ room  ·  Enter book' : phone.app === 'wallet' ? '↑ ↓  ·  Enter to swap  ·  Esc back'
+    : phone.app ? 'Esc: back' : '↑ ↓ Enter  ·  P to put away';
   text(ctx, keys, x + w / 2, y + h - 18, { size: 11, colour: '#C8C8CC', align: 'center' });
 }
 

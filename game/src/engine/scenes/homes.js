@@ -2,7 +2,8 @@
 // a mobile home, the stamp table inside it, and selling stamps at Waitrose and the post office.
 // Installed by game.js; the street, the seaside, the caravan and the phone reach it through core.
 
-import { HOMES, FOR_SALE, homeOf, buyHome, tireMinutes } from '../homes.js';
+import { HOMES, FOR_SALE, homeOf, buyHome, tireMinutes, moveCost, isAbroad } from '../homes.js';
+import { STREET_NAMES } from '../travel.js';
 import { PICTURES, COLOURS, BORDERS, BUYERS, BUYS_A_DAY, MAX_STAMPS, favouriteOn, makeStamp, sellStamp, soldToday, stampPrice, stampName } from '../stamps.js';
 import { MIDNIGHT, getTireder } from '../daytime.js';
 import { money } from '../catalogue.js';
@@ -31,23 +32,20 @@ export function installHomesScene(core) {
   function goHomeOutside(fromDoor = false) {
     const place = homeOf(g.home).place;
     if (place === 'street') core.arriveOn('home', 'mobile');
-    else if (place === 'seaside') core.arrivePlace('seaside', 'home');
+    else if (place) core.arrivePlace(place, 'home');
     else core.goToPark(PARK.caravanX + (fromDoor ? 60 : -120));
   }
 
   // The caravan you moved out of is someone else's now.
   const notYours = () => say(`This isn't your home any more! You live in your ${homeOf(g.home).name.toLowerCase()} now.`, 3.5);
 
-  // At the mobile home on the street or at the seaside: in if it is yours, else what it costs.
+  // At a mobile home: in if it is yours, else what moving here costs, van and all.
   function atMobileHome(id) {
     if (g.home === id) { enterHome(); return; }
-    const h = HOMES[id];
-    say(g.home !== 'caravan'
-      ? `Someone else will live here. You already have your ${homeOf(g.home).name.toLowerCase()}!`
-      : `For sale: ${money(h.price)}. Buy it at the estate agent on the High Street.`, 3.5);
+    say(`Moving here costs ${money(moveCost(g.home, id).total)}, the van included. The estate agent on the High Street sells it.`, 4);
   }
   const mobilePrompt = (id) => (g.home === id ? 'Your mobile home! Press Enter to go in'
-    : g.home !== 'caravan' ? 'A mobile home' : `A mobile home for sale: ${money(HOMES[id].price)}. Press Enter`);
+    : `A mobile home: ${money(moveCost(g.home, id).total)} to move here. Press Enter`);
 
   // The estate agent (D133): the homes for sale, and buying one.
   function openEstate() { g.estate = { index: 0 }; g.state = 'estate'; }
@@ -61,13 +59,15 @@ export function installHomesScene(core) {
     const id = FOR_SALE[e.index];
     const out = buyHome(g.purse, g.home, id);
     if (!out.ok) {
-      say({ yours: 'You live here already!', 'have-one': 'You already have a mobile home. Bigger homes are coming soon!',
-        short: `You need ${money(out.short)} more. Keep saving!` }[out.why] ?? 'Not for sale.', 3);
+      say({ yours: 'You live here already!', short: `You need ${money(out.short)} more. Keep saving!` }[out.why] ?? 'Not for sale.', 3);
       return;
     }
     Object.assign(g, { purse: out.purse, home: out.home });
     tillDone();
-    say(`🎉 It's yours! Your ${HOMES[id].name.toLowerCase()}. Your things have moved in.`, 4.5);
+    const where = HOMES[id].place;
+    say(isAbroad(id)
+      ? `🎉 It's yours! The van is taking your things to ${STREET_NAMES[where]}. Fly there from the airport to move in!`
+      : `🎉 It's yours! Your ${HOMES[id].name.toLowerCase()}. The van has moved your things in.`, 5);
   }
 
   function drawEstate() {
@@ -75,10 +75,13 @@ export function installHomesScene(core) {
     drawListMenu(ctx, VIEW, {
       title: '🏡 Estate agent',
       subtitle: `You have ${money(g.purse)}`,
-      note: 'Your cupboard things move with you, free',
+      note: 'The van brings your things: £10 in England, £40 abroad',
       index: g.estate.index,
-      rows: FOR_SALE.map((id) => ({ icon: '🏠', name: HOMES[id].name, right: money(HOMES[id].price),
-        note: g.home === id ? 'Your home ✓' : HOMES[id].note })),
+      rows: FOR_SALE.map((id) => {
+        const cost = moveCost(g.home, id);
+        return { icon: '🏠', name: HOMES[id].name, right: g.home === id ? '' : money(cost.total),
+          note: g.home === id ? 'Your home ✓' : `${HOMES[id].note} · ${cost.home ? `${money(cost.home)} + ` : ''}${money(cost.van)} van` };
+      }),
       keys: '↑ ↓ choose  ·  Enter to buy  ·  Esc back',
     });
   }

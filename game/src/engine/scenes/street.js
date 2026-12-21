@@ -360,7 +360,7 @@ export function installStreetScene(core) {
     }
 
     drawStreetHud(ctx, {
-      stock: g.stock, purse: g.purse, reputation: g.reputation, view,
+      stock: g.stock, purse: g.purse, reputation: g.reputation, view, euros: g.euros > 0 ? g.euros : null,
       prompt: ['bus', 'dock', 'estate', 'stampsell'].includes(g.state) ? null : streetPrompt(front, target), letters: carriedLetters().length,
     });
     tummy(ctx, 16, carriedLetters().length ? 162 : 128, g.hunger, g.day, g.energy, g.time);

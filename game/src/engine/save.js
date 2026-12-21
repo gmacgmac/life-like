@@ -22,7 +22,7 @@ const ids = (list) => (list ?? []).filter(Boolean).map((p) => p.id);
 const carried = (list) => (list ?? []).filter(Boolean).map((p) => ({ id: p.id, paid: p.paid, slices: p.slices }));
 const PLACE = { shop: 'shop', info: 'shop', putback: 'shop', scan: 'shop', receipt: 'shop',
   street: 'street', bus: 'street', walk: 'street', trade: 'street', secondhand: 'street', office: 'street', work: 'street', post: 'street',
-  park: 'park', home: 'park', boat: 'seaside', estate: 'street', stampsell: 'street', ...Object.fromEntries(PLACE_IDS.map((id) => [id, id])) };
+  park: 'park', home: 'park', boat: 'seaside', estate: 'street', stampsell: 'street', moneyshop: 'airport', ...Object.fromEntries(PLACE_IDS.map((id) => [id, id])) };
 
 const hotelDoorX = (g) => g.hotel.outside.x ?? g.street?.fronts.find((f) => f.kind === 'hotel')?.doorX ?? 400;
 
@@ -77,8 +77,9 @@ export function snapshot(g) {
     home: g.home ?? 'caravan',
     stamps: g.stamps ?? [],
     stampSales: g.stampSales ?? null,
+    euros: g.euros ?? 0,
     outsideHome,
-    player: { x: inHotel ? hotelDoorX(g) : outsideHome === 'seaside' ? HOMES['mobile-sea'].x : g.player.x, side: g.player.side, level: g.player.level, facing: g.player.facing },
+    player: { x: inHotel ? hotelDoorX(g) : outsideHome && outsideHome !== 'street' ? homeOf(g.home).x : g.player.x, side: g.player.side, level: g.player.level, facing: g.player.facing },
     booking: g.booking ? { hotel: g.booking.hotel, room: g.booking.room, day: g.booking.day, nights: g.booking.nights ?? 1,
       price: g.booking.price ?? 0, paid: g.booking.paid !== false, key: !!g.booking.key, flowers: g.booking.flowers ?? 0, flowerDay: g.booking.flowerDay ?? null } : null,
     card: { owed: g.card?.owed ?? 0 },
@@ -204,6 +205,7 @@ export function restore(saved, deps) {
     // A stamp that is not one the table can make is dropped.
     stamps: (saved.stamps ?? []).filter(isStamp).slice(0, MAX_STAMPS),
     stampSales: Number.isInteger(saved.stampSales?.day) ? saved.stampSales : null,
+    euros: Number.isFinite(saved.euros) && saved.euros > 0 ? saved.euros : 0,
   };
 }
 

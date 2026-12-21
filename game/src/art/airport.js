@@ -11,6 +11,7 @@ export const AIRPORT = {
   stationX: 200,     // trains back to the High Street
   rankX: 520,        // where an Uber drops you
   terminalX: 1190,   // the middle of the terminal
+  moneyX: 690,       // the money shop: swap pounds and euros for free (D134)
   gateX: 1010,       // Gate 1, for Italy
   gate2X: 1230,      // Gate 2, for France
   gate3X: 1450,      // Gate 3, for Spain
@@ -56,6 +57,7 @@ export function drawAirport(ctx, view, t) {
   station(ctx, { ...STATION, x: AIRPORT.stationX - STATION.width / 2 }, AIRPORT.stationX - STATION.width / 2, t, g);
   rank(ctx, AIRPORT.rankX);
   terminal(ctx, AIRPORT.terminalX, t);
+  moneyShop(ctx, AIRPORT.moneyX, g);
   footpath(ctx, AIRPORT.footpathX, g);
   for (const [i, [seed, home]] of [[7, 700], [19, 1150], [31, 1500]].entries()) {
     const x = home + Math.sin(t * 0.3 + i * 2) * 120;
@@ -165,4 +167,26 @@ function gate(ctx, x, words) {
   ctx.font = '800 12px ui-sans-serif, system-ui, sans-serif';
   ctx.textAlign = 'center';
   ctx.fillText(words, x, g - 102);
+}
+
+// The money shop: a little kiosk with a board of pounds and euros.
+function moneyShop(ctx, x, g) {
+  ctx.fillStyle = '#2F5D50';
+  ctx.fillRect(x - 60, g - 150, 120, 150);
+  ctx.fillStyle = '#F2C94C';
+  ctx.fillRect(x - 64, g - 168, 128, 26);
+  ctx.fillStyle = '#2B2620';
+  ctx.font = '800 14px ui-sans-serif, system-ui, sans-serif';
+  ctx.textAlign = 'center';
+  ctx.fillText('💱 MONEY', x, g - 150);
+  ctx.fillStyle = '#E2EEF4';
+  ctx.fillRect(x - 46, g - 130, 92, 56);
+  ctx.fillStyle = '#2B2620';
+  ctx.font = '700 13px ui-sans-serif, system-ui, sans-serif';
+  ctx.fillText('£1 = €1.20', x, g - 106);
+  ctx.font = '600 11px ui-sans-serif, system-ui, sans-serif';
+  ctx.fillText('No fee!', x, g - 86);
+  ctx.textAlign = 'left';
+  ctx.fillStyle = '#8C6A4A';
+  ctx.fillRect(x - 54, g - 64, 108, 10);
 }

@@ -375,3 +375,12 @@ test('your home and stamps are saved; in a mobile home a refresh puts you outsid
   assert.equal(roundTrip({ ...midRun('street'), state: 'home' }).place, 'park', 'the caravan is in the park');
   assert.equal(roundTrip({ ...midRun('street'), home: 'castle' }).home, 'caravan', 'a home that is not for sale is the caravan');
 });
+
+test('your euros are saved; in a mobile home abroad a refresh puts you outside it in that country', () => {
+  const r = roundTrip({ ...midRun('street'), state: 'home', home: 'mobile-spain', euros: 12.5 });
+  assert.equal(r.place, 'spain');
+  assert.equal(r.euros, 12.5);
+  assert.equal(r.player.x, 2200);
+  assert.equal(roundTrip({ ...midRun('street'), euros: -3 }).euros, 0, 'a bad amount is none');
+  assert.equal(roundTrip({ ...midRun('street'), state: 'moneyshop', moneyShop: { back: 'airport' } }).place, 'airport');
+});

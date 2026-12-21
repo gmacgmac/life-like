@@ -23,7 +23,8 @@ import { emptyHands, aislesOf, pickable, startWriting, toggleItem, MAX_ITEMS } f
 import { DESK_COLS } from '../../ui/desk.js';
 import { drawPark, PARK } from '../../art/park.js';
 import { drawWalker } from '../../ui/travel.js';
-import { homeOf, cupboardFull } from '../homes.js';
+import { homeOf, cupboardFull, isAbroad } from '../homes.js';
+import { SWAPS, SWAP_FEE, swapMoney, euro } from '../currency.js';
 import { drawHome, tummy, drawPhone, drawTaxiRide, PHONE_APPS, TAXI_STOPS } from '../../ui/home.js';
 
 export function installHomeScene(core) {
@@ -282,6 +283,7 @@ export function installHomeScene(core) {
     if (ph.app === 'loyds') { loyds(ph, enter, close); return; }
     if (input.tapped('Escape') || input.tapped('Backspace')) { Object.assign(ph, { app: null, index: 0, message: null }); return; }
     if (input.tapped('KeyP')) { close(); return; }
+    if (ph.app === 'wallet') { swapIn(ph, enter, SWAP_FEE); return; }
     if (ph.app === 'bustum' && input.tapped('ArrowLeft')) ph.index = (ph.index + KINDS.length - 1) % KINDS.length;
     if (ph.app === 'bustum' && input.tapped('ArrowRight')) ph.index = (ph.index + 1) % KINDS.length;
     if (ph.app !== 'taxi') { if (enter) Object.assign(ph, { app: null, index: 0 }); return; }
@@ -294,6 +296,7 @@ export function installHomeScene(core) {
     if (['lobby', 'room'].includes(ph.back)) ph.message = 'Walk outside the hotel to get an Uber.';
     else if (ABROAD.includes(phoneHere())) ph.message = "Uber can't drive over the sea! Fly home from the airport.";
     else if (stop.id === uberHere()) ph.message = "You're already here!";
+    else if (stop.id === 'park' && isAbroad(g.home)) ph.message = `Your home is in ${STREET_NAMES[homeOf(g.home).place]}! Fly there from the airport.`;
     else if (skip) {
       // Nella's habit (D106): the ride, and no fare.
       g.reputation = doHabit('skipFares', g.reputation, Math.random).reputation;
@@ -405,6 +408,20 @@ export function installHomeScene(core) {
     };
   };
 
+  // Swapping pounds and euros (D134): the phone takes a fee, the airport money shop does not.
+  function swapIn(ui, enter, fee) {
+    if (input.tapped('ArrowUp')) ui.index = (ui.index + SWAPS.length - 1) % SWAPS.length;
+    if (input.tapped('ArrowDown')) ui.index = (ui.index + 1) % SWAPS.length;
+    if (!enter) return;
+    const s = SWAPS[ui.index];
+    const out = swapMoney({ purse: g.purse, euros: g.euros ?? 0 }, s, fee);
+    if (!out) { ui.message = s.toEuros ? `You need ${money(s.pounds + fee)} in your purse` : `You need ${euro(s.euros)} in your E-purse`; return; }
+    Object.assign(g, out);
+    ui.message = null;
+    beep({ freq: 880, length: 0.1, type: 'sine', gain: 0.04 });
+    say(s.toEuros ? `Swapped ${money(s.pounds)} for ${euro(s.euros)}` : `Swapped ${euro(s.euros)} for ${money(s.pounds)}`, 2);
+  }
+
   function updateTaxi(dt) {
     g.taxi.t += dt;
     if (g.taxi.t < 2.2 && !input.tapped('Enter')) return;
@@ -445,7 +462,7 @@ export function installHomeScene(core) {
     tummy(ctx, 16, carriedLetters().length ? 162 : 128, g.hunger, g.day, g.energy, g.time);
   }
 
-  Object.assign(core, { goToPark, fallAsleep, walk, startDay });
+  Object.assign(core, { goToPark, fallAsleep, walk, startDay, swapIn });
 
   // The phone is drawn over wherever you took it out.
   function drawPhoneScene() {
@@ -458,7 +475,7 @@ export function installHomeScene(core) {
     drawPhone(ctx, {
       phone: g.phone, here: uberHere(), purse: g.purse, reputation: g.reputation, day: g.day,
       hunger: g.hunger, job: getJob(g.job?.id)?.name ?? null, stock: g.stock,
-      letters: carriedLetters(), view: VIEW, buses: bustum(), hotels: stayAwayView(), bank: loydsView(), home: g.home ?? 'caravan',
+      letters: carriedLetters(), view: VIEW, buses: bustum(), hotels: stayAwayView(), bank: loydsView(), home: g.home ?? 'caravan', euros: g.euros ?? 0,
     });
   }
 

@@ -1,9 +1,11 @@
 // Moving up from the caravan (D133), the first step of the home ladder in the design doc's
-// § The goal. Pure, so each rule the designer set is pinned by a test.
+// § The goal, in England or abroad (D134). Pure, so each rule the designer set is pinned by a test.
 //
 // A better home is worth having for what it changes, not how it looks: you tire more slowly
 // through the day (you slept better), the cupboard holds more, and there is a table to make
 // stamps on.
+
+import { ABROAD } from './travel.js';
 
 export const HOMES = {
   caravan: { name: 'Caravan', price: 0, cupboard: 20, tire: 1, table: false, step: 1 },
@@ -11,6 +13,13 @@ export const HOMES = {
     cupboard: 40, tire: 0.8, table: true, step: 2, place: 'street', note: 'On your street · walk to work' },
   'mobile-sea': { name: 'Mobile home by the sea', short: 'Mobile home', where: 'By the sea', price: 200, x: 640,
     cupboard: 40, tire: 0.65, table: true, step: 2, place: 'seaside', note: 'By the sea · sleep even better' },
+  // Abroad (D134): a mobile home in each country, where the money is euros.
+  'mobile-italy': { name: 'Mobile home in Italy', short: 'Mobile home', where: 'In Italy 🇮🇹', price: 150, x: 1000,
+    cupboard: 40, tire: 0.8, table: true, step: 2, place: 'italy', note: 'In Italy · pizza and gelato' },
+  'mobile-france': { name: 'Mobile home in France', short: 'Mobile home', where: 'In France 🇫🇷', price: 150, x: 560,
+    cupboard: 40, tire: 0.8, table: true, step: 2, place: 'france', note: 'In France · by the sunset plains' },
+  'mobile-spain': { name: 'Mobile home in Spain', short: 'Mobile home', where: 'In Spain 🇪🇸', price: 150, x: 2200,
+    cupboard: 40, tire: 0.8, table: true, step: 2, place: 'spain', note: 'In Spain · on the beach' },
 };
 export const HOME_IDS = Object.keys(HOMES);
 export const FOR_SALE = HOME_IDS.filter((id) => HOMES[id].price > 0);
@@ -21,14 +30,27 @@ export const COMING_SOON = [
 
 export const homeOf = (id) => HOMES[id] ?? HOMES.caravan;
 
-// Buying a home: the purse pays it all, and you can only move up, never sideways or back.
+// The moving van brings your things (D134): cheap within England, more to or from abroad.
+export const VAN = { england: 10, abroad: 40 };
+export const isAbroad = (id) => ABROAD.includes(homeOf(id).place);
+export const vanFor = (from, to) => (isAbroad(from) || isAbroad(to) ? VAN.abroad : VAN.england);
+
+// What moving costs: the new home, less what yours is worth if it is the same kind of home
+// (a mobile home is driven to its new spot), and the van. You never move down the ladder.
+export function moveCost(current, id) {
+  const from = homeOf(current), to = HOMES[id];
+  const home = to.step === from.step ? Math.max(0, to.price - from.price) : to.price;
+  return { home, van: vanFor(current, id), total: home + vanFor(current, id) };
+}
+
 export function buyHome(purse, current, id) {
   const want = HOMES[id];
   if (!want || !want.price) return { ok: false, why: 'none' };
   if (id === current) return { ok: false, why: 'yours' };
-  if (homeOf(current).step >= want.step) return { ok: false, why: 'have-one' };
-  if (purse < want.price) return { ok: false, why: 'short', short: Math.round((want.price - purse) * 100) / 100 };
-  return { ok: true, purse: Math.round((purse - want.price) * 100) / 100, home: id };
+  if (homeOf(current).step > want.step) return { ok: false, why: 'down' };
+  const { total } = moveCost(current, id);
+  if (purse < total) return { ok: false, why: 'short', short: Math.round((total - purse) * 100) / 100 };
+  return { ok: true, purse: Math.round((purse - total) * 100) / 100, home: id };
 }
 
 // How tired a stretch of the day makes you, after the night in this home.

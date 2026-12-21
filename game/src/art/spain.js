@@ -197,7 +197,7 @@ function churros(ctx, x, open) {
     for (let k = 0; k < 4; k++) { ctx.beginPath(); ctx.moveTo(x - 30 + k * 8, g - 82); ctx.lineTo(x - 20 + k * 8, g - 108); ctx.stroke(); }
     ctx.lineCap = 'butt';
   }
-  sign(ctx, x, g - 66, 110, open ? 'CHURROS £2' : 'CERRADO', open ? '#F2D04A' : '#C9C4BA');
+  sign(ctx, x, g - 66, 110, open ? 'CHURROS €2' : 'CERRADO', open ? '#F2D04A' : '#C9C4BA');
 }
 
 // The red and yellow flag that says it is safe to swim here.
@@ -286,7 +286,7 @@ function cafe(ctx, x, open) {
   ctx.fillRect(left, top, w, 230);
   ctx.fillStyle = '#C8653A';
   ctx.fillRect(left - 8, top - 10, w + 16, 12);
-  sign(ctx, x, top + 14, 200, open ? 'CAFÉ · PAELLA £4' : 'CAFÉ · CERRADO', open ? '#FFFFFF' : '#C9C4BA', 13);
+  sign(ctx, x, top + 14, 200, open ? 'CAFÉ · PAELLA €4' : 'CAFÉ · CERRADO', open ? '#FFFFFF' : '#C9C4BA', 13);
   ctx.fillStyle = '#3E3A36';
   ctx.fillRect(left + 30, top + 54, w - 60, 70);
   ctx.fillStyle = open ? '#FFD98A' : '#5A5650';

@@ -411,7 +411,8 @@ function wrapInto(ctx, text, x, y, max, step) {
 }
 
 // Outside the shop: what you are carrying, what it cost you, and what to do next.
-export function drawStreetHud(ctx, { stock, purse, reputation = 0, view, prompt, letters = 0 }) {
+// `euros` shows the E-purse beside the purse (D134); null hides it.
+export function drawStreetHud(ctx, { stock, purse, reputation = 0, view, prompt, letters = 0, euros = null }) {
   const w = 250;
   panel(ctx, 16, 16, w, 104);
   ctx.textAlign = 'left';
@@ -423,7 +424,7 @@ export function drawStreetHud(ctx, { stock, purse, reputation = 0, view, prompt,
   ctx.textAlign = 'right';
   ctx.fillStyle = INK;
   ctx.font = '500 16px ui-sans-serif, system-ui, sans-serif';
-  ctx.fillText(money(purse), w + 4, 38);
+  ctx.fillText(euros === null ? money(purse) : `${money(purse)}  ·  €${euros.toFixed(2)}`, w + 4, 38);
   ctx.fillText(String(stock.length), w + 4, 64);
   ctx.fillStyle = reputation < 0 ? BAD : GOOD;
   ctx.fillText(String(reputation), w + 4, 90);
