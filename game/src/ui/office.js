@@ -9,7 +9,7 @@ import { money } from '../engine/catalogue.js';
 import { MAX_MISTAKES, SHIFT_CUSTOMERS, LUNCH_SECONDS, lunchMinutesLeft } from '../engine/office.js';
 import { JOBS, BOSS_LOOK, BODYGUARD_LOOK, INTERVIEWER_LOOK, LUNCH_MENU } from '../../data/jobs.js';
 import { panel } from './hud.js';
-import { tummy } from './home.js';
+import { tummy, paper } from './card.js';
 import { drawSorting } from './sorting.js';
 import { drawStacking } from './stacking.js';
 import { drawDeliveries } from './deliveries.js';
@@ -139,10 +139,9 @@ export function drawOffice(ctx, { office, character, job, view, t, uniformLook }
     bubble(ctx, interviewerX + 40, FLOOR - 186, office.passed
       ? `You're hired! Welcome to ${name}. ${perk}`
       : 'Sorry, not this time. You can try again!', { max: 360 });
-    panel(ctx, view.width / 2 - 220, view.height - 74, 440, 52);
-    text(ctx, office.passed ? (place ? `Enter: back outside  ·  press Enter at ${name} to work a shift`
+    paper(ctx, view, view.height - 68, office.passed ? (place ? `Enter: back outside  ·  press Enter at ${name} to work a shift`
       : `Enter: back to the street  ·  go to work at the ${counter ? 'post office' : 'shop'} door`)
-      : 'Enter: try again  ·  Esc: leave', view.width / 2, view.height - 43, { size: 13, weight: 500, align: 'center' });
+      : 'Enter: try again  ·  Esc: leave', { least: 440 });
   }
 }
 
@@ -431,7 +430,11 @@ function drawLunch(ctx, { lunch, look, view, t, hunger, day, energy, time }) {
   drawGroundShadow(ctx, 540, FLOOR + 4, 26, 0.22);
   drawCharacter(ctx, look, { x: 540, y: FLOOR + 4, height: 190, facing: 1, pose: { breath: t * 2 } });
 
-  tummy(ctx, 16, 16, hunger, day, energy, time);
+  // On the right, clear of the menu.
+  ctx.save();
+  ctx.translate(view.width - 282, 0);
+  tummy(ctx, 16, { hunger, day, energy, time });
+  ctx.restore();
 
   if (lunch.ate) {
     // With the menu put away there is room for the co-workers to chat, a new line every few

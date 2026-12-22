@@ -5,6 +5,7 @@ import { drawCharacter } from '../art/character.js';
 import { MAX_MISTAKES, SHIFTS } from '../engine/office.js';
 import { houseAt, ROAD_END } from '../engine/van.js';
 import { panel } from './hud.js';
+import { paper } from './card.js';
 import { roundRect, text, bubble } from './office.js';
 
 const MUTED = '#6B6257';
@@ -40,9 +41,7 @@ export function drawVanRound(ctx, { work, job, look, view, t }) {
   clipboard(ctx, work, number);
   hud(ctx, work, job, view);
   if (number && !work.bell) {
-    panel(ctx, 250, view.height - 44, 460, 34);
-    text(ctx, '← → drive  ·  stop at the door  ·  Space: deliver',
-      480, view.height - 22, { size: 14, weight: 600, align: 'center' });
+    paper(ctx, view, view.height - 48, '← → drive  ·  stop at the door  ·  Space: deliver', { least: 440, h: 34 });
   }
 }
 

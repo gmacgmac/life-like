@@ -410,52 +410,6 @@ function wrapInto(ctx, text, x, y, max, step) {
   if (line) ctx.fillText(line, x, y + row * step);
 }
 
-// Outside the shop: what you are carrying, what it cost you, and what to do next.
-// `euros` shows the E-purse beside the purse (D134); null hides it.
-export function drawStreetHud(ctx, { stock, purse, reputation = 0, view, prompt, letters = 0, euros = null }) {
-  const w = 250;
-  panel(ctx, 16, 16, w, 104);
-  ctx.textAlign = 'left';
-  ctx.fillStyle = MUTED;
-  ctx.font = '400 11px ui-sans-serif, system-ui, sans-serif';
-  ctx.fillText('Money', 28, 38);
-  ctx.fillText('Stock to sell', 28, 64);
-  ctx.fillText('Reputation', 28, 90);
-  ctx.textAlign = 'right';
-  ctx.fillStyle = INK;
-  ctx.font = '500 16px ui-sans-serif, system-ui, sans-serif';
-  ctx.fillText(euros === null ? money(purse) : `${money(purse)}  ·  €${euros.toFixed(2)}`, w + 4, 38);
-  ctx.fillText(String(stock.length), w + 4, 64);
-  ctx.fillStyle = reputation < 0 ? BAD : GOOD;
-  ctx.fillText(String(reputation), w + 4, 90);
-  ctx.textAlign = 'left';
-  // A bar from -100 to 100, so going up is something you can see.
-  const bx = 28, by = 98, bw = w - 24;
-  ctx.fillStyle = '#E8E2D4';
-  ctx.fillRect(bx, by, bw, 6);
-  ctx.fillStyle = reputation < 0 ? BAD : GOOD;
-  const mid = bx + bw / 2;
-  const len = (Math.max(-100, Math.min(100, reputation)) / 100) * (bw / 2);
-  ctx.fillRect(Math.min(mid, mid + len), by, Math.abs(len), 6);
-
-  if (letters) {
-    panel(ctx, 16, 126, w, 30);
-    ctx.fillStyle = INK;
-    ctx.font = '500 13px ui-sans-serif, system-ui, sans-serif';
-    ctx.fillText(`\u2709  ${letters} letter${letters > 1 ? 's' : ''} to post`, 28, 146);
-  }
-
-  if (!prompt) return;
-  ctx.font = '500 14px ui-sans-serif, system-ui, sans-serif';
-  const pw = Math.max(360, ctx.measureText(prompt).width + 40), px = view.width / 2 - pw / 2;
-  panel(ctx, px, view.height - 62, pw, 40);
-  ctx.textAlign = 'center';
-  ctx.fillStyle = INK;
-  ctx.font = '500 14px ui-sans-serif, system-ui, sans-serif';
-  ctx.fillText(prompt, view.width / 2, view.height - 36);
-  ctx.textAlign = 'left';
-}
-
 // Haggling. You never see what they will pay; you find it by being told no. What you can
 // see is which of your things this person wants at all: those carry a star, and the box
 // opens on one of them.

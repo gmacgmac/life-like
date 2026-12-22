@@ -15,8 +15,7 @@ import { beep } from '../audio.js';
 import { RECIPES, SNACKS } from '../../../data/recipes.js';
 import { FAMILIES } from '../../../data/products.js';
 import { LOBBY, ROOM_LAYOUT, TABLE_SEAT, drawLobby, drawLiftRide, drawRoom, seatedPerson, drawPlate, drawWaiter } from '../../art/hotel.js';
-import { drawStreetHud } from '../../ui/screens.js';
-import { tummy } from '../../ui/home.js';
+import { drawStreetHud } from '../../ui/card.js';
 import { drawWalker, drawHotelNight, HOTEL_NIGHT, drawListMenu, drawCardTap } from '../../ui/travel.js';
 
 const NEAR = 70;
@@ -301,10 +300,9 @@ export function installHotelScene(core) {
 
   function hud(prompt) {
     drawStreetHud(ctx, {
-      stock: g.stock, purse: g.purse, reputation: g.reputation, view: VIEW, prompt, letters: carriedLetters().length,
+      stock: g.stock, purse: g.purse, reputation: g.reputation, hunger: g.hunger, day: g.day, energy: g.energy, time: g.time, view: VIEW, prompt, letters: carriedLetters().length,
       euros: HOTELS[g.hotel?.at]?.abroad || g.euros > 0 ? g.euros ?? 0 : null,
     });
-    tummy(ctx, 16, carriedLetters().length ? 162 : 128, g.hunger, g.day, g.energy, g.time);
   }
 
   function drawLobbyScene() {

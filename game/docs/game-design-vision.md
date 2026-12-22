@@ -922,6 +922,12 @@ follow the seasons so far; the train station and the hotels have the soft look e
 (`drawStreet`, `drawStreetThings`, `drawStreetFront`, `streetWindows`),
 `game/src/art/shopfront.js` (`paintShopfront`, `officeTower`, `station`),
 `game/src/engine/scenes/street.js` (`drawStreetScene`).
+**The card and the words** — the top left card fades from pink to mint, with a little picture beside
+each thing; at home and at lunch only the day half of it shows. Words at the bottom sit on
+see-through slips of paper, the keys to press drawn as little keys, and long words get smaller so
+they always fit. Mint slips are for the shop's till and door, peach ones for messages that come and go.
+**Where** — `game/src/ui/card.js` (`drawStreetHud`, `tummy`, `paper`), `game/src/ui/hud.js`
+(`drawTillPrompt`, `drawToast`, `drawHelp`).
 **Proven by** — `game/tests/seasons.test.mjs` for the calendar and the showers; the look is
 checked by eye.
 
@@ -1170,3 +1176,4 @@ Raised in playtesting and not yet built:
 | 2026-12-21 | 1.48 | Your own car, part 2: petrol, worn tyres, the petrol station and the breakdown truck (D142) |
 | 2026-12-22 | 1.49 | Your own car, part 3: the electric engine, charged at home or fast at the petrol station (D143) |
 | 2026-12-22 | 1.50 | The soft look and the four seasons, on both streets (D144) |
+| 2026-12-22 | 1.51 | The top left card and the words at the bottom join the soft look (D144) |

@@ -7,8 +7,7 @@ import { rng } from '../list.js';
 import { HOTELS, HOTEL_IDS, ROOMS, guestsAt, isBusy, guestsText, roomPrice, bookRoom, MAX_NIGHTS, cardWorks, payBack, bill, CARD_LIMIT,
   walletFor, fromWallet, cardName, hotelMoney } from '../hotels.js';
 import { takeBeep, tillDone, beep } from '../audio.js';
-import { drawTillPrompt } from '../../ui/hud.js';
-import { drawStreetHud } from '../../ui/screens.js';
+import { drawStreetHud, paper } from '../../ui/card.js';
 import { topUpRequests } from '../requests.js';
 import { getJob } from '../../../data/jobs.js';
 import { topUpLetters } from '../post.js';
@@ -28,7 +27,7 @@ import { drawWalker } from '../../ui/travel.js';
 import { homeOf, cupboardFull, isAbroad } from '../homes.js';
 import { CAR_STOPS, VAN_ROUNDS_FOR_CAR } from '../driving.js';
 import { SWAPS, SWAP_FEE, swapMoney, euro, E_CARD_LIMIT } from '../currency.js';
-import { drawHome, tummy, drawPhone, drawTaxiRide, PHONE_APPS, TAXI_STOPS } from '../../ui/home.js';
+import { drawHome, drawPhone, drawTaxiRide, PHONE_APPS, TAXI_STOPS } from '../../ui/home.js';
 
 export function installHomeScene(core) {
   const { g, ctx, input, VIEW, say, newPlayer, clamp, round2, walkSpeed, carriedLetters, ALL_PRODUCTS, makeRequestId, makeLetterId } = core;
@@ -484,7 +483,7 @@ export function installHomeScene(core) {
     if (g.homeUi.mode !== 'walk') return;
     const table = homeOf(g.home).table;
     const spot = spotAt(g.player.x, table);
-    drawTillPrompt(ctx, VIEW, spot?.label ?? `Walk to the bed, cupboard, cooker${table ? ', table' : ''} or desk  \u00B7  P for your phone`);
+    paper(ctx, VIEW, VIEW.height - 62, spot?.label ?? `Walk to the bed, cupboard, cooker${table ? ', table' : ''} or desk  \u00B7  P for your phone`);
   }
 
   function drawParkScene() {
@@ -493,10 +492,9 @@ export function installHomeScene(core) {
     drawWalker(ctx, g.character.look, g.player, g.stock, g.player.x - view.camera, PARK.groundY);
     drawNight(ctx, view, darkness(g.time));
     drawStreetHud(ctx, {
-      stock: g.stock, purse: g.purse, reputation: g.reputation, view,
+      stock: g.stock, purse: g.purse, reputation: g.reputation, hunger: g.hunger, day: g.day, energy: g.energy, time: g.time, view,
       prompt: parkPrompt(), letters: carriedLetters().length,
     });
-    tummy(ctx, 16, carriedLetters().length ? 162 : 128, g.hunger, g.day, g.energy, g.time);
   }
 
   Object.assign(core, { goToPark, fallAsleep, walk, startDay, swapIn });

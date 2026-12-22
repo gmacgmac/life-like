@@ -1,13 +1,14 @@
 // Inside the caravan (bed, cupboard, cooker), the phone and the taxi ride. Drawing only:
 // the rules are in engine/home.js.
 
-import { FULL_ENERGY, isTired, clockText, WAKE } from '../engine/daytime.js';
+import { WAKE } from '../engine/daytime.js';
 import { drawCharacter } from '../art/character.js';
 import { drawProduct } from '../art/product.js';
 import { drawGroundShadow } from '../art/effects.js';
 import { money, productName } from '../engine/catalogue.js';
-import { HOME_SPOTS, TAXI_FARE, HUNGRY_BELOW, bedtimeAt, nightClock } from '../engine/home.js';
+import { HOME_SPOTS, TAXI_FARE, bedtimeAt, nightClock } from '../engine/home.js';
 import { panel } from './hud.js';
+import { tummy } from './card.js';
 import { roundRect, text, choices } from './office.js';
 import { drawDesk, deskArt } from './desk.js';
 import { drawNights } from './travel.js';
@@ -213,7 +214,7 @@ export function drawHome(ctx, { ui, player, look, stock, store, hunger, day, ene
   }
   // Through the night the clock runs from when you went to bed round to morning (D122).
   const now = night ? nightClock(ui.t, ui.from ?? time, WAKE) : time;
-  tummy(ctx, 16, 16, hunger, day, energy, now);
+  tummy(ctx, 16, { hunger, day, energy, time: now });
   if (night) nightFalls(ctx, view, b.x, night, t);
   wallClock(ctx, 560, 112, now, night?.dark ?? 0);
 
@@ -222,28 +223,6 @@ export function drawHome(ctx, { ui, player, look, stock, store, hunger, day, ene
   else if (ui.mode === 'cook') cookPanel(ctx, ui, stock, store, kitchen, nounOf, view);
   else if (ui.mode === 'morning') morning(ctx, view, day, ui.fellAsleep);
   else if (ui.mode === 'desk') drawDesk(ctx, { ui, hands, shown, chosen, view });
-}
-
-// The tummy bar and the day, shown at home and out and about.
-// The day, the time, the tummy and how tired you are (D90, D110).
-export function tummy(ctx, x, y, hunger, day, energy = FULL_ENERGY, time = null) {
-  panel(ctx, x, y, 250, 80);
-  text(ctx, time === null ? `Day ${day}` : `Day ${day}  \u00b7  ${clockText(time)}`, x + 12, y + 20, { size: 13, weight: 600 });
-  text(ctx, hunger < HUNGRY_BELOW ? 'Tummy: hungry!' : 'Tummy', x + 238, y + 20, {
-    size: 12, weight: 600, colour: hunger < HUNGRY_BELOW ? BAD : MUTED, align: 'right',
-  });
-  ctx.fillStyle = '#E8E2D4';
-  ctx.fillRect(x + 12, y + 30, 226, 10);
-  ctx.fillStyle = hunger < HUNGRY_BELOW ? BAD : GOOD;
-  ctx.fillRect(x + 12, y + 30, 226 * (hunger / 100), 10);
-  const tired = isTired(energy);
-  text(ctx, tired ? 'Sleepy: go to bed!' : 'Awake', x + 238, y + 58, {
-    size: 12, weight: 600, colour: tired ? BAD : MUTED, align: 'right',
-  });
-  ctx.fillStyle = '#E8E2D4';
-  ctx.fillRect(x + 12, y + 64, 226, 8);
-  ctx.fillStyle = tired ? BAD : '#4A6FA5';
-  ctx.fillRect(x + 12, y + 64, 226 * (energy / FULL_ENERGY), 8);
 }
 
 const ROWS = 9;

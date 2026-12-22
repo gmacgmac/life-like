@@ -9,9 +9,12 @@ import { money, productName, shelfPrice } from '../engine/catalogue.js';
 import { livePrice, priceState, demandFor } from '../engine/world.js';
 import { tillSummary } from '../engine/flow.js';
 import { drawProduct } from '../art/product.js';
+import { ROUNDED, SHADOW, alpha, rr, dot, fade } from '../art/paint.js';
+import { paper } from './card.js';
 
 const INK = '#2B2620';
 const MUTED = '#6B6257';
+const PLUM = '#4A3F5C';
 const HAND = "'Bradley Hand', 'Segoe Print', 'Chalkboard SE', 'Comic Sans MS', cursive";
 const MONO = "ui-monospace, 'SF Mono', Menlo, Consolas, monospace";
 const PRICE_TAG = { normal: '#FFD84A', special: '#D92B3A', risen: '#2F6FC0' };
@@ -294,30 +297,13 @@ function roundRect(ctx, x, y, w, h, r) {
 
 // Which side of the aisle you face. Bottom-right, clear of the receipt, which now grows.
 function sideChip(ctx, view, side, turning) {
-  const w = 196, h = 24;
-  const tx = view.width - w - 16;
-  const ty = view.height - h - 14;
-  ctx.fillStyle = turning ? '#FFE9A8' : 'rgba(255, 253, 247, 0.95)';
-  roundRect(ctx, tx, ty, w, h, 12); ctx.fill();
-  ctx.fillStyle = '#4A4439';
-  ctx.font = '500 11px ui-sans-serif, system-ui, sans-serif';
-  ctx.textAlign = 'center';
-  ctx.fillText(`${SIDE_NAME[side] ?? 'Side'}  ·  Shift to turn round`, tx + w / 2, ty + 16);
-  ctx.textAlign = 'left';
+  const w = 210;
+  paper(ctx, view, view.height - 40, `${SIDE_NAME[side] ?? 'Side'}  ·  Shift to turn round`,
+    { cx: view.width - w / 2 - 14, least: w, h: 26, size: 11, tone: turning ? 'peach' : 'cream' });
 }
 
 export function drawTillPrompt(ctx, view, message = 'Press Enter to go through the till') {
-  // Wide enough for its words, however long the hint.
-  ctx.font = '500 14px ui-sans-serif, system-ui, sans-serif';
-  const w = Math.max(320, ctx.measureText(message).width + 48), h = 40;
-  const x = view.width / 2 - w / 2;
-  const y = view.height - 108;
-  ctx.fillStyle = 'rgba(31, 122, 79, 0.95)';
-  roundRect(ctx, x, y, w, h, 20); ctx.fill();
-  ctx.fillStyle = '#FFFFFF';
-  ctx.textAlign = 'center';
-  ctx.fillText(message, view.width / 2, y + 25);
-  ctx.textAlign = 'left';
+  paper(ctx, view, view.height - 108, message, { tone: 'mint', least: 320 });
 }
 
 // A message that comes and goes, for things like being told to pay before leaving.
@@ -325,15 +311,7 @@ export function drawToast(ctx, view, toast) {
   if (!toast) return;
   ctx.save();
   ctx.globalAlpha = Math.min(1, toast.t * 2);
-  ctx.font = '500 14px ui-sans-serif, system-ui, sans-serif';
-  const w = ctx.measureText(toast.text).width + 40;
-  const x = view.width / 2 - w / 2;
-  const y = view.height - 160;
-  ctx.fillStyle = 'rgba(38, 33, 26, 0.92)';
-  roundRect(ctx, x, y, w, 38, 19); ctx.fill();
-  ctx.fillStyle = '#FFFFFF';
-  ctx.textAlign = 'center';
-  ctx.fillText(toast.text, view.width / 2, y + 24);
+  paper(ctx, view, view.height - 160, toast.text, { tone: 'peach' });
   ctx.restore();
 }
 
@@ -366,18 +344,10 @@ export function drawStreetBanner(ctx, view, t) {
   if (!t) return;
   ctx.save();
   ctx.globalAlpha = Math.min(1, t);
-  // Narrow enough to clear the money box in the top-left corner.
-  const w = 380, h = 54;
-  const x = view.width / 2 - w / 2 + 40;
-  const y = 22;
-  ctx.fillStyle = 'rgba(31, 122, 79, 0.95)';
-  roundRect(ctx, x, y, w, h, 14); ctx.fill();
-  ctx.fillStyle = '#FFFFFF';
-  ctx.textAlign = 'center';
-  ctx.font = '500 16px ui-sans-serif, system-ui, sans-serif';
-  ctx.fillText("You're outside!", x + w / 2, y + 23);
-  ctx.font = '400 12px ui-sans-serif, system-ui, sans-serif';
-  ctx.fillText("Sell what you don't need. The shop door is behind you.", x + w / 2, y + 42);
+  // Clear of the card in the top-left corner.
+  const cx = view.width / 2 + 40;
+  paper(ctx, view, 22, "You're outside!", { cx, tone: 'mint', least: 180, h: 32, size: 16 });
+  paper(ctx, view, 60, "Sell what you don't need. The shop door is behind you.", { cx, h: 28, size: 12 });
   ctx.restore();
 }
 
@@ -558,13 +528,12 @@ export function drawHelp(ctx, { view, state, mouse, pinned }) {
   const hover = Math.hypot(mouse.x - bx, mouse.y - by) <= HELP_BUTTON.r + 4;
 
   ctx.save();
-  ctx.fillStyle = hover || pinned ? '#1F7A4F' : 'rgba(255, 253, 247, 0.95)';
-  ctx.beginPath(); ctx.arc(bx, by, HELP_BUTTON.r, 0, Math.PI * 2); ctx.fill();
-  ctx.strokeStyle = hover || pinned ? '#1F7A4F' : '#CFC8B8';
-  ctx.lineWidth = 1.5;
-  ctx.stroke();
-  ctx.fillStyle = hover || pinned ? '#FFFFFF' : INK;
-  ctx.font = '700 16px ui-sans-serif, system-ui, sans-serif';
+  const on = hover || pinned;
+  dot(ctx, bx, by + 2.5, HELP_BUTTON.r + 0.5, alpha(SHADOW, 0.35));
+  dot(ctx, bx, by, HELP_BUTTON.r, on ? '#2B7F5F' : '#FFFBF4');
+  dot(ctx, bx, by, HELP_BUTTON.r - 2, on ? '#4FA583' : fade(ctx, 0, by - 14, 0, by + 14, '#FFE3EA', '#D8F2E4'));
+  ctx.fillStyle = on ? '#FFFFFF' : PLUM;
+  ctx.font = `700 16px ${ROUNDED}`;
   ctx.textAlign = 'center';
   ctx.fillText('?', bx, by + 6);
   ctx.textAlign = 'left';
@@ -572,32 +541,32 @@ export function drawHelp(ctx, { view, state, mouse, pinned }) {
 
   if (!hover && !pinned) return;
   const rows = HELP[HELP_FOR[state] ?? 'shop'];
-  const w = 330;
+  const keyFont = `600 12px ${MONO}`, wordFont = `400 12px ${ROUNDED}`;
+  const wide = (face, words) => { ctx.font = face; return ctx.measureText(words).width; };
+  // As wide as its longest line.
+  const w = Math.max(300, ...rows.map(([key, what]) => wide(keyFont, key) + wide(wordFont, what) + 56));
   const h = 46 + rows.length * 22;
   const x = 14;
   const y = by - HELP_BUTTON.r - 10 - h;
   ctx.save();
-  ctx.fillStyle = 'rgba(40, 34, 26, 0.16)';
-  roundRect(ctx, x + 3, y + 4, w, h, 12); ctx.fill();
-  ctx.fillStyle = '#FFFDF7';
-  roundRect(ctx, x, y, w, h, 12); ctx.fill();
-  ctx.fillStyle = INK;
-  ctx.font = '500 14px ui-sans-serif, system-ui, sans-serif';
+  rr(ctx, x + 1, y + 5, w, h, 18, alpha(SHADOW, 0.28));
+  rr(ctx, x, y, w, h, 18, '#FFFBF6');
+  rr(ctx, x + 2.5, y + 2.5, w - 5, h - 5, 15.5, fade(ctx, x, y, x + w * 0.4, y + h, '#FFE6ED', '#FFF9F4', '#E2F6EA'));
+  ctx.fillStyle = PLUM;
+  ctx.font = `500 14px ${ROUNDED}`;
   ctx.fillText('Keys', x + 16, y + 26);
-  ctx.fillStyle = MUTED;
-  ctx.font = '400 11px ui-sans-serif, system-ui, sans-serif';
+  ctx.font = `400 11px ${ROUNDED}`;
   ctx.textAlign = 'right';
   ctx.fillText('H to keep this open', x + w - 16, y + 26);
   ctx.textAlign = 'left';
   rows.forEach(([key, what], i) => {
-    const ry = y + 50 + i * 22;
-    ctx.font = `600 12px ${MONO}`;
-    const kw = ctx.measureText(key).width + 14;
-    ctx.fillStyle = '#EDE8DC';
-    roundRect(ctx, x + 16, ry - 13, kw, 18, 5); ctx.fill();
-    ctx.fillStyle = INK;
+    const ry = y + 50 + i * 22, kw = wide(keyFont, key) + 14;
+    rr(ctx, x + 16, ry - 12, kw, 18, 6, alpha(SHADOW, 0.35));
+    rr(ctx, x + 16, ry - 13.5, kw, 18, 6, '#FFFFFF');
+    ctx.fillStyle = '#7A5AA8';
     ctx.fillText(key, x + 23, ry);
-    ctx.font = '400 12px ui-sans-serif, system-ui, sans-serif';
+    ctx.font = wordFont;
+    ctx.fillStyle = PLUM;
     ctx.fillText(what, x + 16 + kw + 10, ry);
   });
   ctx.restore();

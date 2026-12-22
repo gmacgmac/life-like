@@ -13,7 +13,8 @@ import {
   drawShoveMark, drawGroundShadow, drawWantBubble, drawGlowRing, drawSpeech, drawRequestBadge, drawLetterBadge,
 } from '../../art/effects.js';
 import { drawStreetBanner } from '../../ui/hud.js';
-import { drawStreetHud, drawTradePanel, drawSecondhand } from '../../ui/screens.js';
+import { drawStreetHud } from '../../ui/card.js';
+import { drawTradePanel, drawSecondhand } from '../../ui/screens.js';
 import {
   buildStreet, updateStreet, updateCars, nearestPerson, frontAt, placeRequesters, placeLetterPeople,
 } from '../street.js';
@@ -31,7 +32,6 @@ import {
 } from '../trade.js';
 import { streetSpawnX, isAtDoor } from '../flow.js';
 import { PARK } from '../../art/park.js';
-import { tummy } from '../../ui/home.js';
 import { isNight, tooSleepy, clockText, getTireder, MINUTES_PER_SECOND } from '../daytime.js';
 import { tireMinutes } from '../homes.js';
 import { getHungrier } from '../home.js';
@@ -384,10 +384,9 @@ export function installStreetScene(core) {
     }
 
     drawStreetHud(ctx, {
-      stock: g.stock, purse: g.purse, reputation: g.reputation, view, euros: g.euros > 0 ? g.euros : null,
+      stock: g.stock, purse: g.purse, reputation: g.reputation, hunger: g.hunger, day: g.day, energy: g.energy, time: g.time, view, euros: g.euros > 0 ? g.euros : null,
       prompt: ['bus', 'dock', 'estate', 'stampsell'].includes(g.state) ? null : streetPrompt(front, target), letters: carriedLetters().length,
     });
-    tummy(ctx, 16, carriedLetters().length ? 162 : 128, g.hunger, g.day, g.energy, g.time);
     drawStreetBanner(ctx, view, street.bannerT ?? 0);
   }
 

@@ -20,8 +20,7 @@ import { drawItaly, ITALY } from '../../art/italy.js';
 import { drawFrance, FRANCE, walkersAt, drawCarouselRide, drawParisView } from '../../art/france.js';
 import { drawSpain, SPAIN } from '../../art/spain.js';
 import { drawNight } from '../../art/night.js';
-import { drawStreetHud } from '../../ui/screens.js';
-import { tummy } from '../../ui/home.js';
+import { drawStreetHud } from '../../ui/card.js';
 import { HOTELS } from '../hotels.js';
 import { drawWalker, drawSeated, drawSwimmer, drawBoatRide, drawListMenu } from '../../ui/travel.js';
 
@@ -353,10 +352,9 @@ export function installPlacesScene(core) {
     if (place.sunset) { ctx.fillStyle = 'rgba(255,130,70,0.12)'; ctx.fillRect(0, 0, view.width, view.height); }
     else drawNight(ctx, view, darkness(g.time));
     drawStreetHud(ctx, {
-      stock: g.stock, purse: g.purse, reputation: g.reputation, view, euros: inEuros() || g.euros > 0 ? g.euros ?? 0 : null,
+      stock: g.stock, purse: g.purse, reputation: g.reputation, hunger: g.hunger, day: g.day, energy: g.energy, time: g.time, view, euros: inEuros() || g.euros > 0 ? g.euros ?? 0 : null,
       prompt: !PLACES[g.state] ? null : what ? ACTIVITIES[what].words : spotAt(place, g.player.x)?.prompt() ?? null, letters: carriedLetters().length,
     });
-    tummy(ctx, 16, carriedLetters().length ? 162 : 128, g.hunger, g.day, g.energy, g.time);
   }
 
   // The airport money shop (D134): the same swaps as the phone, with no fee.
