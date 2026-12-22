@@ -2,21 +2,12 @@
 // stone bridge it passes under, and the little docks where the rowing boat waits at each end.
 
 import { boat } from './france.js';
+import { signBoard, CREAM } from './sign.js';
 import { LOOK, leafBall, drawTree, snowCap } from './scenery.js';
-import { ROUNDED, SHADOW, alpha, lighter, rr, fade, sprite, scatter } from './paint.js';
+import { SHADOW, alpha, lighter, rr, fade, sprite, scatter } from './paint.js';
 
 // A small sign on a post: where the boat goes, and how much.
-export function boatSign(ctx, x, ground, words) {
-  rr(ctx, x - 2.5, ground - 100, 5, 100, 2, '#B98A72');
-  ctx.font = `700 11px ${ROUNDED}`;
-  const w = ctx.measureText(words).width + 24;
-  rr(ctx, x - w / 2, ground - 121, w, 25, 10, alpha(SHADOW, 0.3));
-  rr(ctx, x - w / 2, ground - 123, w, 25, 10, '#FFF6E8');
-  ctx.fillStyle = '#4A5C9E';
-  ctx.textAlign = 'center';
-  ctx.fillText(words, x, ground - 106);
-  ctx.textAlign = 'left';
-}
+export const boatSign = (ctx, x, ground, words) => signBoard(ctx, x, ground - 123, words, { h: 26, size: 11, colour: CREAM, ink: '#4A5C9E', post: 97 });
 
 // On the High Street the shops stop, and you look out from the bridge along the river: green
 // banks, a few trees, the water running away into the distance, and the boat at its dock just

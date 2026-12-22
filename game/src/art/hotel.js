@@ -2,7 +2,8 @@
 // Positions in the lobby and the rooms are scene coordinates, so the scene can walk you to
 // the desk, the lift, the bed or the door.
 
-import { ROUNDED, mix, lighter, darker, rr, fade, sprite, grain, bricks } from './paint.js';
+import { signBoard, GOLD } from './sign.js';
+import { mix, lighter, darker, rr, fade, sprite, grain, bricks } from './paint.js';
 import { drawCharacter } from './character.js';
 import { lookFromSeed } from './looks.js';
 
@@ -16,14 +17,8 @@ export const ROOM_LAYOUT = {
   suite: { width: 1840, doorX: 80, bedX: 300, kitchenX: 560, sofaX: 820, tvX: 980, tableX: 1220, glassX: 1420, benchX: 1580, flowersX: 1720 },
 };
 
-function sign(ctx, x, y, w, words, colour, size = 14) {
-  rr(ctx, x - w / 2, y, w, size + 12, 8, colour);
-  ctx.fillStyle = '#FFFAF2';
-  ctx.font = `700 ${size}px ${ROUNDED}`;
-  ctx.textAlign = 'center';
-  ctx.fillText(words, x, y + size + 3);
-  ctx.textAlign = 'left';
-}
+const SCREEN = '#4B4269';   // the dark glass of the lift's display
+const sign = (ctx, x, y, w, words, colour, size = 14) => signBoard(ctx, x, y, words, { w, h: size + 12, size, colour });
 
 // A hotel on the street: tall, with lit windows, a striped awning over a revolving door, a
 // flag on top and the Stay Away sign.
@@ -120,11 +115,7 @@ export function drawLobby(ctx, view, { t, name, guests, busy, liftOpen = 0 }) {
   ctx.fillStyle = '#D9B04A';
   const gap = 46 * liftOpen;
   ctx.fillRect(lx - 48, g - 200, 48 - gap, 200); ctx.fillRect(lx + gap, g - 200, 48 - gap, 200);
-  ctx.fillStyle = '#2B2B2E'; ctx.fillRect(lx - 40, g - 226, 80, 20);
-  ctx.fillStyle = '#FF9A3A';
-  ctx.font = '700 13px system-ui, sans-serif'; ctx.textAlign = 'center';
-  ctx.fillText('G  1  2  3', lx, g - 211);
-  ctx.textAlign = 'left';
+  signBoard(ctx, lx, g - 228, 'G  1  2  3', { w: 84, h: 23, size: 12.5, colour: SCREEN, ink: GOLD });
   sign(ctx, lx, g - 262, 70, 'LIFT', '#5A3A2C', 12);
   // Guests: two in armchairs, then two queuing at the desk, then two waiting for the lift.
   const spots = [[250, 'sit'], [350, 'sit'], [440, 'stand'], [390, 'stand'], [690, 'stand'], [740, 'stand']];
@@ -174,11 +165,7 @@ export function drawLiftRide(ctx, view, { f, up, look, t }) {
   ctx.fillRect(cx - 130, h - 52, 260, 12);
   const floors = ['G', '1', '2', '3'];
   const at = Math.min(3, Math.floor((up ? f : 1 - f) * 4));
-  ctx.fillStyle = '#2B2B2E'; ctx.fillRect(cx - 50, 92, 100, 30);
-  ctx.fillStyle = '#FF9A3A';
-  ctx.font = '800 20px system-ui, sans-serif'; ctx.textAlign = 'center';
-  ctx.fillText(`${up ? '▲' : '▼'} ${floors[at]}`, cx, 115);
-  ctx.textAlign = 'left';
+  signBoard(ctx, cx, 90, `${up ? '▲' : '▼'} ${floors[at]}`, { w: 104, h: 33, size: 19, colour: SCREEN, ink: GOLD });
   ctx.fillStyle = '#D9B04A'; ctx.fillRect(cx + 96, 200, 22, 90);
   floors.forEach((n, i) => {
     ctx.fillStyle = i === at ? '#FFE08A' : '#5A3A2C';

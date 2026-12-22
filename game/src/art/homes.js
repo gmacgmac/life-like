@@ -2,7 +2,8 @@
 // with windows, a door and steps. Until you buy it a FOR SALE board stands in front, so the
 // next home is a goal you walk past every day.
 
-const INK = '#2B2620';
+import { noticeBoard } from './sign.js';
+
 
 function roundRect(ctx, x, y, w, h, r) {
   ctx.beginPath();
@@ -44,18 +45,7 @@ export function mobileHome(ctx, cx, ground, { scale = 1, trim = '#4A8FD9', forSa
   ctx.fillRect(-30, -10, 60, 10);
   ctx.fillRect(-24, -18, 48, 8);
   if (forSale) {
-    ctx.fillStyle = '#6B4A33';
-    ctx.fillRect(108, -96, 6, 96);
-    ctx.fillStyle = '#FFFFFF';
-    roundRect(ctx, 66, -150, 92, 58, 6); ctx.fill();
-    ctx.strokeStyle = '#C0392B'; ctx.lineWidth = 3; ctx.stroke();
-    ctx.fillStyle = '#C0392B';
-    ctx.font = '800 15px system-ui, sans-serif';
-    ctx.textAlign = 'center';
-    ctx.fillText('FOR SALE', 112, -126);
-    ctx.fillStyle = INK;
-    ctx.font = '700 12px system-ui, sans-serif';
-    ctx.fillText('Estate agent', 112, -106);
+    noticeBoard(ctx, 112, -152, 104, 58, [['FOR SALE', 15, '#C0454C'], ['Estate agent', 11.5]], { rim: '#E08A86', post: 94 });
   }
   ctx.restore();
 }

@@ -5,6 +5,7 @@
 import { drawCharacter } from './character.js';
 import { lookFromSeed } from './looks.js';
 import { hotelFront } from './hotel.js';
+import { signBoard, BLUE, CREAM, RED } from './sign.js';
 import { station, footpath } from './street.js';
 import { seaJetty, boatSign } from './river.js';
 
@@ -115,13 +116,7 @@ function pier(ctx, x, t) {
   }
   ctx.strokeStyle = '#FFFFFF'; ctx.lineWidth = 4;
   ctx.beginPath(); ctx.moveTo(x - 10, g); ctx.lineTo(x - 10, g - 66); ctx.arc(x + 40, g - 66, 50, Math.PI, 0); ctx.lineTo(x + 90, g); ctx.stroke();
-  ctx.fillStyle = '#2C7AB8';
-  ctx.fillRect(x + 8, g - 128, 64, 20);
-  ctx.fillStyle = '#FFFFFF';
-  ctx.font = '800 12px ui-sans-serif, system-ui, sans-serif';
-  ctx.textAlign = 'center';
-  ctx.fillText('PIER', x + 40, g - 113);
-  ctx.textAlign = 'left';
+  signBoard(ctx, x + 40, g - 132, 'PIER', { w: 78, h: 28, size: 14, colour: BLUE });
 }
 
 // The ice cream van: white and pink, a big cone on the roof, the hatch open in the day.
@@ -142,11 +137,7 @@ function van(ctx, x, t, open) {
     ctx.fillStyle = '#E7B793';
     ctx.beginPath(); ctx.arc(x + 15, top + 46, 10, 0, Math.PI * 2); ctx.fill();
   }
-  ctx.fillStyle = '#D64545';
-  ctx.font = '800 11px ui-sans-serif, system-ui, sans-serif';
-  ctx.textAlign = 'center';
-  ctx.fillText(open ? 'ICE CREAM £1.50' : 'CLOSED', x + 15, top + 82 + 12);
-  ctx.textAlign = 'left';
+  signBoard(ctx, x + 15, top + 72, open ? 'ICE CREAM £1.50' : 'CLOSED', { h: 22, size: 11, colour: CREAM, ink: RED });
   // The cone on the roof, its scoop wobbling a little.
   ctx.fillStyle = '#E0B060';
   ctx.beginPath(); ctx.moveTo(x - 12, top - 26); ctx.lineTo(x + 12, top - 26); ctx.lineTo(x, top); ctx.closePath(); ctx.fill();

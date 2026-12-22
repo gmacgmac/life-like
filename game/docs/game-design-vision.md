@@ -928,6 +928,11 @@ see-through slips of paper, the keys to press drawn as little keys, and long wor
 they always fit. Mint slips are for the shop's till and door, peach ones for messages that come and go.
 **Where** — `game/src/ui/card.js` (`drawStreetHud`, `tummy`, `paper`), `game/src/ui/hud.js`
 (`drawTillPrompt`, `drawToast`, `drawHelp`).
+**The signs** — away from the streets, painted signs share one look: rounded, softly lit, with a pale
+rim, and words that get smaller rather than run over the edge. The airport's departures board is a
+dark screen with a light glowing by each flight in turn, and the shops' Christmas banners are cloth
+ribbons. The streets' own shop fronts, station and fingerposts keep the signs painted with them.
+**Where** — `game/src/art/sign.js` (`signBoard`, `noticeBoard`, `departures`, `ribbon`).
 **Proven by** — `game/tests/seasons.test.mjs` for the calendar and the showers; the look is
 checked by eye.
 
@@ -1177,3 +1182,4 @@ Raised in playtesting and not yet built:
 | 2026-12-22 | 1.49 | Your own car, part 3: the electric engine, charged at home or fast at the petrol station (D143) |
 | 2026-12-22 | 1.50 | The soft look and the four seasons, on both streets (D144) |
 | 2026-12-22 | 1.51 | The top left card and the words at the bottom join the soft look (D144) |
+| 2026-12-22 | 1.52 | The signs join the soft look, from the airport to the hotels abroad (D144) |

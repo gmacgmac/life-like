@@ -6,6 +6,8 @@ import { lightAt, limitAt, stopName, tyresWorn, busyDay, garageChoices, ROUTE_LE
 import { panel } from './hud.js';
 import { text, roundRect } from './office.js';
 import { sideCar, bolt } from '../art/car.js';
+import { signBoard, BLUE, GREEN, RED } from '../art/sign.js';
+import { SHADOW, alpha, dot, rr } from '../art/paint.js';
 
 const MUTED = '#6B6257';
 const BAD = '#B5392F';
@@ -56,11 +58,10 @@ export function drawDrive(ctx, { drive, view, t }) {
   // The junction: a sign over the road names each lane's place; past it the lanes part.
   const gy = ahead(route.junction.at - 40, d);
   if (gy > -60 && gy < view.height + 60) {
-    ctx.fillStyle = '#2B5FA8';
-    ctx.fillRect(ROAD_X - 10, gy - 26, ROAD_W + 20, 40);
+    // One sign over each lane, on a bar across the road.
+    rr(ctx, ROAD_X - 14, gy - 12, ROAD_W + 28, 8, 4, '#6C6485');
     route.junction.lanes.forEach((id, i) => {
-      const arrow = ['↖', '↑', '↗'][i];
-      text(ctx, `${arrow} ${stopName(id)}`, ROAD_X + LANE_W / 2 + i * LANE_W, gy, { size: 11, weight: 700, colour: '#FFFFFF', align: 'center' });
+      signBoard(ctx, ROAD_X + LANE_W / 2 + i * LANE_W, gy - 26, `${['↖', '↑', '↗'][i]} ${stopName(id)}`, { w: LANE_W - 4, h: 38, size: 12, colour: BLUE });
     });
   }
   route.junction.lanes.forEach((id, i) => {
@@ -99,10 +100,9 @@ export function drawDrive(ctx, { drive, view, t }) {
 }
 
 function speedSign(ctx, x, y, limit) {
-  ctx.fillStyle = '#FFFFFF';
-  ctx.beginPath(); ctx.arc(x, y, 22, 0, Math.PI * 2); ctx.fill();
-  ctx.strokeStyle = '#C8302A'; ctx.lineWidth = 5;
-  ctx.beginPath(); ctx.arc(x, y, 19, 0, Math.PI * 2); ctx.stroke();
+  dot(ctx, x, y + 3, 22, alpha(SHADOW, 0.35));
+  dot(ctx, x, y, 22, RED);
+  dot(ctx, x, y, 16.5, '#FFFBF4');
   text(ctx, String(limit), x, y + 6, { size: 16, weight: 800, align: 'center' });
 }
 
@@ -163,7 +163,7 @@ export function drawGarage(ctx, { ui, car: c, view, t, purse, tyrePrice, day }) 
   ctx.fillRect(60, 250, 150, ground - 250);
   ctx.strokeStyle = '#B8B2A6'; ctx.lineWidth = 2;
   for (let y = 262; y < ground; y += 14) { ctx.beginPath(); ctx.moveTo(60, y); ctx.lineTo(210, y); ctx.stroke(); }
-  text(ctx, 'GARAGE', 155, 220, { size: 22, weight: 800, colour: '#FFF4E0', align: 'center' });
+  signBoard(ctx, 155, 192, 'GARAGE', { w: 170, h: 40, size: 21, colour: RED });
   for (let k = 0; k < 4; k++) {
     ctx.fillStyle = '#26272B';
     ctx.beginPath(); ctx.ellipse(245, ground - 12 - k * 22, 24, 11, 0, 0, Math.PI * 2); ctx.fill();
@@ -171,11 +171,9 @@ export function drawGarage(ctx, { ui, car: c, view, t, purse, tyrePrice, day }) 
     ctx.beginPath(); ctx.ellipse(245, ground - 12 - k * 22, 10, 5, 0, 0, Math.PI * 2); ctx.fill();
   }
   // The canopy and the pumps.
-  ctx.fillStyle = '#2E7D4F';
-  ctx.fillRect(300, 120, 330, 30);
-  text(ctx, 'PETROL', 465, 142, { size: 18, weight: 800, colour: '#FFFFFF', align: 'center' });
   ctx.fillStyle = '#9A9AA2';
   ctx.fillRect(330, 150, 10, ground - 150); ctx.fillRect(590, 150, 10, ground - 150);
+  signBoard(ctx, 465, 114, 'PETROL', { w: 330, h: 38, size: 19, colour: GREEN });
   for (const x of [380, 540]) {
     ctx.fillStyle = '#E3E3E6';
     roundRect(ctx, x - 22, ground - 110, 44, 110, 6); ctx.fill();

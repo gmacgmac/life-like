@@ -5,6 +5,7 @@
 
 import { drawCharacter } from './character.js';
 import { lookFromSeed } from './looks.js';
+import { signBoard, GOLD, CREAM, BLUE, RED } from './sign.js';
 
 export const SPAIN = {
   groundY: 452,
@@ -96,17 +97,7 @@ function ground(ctx, cam, view, t) {
   ctx.beginPath(); ctx.moveTo(from, g + 30); ctx.lineTo(cam + view.width, g + 30); ctx.stroke();
 }
 
-// Dark writing on light signs, white on the blue ones.
-const DARK_SIGNS = ['#2C7AB8'];
-const sign = (ctx, x, y, w, words, bg = '#F2D04A', size = 11) => {
-  ctx.fillStyle = bg;
-  ctx.fillRect(x - w / 2, y, w, 20);
-  ctx.fillStyle = DARK_SIGNS.includes(bg) ? '#FFFFFF' : '#2B2B2E';
-  ctx.font = `800 ${size}px ui-sans-serif, system-ui, sans-serif`;
-  ctx.textAlign = 'center';
-  ctx.fillText(words, x, y + 14);
-  ctx.textAlign = 'left';
-};
+const SHUT = '#D3CBD6';   // the colour of a sign when its stall is closed
 
 function aeropuerto(ctx, x) {
   const g = SPAIN.groundY, w = 250, left = x - w / 2, top = g - 165;
@@ -114,14 +105,8 @@ function aeropuerto(ctx, x) {
   ctx.fillRect(left, top, w, 165);
   ctx.fillStyle = '#9FD4E8';
   ctx.fillRect(left + 14, top + 48, w - 28, 44);
-  ctx.fillStyle = '#C8322B';
-  ctx.fillRect(left + 20, top + 12, w - 40, 26);
-  ctx.fillStyle = '#F2D04A';
-  ctx.font = '800 14px ui-sans-serif, system-ui, sans-serif';
-  ctx.textAlign = 'center';
-  ctx.fillText('✈️  AEROPUERTO', x, top + 30);
-  ctx.textAlign = 'left';
-  sign(ctx, x, g - 112, 120, 'GATE 1 → HOME');
+  signBoard(ctx, x, top + 10, '✈️  AEROPUERTO', { w: w - 40, h: 31, size: 15, colour: RED, ink: '#FFE9A8' });
+  signBoard(ctx, x, g - 116, 'GATE 1 → HOME');
   ctx.fillStyle = '#3E3A36';
   ctx.fillRect(x - 36, g - 86, 72, 86);
   // The Spanish flag on a pole.
@@ -197,7 +182,7 @@ function churros(ctx, x, open) {
     for (let k = 0; k < 4; k++) { ctx.beginPath(); ctx.moveTo(x - 30 + k * 8, g - 82); ctx.lineTo(x - 20 + k * 8, g - 108); ctx.stroke(); }
     ctx.lineCap = 'butt';
   }
-  sign(ctx, x, g - 66, 110, open ? 'CHURROS €2' : 'CERRADO', open ? '#F2D04A' : '#C9C4BA');
+  signBoard(ctx, x, g - 68, open ? 'CHURROS €2' : 'CERRADO', { w: 118, colour: open ? GOLD : SHUT });
 }
 
 // The red and yellow flag that says it is safe to swim here.
@@ -210,7 +195,7 @@ function swimFlag(ctx, x, t) {
   ctx.beginPath(); ctx.moveTo(x + 2, g - 160); ctx.lineTo(x + 50, g - 156 + flap); ctx.lineTo(x + 50, g - 142 + flap); ctx.lineTo(x + 2, g - 146); ctx.fill();
   ctx.fillStyle = '#F2C230';
   ctx.beginPath(); ctx.moveTo(x + 2, g - 146); ctx.lineTo(x + 50, g - 142 + flap); ctx.lineTo(x + 50, g - 128 + flap); ctx.lineTo(x + 2, g - 132); ctx.fill();
-  sign(ctx, x, g - 60, 70, 'SWIM', '#FFFFFF');
+  signBoard(ctx, x, g - 62, 'SWIM', { w: 74, colour: CREAM, ink: BLUE });
 }
 
 // Where a sandcastle can go: a bucket and spade waiting. Once built, a castle with a flag.
@@ -256,7 +241,7 @@ function arch(ctx, x) {
   ctx.beginPath(); ctx.moveTo(x - 70, g - 200); ctx.arc(x, g - 200, 70, Math.PI, 0); ctx.closePath(); ctx.fill();
   ctx.fillStyle = '#C8653A';
   ctx.fillRect(x - 76, g - 206, 152, 8);
-  sign(ctx, x, g - 250, 110, 'PLAZA →', '#2C7AB8', 12);
+  signBoard(ctx, x, g - 253, 'PLAZA →', { w: 114, h: 27, size: 13, colour: BLUE });
 }
 
 // A white house with a terracotta roof, blue door and shutters, flowers on the balcony.
@@ -286,7 +271,7 @@ function cafe(ctx, x, open) {
   ctx.fillRect(left, top, w, 230);
   ctx.fillStyle = '#C8653A';
   ctx.fillRect(left - 8, top - 10, w + 16, 12);
-  sign(ctx, x, top + 14, 200, open ? 'CAFÉ · PAELLA €4' : 'CAFÉ · CERRADO', open ? '#FFFFFF' : '#C9C4BA', 13);
+  signBoard(ctx, x, top + 12, open ? 'CAFÉ · PAELLA €4' : 'CAFÉ · CERRADO', { w: 200, h: 27, size: 13, colour: open ? CREAM : SHUT });
   ctx.fillStyle = '#3E3A36';
   ctx.fillRect(left + 30, top + 54, w - 60, 70);
   ctx.fillStyle = open ? '#FFD98A' : '#5A5650';
@@ -350,7 +335,7 @@ function hotel(ctx, x) {
   ctx.fillRect(left, top, w, 300);
   ctx.fillStyle = '#C8653A';
   ctx.fillRect(left - 8, top - 10, w + 16, 12);
-  sign(ctx, x, top + 12, 170, 'HOTEL SOL ★★', '#2C7AB8', 14);
+  signBoard(ctx, x, top + 10, 'HOTEL SOL ★★', { w: 170, h: 28, size: 14, colour: BLUE });
   for (let row = 0; row < 3; row++) {
     for (let col = 0; col < 3; col++) {
       const wx = left + 28 + col * 66, wy = top + 50 + row * 62;
@@ -360,7 +345,7 @@ function hotel(ctx, x) {
   }
   ctx.fillStyle = '#3E3A36';
   ctx.fillRect(x - 30, g - 70, 60, 70);
-  sign(ctx, x, g - 100, 120, '📱 STAY AWAY', '#E0457B', 12);
+  signBoard(ctx, x, g - 102, '📱 STAY AWAY', { colour: '#E0608C' });
 }
 
 function people(ctx, t) {

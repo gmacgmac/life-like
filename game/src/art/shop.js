@@ -10,6 +10,8 @@ import { drawSlotStock } from './product.js';
 import { money } from '../engine/catalogue.js';
 import { livePrice, priceState } from '../engine/world.js';
 import { shadeOf } from './character.js';
+import { signBoard } from './sign.js';
+import { ROUNDED, SHADOW, alpha, rr } from './paint.js';
 
 const C = {
   ceiling: '#DAD6CC', panel: '#FFFEF6', panelGlow: 'rgba(255, 248, 214, 0.72)',
@@ -20,7 +22,6 @@ const C = {
   board: '#EDEBE4', boardLip: '#C4C0B6', underShelf: 'rgba(60, 55, 45, 0.16)',
   label: '#FFFFFF', labelInk: '#33302A', labelFocus: '#FFE9A8', labelFocusEdge: '#C89A2A',
   till: '#B49C78', tillTop: '#D4C2A0', belt: '#3C3E43',
-  poster: '#FFFFFF',
 };
 
 // Each aisle gets its own colour, so you navigate by colour before you read a word.
@@ -185,7 +186,7 @@ export function drawBays(ctx, world, view) {
     if (x + bay.width < -60 || x > view.width + 60) continue;
     const look = aisleOf(bay.aisle);
 
-    poster(ctx, x + bay.width / 2, LAYOUT.shelfTop - 100, look);
+    poster(ctx, x + bay.width / 2, LAYOUT.shelfTop - 109, look);
 
     ctx.fillStyle = look.tint;
     ctx.fillRect(x, LAYOUT.shelfTop, bay.width, LAYOUT.shelfBottom - LAYOUT.shelfTop);
@@ -215,39 +216,20 @@ export function drawBays(ctx, world, view) {
 
 // Promotional boards on the wall above the shelving. Mostly they stop the wall being blank.
 function poster(ctx, cx, y, look) {
-  const w = 158, h = 60;
-  ctx.fillStyle = 'rgba(50, 45, 38, 0.16)';
-  ctx.fillRect(cx - w / 2 + 3, y + 4, w, h);
-  ctx.fillStyle = C.poster;
-  ctx.fillRect(cx - w / 2, y, w, h);
+  const w = 158, h = 64;
+  rr(ctx, cx - w / 2, y + 4, w, h, 14, alpha(SHADOW, 0.25));
+  rr(ctx, cx - w / 2, y, w, h, 14, '#FFFBF4');
+  rr(ctx, cx - w / 2 + 6, y + 33, w - 12, h - 39, 9, look.tint);
+  signBoard(ctx, cx, y + 5, look.offer ?? '3 FOR 2', { w: w - 12, h: 25, size: 14, colour: look.sign });
   ctx.fillStyle = look.sign;
-  ctx.fillRect(cx - w / 2 + 7, y + 6, w - 14, 24);
-  ctx.fillStyle = '#FFFFFF';
-  ctx.font = '500 15px ui-sans-serif, system-ui, sans-serif';
+  ctx.font = `700 14px ${ROUNDED}`;
   ctx.textAlign = 'center';
-  ctx.fillText(look.offer ?? '3 FOR 2', cx, y + 23);
-  ctx.fillStyle = look.tint;
-  ctx.fillRect(cx - w / 2 + 7, y + 33, w - 14, h - 40);
-  ctx.fillStyle = look.sign;
-  ctx.font = '500 16px ui-sans-serif, system-ui, sans-serif';
-  ctx.fillText(look.name.toUpperCase(), cx, y + 50);
+  ctx.fillText(look.name.toUpperCase(), cx, y + 51, w - 22);
   ctx.textAlign = 'left';
 }
 
-function sign(ctx, bay, x, look) {
-  const w = 132, h = 28;
-  const sx = Math.round(x + bay.width / 2 - w / 2);
-  const y = LAYOUT.shelfTop - 36;
-  ctx.fillStyle = 'rgba(50, 45, 38, 0.14)';
-  ctx.fillRect(sx + 2, y + 3, w, h);
-  ctx.fillStyle = look.sign;
-  ctx.fillRect(sx, y, w, h);
-  ctx.fillStyle = '#FFFFFF';
-  ctx.font = '500 14px ui-sans-serif, system-ui, sans-serif';
-  ctx.textAlign = 'center';
-  ctx.fillText(look.name.toUpperCase(), sx + w / 2, y + 19);
-  ctx.textAlign = 'left';
-}
+const sign = (ctx, bay, x, look) => signBoard(ctx, Math.round(x + bay.width / 2), LAYOUT.shelfTop - 38, look.name.toUpperCase(),
+  { w: 140, h: 31, size: 14, colour: look.sign });
 
 // Stock plus the shelf-edge label under it. The label is how a careful shopper tells a
 // 100g bath bomb from a 200g one, so its size is a difficulty axis (shop.labelScale).

@@ -3,6 +3,8 @@
 
 import { drawCharacter } from './character.js';
 import { lookFromSeed } from './looks.js';
+import { signBoard, GREEN } from './sign.js';
+import { rr } from './paint.js';
 
 export const PARK = {
   groundY: 452,
@@ -63,13 +65,8 @@ function gate(ctx, x) {
     ctx.beginPath(); ctx.moveTo(rx, g); ctx.lineTo(rx, g - 56); ctx.stroke();
   }
   ctx.beginPath(); ctx.moveTo(x - 140, g - 48); ctx.lineTo(x + 60, g - 48); ctx.stroke();
-  ctx.fillStyle = '#2F6B2F';
-  ctx.fillRect(x - 50, g - 100, 100, 24);
-  ctx.fillStyle = '#FFFFFF';
-  ctx.font = '700 12px ui-sans-serif, system-ui, sans-serif';
-  ctx.textAlign = 'center';
-  ctx.fillText('← SHOPS', x, g - 83);
-  ctx.textAlign = 'left';
+  for (const px of [x - 34, x + 34]) rr(ctx, px - 3, g - 90, 6, 90, 3, '#6C6485');
+  signBoard(ctx, x, g - 104, '← SHOPS', { w: 104, h: 29, size: 13.5, colour: GREEN });
 }
 
 function tree(ctx, x) {

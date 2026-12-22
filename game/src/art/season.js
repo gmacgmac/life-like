@@ -2,6 +2,7 @@
 // is covered in things. Nothing here affects play; it is all paint.
 
 import { LAYOUT } from '../engine/world.js';
+import { ribbon } from './sign.js';
 
 const XMAS = {
   garland: '#2F6B46', garlandDark: '#235236',
@@ -9,6 +10,7 @@ const XMAS = {
   snow: '#FFFFFF', trunk: '#6B4A33',
 };
 
+const RIBBON = '#C94A55';
 const BAUBLE = [XMAS.red, XMAS.gold, XMAS.silver, '#2F6B46'];
 
 export function drawSeasonBackdrop(ctx, world, view, t = 0) {
@@ -295,26 +297,7 @@ function banners(ctx, world, view) {
     const b = world.bays[i + 1];
     const cx = (a.x + a.width + b.x) / 2 - view.camera;
     if (cx < -140 || cx > view.width + 140) continue;
-    const w = 150, h = 34, y = LAYOUT.shelfTop - 120;
-    ctx.save();
-    ctx.fillStyle = XMAS.red;
-    ctx.beginPath();
-    ctx.moveTo(cx - w / 2, y);
-    ctx.lineTo(cx + w / 2, y);
-    ctx.lineTo(cx + w / 2, y + h);
-    ctx.lineTo(cx, y + h + 9);
-    ctx.lineTo(cx - w / 2, y + h);
-    ctx.closePath();
-    ctx.fill();
-    ctx.fillStyle = XMAS.gold;
-    ctx.fillRect(cx - w / 2, y, w, 4);
-    ctx.fillStyle = '#FFFFFF';
-    ctx.font = '500 12px ui-sans-serif, system-ui, sans-serif';
-    ctx.textAlign = 'center';
-    ctx.fillText('MERRY', cx, y + 18);
-    ctx.fillText('CHRISTMAS', cx, y + 31);
-    ctx.textAlign = 'left';
-    ctx.restore();
+    ribbon(ctx, cx, LAYOUT.shelfTop - 120, 138, 36, ['MERRY', 'CHRISTMAS'], RIBBON);
   }
 }
 
@@ -336,23 +319,7 @@ function wreath(ctx, x, y) {
 
 function banner(ctx, x, y) {
   if (x < -200 || x > 1160) return;
-  const w = 196, h = 30;
-  ctx.save();
-  ctx.fillStyle = XMAS.red;
-  ctx.beginPath();
-  ctx.moveTo(x - w / 2, y - h / 2);
-  ctx.lineTo(x + w / 2, y - h / 2);
-  ctx.lineTo(x + w / 2, y + h / 2);
-  ctx.lineTo(x, y + h / 2 + 8);
-  ctx.lineTo(x - w / 2, y + h / 2);
-  ctx.closePath();
-  ctx.fill();
-  ctx.fillStyle = '#FFFFFF';
-  ctx.font = '500 13px ui-sans-serif, system-ui, sans-serif';
-  ctx.textAlign = 'center';
-  ctx.fillText('MERRY CHRISTMAS', x, y + 5);
-  ctx.textAlign = 'left';
-  ctx.restore();
+  ribbon(ctx, x, y - 15, 184, 30, ['MERRY CHRISTMAS'], RIBBON);
 }
 
 // Fake snow banked along the bottom of the walls, the way a shop piles it in the window.

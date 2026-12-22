@@ -4,6 +4,7 @@
 import { drawCharacter } from './character.js';
 import { lookFromSeed } from './looks.js';
 import { hotelFront } from './hotel.js';
+import { signBoard, BLUE, CREAM } from './sign.js';
 
 export const ITALY = {
   groundY: 452,
@@ -114,18 +115,8 @@ function aeroporto(ctx, x) {
   ctx.fillRect(left, top, w, 170);
   ctx.fillStyle = '#9FC4DE';
   ctx.fillRect(left + 14, top + 50, w - 28, 50);
-  ctx.fillStyle = '#2C5A8C';
-  ctx.fillRect(left + 20, top + 12, w - 40, 28);
-  ctx.fillStyle = '#FFFFFF';
-  ctx.font = '800 14px ui-sans-serif, system-ui, sans-serif';
-  ctx.textAlign = 'center';
-  ctx.fillText('✈️  AEROPORTO', x, top + 32);
-  ctx.fillStyle = '#F2D04A';
-  ctx.fillRect(x - 60, g - 112, 120, 20);
-  ctx.fillStyle = '#2B2B2E';
-  ctx.font = '800 11px ui-sans-serif, system-ui, sans-serif';
-  ctx.fillText('GATE 2 → HOME', x, g - 98);
-  ctx.textAlign = 'left';
+  signBoard(ctx, x, top + 10, '✈️  AEROPORTO', { w: w - 40, h: 32, size: 15, colour: BLUE });
+  signBoard(ctx, x, g - 116, 'GATE 2 → HOME');
   ctx.fillStyle = '#3E3A36';
   ctx.fillRect(x - 36, g - 86, 72, 86);
 }
@@ -134,13 +125,7 @@ function pizzeria(ctx, x) {
   const g = ITALY.groundY, w = 260, left = x - w / 2, top = g - 220;
   ctx.fillStyle = '#C9674A';
   ctx.fillRect(left, top, w, 220);
-  ctx.fillStyle = '#FFFFFF';
-  ctx.fillRect(left + 16, top + 70, w - 32, 30);
-  ctx.fillStyle = '#2F7A3A';
-  ctx.font = '800 16px ui-sans-serif, system-ui, sans-serif';
-  ctx.textAlign = 'center';
-  ctx.fillText('\u{1F355}  PIZZERIA', x, top + 92);
-  ctx.textAlign = 'left';
+  signBoard(ctx, x, top + 68, '\u{1F355}  PIZZERIA', { w: w - 32, h: 34, size: 16, colour: CREAM, ink: '#2F7A4A' });
   // A green, white and red awning, like the flag.
   ['#2F7A3A', '#FFFFFF', '#D64545'].forEach((c, k) => {
     ctx.fillStyle = c; ctx.fillRect(left + (k * w) / 3, top + 108, w / 3, 18);
@@ -207,11 +192,7 @@ function gelato(ctx, x, t) {
   ['#F7C6D6', '#FFF1A8', '#9AD69A', '#C9A06A', '#F2F2F2'].forEach((c, k) => {
     ctx.fillStyle = c; ctx.beginPath(); ctx.arc(x - 44 + k * 22, g - 82, 9, Math.PI, 0); ctx.fill();
   });
-  ctx.fillStyle = '#2B2B2E';
-  ctx.font = '800 11px ui-sans-serif, system-ui, sans-serif';
-  ctx.textAlign = 'center';
-  ctx.fillText('GELATO €2', x, g - 54);
-  ctx.textAlign = 'left';
+  signBoard(ctx, x, g - 72, 'GELATO €2', { colour: CREAM });
   ctx.strokeStyle = '#6B6257'; ctx.lineWidth = 3;
   ctx.beginPath(); ctx.moveTo(x, g - 90); ctx.lineTo(x, g - 170); ctx.stroke();
   for (let k = 0; k < 6; k++) {

@@ -6,6 +6,7 @@
 import { drawCharacter } from './character.js';
 import { lookFromSeed } from './looks.js';
 import { hotelFront } from './hotel.js';
+import { signBoard, BLUE, CREAM } from './sign.js';
 
 export const FRANCE = {
   groundY: 452,
@@ -164,18 +165,8 @@ function aeroport(ctx, x) {
   ctx.fillRect(left, top, w, 160);
   ctx.fillStyle = '#F0B48A';
   ctx.fillRect(left + 14, top + 48, w - 28, 44);
-  ctx.fillStyle = '#2C3E7C';
-  ctx.fillRect(left + 20, top + 12, w - 40, 26);
-  ctx.fillStyle = '#FFFFFF';
-  ctx.font = '800 14px ui-sans-serif, system-ui, sans-serif';
-  ctx.textAlign = 'center';
-  ctx.fillText('✈️  AÉROPORT', x, top + 30);
-  ctx.fillStyle = '#F2D04A';
-  ctx.fillRect(x - 60, g - 112, 120, 20);
-  ctx.fillStyle = '#2B2B2E';
-  ctx.font = '800 11px ui-sans-serif, system-ui, sans-serif';
-  ctx.fillText('GATE 1 → HOME', x, g - 98);
-  ctx.textAlign = 'left';
+  signBoard(ctx, x, top + 10, '✈️  AÉROPORT', { w: w - 40, h: 31, size: 15, colour: BLUE });
+  signBoard(ctx, x, g - 116, 'GATE 1 → HOME');
   ctx.fillStyle = '#3E3A36';
   ctx.fillRect(x - 36, g - 86, 72, 86);
   // The French flag on a pole.
@@ -221,13 +212,7 @@ function stall(ctx, x) {
   }
   ctx.fillStyle = '#C08A5A';
   ctx.fillRect(left, g - 70, w, 70);
-  ctx.fillStyle = '#FFF4E2';
-  ctx.fillRect(left + 30, g - 56, w - 60, 22);
-  ctx.fillStyle = '#2B2B2E';
-  ctx.font = '800 12px ui-sans-serif, system-ui, sans-serif';
-  ctx.textAlign = 'center';
-  ctx.fillText('PIQUE-NIQUE', x, g - 40);
-  ctx.textAlign = 'left';
+  signBoard(ctx, x, g - 58, 'PIQUE-NIQUE', { w: w - 60, h: 26, colour: CREAM });
   // Croissants in a basket on the left, baguettes standing in a crate on the right.
   ctx.fillStyle = '#9A6A3A';
   ctx.fillRect(left + 20, g - 86, 60, 16);
@@ -296,15 +281,7 @@ function lavender(ctx, t) {
     ctx.beginPath(); ctx.arc(bx, by, 3, 0, Math.PI * 2); ctx.fill();
   }
   const mid = FRANCE.fieldX;
-  ctx.fillStyle = '#8A6040';
-  ctx.fillRect(mid - 2, g - 130, 4, 70);
-  ctx.fillStyle = '#FFF4E2';
-  ctx.fillRect(mid - 70, g - 146, 140, 22);
-  ctx.fillStyle = '#5E3A8A';
-  ctx.font = '800 12px ui-sans-serif, system-ui, sans-serif';
-  ctx.textAlign = 'center';
-  ctx.fillText('LAVANDE · PICK ME', mid, g - 130);
-  ctx.textAlign = 'left';
+  signBoard(ctx, mid, g - 150, 'LAVANDE · PICK ME', { h: 27, colour: CREAM, ink: '#7A5AA8', post: 63 });
 }
 
 // The river crosses the road under a stone bridge. The boat to England waits at a little dock.
@@ -336,15 +313,7 @@ function river(ctx, view, t) {
   ctx.fillRect(d - 60, g + 4, 80, 8);
   ctx.fillRect(d - 56, g + 12, 6, 30); ctx.fillRect(d + 10, g + 12, 6, 30);
   boat(ctx, d - 10, g + 70, Math.sin(t * 1.6) * 0.06);
-  ctx.fillStyle = '#FFF4E2';
-  ctx.fillRect(d - 80, g - 120, 160, 22);
-  ctx.fillStyle = '#2C3E7C';
-  ctx.font = '800 11px ui-sans-serif, system-ui, sans-serif';
-  ctx.textAlign = 'center';
-  ctx.fillText('⛵ BOAT TO ENGLAND €7', d, g - 104);
-  ctx.textAlign = 'left';
-  ctx.fillStyle = '#6B6257';
-  ctx.fillRect(d - 2, g - 98, 4, 100);
+  signBoard(ctx, d, g - 122, '⛵ BOAT TO ENGLAND €7', { h: 26, colour: CREAM, ink: '#4A5C9E', post: 98 });
 }
 
 // A little wooden rowing boat with a red stripe, `rock` tipping it side to side.
@@ -412,12 +381,7 @@ function shop(ctx, x, name, colour, offer) {
   building(ctx, left, 260, 1, w);
   ctx.fillStyle = colour;
   ctx.fillRect(left, g - 120, w, 120);
-  ctx.fillStyle = '#FFF4E2';
-  ctx.fillRect(left + 20, g - 112, w - 40, 22);
-  ctx.fillStyle = colour;
-  ctx.font = '800 13px ui-sans-serif, system-ui, sans-serif';
-  ctx.textAlign = 'center';
-  ctx.fillText(name, x, g - 96);
+  signBoard(ctx, x, g - 113, name, { w: w - 40, h: 26, size: 14, colour: CREAM, ink: colour });
   for (let k = 0; k < 8; k++) {
     ctx.fillStyle = k % 2 ? '#FFFFFF' : colour;
     ctx.beginPath(); ctx.moveTo(left + k * 30, g - 132); ctx.lineTo(left + k * 30 + 30, g - 132); ctx.lineTo(left + k * 30 + 15, g - 116); ctx.closePath(); ctx.fill();
@@ -428,12 +392,7 @@ function shop(ctx, x, name, colour, offer) {
   for (let k = 0; k < 4; k++) { ctx.beginPath(); ctx.ellipse(left + 40 + k * 26, g - 30, 10, 7, 0, 0, Math.PI * 2); ctx.fill(); }
   ctx.fillStyle = '#3E3A36';
   ctx.fillRect(left + 160, g - 82, 50, 82);
-  ctx.fillStyle = '#FFF4E2';
-  ctx.fillRect(x - 100, g - 158, 200, 20);
-  ctx.fillStyle = '#2B2B2E';
-  ctx.font = '800 11px ui-sans-serif, system-ui, sans-serif';
-  ctx.fillText(offer, x, g - 144);
-  ctx.textAlign = 'left';
+  signBoard(ctx, x, g - 162, offer, { colour: CREAM });
 }
 
 // One merry-go-round horse facing left, on a golden pole: a white body, an arched neck and a
@@ -540,13 +499,7 @@ function eiffel(ctx, x, t) {
   ctx.fillRect(x - 46, g - 70, 92, 70);
   ctx.fillStyle = '#3E3A36';
   ctx.fillRect(x - 20, g - 52, 40, 52);
-  ctx.fillStyle = '#F2D04A';
-  ctx.fillRect(x - 60, g - 96, 120, 20);
-  ctx.fillStyle = '#2B2B2E';
-  ctx.font = '800 11px ui-sans-serif, system-ui, sans-serif';
-  ctx.textAlign = 'center';
-  ctx.fillText('LIFT TO THE TOP €2', x, g - 82);
-  ctx.textAlign = 'left';
+  signBoard(ctx, x, g - 95, 'LIFT TO THE TOP €2');
 }
 
 // From the top of the tower: all of Paris at sunset. Rows of little cream houses with grey roofs

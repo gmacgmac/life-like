@@ -4,6 +4,8 @@
 import { drawCharacter } from './character.js';
 import { lookFromSeed } from './looks.js';
 import { station, footpath } from './street.js';
+import { signBoard, noticeBoard, departures, GOLD, CREAM, BLUE } from './sign.js';
+import { rr, fade } from './paint.js';
 
 export const AIRPORT = {
   groundY: 452,
@@ -110,16 +112,7 @@ function tower(ctx, x) {
 }
 
 function rank(ctx, x) {
-  const g = AIRPORT.groundY;
-  ctx.fillStyle = '#4A4A52';
-  ctx.fillRect(x - 3, g - 120, 6, 120);
-  ctx.fillStyle = '#F2D04A';
-  ctx.fillRect(x - 40, g - 130, 80, 24);
-  ctx.fillStyle = '#2B2B2E';
-  ctx.font = '700 11px ui-sans-serif, system-ui, sans-serif';
-  ctx.textAlign = 'center';
-  ctx.fillText('UBER PICK-UP', x, g - 114);
-  ctx.textAlign = 'left';
+  signBoard(ctx, x, AIRPORT.groundY - 136, '🚕 UBER PICK-UP', { h: 28, post: 108, metal: true });
 }
 
 // The terminal: glass from end to end, a big AIRPORT sign, a board of flights and the gates.
@@ -133,60 +126,23 @@ function terminal(ctx, gx, t) {
   for (let x = left + 40; x < left + w; x += 40) { ctx.beginPath(); ctx.moveTo(x, top + 40); ctx.lineTo(x, g); ctx.stroke(); }
   ctx.fillStyle = '#E8E4DA';
   ctx.fillRect(left - 10, top - 14, w + 20, 18);
-  ctx.fillStyle = '#2C5A8C';
-  ctx.fillRect(left + w / 2 - 110, top + 6, 220, 30);
-  ctx.fillStyle = '#FFFFFF';
-  ctx.font = '800 16px ui-sans-serif, system-ui, sans-serif';
-  ctx.textAlign = 'center';
-  ctx.fillText('✈️  AIRPORT', left + w / 2, top + 27);
-  // Departures, the flights you can take blinking.
-  ctx.fillStyle = '#1E1E22';
-  ctx.fillRect(left + 30, top + 54, 150, 70);
-  ctx.font = '700 10px ui-sans-serif, system-ui, sans-serif';
-  ctx.fillStyle = '#F2B33A';
-  ctx.fillText('DEPARTURES', left + 105, top + 70);
-  ctx.fillStyle = Math.sin(t * 3) > -0.3 ? '#7FE08A' : '#1E1E22';
-  ctx.fillText('ITALY   GATE 1', left + 105, top + 88);
-  ctx.fillStyle = Math.sin(t * 3 + 1.5) > -0.3 ? '#7FE08A' : '#1E1E22';
-  ctx.fillText('FRANCE  GATE 2', left + 105, top + 104);
-  ctx.fillStyle = Math.sin(t * 3 + 3) > -0.3 ? '#7FE08A' : '#1E1E22';
-  ctx.fillText('SPAIN   GATE 3', left + 105, top + 118);
+  signBoard(ctx, left + w / 2, top - 32, '✈️  AIRPORT', { w: 270, h: 42, size: 21, colour: BLUE });
+  departures(ctx, left + 14, top + 34, 150, 86, [['ITALY', 'GATE 1'], ['FRANCE', 'GATE 2'], ['SPAIN', 'GATE 3']], t);
   gate(ctx, AIRPORT.gateX, 'GATE 1 → ITALY');
   gate(ctx, AIRPORT.gate2X, 'GATE 2 → FRANCE');
   gate(ctx, AIRPORT.gate3X, 'GATE 3 → SPAIN');
-  ctx.textAlign = 'left';
 }
 
 function gate(ctx, x, words) {
   const g = AIRPORT.groundY;
-  ctx.fillStyle = '#3E3A36';
-  ctx.fillRect(x - 40, g - 90, 80, 90);
-  ctx.fillStyle = '#F2D04A';
-  ctx.fillRect(x - 60, g - 118, 120, 22);
-  ctx.fillStyle = '#2B2B2E';
-  ctx.font = '800 12px ui-sans-serif, system-ui, sans-serif';
-  ctx.textAlign = 'center';
-  ctx.fillText(words, x, g - 102);
+  rr(ctx, x - 40, g - 88, 80, 88, [16, 16, 0, 0], fade(ctx, 0, g - 88, 0, g, '#7D7399', '#554C70'));
+  signBoard(ctx, x, g - 128, words, { h: 28, size: 12.5, hang: 74 });
 }
 
 // The money shop: a little kiosk with a board of pounds and euros.
 function moneyShop(ctx, x, g) {
-  ctx.fillStyle = '#2F5D50';
-  ctx.fillRect(x - 60, g - 150, 120, 150);
-  ctx.fillStyle = '#F2C94C';
-  ctx.fillRect(x - 64, g - 168, 128, 26);
-  ctx.fillStyle = '#2B2620';
-  ctx.font = '800 14px ui-sans-serif, system-ui, sans-serif';
-  ctx.textAlign = 'center';
-  ctx.fillText('💱 MONEY', x, g - 150);
-  ctx.fillStyle = '#E2EEF4';
-  ctx.fillRect(x - 46, g - 130, 92, 56);
-  ctx.fillStyle = '#2B2620';
-  ctx.font = '700 13px ui-sans-serif, system-ui, sans-serif';
-  ctx.fillText('£1 = €1.20', x, g - 106);
-  ctx.font = '600 11px ui-sans-serif, system-ui, sans-serif';
-  ctx.fillText('No fee!', x, g - 86);
-  ctx.textAlign = 'left';
-  ctx.fillStyle = '#8C6A4A';
-  ctx.fillRect(x - 54, g - 64, 108, 10);
+  rr(ctx, x - 60, g - 150, 120, 150, [14, 14, 0, 0], fade(ctx, x - 60, 0, x + 60, 0, '#6FB08F', '#4B8A70'));
+  signBoard(ctx, x, g - 172, '💷 MONEY', { w: 136, h: 32, size: 15, colour: GOLD });
+  noticeBoard(ctx, x, g - 132, 98, 58, [['£1 = €1.20', 13], ['No fee!', 11.5, '#2B7F5F']], { colour: CREAM });
+  rr(ctx, x - 56, g - 64, 112, 11, 5, '#C99B78');
 }
