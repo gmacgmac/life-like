@@ -105,7 +105,7 @@ export function installHomeShopScene(core) {
     drawHomeShop(ctx, g.view, {
       t: g.clock, time: g.time, season: seasonOn(g.day), near: spot?.id, people,
       items: Object.fromEntries(cards().map(({ item, status }) => [item.id, { status, price: `£${item.price}` }])),
-      you: () => drawWalker(ctx, g.character.look, g.player, g.stock, g.player.x - g.view.camera, HOME_SHOP.floor),
+      you: () => drawWalker(ctx, core.myLook(), g.player, g.stock, g.player.x - g.view.camera, HOME_SHOP.floor),
     });
     drawStreetHud(ctx, { stock: g.stock, purse: g.purse, reputation: g.reputation, hunger: g.hunger, day: g.day, energy: g.energy, time: g.time, view: g.view,
       prompt: g.state === 'homeshop' ? shopPrompt() : null, letters: core.carriedLetters().length });

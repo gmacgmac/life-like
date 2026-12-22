@@ -160,7 +160,7 @@ export function installPlacesScene(core) {
     core.arrivePlace('seaside', 'boat');
     say('You made it all the way to England by boat! \u{1F1EC}\u{1F1E7}', 3.5);
   }
-  const drawBoat = () => drawBoatRide(ctx, { view: VIEW, t: g.clock, look: g.character.look, ...g.boat });
+  const drawBoat = () => drawBoatRide(ctx, { view: VIEW, t: g.clock, look: core.myLook(), ...g.boat });
   const start = (what, id = null) => () => { g.player.doing = { what, t: ACTIVITIES[what].secs, id }; g.player.walk = 0; };
   const castleSpot = (c) => ({ x: c.x, act: () => (doneToday(g.castles, g.day).includes(c.id)
     ? say('You built that one already. Try another spot!', 2.5) : start('build', c.id)()),
@@ -334,7 +334,7 @@ export function installPlacesScene(core) {
   }
 
   function drawYou(pen, place, what) {
-    const view = g.view, ground = place.layout.groundY, px = g.player.x - view.camera, look = g.character.look;
+    const view = g.view, ground = place.layout.groundY, px = g.player.x - view.camera, look = core.myLook();
     if (g.state === 'bus' && g.bus?.waiting) drawSeated(pen, look, px, ground, g.player.breath);
     else if (what === 'rest') drawSeated(pen, look, place.layout.benchX - view.camera, ground, g.player.breath);
     else if (what === 'swim') drawSwimmer(pen, look, px, ground, g.clock);

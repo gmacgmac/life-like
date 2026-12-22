@@ -360,7 +360,7 @@ export function installStreetScene(core) {
         drawGroundShadow(pen, px, STREET.groundY + 10, 24, 0.2);
         drawCharacter(pen, look, {
           x: px, y: STREET.groundY + 10, height: 186, facing: p.facing,
-          pose: { phase: p.phase, walk: p.walk, breath: p.breath },
+          pose: { phase: p.phase, walk: p.walk, breath: p.breath }, mood: p.mood === 'happy' ? 'glad' : p.mood ?? undefined,
         });
         // Everyone shows what they are after, so the crowd can be read at a glance. The
         // person you are next to says it in words instead.
@@ -373,9 +373,9 @@ export function installStreetScene(core) {
 
       const px = player.x - view.camera;
       if (g.state === 'bus' && g.bus?.waiting) {
-        drawSeated(pen, g.character.look, px, STREET.groundY, player.breath);
+        drawSeated(pen, core.myLook(), px, STREET.groundY, player.breath);
       } else {
-        drawWalker(pen, g.character.look, player, g.stock, px, STREET.groundY);
+        drawWalker(pen, core.myLook(), player, g.stock, px, STREET.groundY);
       }
       drawStreetFront(pen, view, g.clock, air);
     });
@@ -666,7 +666,7 @@ export function installStreetScene(core) {
       bus: drawBusScene,
       walk: () => drawWalkHome(ctx, {
         view: VIEW, t: g.walkHome.t, walk: WALKS[g.walkHome.from], from: g.walkHome.from,
-        look: g.character.look, player: g.player, stock: g.stock, now: clockText(g.time),
+        look: core.myLook(), player: g.player, stock: g.stock, now: clockText(g.time),
       }),
       trade: () => {
         drawStreetScene();

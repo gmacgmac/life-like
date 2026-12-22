@@ -26,7 +26,7 @@ and losing the job. The drawing is not; it is checked by looking at it.
 
 | Path | Holds |
 |---|---|
-| `game/src/art/` | Code-drawn art: palette, part paths, the character rig |
+| `game/src/art/` | Code-drawn art: palette, clothes and hair (`parts.js`), how people stand and walk (`pose.js`), their faces (`face.js`) and the person painter (`character.js`) |
 | `game/src/engine/` | The rules: world, crowd, pricing, trading, jobs, post, home, saving |
 | `game/src/engine/game.js` | The entry point: shared state, frame loop, saving; picks which scene runs |
 | `game/src/engine/scenes/` | One module per place: `shop`, `street`, `work` (office and till job), `post`, `home` (park, caravan, phone, taxi). Each returns its `update`, `draw` and `click` per game state |
@@ -35,7 +35,7 @@ and losing the job. The drawing is not; it is checked by looking at it.
 | `game/tests/` | Tests for the shopping logic |
 
 `index.html` is the game. `roster.html` shows the ten characters. `rig.html` draws every
-character across the walk cycle and both reaches — use it when changing the character rig,
+character across the walk cycle, both reaches and every mood — use it when changing the character rig,
 because limbs detaching is invisible at game size.
 
 There are no image files. All art is SVG path data drawn to a canvas through `Path2D`, so

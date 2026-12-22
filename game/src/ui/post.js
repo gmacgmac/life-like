@@ -99,7 +99,7 @@ function letterCard(ctx, letter) {
   text(ctx, `${DISTANCES[letter.distance].label}  ·  pays ${money(letter.pay)}`, x + w / 2, y + 184, { size: 12, colour: MUTED, align: 'center' });
 }
 
-export function drawPost(ctx, { post, carried, character, purse, view, t }) {
+export function drawPost(ctx, { post, carried, character, look, purse, view, t }) {
   room(ctx, view);
   drawCharacter(ctx, CLERK, { x: CLERK_X, y: FLOOR + 4, height: 192, facing: -1, pose: { breath: t * 2 } });
   counter(ctx, post.typed ?? '', post.mode === 'type');
@@ -112,10 +112,11 @@ export function drawPost(ctx, { post, carried, character, purse, view, t }) {
   ctx.translate(PLAYER_X, FLOOR);
   ctx.rotate(tilt);
   ctx.translate(-PLAYER_X, -FLOOR);
-  drawCharacter(ctx, character.look, { x: PLAYER_X, y: FLOOR + 6, height: 196, facing: 1, pose: { breath: t * 2 } });
+  drawCharacter(ctx, look, { x: PLAYER_X, y: FLOOR + 6, height: 196, facing: 1, pose: { breath: t * 2 },
+    ...(lost && { mood: 'hungry', busy: true }) });   // a hungry face is a sorry one
   ctx.restore();
   if (lost) {
-    drawCharacter(ctx, lookFromSeed(post.letter.look), { x: PLAYER_X - 90, y: FLOOR + 6, height: 186, facing: 1, pose: { breath: t * 3 } });
+    drawCharacter(ctx, lookFromSeed(post.letter.look), { x: PLAYER_X - 90, y: FLOOR + 6, height: 186, facing: 1, pose: { breath: t * 3 }, mood: 'cross' });
     drawShoveMark(ctx, PLAYER_X - 10, FLOOR - 196, 0.8);
     bubble(ctx, PLAYER_X - 90, FLOOR - 200, 'You lost my letter! *bonk*', { max: 240, cross: true });
   }

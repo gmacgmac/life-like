@@ -82,7 +82,7 @@ export function installRiverScene(core) {
     update: { dock: updateDock, river: updateRiver },
     draw: {
       dock: drawDock,
-      river: () => drawRiverRide(ctx, { view: VIEW, t: g.clock, look: g.character.look, ride: g.river }),
+      river: () => drawRiverRide(ctx, { view: VIEW, t: g.clock, look: core.myLook(), ride: g.river }),
     },
     click: {},
   };

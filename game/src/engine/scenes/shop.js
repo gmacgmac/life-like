@@ -12,6 +12,7 @@ import { drawCharacter, shoulderPoint } from '../../art/character.js';
 import { CLOTH } from '../../art/palette.js';
 import {
   drawShopBackground, drawBays, drawStock, drawTill, drawTrolley, drawVignette,
+  TROLLEY_AHEAD, TROLLEY_HANDLE,
 } from '../../art/shop.js';
 import {
   drawReachArm, spawnFlyer, drawFlyer, drawTrolleyLoad, drawShoveMark, drawGroundShadow, drawWantBubble,
@@ -74,7 +75,7 @@ export function installShopScene(core) {
       g.requests = [];
       g.letters = [];
       Object.assign(g, {
-        day: 1, hunger: 100, time: WAKE, energy: FULL_ENERGY, store: [], graffiti: [], home: 'caravan', stamps: [], stampSales: null, euros: 0, ecard: { owed: 0 }, abroadJobs: {}, vanRounds: 0, car: false, fines: [], drive: null, decor: noDecor(), homeShop: null,
+        feelings: null, day: 1, hunger: 100, time: WAKE, energy: FULL_ENERGY, store: [], graffiti: [], home: 'caravan', stamps: [], stampSales: null, euros: 0, ecard: { owed: 0 }, abroadJobs: {}, vanRounds: 0, car: false, fines: [], drive: null, decor: noDecor(), homeShop: null,
         card: { owed: 0 }, booking: null,
         tab: character.owes ? newTab(character.owes) : null, lists: emptyHands(),
       });
@@ -446,7 +447,7 @@ export function installShopScene(core) {
       drawGroundShadow(ctx, sx, LAYOUT.floorY + 12, 24, 0.2);
       drawCharacter(ctx, look, {
         x: sx, y: LAYOUT.floorY + 12, height: 186, facing: s.facing,
-        pose, hideFrontArm: !!s.reach,
+        pose, reaching: !!s.reach, mood: s.shoving > 0 || s.nudged > 0 ? 'cross' : undefined,
       });
       if (s.reach) {
         const sh = shoulderPoint(sx, LAYOUT.floorY + 12, 186, look, s.facing);
@@ -469,7 +470,7 @@ export function installShopScene(core) {
       drawCharacter(ctx, STAFF_LOOK, {
         x: sx, y: LAYOUT.floorY + 12, height: 190, facing: w.facing,
         pose: { phase: w.phase ?? 0, walk: w.walk ?? 0, breath: w.breath ?? 0 },
-        hideFrontArm: !!w.reach,
+        reaching: !!w.reach,
       });
       if (w.reach) {
         const sh = shoulderPoint(sx, LAYOUT.floorY + 12, 190, STAFF_LOOK, w.facing);
@@ -504,7 +505,7 @@ export function installShopScene(core) {
     drawCharacter(ctx, look, {
       x: px, y: baseY - lift, height: 196, facing: player.facing,
       pose: { phase: player.phase, walk: player.walk, breath: player.breath },
-      hideFrontArm: !!player.reach,
+      reaching: !!player.reach || !!player.hit, hold: [TROLLEY_AHEAD + TROLLEY_HANDLE[0], TROLLEY_HANDLE[1] + lift],
     });
     ctx.restore();
 
@@ -524,8 +525,9 @@ export function installShopScene(core) {
       });
     }
 
-    drawTrolley(ctx, px, LAYOUT.floorY + 16, player.facing);
-    drawTrolleyLoad(ctx, g.bag.slice(0, g.bag.length - g.flyers.length), px, LAYOUT.floorY + 16, player.facing);
+    const trolleyX = px + player.facing * TROLLEY_AHEAD;
+    drawTrolley(ctx, trolleyX, LAYOUT.floorY + 16, player.facing);
+    drawTrolleyLoad(ctx, g.bag.slice(0, g.bag.length - g.flyers.length), trolleyX, LAYOUT.floorY + 16, player.facing);
     ctx.save();
     ctx.translate(-view.camera, 0);
     for (const f of g.flyers) drawFlyer(ctx, f);
@@ -615,7 +617,7 @@ export function installShopScene(core) {
       putback: updatePutBack, scan: updateScan, receipt: updateReceipt,
     },
     draw: {
-      select: () => drawSelect(ctx, { characters: CHARACTERS, index: g.pick, view: VIEW }),
+      select: () => drawSelect(ctx, { characters: CHARACTERS, index: g.pick, view: VIEW, t: g.clock }),
       shop: drawShop,
       info: () => { drawShop(); drawInfoCard(ctx, { slot: g.info, shop: core.shop, view: VIEW }); },
       putback: () => {
@@ -623,7 +625,7 @@ export function installShopScene(core) {
         drawPutBack(ctx, { bag: g.bag, index: g.putBack.index, budget: g.budget, spent: spent(), shop: core.shop, view: VIEW });
       },
       scan: () => drawScan(ctx, {
-        scan: g.scan, shop: core.shop, view: VIEW, character: g.character, cashier: CASHIER,
+        scan: g.scan, shop: core.shop, view: VIEW, t: g.clock, look: core.myLook(), cashier: CASHIER,
         had: g.budget, total: g.receipt?.spent ?? 0,
       }),
       receipt: () => drawReceipt(ctx, { receipt: g.receipt, shop: core.shop, view: VIEW }),

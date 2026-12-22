@@ -2,8 +2,16 @@
 // shelf board with its base at (x, y). Like the character rig, these are the only place that
 // knows how a product looks.
 
-import { shadeOf } from './character.js';
 import { sprite, fade, alpha, SHADOW } from './paint.js';
+
+// Darken a hex by a fixed step, so a shaded part never needs its own palette entry.
+function shadeOf(hex, amount = 0.82) {
+  const n = parseInt(hex.slice(1), 16);
+  const r = Math.round(((n >> 16) & 255) * amount);
+  const g = Math.round(((n >> 8) & 255) * amount);
+  const b = Math.round((n & 255) * amount);
+  return `#${((r << 16) | (g << 8) | b).toString(16).padStart(6, '0')}`;
+}
 
 const round = (ctx, x, y, w, h, r) => {
   ctx.beginPath();

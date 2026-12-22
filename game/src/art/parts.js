@@ -1,211 +1,137 @@
-// Side-on body parts, facing right, authored as SVG path data.
+// Clothes, hair and things people wear (D149), as SVG path data: tall, slim, soft shapes with no
+// corners. Arms, legs and faces are drawn from the pose instead (character.js, face.js).
 //
-// Local space is 100 wide x 200 tall with the feet on y=200 and the figure centred near
-// x=50. Every part is drawn in this space and scaled by the rig, so a character's height is
-// one number and the parts never need re-authoring.
-//
-// The shapes are deliberately chunky: a big round head, a body wide at the shoulders
-// tapering to the waist, thick limbs, and a face of two or three marks. Flat colour, no
-// outlines, no shading gradients. Detail does not survive at the size these are drawn.
+// Local space is 100 wide by 200 tall with the feet on y=200, facing right and turned a little
+// towards us. The head is an oval at (51, 32); the near arm hangs over the left of the body, so
+// badges sit to the right of x=43.
 
-export const HEAD = {
-  // A big round skull with a small nose and chin, rather than a drawn profile.
-  // The nose sits level with the eye and the mouth below it. They were the wrong way up.
-  skull: 'M50 6C65 6 73 18 73 32C73 37 72 41 70 44L75 47L69 50L68 58C64 66 56 69 47 66C34 62 27 49 27 33C27 18 35 6 50 6Z',
-  ear:   'M39 35C45 34 47 39 46 43C45 47 41 47 39 45Z',
-  neck:  'M42 54H58V78H42Z',
-};
+const round = (x, y, r) => `M${x - r} ${y}A${r} ${r} 0 1 1 ${x + r} ${y}A${r} ${r} 0 1 1 ${x - r} ${y}Z`;
 
-// Two marks and a smile. Any more does not read at game size and stops it looking friendly.
-export const FACE = {
-  eye:   'M59 31A3.8 3.8 0 1 1 59 38.6A3.8 3.8 0 1 1 59 31Z',
-  shine: 'M60.6 32.4A1.3 1.3 0 1 1 60.6 35A1.3 1.3 0 1 1 60.6 32.4Z',
-  smile: 'M60 56Q64.5 60.5 68 55.5',
-  cheek: 'M51 47A3.4 3.4 0 1 1 51 53.8A3.4 3.4 0 1 1 51 47Z',
-  // Asleep: the eye becomes a soft downward curve, like a closed eyelid.
-  closedEye: 'M55.4 34.6Q59 38 62.6 34.6',
-};
+export const HEAD = { x: 51, y: 32, rx: 25.5, ry: 28, neck: [50, 62] };
 
-// Tops. Shoulders at y=72, hip at y=136, wide at the top and tapering to the waist.
+const TRUNK = 'M50 63C60 63 66.5 67 67.5 78L67 119Q66 128 57 128H43Q34 128 33 119L32.5 78C33.5 67 40 63 50 63Z';
+const COLLAR = 'M40.5 65.5Q51 76 61.5 65.5L59 62.5Q51 69 43 62.5Z';
+
+// `sleeves`: long, short or none. `lines` are drawn as soft strokes.
 export const TOP = {
-  tee: {
-    body: 'M50 70C62 70 70 77 72 89L74 112L70 138H30L26 112L28 89C30 77 38 70 50 70Z',
-    trim: 'M41 73C46 70 54 70 59 73L57 80C53 77 47 77 43 80Z',
-  },
+  tee: { body: TRUNK, trim: COLLAR, sleeves: 'short' },
   hoodie: {
-    hood: 'M37 73C41 63 59 63 63 73C65 80 60 87 56 84C54 77 46 77 44 84C40 87 35 80 37 73Z',
-    body: 'M50 70C62 70 70 77 72 89L74 114L70 140H30L26 114L28 89C30 77 38 70 50 70Z',
-    pocket: 'M38 116Q50 122 62 116',
+    body: TRUNK, sleeves: 'long',
+    hood: 'M32.5 68C32 57 68 57 68.5 68C69 77 60 80 51 80C41 80 33 77 32.5 68Z',
+    lines: ['M40 112Q41 103 47 103H56Q62 103 63 112'], cords: ['M46.5 78V89', 'M55.5 78V87'],
   },
   jacket: {
-    body: 'M50 70C62 70 70 77 72 89L74 112L70 138H30L26 112L28 89C30 77 38 70 50 70Z',
-    lapel: 'M55 71L69 78L72 96L58 85Z',
-    cuff: 'M27 110H73V115H27Z',
+    body: TRUNK, sleeves: 'long', hem: 'M33 117.5Q50 121 67 117.5L66.6 123Q65 128 57 128H43Q35 128 33.4 123Z',
+    lapel: 'M43 63L54 80L62 65L66 73L56 90L53.5 90L38 71Z', lines: ['M54.5 88V118'],
   },
   dress: {
-    body: 'M50 70C61 70 69 77 71 89L72 110L80 150H20L28 110L29 89C31 77 39 70 50 70Z',
-    trim: 'M41 73C46 70 54 70 59 73L57 80C53 77 47 77 43 80Z',
+    body: 'M50 63C60 63 66 67 67 78L66 101C68 115 73 130 76 142Q76 146 72 147Q51 151 30 147Q26 146 26 142C29 130 33 115 34 101L33 78C34 67 40 63 50 63Z',
+    trim: COLLAR, sleeves: 'short', lines: ['M34 102Q50 106 66 102'],
   },
-  vest: {
-    body: 'M50 74C60 74 68 79 70 90L72 112L68 138H32L28 112L30 90C32 79 40 74 50 74Z',
-    strapA: 'M40 74H46V92H40Z',
-    strapB: 'M55 74H61V92H55Z',
-  },
+  vest: { body: 'M41 64Q43 76 51 76Q59 76 60 64H65Q67 74 67.5 82L67 119Q66 128 57 128H43Q34 128 33 119L32.5 82Q33 74 36 64Z', sleeves: 'none' },
   coat: {
-    body: 'M50 68C63 68 72 76 74 89L76 118L72 156H28L24 118L26 89C28 76 37 68 50 68Z',
-    lapel: 'M54 69L70 77L74 98L58 86Z',
-    belt: 'M24 118H76V126H24Z',
+    body: 'M50 62C61 62 68 66 69 78L70.5 141Q70.5 147 65 148Q50 151 35 148Q29.5 147 29.5 141L31 78C32 66 39 62 50 62Z', sleeves: 'long',
+    lapel: 'M42 63L54 82L63 65L67.5 74L57 94L53.5 94L36.5 73Z', belt: 'M30.6 106Q50 110 69.6 106V113Q50 117 30.4 113Z',
+    lines: ['M55 93V147'], buttons: [[60, 99], [60, 122], [60, 135]],
   },
 };
 
-// Legs. Thick, straight, and drawn from the hip at y=130.
+// Legs are drawn along the pose. `cloth` is how far down the leg the cloth reaches, 0 to 1.
 export const LEG = {
-  trousers: {
-    back:  'M31 128H48L47 160L46 188H32L31 160Z',
-    front: 'M51 128H69L68 160L67 192H52L51 160Z',
-  },
-  jeans: {
-    back:  'M31 128H48L47 160L46 188H32L31 160Z',
-    front: 'M51 128H69L68 160L67 192H52L51 160Z',
-  },
-  shorts: {
-    back:  'M31 128H48L47 152H32Z',
-    front: 'M51 128H69L68 154H52Z',
-    shinA: 'M34 150H46L45 188H34Z',
-    shinB: 'M54 152H66L65 192H54Z',
-  },
-  leggings: {
-    back:  'M33 128H48L47 160L46 188H34L33 160Z',
-    front: 'M52 128H67L66 160L65 192H53L52 160Z',
-  },
-  skirt: {
-    body:  'M27 124H73L79 156H21Z',
-    shinA: 'M34 152H46L45 188H34Z',
-    shinB: 'M54 154H66L65 192H54Z',
-  },
+  trousers: { wide: 12.6, cloth: 1 },
+  jeans: { wide: 12, cloth: 1, cuff: true },
+  shorts: { wide: 14, cloth: 0.44, shin: 8.6 },
+  leggings: { wide: 9.6, cloth: 1 },
+  skirt: { wide: 0, cloth: 0, shin: 8.6, body: 'M34 112H66C68 126 73 138 77 148Q77 152 73 153Q51 157 28 153Q24 152 24 148C28 138 32 126 34 112Z' },
 };
 
-// Chunky shoes with a rounded toe.
+// Shoes, about the ankle: toes to the right, the sole 10 below.
 export const SHOE_PART = {
-  trainer: { back: 'M30 180H48V196H29Q27 196 27 193V186Z', front: 'M51 180H68Q74 188 74 194V197H51Z' },
-  boot:    { back: 'M30 172H48V196H28Q26 196 26 193V180Z', front: 'M51 172H69Q74 184 74 194V197H51Z' },
-  flat:    { back: 'M31 186H48V196H29Q27 196 27 193Z', front: 'M51 186H68Q73 192 73 196V197H51Z' },
-  heel:    { back: 'M33 184H47V196H32Q30 196 30 193Z', front: 'M51 184H66Q70 190 70 196H62L59 190H51Z' },
+  trainer: { upper: 'M-8 -2Q-8 -6 -3 -6H4Q7 -6 9 -2Q17 -1 17 5V7H-8Z', sole: 'M-8 5H17V6.5Q17 10 13.5 10H-5Q-8.5 10 -8.5 6.5Z', laces: true },
+  boot: { upper: 'M-8 -17Q-8 -20 -5 -20H5Q8 -20 8 -17V-3Q17 -1 17 6V8H-8Z', sole: 'M-8.5 6H17.5V7.5Q17.5 10 14.5 10H-5.5Q-8.5 10 -8.5 7Z' },
+  flat: { upper: 'M-8 2Q-6 4 2 3Q9 1 14 5Q16 7 16 8.5Q16 10 14 10H-6Q-8 10 -8 8Z' },
+  heel: { upper: 'M-7 -1Q-4 3 4 3Q12 3 16 8.5Q16 10 14 10H6Q2 5 -3 5V10H-7Z' },
 };
 
-export const ARM = {
-  // Thick limbs hanging from the shoulder at y=86.
-  back:  'M33 84C39 84 42 92 41 103L39 126C38 133 28 133 28 126L29 103C29 92 27 84 33 84Z',
-  front: 'M65 82C72 82 75 91 74 102L72 126C71 134 60 134 60 126L62 102C62 91 59 82 65 82Z',
-  handBack:  'M28 124H40Q41 132 34.5 132Q28 132 28 124Z',
-  handFront: 'M60 122H74Q75 131 67 131Q60 131 60 122Z',
-};
-
-// Hair, sized to the bigger skull. `back` is drawn behind the head for volume and length;
-// `front` sits over the skull and must stay clear of the eye (around x 55-63, y 31-39).
+// Hair. `back` hangs behind the whole body and swings; `front` sits on the head and stays clear of
+// the eyes (above y=23 from x=46 on). `ear` styles show the near ear.
+const FRINGE = 'M27 43C20 35 19 6 40 -3C61 -10 81 4 79 28C76 19 70 14 61 12C53 20 43 24 34.5 25C35 33 32 40 27 43Z';
+const PLAIT = (x, y, lean) => Array.from({ length: 7 }, (_, i) => round(x + lean * i, y + i * 9, 5.6 - i * 0.25));
 export const HAIR_STYLE = {
-  // The figure faces right, so hair belongs on the crown and BEHIND the head. Anything that
-  // reaches past about x=74 below the eye line lands on the face and makes a profile read as
-  // a front-facing portrait. `back` hangs on the left; `front` is a crescent over the crown.
-  crop: {
-    front: ['M50 4C67 4 76 17 75 33C71 23 64 15 50 15C36 15 28 23 25 36C24 18 33 4 50 4Z'],
-  },
-  buzz: {
-    front: ['M50 7C65 7 74 18 73 31C69 23 62 16 50 16C38 16 31 23 27 32C26 19 35 7 50 7Z'],
-  },
-  quiff: {
-    front: [
-      'M48 4C65 1 77 13 75 33C71 23 64 15 50 15C36 15 28 23 25 36C24 16 32 6 48 4Z',
-      'M54 3C64 -2 73 4 76 12C68 6 60 5 52 9Z',
-    ],
-  },
+  crop: { front: ['M26 37C20 31 20 6 40 -2C61 -9 81 4 78.5 26C75 18 69 13 60 12C52 19 43 22 34.5 22C34.5 29 31 36 26 37Z'], ear: true },
+  buzz: { front: ['M26 33C22 12 34 0 52 0C69 0 79 11 77.5 24C73 16 65 11 55 11C44 11 35 16 32 27C31 31 29 33 26 33Z'], ear: true },
+  quiff: { front: ['M26 37C19 30 19 7 37 -2C43 -9 52 -8 58 -11C72 -16 88 -7 84 4C88 12 83 22 78.5 26C75 18 69 13 60 12C52 19 43 22 34.5 22C34.5 29 31 36 26 37Z'], ear: true },
   longStraight: {
-    back: ['M46 6C30 8 20 22 18 46C16 70 16 106 22 132H42C34 104 34 68 38 46C41 28 44 14 48 8Z'],
-    front: ['M50 4C67 4 76 17 75 33C71 23 64 15 50 15C36 15 28 23 25 36C24 18 33 4 50 4Z'],
+    back: ['M46 -2C24 -2 15 16 15 40C15 66 12 90 15 112Q16 118 22 118Q42 122 62 116Q68 114 68 106C70 84 77 60 76 36Z'],
+    front: ['M27 58C18 48 18 6 40 -3C61 -10 81 4 79 28C76 18 69 12 58 9C50 19 42 24 35 27C36 40 33 54 27 58Z'],
   },
-  ponytail: {
-    back: ['M38 18C24 22 16 36 14 54C12 72 18 86 28 92C23 76 24 56 30 42C32 32 35 23 38 18Z'],
-    front: ['M50 4C67 4 76 17 75 33C71 23 64 15 50 15C36 15 28 23 25 36C24 18 33 4 50 4Z'],
-  },
-  bun: {
-    back: ['M24 12A13 13 0 1 1 24 38A13 13 0 1 1 24 12Z'],
-    front: ['M50 4C67 4 76 17 75 33C71 23 64 15 50 15C36 15 28 23 25 36C24 18 33 4 50 4Z'],
-  },
+  ponytail: { back: ['M33 4C18 2 5 12 4 32C3 52 8 66 5 80Q4 86 11 84C24 78 27 62 25 46C24 32 30 20 38 12Z'], front: [FRINGE], band: round(27, 10, 4.5), ear: true },
+  bun: { knot: [round(29, -4, 12.5)], front: [FRINGE], ear: true },
   afro: {
-    back: ['M46 -6C66 -6 78 8 77 28C76 40 70 48 60 51C54 52 50 52 44 51C26 48 14 38 14 22C14 4 28 -6 46 -6Z'],
-    front: ['M50 8C63 8 72 17 72 29C68 21 61 16 50 16C39 16 32 21 28 31C28 18 37 8 50 8Z'],
+    back: [[47, -4, 21], [23, 6, 18], [14, 27, 17], [22, 46, 14], [72, 1, 18], [84, 19, 14], [82, 37, 10], [48, 22, 34]].map((c) => round(...c)),
+    front: ['M27 40C19 26 24 -2 51 -4C75 -5 84 14 78.5 27C76 23 74 19 70 20C67 14 61 13 57 17C52 12 46 14 43 19C38 17 33 21 34 27C34 33 31 39 27 40Z'],
   },
   bob: {
-    back: ['M46 6C30 8 21 20 20 38C19 54 23 66 30 74H46C39 64 36 50 38 38C40 26 42 14 46 8Z'],
-    front: ['M50 4C67 4 76 17 75 33C71 23 64 15 50 15C36 15 28 23 25 36C24 18 33 4 50 4Z'],
+    back: ['M46 -2C24 -2 14 16 14 40C13 56 14 66 20 71Q26 76 48 75Q70 75 74 68C79 58 80 44 77 30Z'],
+    front: ['M26.5 50C18 42 17 4 41 -4C63 -10 82 4 79.5 29C76 18 71 12 63 9C52 21 42 26 34.5 27C35.5 37 32 47 26.5 50Z'],
   },
-  braids: {
-    back: [
-      'M36 20C24 24 17 36 17 54L20 120H31L27 54C27 40 31 27 36 20Z',
-      'M44 18C34 24 27 36 27 54L30 114H39L35 54C35 40 39 25 44 18Z',
-    ],
-    front: ['M50 4C67 4 76 17 75 33C71 23 64 15 50 15C36 15 28 23 25 36C24 18 33 4 50 4Z'],
-  },
+  braids: { back: [...PLAIT(22, 40, -0.7), ...PLAIT(74, 48, 0.5)], front: ['M27 44C19 36 19 5 41 -3C62 -9 81 4 79 28C75 17 66 9 54 3C48 13 42 20 34.5 24C35 33 32 41 27 44Z'] },
   headwrap: {
-    front: [
-      'M50 4C68 4 77 18 76 34C72 26 65 18 50 18C35 18 29 26 27 38C26 18 34 4 50 4Z',
-      'M27 32C34 23 64 23 76 34L75 44C66 34 38 34 29 43Z',
-    ],
-    knot: ['M22 26A8 8 0 1 1 22 42A8 8 0 1 1 22 26Z'],
+    knot: [round(27, 1, 9.5), 'M22 6C12 12 8 24 10 34Q18 34 23 27C28 20 28 12 27 6Z'],
+    front: ['M26 34C18 8 34 -9 54 -8C73 -8 83 7 79 25C66 14 41 16 26 34Z'], folds: ['M27 25C36 10 56 4 78 14', 'M29 12C38 1 54 -4 70 -1'], ear: true,
   },
 };
 
-// Hats sit over the hair, so they go on after it.
+// Hats sit over the hair, so they go on after it: [path, colour].
 export const HAT = {
   chef: [
-    ['M32 15C29 6 32 1 36 -1C30 -8 35 -20 43 -17C45 -26 56 -26 58 -17C66 -20 71 -8 65 -1C69 1 71 6 68 15Z', '#FBFAF6'],
-    ['M32 10H68V16H32Z', '#E4DED2'],
+    [`${round(36, -12, 12)}${round(52, -18, 14)}${round(68, -12, 12)}M32 -14H72V2H32Z`, '#FFFDF8'],
+    ['M29 -3Q52 -10 75 -2L75.5 7Q52 -1 28.5 6Z', '#EFE6DA'],
   ],
 };
 
 export const EXTRA = {
-  glassesRim: 'M53 27H66Q68 27 68 29.5V39Q68 41.5 65.5 41.5H54Q52 41.5 52 39V29.5Q52 27 53 27Z',
-  glassesArm: 'M52 31H44',
-  beard: 'M45 52C54 60 62 58 67 51L68 58C65 68 53 72 43 64Z',
-  hoop: 'M48 44A4.6 4.6 0 1 1 48 53.2A4.6 4.6 0 1 1 48 44Z',
-  capCrown: 'M48 4C66 4 75 14 75 24H25C25 13 34 4 48 4Z',
-  capPeak: 'M72 18H92L88 27H72Z',
-  scarf: 'M40 64H62L65 78H37Z',
+  beard: 'M27 39C34 47 42 44 48 41C57 38 68 38 76 41C77 54 67 64 52 64C36 64 27 53 27 39Z',
+  hoop: 'M27.8 47A4 4 0 1 0 35.8 47A4 4 0 1 0 27.8 47Z',
+  capCrown: 'M25 21C22 0 37 -10 53 -10C70 -10 81 2 79.5 15Q52 6 25 21Z',
+  capPeak: 'M66 10C80 5 95 9 100 15Q101 19 96 19C86 17 77 17 69 18Z',
+  scarf: 'M35 62Q51 71 67 62Q71 68 67 73Q51 82 35 73Q31 68 35 62Z',
+  scarfTail: 'M57 74L67 72L69 96Q64 99 58 97Z',
 };
 
-// A star on the chest, clear of the near arm, for a step up at work (D138): silver for a Supervisor, gold above.
-export const RANK_STAR = 'M34.0 80.5L35.6 84.7L40.2 85.0L36.7 87.9L37.8 92.3L34.0 89.8L30.2 92.3L31.3 87.9L27.8 85.0L32.4 84.7Z';
-export const RANK_COLOUR = { silver: '#9EA6B0', gold: '#E2B33C' };
+const star = (x, y, r) => `M${Array.from({ length: 10 }, (_, i) => { const a = -Math.PI / 2 + (i * Math.PI) / 5, q = i % 2 ? r * 0.5 : r; return `${(x + Math.cos(a) * q).toFixed(1)} ${(y + Math.sin(a) * q).toFixed(1)}`; }).join('L')}Z`;
+// A star on the chest for a step up at work (D138): silver for a Supervisor, gold above.
+export const RANK_STAR = star(60, 82, 6);
+export const RANK_COLOUR = { silver: '#A9B3C4', gold: '#F2BE4B' };
 
-// Uniform badges and the like, worn on the chest clear of the near arm. Each is a list of
-// [path, colour] so a badge can carry its own brand colours whatever the top is.
+// Uniform badges, worn on the chest clear of the near arm: [path, colour], so a badge keeps its
+// own colours whatever the top is.
 export const BADGE = {
   // A little tablet box: Superdrug's uniform (D73).
   pill: [
-    ['M42 90H57V102H42Z', '#1D9E75'],
-    ['M45 94H54Q56 96 54 98H45Q43 96 45 94Z', '#FFFFFF'],
-    ['M49.5 94H54Q56 96 54 98H49.5Z', '#D4537E'],
+    ['M48 91Q48 89 50 89H62Q64 89 64 91V101Q64 103 62 103H50Q48 103 48 101Z', '#3FAF88'],
+    ['M53 93H59Q61.5 93 61.5 96Q61.5 99 59 99H53Q50.5 99 50.5 96Q50.5 93 53 93Z', '#FFFFFF'],
+    ['M56 93H59Q61.5 93 61.5 96Q61.5 99 59 99H56Z', '#E57BA0'],
   ],
   corner: [
-    ['M42 90H57V100H42Z', '#FFFFFF'],
-    ['M42 90H57V93H42Z', '#C0392B'],
+    ['M48 91Q48 89 50 89H62Q64 89 64 91V99Q64 101 62 101H50Q48 101 48 99Z', '#FFFFFF'],
+    ['M48 91Q48 89 50 89H62Q64 89 64 91V93H48Z', '#D9544B'],
   ],
-  w: [
-    ['M39 86H44.5L47 97L49.5 89H51.5L54 97L56.5 86H62L56 107H52.5L50.5 99L48.5 107H45Z', '#4A8C2A'],
-  ],
+  w: [['M45 87H50L52 97L54 90H57L59 97L61 87H66L61.5 105H57.5L55.5 98L53.5 105H49.5Z', '#5FA046']],
   // An envelope sealed with a rose-coloured blob: the post office uniform.
   letter: [
-    ['M41 90H58V101H41Z', '#FFFFFF'],
-    ['M41 90L49.5 96.5L58 90Z', '#E3DCCB'],
-    ['M47.5 96.5A2 2 0 1 1 51.5 96.5A2 2 0 1 1 47.5 96.5Z', '#D4749A'],
+    ['M47 92Q47 90 49 90H63Q65 90 65 92V101Q65 103 63 103H49Q47 103 47 101Z', '#FFFDF8'],
+    ['M47.5 91Q56 101 64.5 91L63 90H49Z', '#EADFCB'],
+    [round(56, 97, 2.2), '#E57BA0'],
   ],
   // A bib apron from the chest to below the hips: the bakery uniform.
   apron: [
-    ['M43 78H57V91C62 91 67 95 68 102L70 146H30L32 102C33 95 38 91 43 91Z', '#FBFAF6'],
-    ['M30 110H70V113H30Z', '#E4DED2'],
+    ['M43 74Q51 80 60 74L62 90Q68 93 68.5 101L70 138Q70 142 66 143Q50 146 35 143Q31 142 31 138L32.5 101Q33 93 40 90Z', '#FFFDF8'],
+    ['M32.4 102Q50 106 68.6 102L68.8 106Q50 110 32.3 106Z', '#EADFD0'],
+    ['M44 118H60V126Q60 131 55 131H49Q44 131 44 126Z', '#F3EADC'],
   ],
   tie: [
-    ['M47 72H54L52.5 78H48.5Z', '#B5192F'],
-    ['M48.5 78H52.5L55 104L50.5 110L46 104Z', '#B5192F'],
+    ['M48 67H56L54.5 73H49.5Z', '#C94456'],
+    ['M49.5 73H54.5L57.5 101L52 107L46.5 101Z', '#D9544B'],
   ],
 };

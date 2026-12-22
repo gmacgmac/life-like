@@ -14,7 +14,7 @@ export function drawReachArm(ctx, { shoulder, toX, toY, t, skin = 'fair', sleeve
   const tone = SKIN[skin] ?? SKIN.fair;
 
   const restX = shoulder.x + 3;
-  const restY = shoulder.y + shoulder.reach * 0.74;
+  const restY = shoulder.y + shoulder.reach * 0.41;
   const dx = toX - shoulder.x;
   const dy = toY - shoulder.y;
   const far = Math.hypot(dx, dy) || 1;
@@ -30,14 +30,14 @@ export function drawReachArm(ctx, { shoulder, toX, toY, t, skin = 'fair', sleeve
 
   // Sleeve over the top half, skin over the rest: one straight limb, no joint.
   ctx.strokeStyle = sleeve ?? tone.shade;
-  ctx.lineWidth = 13;
+  ctx.lineWidth = 11.5;
   ctx.beginPath();
   ctx.moveTo(shoulder.x, shoulder.y);
   ctx.lineTo(shoulder.x + (hx - shoulder.x) * 0.5, shoulder.y + (hy - shoulder.y) * 0.5);
   ctx.stroke();
 
   ctx.strokeStyle = tone.base;
-  ctx.lineWidth = 11.5;
+  ctx.lineWidth = 9;
   ctx.beginPath();
   ctx.moveTo(shoulder.x + (hx - shoulder.x) * 0.46, shoulder.y + (hy - shoulder.y) * 0.46);
   ctx.lineTo(hx, hy);
@@ -45,11 +45,8 @@ export function drawReachArm(ctx, { shoulder, toX, toY, t, skin = 'fair', sleeve
 
   ctx.fillStyle = tone.base;
   ctx.beginPath();
-  ctx.arc(hx, hy, 7, 0, Math.PI * 2);
+  ctx.arc(hx, hy, 6, 0, Math.PI * 2);
   ctx.fill();
-  ctx.strokeStyle = tone.line;
-  ctx.lineWidth = 0.9;
-  ctx.stroke();
   ctx.restore();
 }
 

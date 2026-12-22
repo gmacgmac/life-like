@@ -309,7 +309,7 @@ export function installHotelScene(core) {
     const n = guests();
     const nearLift = Math.abs(g.player.x - LOBBY.liftX) < 160 && mine() && g.booking.key;
     drawLobby(ctx, VIEW, { t: g.clock, name: hotel().name, guests: n, busy: isBusy(n), liftOpen: nearLift ? 1 : 0 });
-    drawWalker(ctx, g.character.look, g.player, g.stock, g.player.x, LOBBY.groundY);
+    drawWalker(ctx, core.myLook(), g.player, g.stock, g.player.x, LOBBY.groundY);
     const busy = H().desk || H().tap;
     hud(busy ? null : spotAt(LOBBY_SPOTS)?.prompt() ?? null);
     if (H().tap) drawCardTap(ctx, VIEW, { f: H().tap.t / TAP_SECS, amount: hotelMoney(g.hotel.at, H().tap.amount), name: hotel().name });
@@ -346,7 +346,7 @@ export function installHotelScene(core) {
     drawRoom(ctx, VIEW, { room: type, t: g.clock, camera, dark: g.time >= 19 * 60 ? 1 : 0,
       channel: d?.what === 'tv' ? d.channel : null, flowers: g.booking?.flowers ?? 0 });
     ctx.save(); ctx.translate(-camera, 0);
-    const look = g.character.look, chair = L.tableX + TABLE_SEAT;
+    const look = core.myLook(), chair = L.tableX + TABLE_SEAT;
     if (d?.what === 'tv') seatedPerson(ctx, look, L.sofaX - 10, g.player.breath, 1);
     else if (d?.what === 'rest') seatedPerson(ctx, look, L.benchX, g.player.breath, 1);
     else if (d?.what === 'dine' || d?.what === 'service') {
@@ -379,7 +379,7 @@ export function installHotelScene(core) {
     update: { lobby: updateLobby, lift: updateLift, room: updateRoom },
     draw: {
       lobby: drawLobbyScene,
-      lift: () => drawLiftRide(ctx, VIEW, { f: H().lift.t / LIFT_SECS, up: H().lift.up, look: g.character.look, t: g.clock }),
+      lift: () => drawLiftRide(ctx, VIEW, { f: H().lift.t / LIFT_SECS, up: H().lift.up, look: core.myLook(), t: g.clock }),
       room: drawRoomScene,
     },
     click: {},

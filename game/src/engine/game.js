@@ -34,6 +34,7 @@ import { installHomesScene } from './scenes/homes.js';
 import { installDriveScene } from './scenes/drive.js';
 import { installHomeShopScene } from './scenes/homeshop.js';
 import { noDecor } from './decor.js';
+import { moodOf, stepFeelings } from './mood.js';
 import { stayOver } from './hotels.js';
 import { createErrorGuard } from './guard.js';
 import { PLACE_IDS } from './travel.js';
@@ -96,11 +97,13 @@ export function createGame(canvas) {
     npcLook: (i) => lookFromSeed(i),
     // Staff pay half price in the shop they work in (D72).
     shopFor: (id) => (g.job?.shopId === id ? staffShop(getShop(id)) : getShop(id)),
+    // You, with how you feel on your face (D149).
+    myLook: () => ({ ...g.character.look, mood: moodOf(g, g.feelings) }),
     // You wear the uniform only in the place you work (D73).
     // Your step at your job at home dresses you up (D138); a job abroad keeps its own uniform.
-    uniformLook: (job) => ({ ...g.character.look, ...(job?.uniform ?? {}), ...(job && g.job?.id === job.id ? rankOf(g.job).look ?? {} : {}) }),
+    uniformLook: (job) => ({ ...core.myLook(), ...(job?.uniform ?? {}), ...(job && g.job?.id === job.id ? rankOf(g.job).look ?? {} : {}) }),
     playerLook: () => (g.state !== 'street' && g.job?.shopId === core.shop.id
-      ? core.uniformLook(getJob(g.job.id)) : g.character.look),
+      ? core.uniformLook(getJob(g.job.id)) : core.myLook()),
     // Number keys on either the top row or the number pad, as the digit they stand for.
     digitTapped: () => {
       for (let d = 0; d <= 9; d++) if (input.tapped(`Digit${d}`) || input.tapped(`Numpad${d}`)) return d;
@@ -138,6 +141,9 @@ export function createGame(canvas) {
 
   function update(dt) {
     g.clock += dt;
+    // Choosing who to be is not a feeling, and neither is the purse a new game starts with.
+    g.feelings = g.state === 'select' ? null
+      : stepFeelings(g.feelings, { purse: g.purse, euros: g.euros ?? 0, reputation: g.reputation, hunger: g.hunger, fine: g.fines?.at(-1), scold: g.work?.scold }, dt);
     // Asleep in bed or a hotel, the clock and the tummy stand still: the night is one picture (D116).
     const asleep = (g.state === 'home' && g.homeUi?.mode === 'bedtime') || (g.state === 'room' && g.hotel?.night != null);
     if (g.state !== 'select' && !asleep) {

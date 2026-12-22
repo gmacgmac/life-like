@@ -360,6 +360,8 @@ export function drawRegister(ctx, x, belt, words) {
 
 // The trolley is drawn in front of the player, which is why the player is drawn facing the
 // way they last walked.
+export const TROLLEY_AHEAD = 15;           // how far in front of you it rolls
+export const TROLLEY_HANDLE = [-3, -93];   // where your hands go
 export function drawTrolley(ctx, x, y, facing) {
   ctx.save();
   ctx.translate(x, y);
@@ -372,7 +374,8 @@ export function drawTrolley(ctx, x, y, facing) {
   ctx.lineWidth = 2;
   ctx.beginPath(); ctx.moveTo(14, -31); ctx.lineTo(28, -31); ctx.moveTo(17, -44); ctx.lineTo(24, -16); ctx.stroke();
   ctx.strokeStyle = '#E58FAE'; ctx.lineWidth = 5;
-  ctx.beginPath(); ctx.moveTo(4, -47); ctx.lineTo(-1, -56); ctx.stroke();
+  ctx.beginPath(); ctx.moveTo(4, -47); ctx.lineTo(TROLLEY_HANDLE[0], TROLLEY_HANDLE[1]); ctx.stroke();
+  dot(ctx, TROLLEY_HANDLE[0], TROLLEY_HANDLE[1], 3.4, '#C9587F');
   for (const wx of [16, 36]) { dot(ctx, wx, -6, 5.4, '#6C6485'); dot(ctx, wx, -6, 2.2, '#E3DCEF'); }
   ctx.restore();
 }

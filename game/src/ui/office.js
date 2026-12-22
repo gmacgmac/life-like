@@ -108,7 +108,7 @@ function seated(ctx, look, x, t) {
 export const bubble = (ctx, x, y, words, { max = 300, cross = false } = {}) =>
   drawSpeech(ctx, x, y, words, { max, cross, size: 14, weight: 600 });
 
-export function drawOffice(ctx, { office, character, job, view, t, uniformLook }) {
+export function drawOffice(ctx, { office, look: mine, job, view, t, uniformLook }) {
   officeRoom(ctx, view, t);
   const interviewerX = 660;
   const playerX = office.mode === 'jobs' ? 300 : 450;
@@ -119,7 +119,7 @@ export function drawOffice(ctx, { office, character, job, view, t, uniformLook }
   desk(ctx, 830, 120);
   drawCharacter(ctx, lookFromSeed(777), { x: 790, y: FLOOR + 4, height: 186, facing: 1, pose: { breath: t * 2 + 3 } });
 
-  const look = office.mode === 'result' && office.passed ? uniformLook : character.look;
+  const look = office.mode === 'result' && office.passed ? uniformLook : mine;
   drawGroundShadow(ctx, playerX, FLOOR + 4, 27, 0.22);
   drawCharacter(ctx, look, { x: playerX, y: FLOOR + 4, height: 196, facing: 1, pose: { breath: t * 2 } });
 
@@ -272,7 +272,7 @@ export function drawWork(ctx, { work, job, look, view, t, hunger, day, energy, t
   const shake = cross ? Math.sin(t * 40) * 3 : 0;
   // As Boss (D138) you run the place: the old boss and the bodyguard step aside.
   if (!job.boss) {
-    drawCharacter(ctx, BOSS_LOOK, { x: 800 + shake, y: FLOOR + 4, height: 192, facing: -1, pose: { breath: t * 2 } });
+    drawCharacter(ctx, BOSS_LOOK, { x: 800 + shake, y: FLOOR + 4, height: 192, facing: -1, pose: { breath: t * 2 }, mood: cross ? 'cross' : undefined });
     drawCharacter(ctx, BODYGUARD_LOOK, { x: 892, y: FLOOR + 4, height: 192, facing: -1, pose: { breath: t * 2 + 2 } });
     suitcase(ctx, 900, FLOOR - 96);
   }

@@ -493,7 +493,7 @@ export function installHomeScene(core) {
 
   function drawHomeScene() {
     drawHome(ctx, {
-      ui: g.homeUi, player: g.player, look: g.character.look, stock: g.stock, store: g.store,
+      ui: g.homeUi, player: g.player, look: core.myLook(), stock: g.stock, store: g.store,
       hunger: g.hunger, day: g.day, energy: g.energy, time: g.time, view: VIEW, t: g.clock,
       hands: hands(),
       kitchen: g.homeUi.mode === 'cook' ? kitchenFor(g.homeUi) : [],
@@ -524,7 +524,7 @@ export function installHomeScene(core) {
     // Everyone stands on their own layer, in front of the lit windows.
     drawLayer(ctx, view, g.time, (pen) => {
       drawParkPeople(pen, view, g.clock, air);
-      drawWalker(pen, g.character.look, g.player, g.stock, g.player.x - view.camera, PARK.groundY);
+      drawWalker(pen, core.myLook(), g.player, g.stock, g.player.x - view.camera, PARK.groundY);
       drawStreetFront(pen, view, g.clock, air);
     });
     lightLamps(ctx, g.time, parkLamps(view), LAMP_HEAD);

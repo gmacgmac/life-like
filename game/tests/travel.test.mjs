@@ -3,7 +3,7 @@ import assert from 'node:assert/strict';
 import { BUS_FARE, BUS, busAt, canPayFare, busTimes, nextBuses, arrivesAt, GAP, DELAY, OFF_THE_BUS, trainTimes, RIDES, TRAIN_FARE, buyIceCream, ICE_CREAM, WALKS, walkClock, walkDone, timetable, buyFood, ITALY_FOOD, flightFare, FRANCE_FOOD, restOnBench, REST, SPAIN_FOOD, SWIM, swimInSea, doneToday, markDone, ABROAD,
   PARIS_PRICES, pay, LAVENDER, pickLavender, sellLavender, BOAT, boatStep, HOT_CHOCOLATE_ENERGY } from '../src/engine/travel.js';
 import { WAKE, MIDNIGHT } from '../src/engine/daytime.js';
-import { poseAngles } from '../src/art/character.js';
+import { poseAngles } from '../src/art/pose.js';
 import { buildStreet, placeRequesters, placeLetterPeople, frontAt } from '../src/engine/street.js';
 import { topUpRequests, REQUEST_SPOTS, MAX_REQUESTS } from '../src/engine/requests.js';
 import { getShop } from '../data/shops.js';

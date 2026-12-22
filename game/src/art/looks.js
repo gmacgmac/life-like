@@ -7,6 +7,8 @@ import { HAIR_STYLE, TOP, LEG, SHOE_PART } from './parts.js';
 
 const NATURAL_HAIR = ['black', 'darkBrown', 'brown', 'auburn', 'ginger', 'blonde', 'grey', 'white', 'platinum'];
 const BRIGHT_HAIR = ['pink', 'blue', 'green'];
+// Most people are having a good day, a few are not.
+const CROWD_MOODS = ['happy', 'happy', 'happy', 'happy', 'calm', 'calm', 'calm', 'calm', 'sleepy', 'cross'];
 const COATS = ['navy', 'charcoal', 'olive', 'burgundy', 'brown', 'black', 'rust', 'teal'];
 
 // A tiny deterministic generator, so art does not depend on the engine's.
@@ -50,6 +52,8 @@ export function lookFromSeed(n) {
       ...(r() < 0.1 ? ['cap'] : []),
     ],
     extraColour: pick(['black', 'burgundy', 'navy', 'red', 'mustard'], r),
+    // Last, so that giving people moods (D149) did not change who anybody is.
+    mood: pick(CROWD_MOODS, r),
   };
   cache.set(n, look);
   return look;

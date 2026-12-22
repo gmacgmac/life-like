@@ -206,7 +206,7 @@ export const BOSS_LOOK = {
   top: 'jacket', topColour: 'black', trimColour: 'white',
   legs: 'trousers', legColour: 'black',
   shoes: 'flat', shoeColour: 'black',
-  height: 1.02, build: 1, extras: ['glasses'], extraColour: 'black', badge: 'tie',
+  height: 1.02, build: 1, extras: ['glasses'], extraColour: 'black', badge: 'tie', mood: 'calm',
 };
 
 export const BODYGUARD_LOOK = {
@@ -214,7 +214,7 @@ export const BODYGUARD_LOOK = {
   top: 'jacket', topColour: 'charcoal', trimColour: 'white',
   legs: 'trousers', legColour: 'black',
   shoes: 'boot', shoeColour: 'black',
-  height: 1.12, build: 1.22, extras: ['shades'],
+  height: 1.12, build: 1.22, extras: ['shades'], mood: 'calm',
 };
 
 export const INTERVIEWER_LOOK = {

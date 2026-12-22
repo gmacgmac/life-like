@@ -158,6 +158,7 @@ mechanic works.
 | D146 | **Decorate your home, for cosy stars.** The Big Home Shop, a really big shop on the High Street, and an app on the phone sell the same twelve things at the same prices (£5 to £80): comfy things, fun things and pretty things. The van brings them the next morning, whichever way they are bought. You put each one anywhere you like in your room, and can move it or put it away. Everything you put out makes home cosier and earns stars, and each star means the Awake bar goes down more slowly: up to three in the caravan and five in a mobile home | Chose "Cosy stars" over things you use or just for looking at; "A new like a shop on the road, like a home shop, it's a really big shop though. And you can also order things on your phone too", "Both the same", "Put it anywhere", "Comfy things, Fun things, Pretty things", "Yes, build it" |
 | D147 | **A faster car on a longer road, with fairer fines.** The road is four times longer and goes by more than twice as fast for the same speed on the dial, with limits of 40, 50 and 60, so a trip still takes about half a minute but feels quick. Going too fast is a big "Slow down!" first, and a fine only if you carry on for four and a half seconds, at most one a trip (it was one a zone after a second and a half). The steering is gentle, the car wanders half as much, each traffic light is told about before you can see it, and the lane signs come twice. A red light is still £10, and petrol and tyres last as many drives as before | "when you're trying to drive it, it's too hard and you go super slow. If we make the road longer, the car can go faster, quicker, and you don't get a fine so easily", "Yes, build it" |
 | D148 | **Really big rooms, with empty space to fill.** The room at home goes on past the front door: twice as long as the screen in the caravan and three times in a mobile home. The new part has only a floor, a wall, windows and lamps; the bed, the kitchen, the desk and the door stay where they were. The screen follows you, or the thing you are moving. From outside a home looks as small as before | "I realised my room was too small to put anything else in it. So can you solve that problem for me? Making the rooms are like really big and there's like empty space that you can just fill up", "Yes, build it" |
+| D149 | **New people: tall, slim and soft, with faces and walks that show how they feel.** Everyone in the game has the new look and keeps their own hair, skin and clothes. You look happy when your Tummy and Awake bar are fine, extra happy for a few seconds after something good (being paid, eating, being trusted more), sleepy with droopy eyes and yawns, hungry with a hand on your tummy, and cross for a few seconds after something bad (a fine, losing reputation, the boss telling you off). Happy people bounce as they walk; everyone else goes gently. Other people have moods too: most are happy, a few sleepy or grumpy. In our own style, not a copy of anybody else's characters. Replaces the body and face in D40 | "I chose the tall and soft and then I do like the faces that you've given them but they all look so fat", "I like the happy one like depends on how you're feeling", "Yes, just like that", "Bouncy or gentle, depending on your mood", "Yes, build it" |
 | D42 | The game is called **Life**, and it is one game, not two: you go to the shops in real life, where you both work a list and spot a bargain | The designer's correction to an earlier framing of mine |
 | D43 | **Every shopper has their own shopping list.** The crowd is the market, and the crowd is the clock — dawdle and they take your items | Demand has to come from somewhere real |
 | D44 | **You see what people take, never how much money they have** | "If you saw how much money they had you wouldn't sell to the rich people — they just want it cheaper" |
@@ -165,7 +166,7 @@ mechanic works.
 | D46 | **The till refuses more than two of anything** | "If somebody's taken all of the stuff that I need, that'd be a bit unfair" |
 | D47 | **The receipt separates what the list cost from what the trading stock cost** | Stage two needs a cost basis to trade against |
 | D39 | **Prices rise as stock runs down** — the last one costs most | Scarcity is what makes a crowd racing you for something expensive as well as annoying. It also sets up selling and trading on the street |
-| D40 | **The look follows Toca Boca's direction**: flat bright colour, no outlines, no gradient shading, big round heads, bodies wide at the shoulders tapering to the waist, a face of two or three marks | Asked for by name. The direction only — the characters are our own |
+| D40 | (people replaced by D149) **The look follows Toca Boca's direction**: flat bright colour, no outlines, no gradient shading, big round heads, bodies wide at the shoulders tapering to the waist, a face of two or three marks | Asked for by name. The direction only — the characters are our own |
 | D41 | **Three shelves, not four** | Four put the top shelf above head height, which is why the arm had to stretch |
 | D34 | **One product per variant** — no size choice, no multipacks | "There's only one ruby red lipstick. It doesn't matter how much the quantity is on the inside." The exactness that matters is the name |
 | D35 | **Arms are straight** — a limb lifts from the shoulder and comes back down, with no elbow | "It doesn't even need to have a bendy part of the arm, just straight up, straight back down and attached to the shoulder" |
@@ -485,12 +486,26 @@ up, not what it costs later`).
 
 ### A limb never detaches from its body
 
-**Property** — every part of a leg (shoe, shin, trouser) rotates about the same hip joint as
-the leg it belongs to, and each leg is drawn exactly once.
-**Where** — `game/src/art/character.js` (`characterLayers`, `JOINTS`).
-**Proven by** — nothing automated; checked on `game/rig.html`, which draws every character
-across the walk cycle and both reaches. The symptoms of this going wrong were a shoe moving
-without its leg, and a third leg from the back leg being drawn twice.
+**Property** — one place works out where every shoulder, elbow, hand, hip, knee and foot is, and
+both the drawing and anything carried read it, so a shoe goes with its leg and a bag with its hand.
+No arm or leg gets longer in any walk, mood, dance or yawn.
+**Where** — `game/src/art/pose.js` (`jointsOf`, `poseAngles`), `game/src/art/character.js`
+(`drawCharacter`, `handPoints`).
+**Proven by** — `game/tests/mood.test.mjs` (`no arm or leg ever stretches, whatever you are
+doing`); the drawing is checked on `game/rig.html`, which draws every character across the walk
+cycle, both reaches and every mood.
+
+### Your face and your walk show how you feel
+
+**Property** — your mood comes from your Tummy and Awake bar, except for a few seconds after
+something good or bad, and it shows wherever you are drawn (D149). Opening a save or starting a
+game is not a feeling. Happy people bounce; sleepy, hungry and cross ones walk gently. A hand
+goes to a hungry tummy only when standing still with empty hands. The crowd's moods are part of
+who they are, so they are the same after a refresh.
+**Where** — `game/src/engine/mood.js` (`moodOf`, `stepFeelings`, `whatHappened`,
+`FEELING_SECONDS`), `game/src/engine/game.js` (`myLook`), `game/src/art/pose.js` (`gaitOf`),
+`game/src/art/face.js` (`drawFace`), `game/src/art/looks.js` (`lookFromSeed`).
+**Proven by** — `game/tests/mood.test.mjs`; the faces are judged by eye.
 
 ### A name is never cut short
 
@@ -1047,7 +1062,7 @@ tiredness are saved, and an old save starts the morning rested.
 **Where** — `game/src/engine/home.js` (`getHungrier`, `walkFactor`, `cook`, `eatSnack`,
 `kitchenChoices`, `moveItem`, `newDay`, `canTakeTaxi`, `spotAt`, `bedtimeAt`, `BEDTIME`),
 `game/src/ui/home.js` (`sleeper`, `nightFalls`), `game/src/art/interior.js` (`drawBedtime`, `drawNightRoom`, `drawWallClock`), `game/src/art/character.js`
-(`characterLayers`, `eyesClosed`), `game/data/products.js`
+(`drawCharacter`, `eyesClosed`), `game/data/products.js`
 (`FAMILIES`), `game/src/engine/scenes/home.js` (`updateKitchen`), `game/src/engine/daytime.js` (`advanceTime`, `isNight`,
 `crossed`, `darkness`, `clockText`, `getTireder`, `isTired`, `tooSleepy`, `tiredFactor`,
 `canSleep`), `game/data/recipes.js` (`RECIPES`, `SNACKS`), `game/data/shops.js`
@@ -1180,7 +1195,6 @@ Raised in playtesting and not yet built:
 - A **car shop** with fancy cars and very expensive flying cars. Each player buys their own car.
 - **Clothes shops** selling ties, socks and sunglasses.
 - A **church**.
-- **Prettier, more detailed characters**, in our own style.
 - **Reputation doing things**: a cashier who watches you, staff who tell you about specials.
 - **People selling to you** on the street.
 - **An end-of-day summary** at night.
@@ -1261,3 +1275,4 @@ Raised in playtesting and not yet built:
 | 2026-12-22 | 1.58 | Decorate your home: the Big Home Shop, its phone app, twelve things to put anywhere, and cosy stars (D146) |
 | 2026-12-22 | 1.59 | The car goes faster on a longer road, steers gently, and warns you before a fine (D147) |
 | 2026-12-22 | 1.60 | The rooms at home are really big, with empty space to fill (D148) |
+| 2026-12-22 | 1.61 | New people: tall, slim and soft, with faces and walks that show how they feel (D149) |

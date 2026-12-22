@@ -191,7 +191,7 @@ const DUVET = { simple: '#7FA8D6', tv: '#7FB06A', suite: '#8E5AA8' };
 export function seatedPerson(ctx, look, x, t, facing = 1, seat = GROUND - 40) {
   ctx.save();
   ctx.beginPath(); ctx.rect(x - 90, 0, 180, seat); ctx.clip();
-  drawCharacter(ctx, look, { x, y: seat + 56, height: 180, facing, pose: { breath: t } });
+  drawCharacter(ctx, look, { x, y: seat + 63, height: 180, facing, pose: { breath: t } });
   ctx.restore();
 }
 

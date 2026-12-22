@@ -595,7 +595,7 @@ export function installWorkScene(core) {
     update: { office: updateOffice, work: updateWork },
     draw: {
       office: () => drawOffice(ctx, {
-        office: g.office, character: g.character, job: g.job, view: VIEW, t: g.clock,
+        office: g.office, look: core.myLook(), job: g.job, view: VIEW, t: g.clock,
         uniformLook: uniformLook(g.office.job),
       }),
       work: drawWorkScene,

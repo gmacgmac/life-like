@@ -1,216 +1,177 @@
-// The character rig: turns a character spec into an ordered list of drawable layers, then
-// paints them. This is the only place that knows the drawing order of a body.
+// The person painter (D149): takes a character spec and a pose and paints somebody tall, slim and
+// soft, whose face and walk show how they feel. This is the only place that knows the drawing
+// order of a body.
 
 import { SKIN, HAIR, CLOTH, SHOE } from './palette.js';
-import { HEAD, FACE, TOP, LEG, SHOE_PART, ARM, HAIR_STYLE, EXTRA, BADGE, HAT, RANK_STAR, RANK_COLOUR } from './parts.js';
+import { HEAD, TOP, LEG, SHOE_PART, HAIR_STYLE, EXTRA, BADGE, HAT, RANK_STAR, RANK_COLOUR } from './parts.js';
+import { SHADOW, alpha, darker, dot, fade, lighter } from './paint.js';
+import { drawFace } from './face.js';
+import { jointsOf, poseAngles } from './pose.js';
 
 const RIG_HEIGHT = 200;     // the local space every part is authored in
-const pathCache = new Map();
-
-// Where a limb turns. Legs swing from the hip, arms from the shoulder; anything tagged with
-// one of these joints is rotated about it, which is what gives a walk cycle.
-export const JOINTS = {
-  legFront: [58, 130], legBack: [42, 130],
-  armFront: [66, 88], armBack: [33, 88],
-};
-
 export const ARM_REACH = 112;       // shoulder to fingertips, in rig units: enough to
                                     // reach the top shelf when combined with the tiptoe lift
-export const SHOULDER = [62, 88];   // inside the torso, so a raised arm joins the body
+export const SHOULDER = [62, 76];   // inside the body, so a raised arm joins it
 
-function path(d) {
-  let p = pathCache.get(d);
-  if (!p) { p = new Path2D(d); pathCache.set(d, p); }
-  return p;
+const paths = new Map();
+const path = (d) => { if (!paths.has(d)) paths.set(d, new Path2D(d)); return paths.get(d); };
+// A cloth or hair colour with the light on its top, kept because a crowd shares a few dozen.
+const tones = new Map();
+function tone(ctx, colour, top, bottom, light = 0.2, dark = 0.13) {
+  const key = `${colour}${top},${bottom},${light}`;
+  if (!tones.has(key)) tones.set(key, fade(ctx, 0, top, 0, bottom, lighter(colour, light), colour, darker(colour, dark)));
+  return tones.get(key);
+}
+const fill = (ctx, d, colour) => { ctx.fillStyle = colour; ctx.fill(path(d)); };
+const seam = (ctx, d, colour, width = 1.5) => { ctx.strokeStyle = colour; ctx.lineWidth = width; ctx.lineCap = 'round'; ctx.lineJoin = 'round'; ctx.stroke(path(d)); };
+
+// A soft limb: one bend, no corners. `from` and `to` are how much of it to paint, 0 to 1.
+function limb(ctx, a, bend, b, width, colour, to = 1) {
+  const mid = (p, q, f) => [p[0] + (q[0] - p[0]) * f, p[1] + (q[1] - p[1]) * f];
+  // The curve is pulled half way to its middle point, so that point is pushed out as far again.
+  const pull = [bend[0] * 2 - (a[0] + b[0]) / 2, bend[1] * 2 - (a[1] + b[1]) / 2], c = mid(bend, pull, 0.55);
+  const p = mid(a, c, to), q = mid(c, b, to), end = mid(p, q, to);
+  ctx.strokeStyle = colour; ctx.lineWidth = width; ctx.lineCap = 'round';
+  ctx.beginPath(); ctx.moveTo(a[0], a[1]); ctx.quadraticCurveTo(p[0], p[1], end[0], end[1]); ctx.stroke();
+  return end;
 }
 
-const fill = (d, colour, joint) => ({ d, fill: colour, joint });
-const line = (d, colour, width = 1.3, joint) => ({ d, stroke: colour, width, joint });
-
-// Ordered back-to-front. Order is the whole trick: hair volume and the back limbs go down
-// first, the face goes on after the head, and the near arm goes on last so it reads as near.
-export function characterLayers(spec, { eyesClosed = false } = {}) {
-  const skin = SKIN[spec.skin] ?? SKIN.fair;
-  const hair = HAIR[spec.hair] ?? HAIR.brown;
-  const top = TOP[spec.top] ?? TOP.tee;
-  const legs = LEG[spec.legs] ?? LEG.trousers;
-  const shoes = SHOE_PART[spec.shoes] ?? SHOE_PART.trainer;
-  const style = HAIR_STYLE[spec.hairStyle] ?? HAIR_STYLE.crop;
-  const extras = spec.extras ?? [];
-
-  const topC = CLOTH[spec.topColour] ?? CLOTH.grey;
-  const trimC = CLOTH[spec.trimColour] ?? CLOTH.white;
-  const legC = CLOTH[spec.legColour] ?? CLOTH.denim;
-  const shoeC = SHOE[spec.shoeColour] ?? SHOE.white;
-  const extraC = CLOTH[spec.extraColour] ?? CLOTH.black;
-
-  const L = [];
-  const add = (v) => { if (v) L.push(v); };
-  const addAll = (list, colour) => (list ?? []).forEach((d) => add(fill(d, colour)));
-
-  addAll(style.back, hair.shade);
-  addAll(style.knot, hair.base);
-
-  add(fill(shoes.back, shadeOf(shoeC), 'legBack'));
-  add(fill(legs.back, shadeOf(legC), 'legBack'));
-  add(fill(ARM.back, shadeOf(topC), 'armBack'));
-  add(fill(ARM.handBack, skin.shade, 'armBack'));
-
-  if (top.hood) add(fill(top.hood, shadeOf(topC)));
-
-  // Every part of a leg must carry the same joint as the leg it belongs to, or the shoe
-  // swings while the leg stands still. The back leg is drawn once, in the back group above;
-  // drawing it again here was the third leg.
-  if (legs.shinA) add(fill(legs.shinA, skin.shade, 'legBack'));
-  add(fill(shoes.front, shoeC, 'legFront'));
-  if (legs.shinB) add(fill(legs.shinB, skin.base, 'legFront'));
-  if (legs.front) {
-    add(fill(legs.front, legC, 'legFront'));
-    add(line(legs.front, shadeOf(legC, 0.78), 1, 'legFront'));
-  } else {
-    add(fill(legs.body, legC));
-    add(line(legs.body, shadeOf(legC, 0.78), 1));
-  }
-
-  add(fill(HEAD.neck, skin.shade));
-  add(fill(top.body, topC));
-  if (top.strapA) add(fill(top.strapA, shadeOf(topC)));
-  if (top.strapB) add(fill(top.strapB, topC));
-  if (top.trim) add(fill(top.trim, trimC));
-  if (top.lapel) add(fill(top.lapel, shadeOf(topC)));
-  if (top.pocket) add(line(top.pocket, shadeOf(topC, 0.86), 1.4));
-  if (top.belt) add(fill(top.belt, shadeOf(topC)));
-  if (top.cuff) add(fill(top.cuff, shadeOf(topC)));
-  if (extras.includes('scarf')) add(fill(EXTRA.scarf, extraC));
-  for (const [d, colour] of BADGE[spec.badge] ?? []) add(fill(d, colour));
-  if (RANK_COLOUR[spec.rank]) add(fill(RANK_STAR, RANK_COLOUR[spec.rank]));
-
-  add(fill(HEAD.skull, skin.base));
-  add(fill(HEAD.ear, skin.shade));
-  if (extras.includes('beard')) add(fill(EXTRA.beard, hair.base));
-  add(fill(FACE.cheek, skin.shade));
-  if (eyesClosed) add(line(FACE.closedEye, '#2E2520', 1.8));
-  else {
-    add(fill(FACE.eye, '#2E2520'));
-    add(fill(FACE.shine, '#FFFFFF'));
-  }
-  add(line(FACE.smile, skin.line, 2));
-
-  addAll(style.front, hair.base);
-  for (const [d, colour] of HAT[spec.hat] ?? []) add(fill(d, colour));
-  if (extras.includes('hoop')) add(line(EXTRA.hoop, CLOTH.mustard, 1.2));
-  if (extras.includes('glasses')) {
-    add(line(EXTRA.glassesRim, extraC, 1.3));
-    add(line(EXTRA.glassesArm, extraC, 1.3));
-  }
-  if (extras.includes('shades')) {
-    add(fill(EXTRA.glassesRim, '#1A1A1E'));
-    add(line(EXTRA.glassesArm, '#1A1A1E', 1.6));
-  }
-  if (extras.includes('cap')) {
-    add(fill(EXTRA.capCrown, extraC));
-    add(fill(EXTRA.capPeak, shadeOf(extraC)));
-  }
-
-  add(fill(ARM.front, topC, 'armFront'));
-  add(line(ARM.front, shadeOf(topC, 0.74), 1.1, 'armFront'));
-  add(fill(ARM.handFront, skin.base, 'armFront'));
-  add(line(ARM.handFront, skin.line, 0.9, 'armFront'));
-
-  return L;
-}
-
-// Darken a hex by a fixed step, so a shaded part never needs its own palette entry.
-export function shadeOf(hex, amount = 0.82) {
-  const n = parseInt(hex.slice(1), 16);
-  const r = Math.round(((n >> 16) & 255) * amount);
-  const g = Math.round(((n >> 8) & 255) * amount);
-  const b = Math.round((n & 255) * amount);
-  return `#${((r << 16) | (g << 8) | b).toString(16).padStart(6, '0')}`;
-}
-
-// The sprite boundary. Everything that draws a character goes through here, so swapping
-// code art for raster art later changes this function and nothing else.
-export function drawCharacter(ctx, spec, { x, y, height = 160, facing = 1, pose, hideFrontArm = false, eyesClosed = false }) {
-  const scale = (height / RIG_HEIGHT) * (spec.height ?? 1);
-  const swing = poseAngles(pose);
-
+function drawLeg(ctx, j, legs, shoes, { cloth, skin, shoe }) {
+  if (legs.shin) limb(ctx, j.hip, j.knee, j.foot, legs.shin, skin);
+  if (legs.cloth) limb(ctx, j.hip, j.knee, j.foot, legs.wide, cloth, legs.cloth);
   ctx.save();
-  ctx.translate(x, y);
-  ctx.scale(facing * scale, scale);
-  ctx.scale(spec.build ?? 1, 1);
-  ctx.translate(-50, -RIG_HEIGHT + swing.bob);
-
-  for (const layer of characterLayers(spec, { eyesClosed })) {
-    if (hideFrontArm && layer.joint === 'armFront') continue;
-    const angle = swing[layer.joint];
-    if (angle) {
-      const [jx, jy] = JOINTS[layer.joint];
-      ctx.save();
-      ctx.translate(jx, jy);
-      ctx.rotate(angle);
-      ctx.translate(-jx, -jy);
-      paint(ctx, layer);
-      ctx.restore();
-    } else {
-      paint(ctx, layer);
-    }
-  }
+  ctx.translate(j.foot[0], j.foot[1]);
+  ctx.rotate(j.sole);
+  if (legs.cuff) { ctx.fillStyle = lighter(cloth, 0.3); ctx.beginPath(); ctx.roundRect(-legs.wide / 2 - 0.5, -5, legs.wide + 1, 6, 2.5); ctx.fill(); }
+  fill(ctx, shoes.upper, shoe);
+  if (shoes.sole) fill(ctx, shoes.sole, lighter(shoe, 0.55));
+  if (shoes.laces) seam(ctx, 'M3 -3L6 -1M6.5 -1L9.5 1', alpha(SHADOW, 0.45), 1.3);
   ctx.restore();
 }
 
-function paint(ctx, layer) {
-  const p = path(layer.d);
-  if (layer.fill) { ctx.fillStyle = layer.fill; ctx.fill(p); }
-  else {
-    ctx.strokeStyle = layer.stroke;
-    ctx.lineWidth = layer.width;
-    ctx.lineCap = 'round';
-    ctx.lineJoin = 'round';
-    ctx.stroke(p);
-  }
+function drawArm(ctx, j, sleeves, cloth, skin) {
+  limb(ctx, j.shoulder, j.elbow, j.hand, sleeves === 'long' ? 9 : 8.6, skin);
+  if (sleeves === 'long') limb(ctx, j.shoulder, j.elbow, j.hand, 11, cloth, 0.93);
+  else if (sleeves === 'short') limb(ctx, j.shoulder, j.elbow, j.hand, 12, cloth, 0.36);
+  dot(ctx, j.hand[0], j.hand[1], 6, skin);
 }
 
-// A walk is legs swinging in opposition, arms counter-swinging, and the body rising on each
-// step. Standing still still breathes, because a figure that is perfectly rigid reads as a
-// cardboard cut-out.
-export function poseAngles(pose) {
-  if (!pose) return { bob: 0 };
-  const { phase = 0, walk = 0, breath = 0, dance = 0 } = pose;
-  const leg = Math.sin(phase) * 0.3 * walk;
-  const arm = -Math.sin(phase) * 0.26 * walk;
-  // Dancing (D128): both arms up and out in a V, clear of your head, swaying with the beat, a
-  // bounce in your step.
-  const up = Math.sin(phase) * 0.35 * dance;
+function drawHead(ctx, spec, { skin, hair, extra, style }, face) {
+  const extras = spec.extras ?? [], { x, y, rx, ry } = HEAD;
+  for (const d of style.knot ?? []) fill(ctx, d, tone(ctx, hair.base, -16, 20));
+  dot(ctx, x, y, rx, tone(ctx, skin.base, 4, 60, 0.16, 0.07), ry);
+  drawFace(ctx, { ...face, skin, hair, beard: extras.includes('beard') });
+  const capped = extras.includes('cap');
+  for (const d of style.front) fill(ctx, d, tone(ctx, hair.base, -8, 46, 0.22, 0.12));
+  for (const d of style.folds ?? []) seam(ctx, d, alpha(hair.shade, 0.7), 1.8);
+  if (style.band) fill(ctx, style.band, extra);
+  if (style.ear) { dot(ctx, 31, 38, 4.4, skin.shade, 5.4); dot(ctx, 31.6, 38, 2.2, skin.base, 3); }
+  if (extras.includes('hoop')) seam(ctx, EXTRA.hoop, '#F2BE4B', 1.8);
+  if (extras.includes('glasses') || extras.includes('shades')) {
+    const dark = extras.includes('shades');
+    for (const [ex, r] of [[54.5, 8.8], [70.6, 7.9]]) {
+      if (dark) dot(ctx, ex, 33, r, '#4A4458');
+      ctx.strokeStyle = dark ? '#4A4458' : extra; ctx.lineWidth = 2.1; ctx.beginPath(); ctx.arc(ex, 33, r, 0, Math.PI * 2); ctx.stroke();
+    }
+    if (dark) seam(ctx, 'M49.5 31.5L54 28M66.5 31.5L70 28.5', 'rgba(255,255,255,0.4)', 1.8);
+    seam(ctx, 'M45.7 32L33 34', dark ? '#4A4458' : extra, 2);
+  }
+  if (capped) { fill(ctx, EXTRA.capPeak, darker(extra, 0.25)); fill(ctx, EXTRA.capCrown, tone(ctx, extra, -10, 20)); }
+  for (const [d, colour] of HAT[spec.hat] ?? []) fill(ctx, d, colour);
+}
+
+// The top half of the clothes, between the far arm and the near one.
+function drawTop(ctx, spec, top, { cloth, trim, extra }) {
+  const shade = darker(cloth, 0.2), extras = spec.extras ?? [];
+  fill(ctx, top.body, tone(ctx, cloth, 60, 146));
+  if (top.hem) fill(ctx, top.hem, shade);
+  if (top.lapel) fill(ctx, top.lapel, lighter(cloth, 0.2));
+  if (top.belt) fill(ctx, top.belt, shade);
+  for (const d of top.lines ?? []) seam(ctx, d, alpha(darker(cloth, 0.45), 0.6));
+  for (const [x, y] of top.buttons ?? []) dot(ctx, x, y, 1.9, trim);
+  if (top.hood) fill(ctx, top.hood, shade);
+  for (const d of top.cords ?? []) seam(ctx, d, trim, 1.9);
+  if (top.trim) fill(ctx, top.trim, trim);
+  for (const [d, colour] of BADGE[spec.badge] ?? []) fill(ctx, d, colour);
+  if (RANK_COLOUR[spec.rank]) fill(ctx, RANK_STAR, RANK_COLOUR[spec.rank]);
+  if (extras.includes('scarf')) { fill(ctx, EXTRA.scarfTail, darker(extra, 0.15)); fill(ctx, EXTRA.scarf, extra); }
+}
+
+// Everybody blinks, looks about and, when sleepy, yawns, each in their own time: the clock is
+// their breathing, and how tall they are sets the beat.
+function alive(breath, spec, mood) {
+  const own = ((spec.height ?? 1) * 137.3 + (spec.build ?? 1) * 71.7) % 1, t = breath / 2 + own * 9, every = 2.8 + own * 2;
+  const look = (t / (every * 1.9)) % 1, sigh = (t / 7) % 1;
   return {
-    legFront: leg,
-    legBack: -leg,
-    armFront: arm + Math.sin(breath) * 0.02 - 2.45 * dance + up,
-    armBack: -arm + 2.45 * dance - up,
-    bob: -Math.abs(Math.sin(phase)) * (2.4 * walk + 6 * dance) - Math.sin(breath) * 0.5,
+    blink: t % every < 0.13,
+    glance: look > 0.8 ? -1 : look > 0.55 ? 1 : 0.3,
+    yawn: mood === 'sleepy' && sigh < 0.3 ? Math.min(1, Math.sin((sigh / 0.3) * Math.PI) * 1.6) : 0,
   };
+}
+
+const moodFor = (spec, mood) => mood ?? spec.mood ?? 'happy';
+// Half of how wide the spec asks for: people are tall and slim, some a little less so.
+const widthOf = (spec) => 1 + ((spec.build ?? 1) - 1) * 0.5;
+
+// Everything that draws a person goes through here. `busy` is when their hands are full, and
+// `reaching` when drawReachArm draws the arm they are using. `hold` is where both hands are, in
+// pixels from the feet, for a trolley's handle or an oar.
+export function drawCharacter(ctx, spec, { x, y, height = 160, facing = 1, pose, mood: feeling, busy = false, hold = null, reaching = false, eyesClosed = false }) {
+  const scale = (height / RIG_HEIGHT) * (spec.height ?? 1), mood = moodFor(spec, feeling);
+  const skin = SKIN[spec.skin] ?? SKIN.fair, hair = HAIR[spec.hair] ?? HAIR.brown;
+  const top = TOP[spec.top] ?? TOP.tee, legs = LEG[spec.legs] ?? LEG.trousers, shoes = SHOE_PART[spec.shoes] ?? SHOE_PART.trainer;
+  const style = HAIR_STYLE[spec.hairStyle] ?? HAIR_STYLE.crop;
+  const cloth = CLOTH[spec.topColour] ?? CLOTH.grey, legCloth = CLOTH[spec.legColour] ?? CLOTH.denim;
+  const shoe = SHOE[spec.shoeColour] ?? SHOE.white, extra = CLOTH[spec.extraColour] ?? CLOTH.burgundy;
+  const life = eyesClosed ? { blink: false, glance: 0, yawn: 0 } : alive(pose?.breath ?? 0, spec, mood);
+  const still = Math.max(0, 1 - (pose?.walk ?? 0) * 3) * (1 - (pose?.dance ?? 0));
+  // Lying down is no time for a hand on the tummy.
+  const wide = scale * widthOf(spec), bob = hold ? poseAngles(pose, mood).bob : 0;
+  const grip = hold && [50 + hold[0] / wide, RIG_HEIGHT + hold[1] / scale - bob];
+  const { near, far, turn } = jointsOf(pose, mood, { hold: grip, busy: busy || eyesClosed, yawn: life.yawn * still });
+
+  ctx.save();
+  ctx.translate(x, y);
+  ctx.scale(facing * wide * (1 + turn.squash), scale * (1 - turn.squash));
+  ctx.translate(-50, -RIG_HEIGHT + turn.bob);
+
+  const aboutNeck = (angle, draw) => { ctx.save(); ctx.translate(...HEAD.neck); ctx.rotate(angle); ctx.translate(-HEAD.neck[0], -HEAD.neck[1]); draw(); ctx.restore(); };
+  if (style.back) aboutNeck(turn.head * 0.6 + turn.hair, () => style.back.forEach((d) => fill(ctx, d, tone(ctx, hair.shade, 0, 116, 0.08, 0.08))));
+
+  const farSkin = skin.shade, farCloth = darker(cloth, 0.3), nearCloth = darker(cloth, 0.13);
+  // A yawning hand comes up in front of the face, so that arm waits until the head is on.
+  const handUp = life.yawn * still > 0.02 && !busy && !hold && !reaching;
+  if (!handUp && !reaching) drawArm(ctx, far, top.sleeves, farCloth, farSkin);
+  drawLeg(ctx, far, legs, shoes, { cloth: darker(legCloth, 0.2), skin: skin.shade, shoe: darker(shoe, 0.18) });
+  drawLeg(ctx, near, legs, shoes, { cloth: legCloth, skin: skin.base, shoe });
+  if (legs.body) fill(ctx, legs.body, tone(ctx, legCloth, 110, 156));
+
+  ctx.fillStyle = skin.shade; ctx.beginPath(); ctx.roundRect(45, 52, 11, 18, 5); ctx.fill();
+  drawTop(ctx, spec, top, { cloth, trim: CLOTH[spec.trimColour] ?? CLOTH.white, extra });
+  aboutNeck(turn.head, () => {
+    drawHead(ctx, spec, { skin, hair, extra, style }, { mood, asleep: eyesClosed, blink: life.blink, glance: life.glance, yawn: life.yawn });
+  });
+  if (handUp) drawArm(ctx, far, top.sleeves, nearCloth, skin.base);
+  drawArm(ctx, near, top.sleeves, nearCloth, skin.base);
+  ctx.restore();
 }
 
 // Where each hand ends up on screen in a pose, so something carried hangs from it.
-const HANDS = { armFront: [67, 128], armBack: [34, 128] };
 export function handPoints(spec, { x, y, height, facing, pose }) {
   const scale = (height / RIG_HEIGHT) * (spec.height ?? 1);
-  const swing = poseAngles(pose);
-  const at = (joint) => {
-    const [jx, jy] = JOINTS[joint], [hx, hy] = HANDS[joint];
-    const a = swing[joint] ?? 0;
-    const rx = jx + (hx - jx) * Math.cos(a) - (hy - jy) * Math.sin(a);
-    const ry = jy + (hx - jx) * Math.sin(a) + (hy - jy) * Math.cos(a);
-    return { x: x + facing * (rx - 50) * scale * (spec.build ?? 1), y: y + (ry - RIG_HEIGHT + swing.bob) * scale };
-  };
-  return { front: at('armFront'), back: at('armBack') };
+  const { near, far, turn } = jointsOf(pose, moodFor(spec), { busy: true });
+  const at = ([hx, hy]) => ({
+    x: x + facing * (hx - 50) * scale * widthOf(spec) * (1 + turn.squash),
+    y: y + (hy - RIG_HEIGHT + turn.bob) * scale * (1 - turn.squash),
+  });
+  return { front: at(near.hand), back: at(far.hand) };
 }
 
-// Where the near shoulder ends up on screen, so a reaching arm starts in the right place.
+// Where a reaching arm starts from.
 export function shoulderPoint(x, y, height, spec, facing) {
   const scale = (height / RIG_HEIGHT) * (spec.height ?? 1);
   return {
-    x: x + facing * (SHOULDER[0] - 50) * scale * (spec.build ?? 1),
+    x: x + facing * (SHOULDER[0] - 50) * scale * widthOf(spec),
     y: y - (RIG_HEIGHT - SHOULDER[1]) * scale,
     reach: ARM_REACH * scale,
   };

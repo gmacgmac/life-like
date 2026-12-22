@@ -102,7 +102,7 @@ export function installPostScene(core) {
     update: { post: updatePost },
     draw: {
       post: () => drawPost(ctx, {
-        post: g.post, carried: carriedLetters(), character: g.character, purse: g.purse, view: VIEW, t: g.clock,
+        post: g.post, carried: carriedLetters(), character: g.character, look: core.myLook(), purse: g.purse, view: VIEW, t: g.clock,
       }),
     },
     click: {},

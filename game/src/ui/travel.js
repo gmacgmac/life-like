@@ -100,6 +100,7 @@ export function drawWalker(ctx, look, player, stock, x, ground) {
   };
   const hand = handPoints(look, body);
   const [near, far] = shoppingBags(stock.length);
+  body.busy = !!near;
   drawGroundShadow(ctx, x, ground + 14, 27, 0.26);
   if (far) drawShoppingBag(ctx, stock.slice(0, far.items), hand.back.x, hand.back.y, far.full);
   drawCharacter(ctx, look, body);
@@ -380,7 +381,7 @@ function rower(ctx, look, bx, by, t, push, scale = 1) {
   ctx.rotate(rock);
   ctx.save();
   ctx.beginPath(); ctx.rect(-90, -200, 180, 174); ctx.clip();
-  drawCharacter(ctx, look, { x: 0, y: 30, height: 170, facing: 1, pose: { breath: t } });
+  drawCharacter(ctx, look, { x: 0, y: 30, height: 170, facing: 1, pose: { breath: t }, hold: [10, -80 + Math.sin(stroke) * 3] });
   ctx.restore();
   ctx.strokeStyle = '#8A6040'; ctx.lineWidth = 5; ctx.lineCap = 'round';
   for (const side of [-1, 1]) {

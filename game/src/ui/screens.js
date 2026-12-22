@@ -7,6 +7,7 @@ import { money, productName, shelfPrice } from '../engine/catalogue.js';
 import { aboutProduct } from '../../data/about.js';
 import { tillSummary } from '../engine/flow.js';
 import { drawTillWall, drawCounter, drawRegister } from '../art/shop.js';
+import { drawGroundShadow } from '../art/effects.js';
 import { ROUNDED, rr } from '../art/paint.js';
 import { panel } from './hud.js';
 
@@ -28,7 +29,7 @@ const wrap = (ctx, text, max) => {
   return lines;
 };
 
-export function drawSelect(ctx, { characters, index, view }) {
+export function drawSelect(ctx, { characters, index, view, t }) {
   ctx.fillStyle = '#F4EFE4';
   ctx.fillRect(0, 0, view.width, view.height);
 
@@ -45,14 +46,12 @@ export function drawSelect(ctx, { characters, index, view }) {
     const x = 40 + slot * i + slot / 2;
     const on = i === index;
     if (on) {
-      ctx.fillStyle = '#FFF8E6';
-      ctx.fillRect(x - slot / 2 + 4, 100, slot - 8, 212);
-      ctx.strokeStyle = '#C89A2A'; ctx.lineWidth = 2;
-      ctx.strokeRect(x - slot / 2 + 5, 101, slot - 10, 210);
+      ctx.beginPath(); ctx.roundRect(x - slot / 2 + 1, 92, slot - 2, 222, 18);
+      ctx.fillStyle = '#FFF3CF'; ctx.fill();
+      ctx.strokeStyle = '#F2BE4B'; ctx.lineWidth = 3; ctx.stroke();
     }
-    ctx.globalAlpha = on ? 1 : 0.62;
-    drawCharacter(ctx, c.look, { x, y: 302, height: 196, facing: 1 });
-    ctx.globalAlpha = 1;
+    drawGroundShadow(ctx, x, 302, 24, 0.14);
+    drawCharacter(ctx, c.look, { x, y: 302, height: 182, facing: 1, pose: { breath: t * 2 }, mood: on ? 'glad' : 'calm' });
     ctx.fillStyle = on ? INK : MUTED;
     ctx.font = `${on ? 500 : 400} 14px ui-sans-serif, system-ui, sans-serif`;
     ctx.textAlign = 'center';
@@ -96,21 +95,21 @@ export function drawSelect(ctx, { characters, index, view }) {
 
 // The till, one item at a time (design decision D4). Nothing here says right or wrong --
 // that is what the receipt is for.
-export function drawScan(ctx, { scan, shop, view, character, cashier, had = 0, total = 0 }) {
+export function drawScan(ctx, { scan, shop, view, t, look, cashier, had = 0, total = 0 }) {
   const FLOOR = 404;
   const BELT = 300;
 
   drawTillWall(ctx, view, FLOOR);
 
   // The cashier stands behind the counter, so they are drawn before it.
-  drawCharacter(ctx, cashier, { x: view.width - 392, y: FLOOR - 6, height: 196, facing: -1 });
+  drawCharacter(ctx, cashier, { x: view.width - 392, y: FLOOR - 6, height: 172, facing: -1, pose: { breath: t * 2 + 4 } });
 
   drawCounter(ctx, 150, BELT, view.width - 300, FLOOR);
 
   const rx = view.width - 268;
   drawRegister(ctx, rx, BELT, money(scan.running));
 
-  drawCharacter(ctx, character.look, { x: 96, y: FLOOR - 6, height: 196, facing: 1 });
+  drawCharacter(ctx, look, { x: 96, y: FLOOR - 6, height: 196, facing: 1, pose: { breath: t * 2 } });
 
   ctx.fillStyle = INK;
   ctx.font = `700 22px ${ROUNDED}`;

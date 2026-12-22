@@ -37,7 +37,7 @@ export function drawStacking(ctx, { work, job, look, view, t }) {
   const shake = cross ? Math.sin(t * 40) * 3 : 0;
   // As Boss you run the place: the old boss and the bodyguard step aside.
   if (!job.boss) {
-    drawCharacter(ctx, BOSS_LOOK, { x: 820 + shake, y: FLOOR + 4, height: 192, facing: -1, pose: { breath: t * 2 } });
+    drawCharacter(ctx, BOSS_LOOK, { x: 820 + shake, y: FLOOR + 4, height: 192, facing: -1, pose: { breath: t * 2 }, mood: cross ? 'cross' : undefined });
     drawCharacter(ctx, BODYGUARD_LOOK, { x: 905, y: FLOOR + 4, height: 192, facing: -1, pose: { breath: t * 2 + 2 } });
   }
 
