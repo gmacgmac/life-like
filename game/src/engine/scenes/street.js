@@ -630,7 +630,7 @@ export function installStreetScene(core) {
       here();
       const coming = { view: g.view, stopX: stopX(kind, g.bus.from, g.bus.to), come: at.come, t: g.clock };
       if (kind === 'train') drawTrainComing(ctx, coming);
-      else if (kind === 'plane') drawPlaneComing(ctx, coming);
+      else if (kind === 'plane') drawPlaneComing(ctx, { ...coming, time: g.bus.from === 'airport' ? g.time : 12 * 60 });
       else drawBusComing(ctx, coming);
     } else if (kind === 'plane') {
       drawFlight(ctx, { view: VIEW, t: g.clock, ride: at.ride, to: STREET_NAMES[g.bus.to] });

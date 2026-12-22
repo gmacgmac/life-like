@@ -18,7 +18,7 @@ import { drawSeaside, drawSeasidePeople, seasideWindows, seasideLamps, seasideGl
 import { drawLayer, lightStreet, lightLamps, lampsLit } from '../../art/scenery.js';
 import { drawStreetFront, LAMP_HEAD } from '../../art/street.js';
 import { seasonOn, showerAt } from '../seasons.js';
-import { drawAirport, AIRPORT } from '../../art/airport.js';
+import { drawAirport, drawAirportPeople, airportWindows, airportLamps, airportGlow, AIRPORT } from '../../art/airport.js';
 import { drawItaly, ITALY } from '../../art/italy.js';
 import { drawFrance, FRANCE, walkersAt, drawCarouselRide, drawParisView } from '../../art/france.js';
 import { drawSpain, SPAIN } from '../../art/spain.js';
@@ -198,6 +198,7 @@ export function installPlacesScene(core) {
     },
     airport: {
       stop: 'airport', layout: AIRPORT, draw: drawAirport, welcome: 'Welcome to the airport! ✈️',
+      soft: { people: drawAirportPeople, windows: airportWindows, lamps: airportLamps, glow: airportGlow },
       arrive: { train: AIRPORT.stationX, plane: AIRPORT.gateX, uber: AIRPORT.rankX },
       gates: { france: AIRPORT.gate2X, spain: AIRPORT.gate3X },
       spots: [

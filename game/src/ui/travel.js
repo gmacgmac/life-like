@@ -2,7 +2,8 @@
 // in engine/travel.js.
 
 import { STREET } from '../art/street.js';
-import { plane } from '../art/airport.js';
+import { plane } from '../art/airfield.js';
+import { drawLayer } from '../art/scenery.js';
 import { boat } from '../art/france.js';
 import { lookFromSeed } from '../art/looks.js';
 import { laneOf } from '../engine/travel.js';
@@ -280,10 +281,10 @@ export function drawWalkHome(ctx, { view, t, walk, from, look, player, stock, no
 }
 
 // The plane rolling up to the gate from the right, slowing as it comes.
-export function drawPlaneComing(ctx, { view, stopX, come, t }) {
+export function drawPlaneComing(ctx, { view, stopX, come, time }) {
   const ease = 1 - (1 - come) ** 3;
   const x = stopX + 140 + (1 - ease) * (view.width + 400) - view.camera;
-  plane(ctx, x, STREET.groundY + 40, 0.8);
+  drawLayer(ctx, view, time, (pen) => plane(pen, x, STREET.groundY + 34, 0.8, 0, { wheels: true }));
   panel(ctx, view.width / 2 - 170, 24, 340, 44);
   text(ctx, come < 0.98 ? 'Here comes your plane...' : 'Boarding now!', view.width / 2, 52,
     { size: 16, weight: 700, align: 'center' });

@@ -39,12 +39,12 @@ export function drawStreet(ctx, street, view, t = 0, tags = [], air = PLAIN) {
   gardens(ctx, street, view, t, tags, air.season);
   shopfronts(ctx, street, view, t, air);
   frontTags(ctx, street, view, tags);
-  ground(ctx, view, air, t);
+  pavement(ctx, view, air, t);
 }
 
 // What stands out on the pavement and the road, nearer than the buildings: drawn with the people.
 export function drawStreetThings(ctx, street, view, t, air) {
-  cars(ctx, street, view, air.season);
+  drawCars(ctx, street.cars ?? [], view, air.season);
   signposts(ctx, street, view, air.season);
   lamps(ctx, view, air.season);
   drawWeather(ctx, view, { ...air, t });
@@ -212,8 +212,8 @@ function signposts(ctx, street, view, season) {
 }
 
 // Traffic going by on the road, with snow on the roofs in winter.
-function cars(ctx, street, view, season) {
-  for (const car of street.cars ?? []) {
+export function drawCars(ctx, cars, view, season) {
+  for (const car of cars) {
     const x = car.x - view.camera;
     if (x < -120 || x > view.width + 120) continue;
     const base = car.dir > 0 ? STREET.kerbY + 30 : STREET.kerbY + 46, colour = mix(car.colour, '#FFE9E4', 0.22);
@@ -234,7 +234,7 @@ function cars(ctx, street, view, season) {
 }
 
 // The pavement in slabs, the kerb and the road, with whatever the season has dropped on them.
-function ground(ctx, view, { season, shower }, t) {
+export function pavement(ctx, view, { season, shower }, t) {
   const g = STREET.groundY, k = STREET.kerbY - g;
   strip(ctx, `ground-${season}`, view, { depth: 1, period: 960, top: g - 14, height: view.height - g + 14 }, (c) => {
     const L = LOOK[season], next = scatter(5), low = view.height - g;
