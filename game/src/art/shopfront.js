@@ -2,7 +2,7 @@
 // striped awnings, things in the window, pots by the door. Each is painted once per season as a
 // sprite; what moves (a swinging sign, chimney smoke, the lift) is drawn fresh each frame.
 
-import { LOOK, leafBall, snowCap, flowerBed } from './scenery.js';
+import { LOOK, leafBall, snowCap, flowerBed, drawSmoke } from './scenery.js';
 import { ROUNDED, SHADOW, alpha, lighter, darker, mix, rr, dot, fade, sprite, grain, bricks, scatter, seedOf } from './paint.js';
 
 // Room round a shop for its roof, its shadow and the pots by its door.
@@ -212,11 +212,7 @@ export function shopSwing(ctx, front, x, g, t) {
 // Smoke from the chimney when it is cold.
 export function chimneySmoke(ctx, front, x, g, t, season) {
   if (roofOf(front) === 'flat' || !['winter', 'autumn'].includes(season)) return;
-  const cx = x + front.width * 0.74 + 10, cy = g - front.height - 68;
-  for (let i = 0; i < 5; i++) {
-    const p = (t * 0.16 + i / 5 + front.x * 0.01) % 1;
-    dot(ctx, cx + Math.sin(p * 5 + i) * 5 + p * 22, cy - p * 62, 5 + p * 13, `rgba(255,250,255,${0.5 * Math.sin(p * Math.PI)})`);
-  }
+  drawSmoke(ctx, x + front.width * 0.74 + 10, g - front.height - 68, t, front.x * 0.01);
 }
 
 // The office windows either side of the lift, some with the light on.

@@ -115,8 +115,8 @@ function paintCloud(c, shape) {
   c.fillRect(0, 74, 260, 40);
 }
 
-// Hills, then rooftops, each paler and slower the further off they are.
-export function drawFar(ctx, view, ground, season) {
+// Hills with trees dotted along them, a long way off.
+export function drawHills(ctx, view, ground, season) {
   const L = LOOK[season];
   strip(ctx, `hills-${season}`, view, { depth: 0.12, period: 1280, top: ground - 250, height: 250 }, (c) => {
     L.hill.forEach((colour, k) => {
@@ -132,6 +132,12 @@ export function drawFar(ctx, view, ground, season) {
       }
     });
   });
+}
+
+// Hills, then rooftops, each paler and slower the further off they are.
+export function drawFar(ctx, view, ground, season) {
+  const L = LOOK[season];
+  drawHills(ctx, view, ground, season);
   strip(ctx, `roofs-${season}`, view, { depth: 0.36, period: 1440, top: ground - 230, height: 230 }, (c) => paintRooftops(c, L));
   // Haze lies between the rooftops and the street.
   ctx.fillStyle = fade(ctx, 0, ground - 170, 0, ground, alpha(L.sky[2], 0), alpha(L.sky[2], 0.72));
@@ -377,6 +383,14 @@ export function lightLamps(ctx, time, lamps, lampY) {
     ctx.beginPath(); ctx.moveTo(x - 8, lampY); ctx.lineTo(x + 8, lampY); ctx.lineTo(x + 78, lampY + 160); ctx.lineTo(x - 78, lampY + 160); ctx.closePath(); ctx.fill();
   }
   ctx.restore();
+}
+
+// Smoke curling up from a chimney whose top is at x, y.
+export function drawSmoke(ctx, x, y, t, seed = 0) {
+  for (let i = 0; i < 5; i++) {
+    const p = (t * 0.16 + i / 5 + seed) % 1;
+    dot(ctx, x + Math.sin(p * 5 + i) * 5 + p * 22, y - p * 62, 5 + p * 13, `rgba(255,250,255,${0.5 * Math.sin(p * Math.PI)})`);
+  }
 }
 
 // Snow lying along a ledge: a soft, lumpy top and a lavender underside.

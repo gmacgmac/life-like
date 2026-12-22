@@ -4,7 +4,7 @@
 
 import { SHADOW, alpha, lighter, darker, rr, dot, ball, fade, sprite } from './paint.js';
 import { LOOK, halo, lampsLit, snowCap } from './scenery.js';
-import { eggBasket, pumpkin, star } from './decorations.js';
+import { pumpkin, star } from './decorations.js';
 
 const HUTS = ['#F6B3B8', '#A6D8D2', '#F8D893', '#B9BDEB', '#F5BE9C'];
 export function beachHuts(ctx, x, ground, season) {
@@ -111,16 +111,22 @@ function kite(ctx, x, y, t, colour, second) {
   ctx.restore();
 }
 
-function picnic(ctx, x, y) {
-  sprite(ctx, 'picnic', x - 62, y - 26, 124, 36, (c) => {
-    c.translate(62, 26);
+export function picnic(ctx, x, y) {
+  sprite(ctx, 'picnic', x - 62, y - 62, 124, 72, (c) => {
+    c.translate(62, 62);
     c.save(); c.beginPath(); c.moveTo(-44, -7); c.lineTo(44, -7); c.lineTo(58, 7); c.lineTo(-58, 7); c.closePath(); c.fillStyle = '#FFF9EE'; c.fill(); c.clip();
     c.fillStyle = 'rgba(240,134,143,0.5)'; for (let i = 0; i < 6; i++) { const f = -50 + i * 19; c.beginPath(); c.moveTo(f * 0.8, -7); c.lineTo(f * 0.8 + 8, -7); c.lineTo(f * 1.05 + 10, 7); c.lineTo(f * 1.05, 7); c.closePath(); c.fill(); }
     c.fillRect(-60, -4, 120, 2.6); c.fillRect(-60, 1.4, 120, 3); c.restore();
     dot(c, 27, 0, 12, '#FFFFFF', 4); rr(c, 20, -8, 14, 7, 3, '#F0C58E'); rr(c, 20, -5.4, 14, 2, 1, '#9CCB84');
     for (const [px, colour] of [[-34, '#F08F9C'], [-24, '#8FD0E8']]) rr(c, px, -11, 7, 11, 2.5, colour);
+    // A wicker basket with a loaf, apples and grapes.
+    c.lineCap = 'round'; c.strokeStyle = '#B98A72'; c.lineWidth = 3.4; c.beginPath(); c.moveTo(-18, -20); c.bezierCurveTo(-16, -58, 14, -58, 16, -20); c.stroke();
+    c.save(); c.translate(6, -26); c.rotate(0.5); rr(c, -5, -20, 11, 34, 5.5, fade(c, -5, 0, 6, 0, '#F6D09A', '#D79C68')); for (const k of [-14, -7, 0]) rr(c, -3, k, 7, 2, 1, '#FBE6C4'); c.restore();
+    for (const [px, py, r, colour] of [[-12, -24, 6.5, '#F0808A'], [-2, -25, 6.5, '#A8D07A'], [11, -23, 5, '#F0808A'], [-18, -21, 3.4, '#A58AD6'], [16, -21, 3.4, '#A58AD6'], [5, -23, 3.4, '#A58AD6']]) ball(c, px, py, r, colour);
+    c.fillStyle = fade(c, -22, 0, 20, 0, '#EBC9A4', '#D3A47E', '#B0866F'); c.beginPath(); c.moveTo(-23, -20); c.quadraticCurveTo(-21, 0, -16, 0); c.lineTo(14, 0); c.quadraticCurveTo(19, 0, 21, -20); c.closePath(); c.fill();
+    for (let row = 0; row < 3; row++) for (let k = 0; k < 7; k++) rr(c, -17 + k * 4.8 + (row % 2) * 2, -15 + row * 5, 3.8, 3, 1.4, row % 2 ? 'rgba(255,246,228,0.4)' : alpha('#8E6470', 0.18));
+    rr(c, -25, -22, 48, 5, 2.5, '#EFD0AC');
   });
-  ctx.save(); ctx.translate(x - 2, y - 1); ctx.scale(0.42, 0.42); eggBasket(ctx, 0, 0); ctx.restore();
 }
 
 export function bonfire(ctx, x, y, t) {
@@ -167,7 +173,7 @@ function pumpkinPair(ctx, x, y) {
   });
 }
 
-function snowman(ctx, x, y, t, scarf = '#F08F9C') {
+export function snowman(ctx, x, y, t, scarf = '#F08F9C') {
   sprite(ctx, `snowman-${scarf}`, x - 40, y - 88, 80, 96, (c) => {
     c.translate(40, 88);
     dot(c, 2, 1, 28, alpha(SHADOW, 0.28), 5);

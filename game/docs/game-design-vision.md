@@ -916,7 +916,7 @@ again; showers fall only in spring, and only for part of a day. The season and t
 change how the street looks and nothing about how you play. Through the day the light goes from
 clear to golden to a pink sunset, and then to a blue night with the moon, the lamps and the
 windows lit. People stand in front of the lit windows, never see-through. Only the two
-streets, the shops, the seaside and the airport follow the seasons so far; the train station, the hotels and the
+streets, the shops, the seaside, the airport and the park follow the seasons so far; the train station, the hotels and the
 mobile homes have the soft look everywhere.
 **Where** — `game/src/engine/seasons.js` (`seasonOn`, `showerAt`), `game/src/art/paint.js`
 (`sprite`, `strip`, `scatter`: the shared brushes), `game/src/art/scenery.js` (`LOOK`, `drawSky`,
@@ -960,6 +960,14 @@ evening. Hot air balloons float over in summer, geese fly past in autumn, a snow
 runway in winter, and a rainbow comes out with the spring rain. These are to look at.
 **Where** — `game/src/art/airport.js` (`drawAirport`, `drawAirportPeople`, `airportGlow`),
 `game/src/art/airfield.js` (`drawAirfield`, `plane`), `game/src/art/street.js` (`pavement`, `drawCars`).
+**The park** — a lawn with two ponds, a bandstand and trees behind, and a playground beside the path.
+The caravan has curtains, flower boxes and fairy lights; its windows and fairy lights glow in the
+evening while you live there, and its chimney smokes in autumn and winter. By the playground there is
+a snowman in winter, rabbits in spring, a picnic in summer and a pile of leaves in autumn. Ducks swim
+on the ponds, with ducklings in spring, and children skate on the ice in winter. The children go home
+when it gets dark. These are to look at.
+**Where** — `game/src/art/park.js` (`drawPark`, `drawParkPeople`, `parkWindows`, `parkGlow`),
+`game/src/art/parkland.js` (`drawParkland`, `parkPath`), `game/src/engine/scenes/home.js` (`drawParkScene`).
 **Proven by** — `game/tests/seasons.test.mjs` for the calendar and the showers; the look is
 checked by eye.
 
@@ -977,7 +985,7 @@ checked by eye.
 | **Bedtime** | At the bed in the evening (or when tired): lie down, covers up, eyes close, the room goes dark, then a sunrise and "Good morning!". About seven seconds, and Enter skips. The clock and tummy stand still while you sleep. Falling asleep outside at midnight is still instant |
 | **Mornings** | You wake up a quarter full, whatever you went to bed on, so breakfast matters |
 | **The clock** | Each day starts at 8:00 am and reaches 10:00 pm in about ten minutes of play. The time shows beside the day |
-| **Night** | The street, the seaside and the airport go golden, then pink at sunset, and the lamps and windows light up; the other places get darker from 5:30 pm. From 9:00 pm it is night. Every shop, the office and the post office are closed, and nobody is on the street. A warning at 9:00 pm and again at 11:00 pm |
+| **Night** | The street, the seaside, the airport and the park go golden, then pink at sunset, and the lamps and windows light up; the other places get darker from 5:30 pm. From 9:00 pm it is night. Every shop, the office and the post office are closed, and nobody is on the street. A warning at 9:00 pm and again at 11:00 pm |
 | **Tiredness** | A second bar under the tummy, full when you wake. It drains through the day and you get sleepy at about 8:15 pm. Tired, you walk at two thirds of your speed; empty, under half, and you are too sleepy to shop or work |
 | **Midnight** | Still up at midnight, on the street, in the park, in a shop or not yet in bed: you fall asleep where you are and wake at home the next morning with the tiredness bar only part full. In a shift or a taxi, it waits until you are out |
 | **Saved** | The day, the time, the tummy, how tired you are and the cupboard. Over the phone you are saved where you are; in a taxi, where it was going |
@@ -1213,3 +1221,4 @@ Raised in playtesting and not yet built:
 | 2026-12-22 | 1.53 | The shops go soft and dress for Christmas, Easter, a beach party and Halloween (D145) |
 | 2026-12-22 | 1.54 | The seaside goes soft and follows the seasons, with a lighthouse, a big wheel and beach huts (D144) |
 | 2026-12-22 | 1.55 | The airport goes soft and follows the seasons, with planes taking off, balloons, geese and a rainbow (D144) |
+| 2026-12-22 | 1.56 | The park and the caravan go soft and follow the seasons, with ponds, ducks, skaters and fairy lights (D144) |

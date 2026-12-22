@@ -14,15 +14,17 @@ import { topUpLetters } from '../post.js';
 import { moveItem, cook, eatSnack, kitchenChoices, newDay, canTakeTaxi, spotAt, bedtimeAt, TAXI_FARE, HOME_SPOTS } from '../home.js';
 import { money } from '../catalogue.js';
 import { doHabit, addToTab, REPUTATION_FOR_HABIT } from '../habits.js';
-import { WAKE, FULL_ENERGY, WOKEN_OUTSIDE, canSleep, darkness, clockText } from '../daytime.js';
-import { drawNight } from '../../art/night.js';
+import { WAKE, FULL_ENERGY, WOKEN_OUTSIDE, canSleep, clockText } from '../daytime.js';
 import { RECIPES, SNACKS } from '../../../data/recipes.js';
 import { FAMILIES } from '../../../data/products.js';
 import { SHOPS, getShop } from '../../../data/shops.js';
 import { catalogueFor, productName } from '../catalogue.js';
 import { emptyHands, aislesOf, pickable, startWriting, toggleItem, MAX_ITEMS } from '../lists.js';
 import { DESK_COLS } from '../../ui/desk.js';
-import { drawPark, PARK } from '../../art/park.js';
+import { drawPark, drawParkPeople, parkWindows, parkLamps, parkGlow, PARK } from '../../art/park.js';
+import { drawLayer, lightStreet, lightLamps } from '../../art/scenery.js';
+import { drawStreetFront, LAMP_HEAD } from '../../art/street.js';
+import { seasonOn, showerAt } from '../seasons.js';
 import { drawWalker } from '../../ui/travel.js';
 import { homeOf, cupboardFull, isAbroad } from '../homes.js';
 import { CAR_STOPS, VAN_ROUNDS_FOR_CAR } from '../driving.js';
@@ -488,9 +490,19 @@ export function installHomeScene(core) {
 
   function drawParkScene() {
     const view = g.view;
-    drawPark(ctx, view, g.clock, (g.home ?? 'caravan') === 'caravan' ? (x, ground) => core.drawCarAtHome(x, ground, 1) : null);
-    drawWalker(ctx, g.character.look, g.player, g.stock, g.player.x - view.camera, PARK.groundY);
-    drawNight(ctx, view, darkness(g.time));
+    const mine = (g.home ?? 'caravan') === 'caravan';
+    const air = { season: seasonOn(g.day), time: g.time, shower: showerAt(g.day, g.time), mine };
+    drawPark(ctx, view, g.clock, air);
+    if (mine) core.drawCarAtHome(PARK.caravanX - 250 - view.camera, PARK.groundY, 1);
+    lightStreet(ctx, view, g.time, parkWindows(view, air));
+    parkGlow(ctx, view, g.clock, air);
+    // Everyone stands on their own layer, in front of the lit windows.
+    drawLayer(ctx, view, g.time, (pen) => {
+      drawParkPeople(pen, view, g.clock, air);
+      drawWalker(pen, g.character.look, g.player, g.stock, g.player.x - view.camera, PARK.groundY);
+      drawStreetFront(pen, view, g.clock, air);
+    });
+    lightLamps(ctx, g.time, parkLamps(view), LAMP_HEAD);
     drawStreetHud(ctx, {
       stock: g.stock, purse: g.purse, reputation: g.reputation, hunger: g.hunger, day: g.day, energy: g.energy, time: g.time, view,
       prompt: parkPrompt(), letters: carriedLetters().length,
