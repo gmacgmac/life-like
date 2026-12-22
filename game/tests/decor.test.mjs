@@ -3,7 +3,8 @@ import assert from 'node:assert/strict';
 import { FURNITURE, ROOMS, furnitureOf } from '../data/furniture.js';
 import { noDecor, statusOf, buyFurniture, deliver, keepInRoom, startSpot, putOut, putAway, thingsOut, funNear,
   cosyPoints, cosyStars, restFactor, toNextStar, decorFrom, POINTS_PER_STAR } from '../src/engine/decor.js';
-import { tireMinutes, HOMES } from '../src/engine/homes.js';
+import { tireMinutes, HOMES, HOME_IDS, FOR_SALE, roomWidth } from '../src/engine/homes.js';
+import { HOME_SPOTS, spotAt } from '../src/engine/home.js';
 
 const have = (...ids) => deliver({ owned: [], coming: ids }).decor;
 const allOut = (ids) => ids.reduce((d, id) => putOut(d, id, 480, 470), have(...ids));
@@ -35,10 +36,10 @@ test('you cannot buy what you have, what is on its way, or what you cannot affor
 });
 
 test('a wall thing stays on the wall and a floor thing on the floor, wherever you push them', () => {
-  for (const item of FURNITURE.filter((f) => f.place !== 'bed')) {
+  for (const home of HOME_IDS) for (const item of FURNITURE.filter((f) => f.place !== 'bed')) {
     for (const [x, y] of [[-900, -900], [5000, 5000], [480, 300], [0, 400], [900, 0]]) {
-      const at = keepInRoom(item, x, y);
-      assert.ok(at.x - item.w / 2 >= 0 && at.x + item.w / 2 <= 960, `${item.id} is in the room`);
+      const at = keepInRoom(item, x, y, home);
+      assert.ok(at.x - item.w / 2 >= 0 && at.x + item.w / 2 <= roomWidth(home), `${item.id} is in the room`);
       if (item.place === 'wall') {
         assert.ok(at.y - item.h / 2 >= 0 && at.y + item.h / 2 < 330, `${item.id} is on the wall`);
         assert.ok(at.x - item.w / 2 >= 266 || at.y - item.h / 2 >= 119, `${item.id} is not under the card in the corner`);
@@ -87,12 +88,26 @@ test('each cosy star makes you tire a little more slowly', () => {
   assert.ok(restFactor(5) >= 0.7, 'a cosy home helps, but you still need to sleep');
 });
 
+test('past the door the room is empty, with space for everything you can stand on the floor', () => {
+  const lastSpot = Math.max(...HOME_SPOTS.map((s) => s.x)) + 70;
+  const floor = FURNITURE.filter((f) => f.place === 'floor').reduce((n, f) => n + f.w, 0);
+  for (const home of HOME_IDS) {
+    assert.ok(roomWidth(home) - lastSpot >= floor, `${home} fits it all side by side`);
+    assert.equal(spotAt(roomWidth(home) - 300, true), null, 'nothing built in at the far end');
+  }
+  assert.ok(FOR_SALE.every((home) => roomWidth(home) > roomWidth('caravan')), 'a home you save up for is bigger');
+});
+
 test('a save keeps your things; strange, doubled or misplaced ones are put right', () => {
   const d = putOut(have('tv', 'poster'), 'poster', 500, 200);
   assert.deepEqual(decorFrom(JSON.parse(JSON.stringify(d))), d);
   assert.deepEqual(decorFrom(undefined), noDecor());
   const bad = decorFrom({ owned: [null, { id: 'dragon', out: true }, { id: 'tv', out: true, x: null, y: 3 }, { id: 'tv' }, { id: 'lamp', out: true, x: 9999, y: 9999 }], coming: ['tv', 'rug', 'rug', 7] });
   assert.deepEqual(bad.owned.map((o) => [o.id, o.out]), [['tv', false], ['lamp', true]]);
-  assert.ok(bad.owned[1].x < 960);
+  assert.ok(bad.owned[1].x < roomWidth('caravan'));
+  // At the far end of a mobile home, and still there after a refresh.
+  const far = putOut(have('tv'), 'tv', 2700, 450, 'mobile-sea');
+  assert.equal(far.owned[0].x, 2700);
+  assert.deepEqual(decorFrom(far, 'mobile-sea'), far);
   assert.deepEqual(bad.coming, ['rug']);
 });

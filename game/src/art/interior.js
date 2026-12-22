@@ -24,7 +24,16 @@ const themeOf = (home) => THEMES[home] ?? THEMES.caravan;
 const BED_WINDOW = { id: 'bed', x: 66, y: 150, w: 210, h: 150, r: 24, down: 136 };
 const KITCHEN = { id: 'kitchen', x: 626, y: 104, w: 104, h: 96, r: 24, down: 48 };
 const WIDE_KITCHEN = { id: 'wide', x: 622, y: 66, w: 200, h: 132, r: 24, down: 44 };
-const windowsOf = (home) => [BED_WINDOW, home === 'caravan' ? KITCHEN : WIDE_KITCHEN];
+// Along the empty part of a long room (D148), one kind of window again and again. Each looks out on
+// a piece of the view past the sun, the moon and the cliffs, so there is only ever one of those.
+const MORE = { id: 'more', y: 104, w: 200, h: 150, r: 24, down: 82 }, MORE_FROM = 1130, MORE_APART = 460;
+const windowsOf = (home, room) => {
+  const list = [BED_WINDOW, home === 'caravan' ? KITCHEN : WIDE_KITCHEN];
+  for (let x = MORE_FROM, i = 0; x + MORE.w < room.width - 40; x += MORE_APART, i++) list.push({ ...MORE, x, slide: x - (1230 + (i % 2) * 470) * FAR });
+  return list.filter((win) => near(room, win.x + win.w / 2, win.w / 2 + 60));
+};
+// Whether something this far from `x` shows on the screen.
+const near = (room, x, reach) => x + reach > (room.camera ?? 0) && x - reach < (room.camera ?? 0) + (room.seen ?? room.width);
 
 // The places abroad have no seasons outside yet, so their windows always look out on summer.
 const ABROAD = ['mobile-italy', 'mobile-france', 'mobile-spain'];
@@ -34,10 +43,10 @@ export const seasonInside = (home, season) => (ABROAD.includes(home) ? 'summer' 
 // the moon are only ever in one of them.
 const FAR = 0.42, SLIDE = -82, VIEW = { width: 2200, height: 560, camera: 0 };
 function outside(ctx, win, home, { season, time, shower, t }) {
-  const air = { season, time, shower, t }, L = LOOK[season];
+  const air = { season, time, shower, t }, L = LOOK[season], slide = win.slide ?? SLIDE;
   ctx.save();
   rr(ctx, win.x, win.y, win.w, win.h, win.r); ctx.clip();
-  ctx.translate(SLIDE, win.down); ctx.scale(FAR, FAR);
+  ctx.translate(slide, win.down); ctx.scale(FAR, FAR);
   drawSky(ctx, VIEW, 412, air);
   if (home === 'mobile-sea' || home === 'mobile-spain') { drawSea(ctx, VIEW, air); drawSand(ctx, VIEW, 452, air); }
   else if (home === 'caravan') drawParkland(ctx, VIEW, 452, air);
@@ -47,7 +56,7 @@ function outside(ctx, win, home, { season, time, shower, t }) {
     if (home === 'mobile-italy') for (let i = 0; i < 16; i++) cypress(ctx, 330 + i * 116, 356 + (i % 3) * 8, 92 + (i % 4) * 16);
     if (home === 'mobile-france') for (let row = 0; row < 4; row++) for (let x = 300; x < VIEW.width; x += 26 + row * 5) dot(ctx, x + row * 9, 352 + row * 11, 13 + row * 3, row % 2 ? '#B9A0E6' : '#A58AD6', 5 + row * 1.6);
   }
-  ctx.save(); ctx.translate((win.x - SLIDE) / FAR, 0); drawWeather(ctx, { width: win.w / FAR, height: 460, camera: 0 }, air); ctx.restore();
+  ctx.save(); ctx.translate((win.x - slide) / FAR, 0); drawWeather(ctx, { width: win.w / FAR, height: 460, camera: 0 }, air); ctx.restore();
   ctx.globalCompositeOperation = 'multiply'; ctx.fillStyle = lightAtTime(time).light; ctx.fillRect(0, -400, VIEW.width, 1200);
   ctx.restore();
 }
@@ -101,9 +110,9 @@ function sill(ctx, x, y, season, night) {
   });
 }
 
-function windows(ctx, home, air, dark = 0) {
+function windows(ctx, room, home, air, dark = 0) {
   const season = seasonInside(home, air.season), shower = season === air.season ? air.shower : 0;
-  for (const win of windowsOf(home)) {
+  for (const win of windowsOf(home, room)) {
     outside(ctx, win, home, { ...air, season, shower });
     if (dark < 1) windowFrame(ctx, win, home, season, false);
     if (dark > 0) { ctx.save(); ctx.globalAlpha = dark; windowFrame(ctx, win, home, season, true); ctx.restore(); }
@@ -117,7 +126,7 @@ function windows(ctx, home, air, dark = 0) {
 export function drawInterior(ctx, view, { home = 'caravan', season, time, shower = 0, t, spots, cooking = false, lamp = 1, lying = false, starry = false, onFloor, inRoom }) {
   const air = { season, time, shower, t }, at = (id) => spots.find((s) => s.id === id).x, inside = seasonInside(home, season);
   walls(ctx, view, home);
-  windows(ctx, home, air);
+  windows(ctx, view, home, air);
   bunting(ctx, view, t, inside);
   shelf(ctx, home);
   onFloor?.();
@@ -128,8 +137,9 @@ export function drawInterior(ctx, view, { home = 'caravan', season, time, shower
   desk(ctx, at('desk'));
   if (!lying) bed(ctx, at('bed'), home, starry);
   inRoom?.();
-  pendant(ctx, home);
-  roomLight(ctx, view, time, lamp, cooking ? at('cooker') : null);
+  const lamps = lampsOf(view);
+  for (const x of lamps) pendant(ctx, x, home);
+  roomLight(ctx, view, lamps, time, lamp, cooking ? at('cooker') : null);
 }
 
 function walls(ctx, view, home) {
@@ -162,11 +172,15 @@ function walls(ctx, view, home) {
 
 // Paper flags along the ceiling, in the season's colours, with fairy lights between them.
 export const FLAGS = { winter: ['#E58A98', '#8CC4AE', '#FFFFFF'], spring: ['#F7A8C0', '#B9E2B4', '#FBDD7E'], summer: ['#8FD0E8', '#FFD04D', '#FF9FA8'], autumn: ['#F0A04B', '#D98A6A', '#FBCB6B'] };
-const flagLine = (view, i) => { const x = 286 + i * ((view.width - 316) / 24); return { x, y: 24 + Math.sin(((i % 8) / 8) * Math.PI) * 17 }; };
+// Flags about 27 wide, as many as the room is long.
+const flagCount = (view) => Math.round((view.width - 316) / 27);
+const flagLine = (view, i) => { const x = 286 + i * ((view.width - 316) / flagCount(view)); return { x, y: 24 + Math.sin(((i % 8) / 8) * Math.PI) * 17 }; };
 function bunting(ctx, view, t, season) {
-  ctx.save(); ctx.strokeStyle = '#D9CFE4'; ctx.lineWidth = 1.6; ctx.beginPath(); for (let i = 0; i <= 24; i++) { const { x, y } = flagLine(view, i); i ? ctx.lineTo(x, y) : ctx.moveTo(x, y); } ctx.stroke();
-  for (let i = 0; i < 24; i++) {
-    const a = flagLine(view, i), b = flagLine(view, i + 1), sway = Math.sin(t * 0.9 + i) * 0.8, colour = FLAGS[season][i % 3];
+  ctx.save(); ctx.strokeStyle = '#D9CFE4'; ctx.lineWidth = 1.6; ctx.beginPath(); const n = flagCount(view); for (let i = 0; i <= n; i++) { const { x, y } = flagLine(view, i); i ? ctx.lineTo(x, y) : ctx.moveTo(x, y); } ctx.stroke();
+  for (let i = 0; i < n; i++) {
+    const a = flagLine(view, i), b = flagLine(view, i + 1);
+    if (!near(view, a.x, 40)) continue;
+    const sway = Math.sin(t * 0.9 + i) * 0.8, colour = FLAGS[season][i % 3];
     ctx.fillStyle = colour; ctx.beginPath(); ctx.moveTo(a.x + 3, a.y); ctx.lineTo(b.x - 3, b.y); ctx.quadraticCurveTo((a.x + b.x) / 2 + 5 + sway, a.y + 17, (a.x + b.x) / 2 + sway, a.y + 24); ctx.quadraticCurveTo((a.x + b.x) / 2 - 5 + sway, a.y + 17, a.x + 3, a.y); ctx.fill();
   }
   ctx.restore();
@@ -360,26 +374,29 @@ export function drawBedtime(ctx, x, cover, you, starry = false) {
   if (wide > 24) rr(ctx, x - 108 + wide - 18, FLOOR - 121, 20, 86, 9, '#FFFBF6');
 }
 
-// The lamp over the room, and its light as the day ends. The window glass keeps the sky's own
+// The lamps over the room, one to each screen of it, and their light as the day ends. The window glass keeps the sky's own
 // colours; everything else warms up.
-const LAMP = { x: 452, y: 92 };
-function pendant(ctx, home) {
+const LAMP = { x: 452, y: 92, apart: 960 };
+const lampsOf = (room) => { const list = []; for (let x = LAMP.x; x < room.width; x += LAMP.apart) if (near(room, x, 400)) list.push(x); return list; };
+function pendant(ctx, x, home) {
   const { accent } = themeOf(home);
-  sprite(ctx, `pendant-${home}`, LAMP.x - 40, 10, 80, 96, (c) => {
+  sprite(ctx, `pendant-${home}`, x - 40, 10, 80, 96, (c) => {
     c.translate(40, -10);
     rr(c, -1.2, 14, 2.4, 40, 1.2, '#B9A9BE'); dot(c, 0, 17, 9, '#FFFFFF', 4); dot(c, 0, LAMP.y - 3, 9, '#FFF6D8', 8);
     c.fillStyle = fade(c, -34, 0, 34, 0, lighter(accent, 0.5), accent, darker(accent, 0.14)); c.beginPath(); c.moveTo(-10, 52); c.quadraticCurveTo(0, 46, 10, 52); c.quadraticCurveTo(32, 62, 35, LAMP.y - 5); c.quadraticCurveTo(0, LAMP.y + 3, -35, LAMP.y - 5); c.quadraticCurveTo(-32, 62, -10, 52); c.fill();
     for (const [px, py] of [[-20, 76], [-6, 66], [7, 78], [20, 72]]) dot(c, px, py, 2.6, 'rgba(255,255,255,0.75)');
   });
 }
-function roomLight(ctx, view, time, lamp, stove) {
+function roomLight(ctx, view, lamps, time, lamp, stove) {
   const evening = lampsLit(time), lit = evening * lamp;
   ctx.save();
   if (lit > 0) {
     ctx.globalCompositeOperation = 'multiply'; ctx.fillStyle = mix('#FFFFFF', '#C9B4DC', 0.62 * lit); ctx.fillRect(0, 0, view.width, view.height);
     ctx.globalCompositeOperation = 'screen';
-    halo(ctx, LAMP.x, LAMP.y, 380, '#FFAE58', 0.62 * lit); halo(ctx, LAMP.x, LAMP.y, 46, '#FFE9B8', 0.9 * lit);
-    ctx.fillStyle = fade(ctx, 0, LAMP.y, 0, 510, `rgba(255,196,120,${0.2 * lit})`, 'rgba(255,196,120,0.02)'); ctx.beginPath(); ctx.moveTo(LAMP.x - 32, LAMP.y); ctx.lineTo(LAMP.x + 32, LAMP.y); ctx.lineTo(LAMP.x + 210, 510); ctx.lineTo(LAMP.x - 210, 510); ctx.closePath(); ctx.fill();
+    for (const x of lamps) {
+      halo(ctx, x, LAMP.y, 380, '#FFAE58', 0.62 * lit); halo(ctx, x, LAMP.y, 46, '#FFE9B8', 0.9 * lit);
+      ctx.fillStyle = fade(ctx, 0, LAMP.y, 0, 510, `rgba(255,196,120,${0.2 * lit})`, 'rgba(255,196,120,0.02)'); ctx.beginPath(); ctx.moveTo(x - 32, LAMP.y); ctx.lineTo(x + 32, LAMP.y); ctx.lineTo(x + 210, 510); ctx.lineTo(x - 210, 510); ctx.closePath(); ctx.fill();
+    }
   } else if (evening === 0) {
     // By day the sun comes in over the bed and lies on the floor.
     ctx.globalCompositeOperation = 'screen';
@@ -394,7 +411,7 @@ export function drawNightRoom(ctx, view, { home = 'caravan', season, time, showe
   if (dark > 0) { ctx.fillStyle = alpha(NIGHT, DARKEST * dark); ctx.fillRect(0, 0, view.width, view.height); }
   const glow = Math.sin(Math.PI * dawn);
   if (glow > 0) { ctx.fillStyle = `rgba(255,186,150,${0.24 * glow})`; ctx.fillRect(0, 0, view.width, view.height); }
-  if (dark > 0) windows(ctx, home, { season, time: nightSky(time, dawn), shower, t }, dark);
+  if (dark > 0) windows(ctx, view, home, { season, time: nightSky(time, dawn), shower, t }, dark);
 }
 // The street's day ends at midnight and starts at eight, so between them the sky stays at
 // midnight, and dawn is a sunset run backwards.

@@ -26,7 +26,7 @@ import { drawLayer, lightStreet, lightLamps } from '../../art/scenery.js';
 import { drawStreetFront, LAMP_HEAD } from '../../art/street.js';
 import { seasonOn, showerAt } from '../seasons.js';
 import { drawWalker } from '../../ui/travel.js';
-import { homeOf, cupboardFull, isAbroad } from '../homes.js';
+import { homeOf, roomWidth, cupboardFull, isAbroad } from '../homes.js';
 import { CAR_STOPS, VAN_ROUNDS_FOR_CAR } from '../driving.js';
 import { SWAPS, SWAP_FEE, swapMoney, euro, E_CARD_LIMIT } from '../currency.js';
 import { drawHome, drawPhone, drawTaxiRide, PHONE_APPS, TAXI_STOPS } from '../../ui/home.js';
@@ -85,13 +85,23 @@ export function installHomeScene(core) {
   };
 
   // Inside the caravan: walk to the bed, cupboard, cooker or door (D89).
+  // The screen follows you along the room (D148), or the thing you are moving. It glides, so
+  // putting a thing down far from you is not a sudden jump back.
   function updateHome(dt) {
+    stepHome(dt);
+    const ui = g.homeUi;
+    if (!ui) return;
+    const to = clamp((ui.mode === 'place' ? ui.hold.x : g.player.x) - VIEW.width / 2, 0, roomWidth(g.home) - VIEW.width);
+    ui.camera = ui.camera === undefined ? to : ui.camera + (to - ui.camera) * Math.min(1, dt * 7);
+  }
+
+  function stepHome(dt) {
     const ui = g.homeUi;
     const enter = input.tapped('Enter') || input.tapped('Space');
     const back = input.tapped('Escape') || input.tapped('Backspace');
     if (ui.mode !== 'bedtime') core.playMusic(ui, dt);
     if (ui.mode === 'walk') {
-      walk(dt, 60, 900);
+      walk(dt, 60, roomWidth(g.home) - 60);
       if (input.tapped('KeyD')) { core.openDecor(ui); return; }
       if (input.tapped('KeyE') && core.useFun(ui)) return;
       if (!enter) return;
@@ -491,7 +501,7 @@ export function installHomeScene(core) {
       shown: g.homeUi.step === 'pick' ? deskShown(g.homeUi) : [],
       chosen: new Set(g.homeUi.step === 'pick' ? hands()[g.homeUi.hand]?.ids ?? [] : []),
       home: g.home ?? 'caravan', season: seasonOn(g.day), shower: showerAt(g.day, g.time), cupboardSize: homeOf(g.home).cupboard,
-      table: g.homeUi.mode === 'table' ? core.tableView(g.homeUi) : null, decor: core.decorView(),
+      table: g.homeUi.mode === 'table' ? core.tableView(g.homeUi) : null, decor: core.decorView(), room: roomWidth(g.home), camera: g.homeUi.camera ?? 0,
     });
     if (g.homeUi.mode === 'place') core.placePrompt();
     if (g.homeUi.mode !== 'walk') return;
@@ -499,6 +509,7 @@ export function installHomeScene(core) {
     const spot = spotAt(g.player.x, table);
     const fun = core.funWords();
     paper(ctx, VIEW, VIEW.height - 62, spot ? `${spot.label}${fun ? `  \u00B7  E to ${fun}` : ''}` : fun ? `Press Enter to ${fun}  \u00B7  D to decorate`
+      : g.player.x > VIEW.width ? 'Lots of space to fill!  \u00B7  D to decorate  \u00B7  P for your phone'
       : `Walk to the bed, cupboard, cooker${table ? ', table' : ''} or desk  \u00B7  D to decorate  \u00B7  P for your phone`);
   }
 

@@ -154,7 +154,7 @@ export function installHomeShopScene(core) {
       if (status !== 'out' && stars() === before) say(`Your ${called(item)} is on the bed!`, 2.5);
       return;
     }
-    const at = status === 'out' ? g.decor.owned.find((o) => o.id === item.id) : startSpot(item, g.player.x);
+    const at = status === 'out' ? g.decor.owned.find((o) => o.id === item.id) : startSpot(item, g.player.x, g.home);
     ui.mode = 'place';
     ui.hold = { id: item.id, x: at.x, y: at.y };
   }
@@ -162,11 +162,11 @@ export function installHomeShopScene(core) {
   function updatePlace(ui, dt) {
     const h = ui.hold, item = furnitureOf(h.id), before = stars();
     const dx = (input.down('ArrowRight') ? 1 : 0) - (input.down('ArrowLeft') ? 1 : 0), dy = (input.down('ArrowDown') ? 1 : 0) - (input.down('ArrowUp') ? 1 : 0);
-    Object.assign(h, keepInRoom(item, h.x + dx * 300 * dt, h.y + dy * (item.place === 'wall' ? 220 : 110) * dt));
+    Object.assign(h, keepInRoom(item, h.x + dx * 360 * dt, h.y + dy * (item.place === 'wall' ? 220 : 110) * dt, g.home));
     if (input.tapped('Escape')) { openDecor(ui, h.id); ui.hold = null; return; }
     if (input.tapped('KeyX') || input.tapped('Backspace')) { g.decor = putAway(g.decor, h.id); takeBeep(); openDecor(ui, h.id); ui.hold = null; return; }
     if (!enterKey()) return;
-    g.decor = putOut(g.decor, h.id, h.x, h.y);
+    g.decor = putOut(g.decor, h.id, h.x, h.y, g.home);
     Object.assign(ui, { mode: 'walk', hold: null });
     afterChange(before);
   }
@@ -196,7 +196,7 @@ export function installHomeShopScene(core) {
   // What the room needs to draw your things.
   function decorView() {
     const ui = g.homeUi, hold = ui?.mode === 'place' ? ui.hold : null;
-    const shown = hold ? putOut(g.decor, hold.id, hold.x, hold.y) : g.decor;
+    const shown = hold ? putOut(g.decor, hold.id, hold.x, hold.y, g.home) : g.decor;
     return {
       things: thingsOut(shown).filter((o) => o.item.place !== 'bed'), on: ui?.on ?? {}, starry: statusOf(g.decor, 'quilt') === 'out',
       hold: hold && { ...hold, item: furnitureOf(hold.id) }, evening: lampsLit(g.time),

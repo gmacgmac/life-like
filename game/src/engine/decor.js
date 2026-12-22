@@ -6,7 +6,7 @@
 // under the bed. x and y are the foot of a floor thing and the middle of a wall thing.
 
 import { FURNITURE, furnitureOf } from '../../data/furniture.js';
-import { homeOf } from './homes.js';
+import { homeOf, roomWidth } from './homes.js';
 
 export const noDecor = () => ({ owned: [], coming: [] });
 
@@ -31,21 +31,22 @@ export function deliver(decor) {
 }
 
 // Where a thing can go: a wall thing anywhere on the wall, a floor thing anywhere on the floor,
-// further back or nearer. The card in the top left corner is always kept clear.
-const ROOM = { left: 24, right: 936, ceiling: 44, skirting: 326, back: 444, front: 500 };
+// further back or nearer, from one end of the room to the other. The card covers the very start of
+// the wall, where the screen can go no further left, so that corner is kept clear.
+const ROOM = { side: 24, ceiling: 44, skirting: 326, back: 444, front: 500 };
 const CARD = { right: 274, bottom: 124 };
 const between = (n, lo, hi) => Math.max(lo, Math.min(hi, n));
-export function keepInRoom(item, x, y) {
-  const px = between(x, ROOM.left + item.w / 2, ROOM.right - item.w / 2);
+export function keepInRoom(item, x, y, home = 'caravan') {
+  const px = between(x, ROOM.side + item.w / 2, roomWidth(home) - ROOM.side - item.w / 2);
   if (item.place !== 'wall') return { x: px, y: between(y, ROOM.back, ROOM.front) };
   const top = px - item.w / 2 < CARD.right ? CARD.bottom : ROOM.ceiling;
   return { x: px, y: between(y, top + item.h / 2, ROOM.skirting - item.h / 2) };
 }
 // Where a thing starts from the first time you take it out of the box: beside you.
-export const startSpot = (item, x) => keepInRoom(item, x, item.place === 'wall' ? 200 : 470);
+export const startSpot = (item, x, home) => keepInRoom(item, x, item.place === 'wall' ? 200 : 470, home);
 
 const change = (decor, id, to) => ({ ...decor, owned: decor.owned.map((o) => (o.id === id ? { ...o, ...to } : o)) });
-export const putOut = (decor, id, x, y) => change(decor, id, { out: true, ...keepInRoom(furnitureOf(id), x, y) });
+export const putOut = (decor, id, x, y, home) => change(decor, id, { out: true, ...keepInRoom(furnitureOf(id), x, y, home) });
 export const putAway = (decor, id) => change(decor, id, { out: false });
 
 // What is out, furthest away first, so nearer things are drawn in front. A rug is under it all.
@@ -70,12 +71,12 @@ export const toNextStar = (home, decor) => (cosyStars(home, decor) >= homeOf(hom
 
 // From a save: a thing the shop does not sell, or a second one, is dropped, and one that is
 // nowhere sensible goes back in the box.
-export function decorFrom(saved) {
+export function decorFrom(saved, home) {
   const known = (id, i, all) => FURNITURE.some((f) => f.id === id) && all.indexOf(id) === i;
   const list = (Array.isArray(saved?.owned) ? saved.owned : []).filter(Boolean);
   const ids = list.map((o) => o.id);
   const owned = list.filter((o, i) => known(o.id, i, ids)).map(({ id, out, x, y }) => (out === true && Number.isFinite(x) && Number.isFinite(y)
-    ? { id, out: true, ...keepInRoom(furnitureOf(id), x, y) } : { id, out: false, x: 0, y: 0 }));
+    ? { id, out: true, ...keepInRoom(furnitureOf(id), x, y, home) } : { id, out: false, x: 0, y: 0 }));
   const coming = (Array.isArray(saved?.coming) ? saved.coming : []).filter((id, i, all) => known(id, i, all) && !owned.some((o) => o.id === id));
   return { owned, coming };
 }

@@ -218,7 +218,7 @@ export function restore(saved, deps) {
     card: { owed: Number.isFinite(saved.card?.owed) && saved.card.owed > 0 ? saved.card.owed : 0 },
     player: homeDoor ? { ...saved.player, x: homeDoor + 60 } : saved.player,
     home: HOMES[saved.home] ? saved.home : 'caravan',
-    decor: decorFrom(saved.decor),
+    decor: decorFrom(saved.decor, saved.home),
     // A stamp that is not one the table can make is dropped.
     stamps: (saved.stamps ?? []).filter(isStamp).slice(0, MAX_STAMPS),
     stampSales: Number.isInteger(saved.stampSales?.day) ? saved.stampSales : null,

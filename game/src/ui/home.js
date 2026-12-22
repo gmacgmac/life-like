@@ -43,8 +43,10 @@ function sleeper(ctx, x, look, night, t, starry) {
 }
 
 // The room goes dark for the night, then a warm dawn into full light, with Z z z while asleep.
-function nightFalls(ctx, view, bedX, night, t, air) {
-  drawNightRoom(ctx, view, { ...air, t, dark: night.dark, dawn: night.dawn });
+function nightFalls(ctx, view, room, bedX, night, t, air) {
+  ctx.save();
+  ctx.translate(-room.camera, 0);
+  drawNightRoom(ctx, room, { ...air, t, dark: night.dark, dawn: night.dawn });
   if (night.eyesClosed && !night.done && night.dawn < 0.8) {
     for (let i = 0; i < 3; i++) {
       const rise = (t * 0.6 + i / 3) % 1;
@@ -52,22 +54,27 @@ function nightFalls(ctx, view, bedX, night, t, air) {
         { size: 16 + i * 6, weight: 700, colour: `rgba(255,255,255,${0.9 * (1 - rise)})` });
     }
   }
+  ctx.restore();
   const light = night.dark < 0.45;
   text(ctx, night.dawn > 0 ? 'Morning is coming...' : 'Goodnight!', view.width / 2, 176,
     { size: 20, weight: 700, colour: light ? INK : '#FFFFFF', align: 'center' });
   text(ctx, 'Enter to skip', view.width / 2, view.height - 24, { size: 12, colour: light ? MUTED : 'rgba(255,255,255,0.8)', align: 'center' });
 }
 
-export function drawHome(ctx, { ui, player, look, stock, store, hunger, day, energy, time, view, t, hands, shown, chosen, kitchen, nounOf, home = 'caravan', season = 'summer', shower = 0, table = null, cupboardSize = null, decor }) {
+export function drawHome(ctx, { ui, player, look, stock, store, hunger, day, energy, time, view, t, hands, shown, chosen, kitchen, nounOf, home = 'caravan', season = 'summer', shower = 0, table = null, cupboardSize = null, decor, room: long = view.width, camera = 0 }) {
   const b = HOME_SPOTS.find((s) => s.id === 'bed');
   const night = ui.mode === 'bedtime' ? bedtimeAt(ui.t) : null;
   // Through the night the clock runs from when you went to bed round to morning (D122).
   const now = night ? nightClock(ui.t, ui.from ?? time, WAKE) : time;
   const air = { home, season, shower, time: now };
+  // The whole length of the room; only the piece the screen is on is painted.
+  const room = { width: long, height: view.height, camera, seen: view.width };
+  ctx.save();
+  ctx.translate(-camera, 0);
   // Your own things (D146): further back than you, or nearer.
   const things = (which, paint = drawThing) => decor.things.filter(which).forEach((o) => paint(ctx, o.id, o.x, o.y, { t, on: !!decor.on[o.id] && !night, evening: decor.evening * (night ? 1 - night.dark : 1) }));
   const behind = (o) => o.id !== 'rug' && o.y <= FLOOR + 6;
-  drawInterior(ctx, view, { ...air, time: night ? ui.from ?? time : time, t, spots: HOME_SPOTS, cooking: ui.mode === 'cook',
+  drawInterior(ctx, room, { ...air, time: night ? ui.from ?? time : time, t, spots: HOME_SPOTS, cooking: ui.mode === 'cook',
     lamp: !night ? 1 : night.dawn > 0 ? 0 : 1 - night.dark, lying: night?.lying, starry: decor.starry,
     onFloor: () => things((o) => o.id === 'rug'), inRoom: () => things(behind) });
   if (decor.evening > 0) things(behind, drawThingLight);
@@ -84,9 +91,12 @@ export function drawHome(ctx, { ui, player, look, stock, store, hunger, day, ene
   }
   things((o) => o.id !== 'rug' && o.y > FLOOR + 6);
   if (decor.hold) drawHolding(ctx, decor.hold.item, decor.hold.x, decor.hold.y, t);
+  ctx.restore();
+  // The clock glows in the dark, so at night it goes on last; by day it slides behind the card.
+  const clock = () => drawWallClock(ctx, 544 - camera, 108, now, night?.dark ?? 0);
+  if (!night) clock();
   tummy(ctx, 16, { hunger, day, energy, time: now });
-  if (night) nightFalls(ctx, view, b.x, night, t, air);
-  drawWallClock(ctx, 544, 108, now, night?.dark ?? 0);
+  if (night) { nightFalls(ctx, view, room, b.x, night, t, air); clock(); }
 
   if (ui.mode === 'cupboard') cupboardPanel(ctx, ui, stock, store, view, cupboardSize);
   else if (ui.mode === 'table' && table) drawTablePanel(ctx, view, table);
