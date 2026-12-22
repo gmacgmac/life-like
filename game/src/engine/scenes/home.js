@@ -89,10 +89,14 @@ export function installHomeScene(core) {
     const ui = g.homeUi;
     const enter = input.tapped('Enter') || input.tapped('Space');
     const back = input.tapped('Escape') || input.tapped('Backspace');
+    if (ui.mode !== 'bedtime') core.playMusic(ui, dt);
     if (ui.mode === 'walk') {
       walk(dt, 60, 900);
+      if (input.tapped('KeyD')) { core.openDecor(ui); return; }
+      if (input.tapped('KeyE') && core.useFun(ui)) return;
       if (!enter) return;
       const spot = spotAt(g.player.x, homeOf(g.home).table);
+      if (!spot) core.useFun(ui);
       if (spot?.id === 'bed') goToBed();
       else if (spot?.id === 'cupboard') Object.assign(ui, { mode: 'cupboard', col: 0, index: 0 });
       else if (spot?.id === 'cooker') Object.assign(ui, { mode: 'cook', index: 0, search: '' });
@@ -120,6 +124,10 @@ export function installHomeScene(core) {
       if (bedtimeAt(ui.t).done || input.tapped('Enter')) sleep(FULL_ENERGY);
     } else if (ui.mode === 'desk') {
       updateDesk(ui);
+    } else if (ui.mode === 'decor') {
+      core.updateDecor(ui);
+    } else if (ui.mode === 'place') {
+      core.updatePlace(ui, dt);
     } else if (ui.mode === 'table') {
       core.updateTable(ui);
     } else if (ui.mode === 'morning' && enter) {
@@ -246,7 +254,7 @@ export function installHomeScene(core) {
   // Sleeping starts a new day at 8:00 am: new people with requests and letters, a new crowd
   // (D91), and as rested as the night allowed.
   function sleep(energy) {
-    startDay(energy);
+    g.homeUi.arrived = startDay(energy);
     g.homeUi.mode = 'morning';
   }
 
@@ -263,6 +271,8 @@ export function installHomeScene(core) {
     g.letters = topUpLetters(g.letters, rng(seed + 2), makeLetterId);
     g.street = null;
     beep({ freq: 660, length: 0.2, type: 'sine', gain: 0.04 });
+    // The van has been to your home in the night, wherever you slept (D146).
+    return core.deliverFurniture();
   }
 
   // Where the phone was taken out, as Uber's stops name it: the caravan counts as the park.
@@ -317,6 +327,7 @@ export function installHomeScene(core) {
     if (input.tapped('KeyP')) { close(); return; }
     if (ph.app === 'wallet') { swapIn(ph, enter, SWAP_FEE); return; }
     if (ph.app === 'car') { carApp(ph, enter); return; }
+    if (ph.app === 'homeshop') { core.homeShopApp(ph, enter); return; }
     if (ph.app === 'bustum' && input.tapped('ArrowLeft')) ph.index = (ph.index + KINDS.length - 1) % KINDS.length;
     if (ph.app === 'bustum' && input.tapped('ArrowRight')) ph.index = (ph.index + 1) % KINDS.length;
     if (ph.app !== 'taxi') { if (enter) Object.assign(ph, { app: null, index: 0 }); return; }
@@ -480,12 +491,15 @@ export function installHomeScene(core) {
       shown: g.homeUi.step === 'pick' ? deskShown(g.homeUi) : [],
       chosen: new Set(g.homeUi.step === 'pick' ? hands()[g.homeUi.hand]?.ids ?? [] : []),
       home: g.home ?? 'caravan', season: seasonOn(g.day), shower: showerAt(g.day, g.time), cupboardSize: homeOf(g.home).cupboard,
-      table: g.homeUi.mode === 'table' ? core.tableView(g.homeUi) : null,
+      table: g.homeUi.mode === 'table' ? core.tableView(g.homeUi) : null, decor: core.decorView(),
     });
+    if (g.homeUi.mode === 'place') core.placePrompt();
     if (g.homeUi.mode !== 'walk') return;
     const table = homeOf(g.home).table;
     const spot = spotAt(g.player.x, table);
-    paper(ctx, VIEW, VIEW.height - 62, spot?.label ?? `Walk to the bed, cupboard, cooker${table ? ', table' : ''} or desk  \u00B7  P for your phone`);
+    const fun = core.funWords();
+    paper(ctx, VIEW, VIEW.height - 62, spot ? `${spot.label}${fun ? `  \u00B7  E to ${fun}` : ''}` : fun ? `Press Enter to ${fun}  \u00B7  D to decorate`
+      : `Walk to the bed, cupboard, cooker${table ? ', table' : ''} or desk  \u00B7  D to decorate  \u00B7  P for your phone`);
   }
 
   function drawParkScene() {
@@ -523,7 +537,7 @@ export function installHomeScene(core) {
     drawPhone(ctx, {
       phone: g.phone, here: uberHere(), purse: g.purse, reputation: g.reputation, day: g.day,
       hunger: g.hunger, job: g.job ? `${getJob(g.job.id)?.name} · ${rankOf(g.job).name}${toNext(g.job) === null ? '' : ` (${toNext(g.job)} to go)`}${isBoss(g.job) ? ` · Training ${g.job.trainShifts ?? 0}/3${g.job.helpers ? ` · Helpers ${g.job.helpers}` : ''}` : ''}` : null, stock: g.stock,
-      letters: carriedLetters(), view: VIEW, buses: bustum(), hotels: stayAwayView(), bank: loydsView(), home: g.home ?? 'caravan', euros: g.euros ?? 0, car: carView(),
+      letters: carriedLetters(), view: VIEW, buses: bustum(), hotels: stayAwayView(), bank: loydsView(), home: g.home ?? 'caravan', euros: g.euros ?? 0, car: carView(), homeShop: g.phone.app === 'homeshop' ? core.homeShopView() : null,
     });
   }
 

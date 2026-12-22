@@ -36,6 +36,8 @@ const HIGH_FRONTS = [
   { name: 'Station', colour: '#CBB89A', signColour: '#2C5A8C', width: 240, height: 230, kind: 'train', to: 'sea' },
   { name: "Sainsbury's", colour: '#E2DCCC', signColour: '#E07A2A', width: 300, height: 220, kind: 'soon' },
   { name: 'Toy shop', colour: '#C98A9A', signColour: '#7F3FA8', width: 180, height: 190 },
+  // The Big Home Shop (D146): the biggest shop in town, for things to make your home cosy.
+  { name: 'Big Home Shop', colour: '#C9BDEE', signColour: '#7A5FB8', width: 460, height: 260, kind: 'homeshop' },
   { name: 'Shoe shop', colour: '#8E9AB0', signColour: '#2C3E63', width: 170, height: 186 },
   { name: 'Estate agent', colour: '#D9CDB4', signColour: '#2F5D50', width: 190, height: 200, kind: 'estate' },
   { name: 'Pet shop', colour: '#A7B98A', signColour: '#3F7A2A', width: 170, height: 186 },

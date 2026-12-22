@@ -2,6 +2,7 @@
 // striped awnings, things in the window, pots by the door. Each is painted once per season as a
 // sprite; what moves (a swinging sign, chimney smoke, the lift) is drawn fresh each frame.
 
+import { drawThing } from './furniture.js';
 import { LOOK, leafBall, snowCap, flowerBed, drawSmoke } from './scenery.js';
 import { ROUNDED, SHADOW, alpha, lighter, darker, mix, rr, dot, fade, sprite, grain, bricks, scatter, seedOf } from './paint.js';
 
@@ -51,7 +52,7 @@ export function paintShopfront(c, front, season) {
   c.strokeStyle = 'rgba(255,246,232,0.55)'; c.lineWidth = 1.4; c.beginPath(); c.roundRect(8.5, sy + 3.5, w - 17, 21, 7); c.stroke();
   label(c, front.name.toUpperCase(), w / 2, sy + 19, 13.5, CREAM);
 
-  for (const d of displays(front)) shopWindow(c, d, front, seed);
+  displays(front).forEach((d, i) => (front.kind === 'homeshop' ? roomWindow : shopWindow)(c, d, front, seed, i));
   awning(c, w, sy + 30, sign, season);
   door(c, w / 2, sign, season);
   c.fillStyle = darker(wall, 0.4); c.fillRect(0, -10, w / 2 - DOOR.w / 2 - 5, 10); c.fillRect(w / 2 + DOOR.w / 2 + 5, -10, w / 2 - DOOR.w / 2 - 5, 10);
@@ -148,6 +149,23 @@ function shopWindow(c, { x, y, w, h }, front, seed) {
   c.fillStyle = 'rgba(255,255,255,0.3)';
   c.beginPath(); c.moveTo(x + w * 0.12, y); c.lineTo(x + w * 0.34, y); c.lineTo(x + w * 0.06, y + h); c.lineTo(x - w * 0.16, y + h); c.closePath(); c.fill();
   c.beginPath(); c.moveTo(x + w * 0.42, y); c.lineTo(x + w * 0.49, y); c.lineTo(x + w * 0.21, y + h); c.lineTo(x + w * 0.14, y + h); c.closePath(); c.fill();
+  c.restore();
+}
+
+// The Big Home Shop (D146) sets out its windows like little rooms.
+const WINDOW_ROOMS = [[['lamp', 0.17, 0.9], ['armchair', 0.5, 0.95], ['poster', 0.82, 0.9]], [['tv', 0.27, 0.8], ['beanbag', 0.7, 0.95]]];
+function roomWindow(c, { x, y, w, h }, front, seed, which) {
+  rr(c, x - 4, y - 4, w + 8, h + 8, 9, CREAM);
+  c.save();
+  rr(c, x, y, w, h, 6); c.clip();
+  c.fillStyle = fade(c, 0, y, 0, y + h, '#FFF1D6', which ? '#CFE6F4' : '#F9D3DC'); c.fillRect(x, y, w, h);
+  for (let k = 0; k < w / 18; k++) rr(c, x + k * 18, y, 9, h, 0, 'rgba(255,255,255,0.3)');
+  rr(c, x, y + h - 14, w, 14, 0, '#E3B98E');
+  for (const [id, at, size] of WINDOW_ROOMS[which]) {
+    c.save(); c.translate(x + w * at, id === 'poster' ? y + h * 0.42 : y + h - 6); c.scale(size * 0.78, size * 0.78); drawThing(c, id, 0, 0); c.restore();
+  }
+  c.fillStyle = 'rgba(255,255,255,0.22)';
+  c.beginPath(); c.moveTo(x + w * 0.12, y); c.lineTo(x + w * 0.26, y); c.lineTo(x + w * 0.1, y + h); c.lineTo(x - w * 0.04, y + h); c.closePath(); c.fill();
   c.restore();
 }
 

@@ -151,7 +151,7 @@ export function drawStreetHud(ctx, { stock, purse, reputation = 0, view, prompt,
 // A slip of paper with words on it, in the middle of the screen: rounded, a little see-through,
 // with a second sheet peeping out behind. The keys to press are drawn as little keys.
 const TONES = { cream: ['#FFFAF0', '#FBD9E2'], mint: ['#EDFBF1', '#BFE8D2'], peach: ['#FFF1E4', '#FFD3BD'] };
-const KEYS = /\b(Enter|Space|Esc|[BCGMPRSX](?= (?:to|for)\b))\b/;
+const KEYS = /\b(Enter|Space|Esc|[BCDEGMPRSX](?= (?:to|for)\b))\b/;
 const GAP = 7;
 export function paper(ctx, view, y, words, { tone = 'cream', least = 0, h = 40, size = 14, cx = view.width / 2 } = {}) {
   const parts = words.split(KEYS).map((s, i) => ({ s: s.replace(/^:/, ''), key: i % 2 === 1 }));

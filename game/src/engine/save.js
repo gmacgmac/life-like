@@ -13,6 +13,7 @@ import { listForShop } from './lists.js';
 import { HOTELS, roomOf } from './hotels.js';
 import { HOMES, homeOf } from './homes.js';
 import { abroadJob } from './workabroad.js';
+import { decorFrom, noDecor } from './decor.js';
 import { isStamp, MAX_STAMPS } from './stamps.js';
 
 export const SAVE_KEY = 'life.save.v1';
@@ -24,7 +25,7 @@ const ids = (list) => (list ?? []).filter(Boolean).map((p) => p.id);
 const carried = (list) => (list ?? []).filter(Boolean).map((p) => ({ id: p.id, paid: p.paid, slices: p.slices }));
 const PLACE = { shop: 'shop', info: 'shop', putback: 'shop', scan: 'shop', receipt: 'shop',
   street: 'street', bus: 'street', walk: 'street', trade: 'street', secondhand: 'street', office: 'street', work: 'street', post: 'street',
-  park: 'park', home: 'park', boat: 'seaside', estate: 'street', stampsell: 'street', moneyshop: 'airport', ...Object.fromEntries(PLACE_IDS.map((id) => [id, id])) };
+  park: 'park', home: 'park', boat: 'seaside', estate: 'street', stampsell: 'street', homeshop: 'street', moneyshop: 'airport', ...Object.fromEntries(PLACE_IDS.map((id) => [id, id])) };
 
 const hotelDoorX = (g) => g.hotel.outside.x ?? g.street?.fronts.find((f) => f.kind === 'hotel')?.doorX ?? 400;
 
@@ -39,6 +40,7 @@ export function snapshot(g) {
   // In a hotel (D130), you are saved just outside its door, still holding your room.
   // On the river boat (D132), you are saved back at the dock you left, with the fare back.
   // In a mobile home (D133), you are saved outside its door, like the caravan.
+  // In the Big Home Shop (D146), you are saved outside its door too.
   const inHotel = ['lobby', 'lift', 'room'].includes(g.state) && g.hotel;
   // A shift or an interview abroad (D136) is saved outside the place you came from.
   // In your car (D141), you are saved where you set off from: the drive starts again.
@@ -85,6 +87,7 @@ export function snapshot(g) {
     })),
     place,
     home: g.home ?? 'caravan',
+    decor: g.decor ?? noDecor(),
     stamps: g.stamps ?? [],
     stampSales: g.stampSales ?? null,
     euros: g.euros ?? 0,
@@ -92,7 +95,7 @@ export function snapshot(g) {
     abroadJobs: Object.fromEntries(Object.values(g.abroadJobs ?? {}).map(({ id, mistakes, shifts }) => [id, { id, mistakes, shifts }])),
     vanRounds: g.vanRounds ?? 0, car: g.car ? { fuel: g.car.fuel ?? 1, tyres: g.car.tyres ?? 1, electric: !!g.car.electric, pluggedAt: g.car.pluggedAt ?? null } : null, fines: (g.fines ?? []).map(({ day, reason }) => ({ day, reason })),
     outsideHome,
-    player: { x: inHotel ? hotelDoorX(g) : outsideHome && outsideHome !== 'street' ? homeOf(g.home).x : g.player.x, side: g.player.side, level: g.player.level, facing: g.player.facing },
+    player: { x: inHotel ? hotelDoorX(g) : outsideHome && outsideHome !== 'street' ? homeOf(g.home).x : at === 'homeshop' ? g.homeShop.doorX : g.player.x, side: g.player.side, level: g.player.level, facing: g.player.facing },
     booking: g.booking ? { hotel: g.booking.hotel, room: g.booking.room, day: g.booking.day, nights: g.booking.nights ?? 1,
       price: g.booking.price ?? 0, paid: g.booking.paid !== false, key: !!g.booking.key, flowers: g.booking.flowers ?? 0, flowerDay: g.booking.flowerDay ?? null } : null,
     card: { owed: g.card?.owed ?? 0 },
@@ -215,6 +218,7 @@ export function restore(saved, deps) {
     card: { owed: Number.isFinite(saved.card?.owed) && saved.card.owed > 0 ? saved.card.owed : 0 },
     player: homeDoor ? { ...saved.player, x: homeDoor + 60 } : saved.player,
     home: HOMES[saved.home] ? saved.home : 'caravan',
+    decor: decorFrom(saved.decor),
     // A stamp that is not one the table can make is dropped.
     stamps: (saved.stamps ?? []).filter(isStamp).slice(0, MAX_STAMPS),
     stampSales: Number.isInteger(saved.stampSales?.day) ? saved.stampSales : null,

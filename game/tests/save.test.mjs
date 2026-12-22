@@ -406,3 +406,14 @@ test('your car with its petrol and tyres, your van rounds and your fines are sav
   const petrol = restore({ ...JSON.parse(JSON.stringify(snapshot(g))), car: { fuel: 0.4, tyres: 0.25 } }, deps);
   assert.deepEqual(petrol.car, { fuel: 0.4, tyres: 0.25, electric: false, pluggedAt: null });
 });
+
+test('the things in your home are saved where you put them; in the Big Home Shop you are saved outside its door', () => {
+  const decor = { owned: [{ id: 'tv', out: true, x: 500, y: 450 }, { id: 'poster', out: false, x: 0, y: 0 }], coming: ['lamp'] };
+  const g = { ...midRun('street'), state: 'homeshop', homeShop: { doorX: 1500 }, decor };
+  g.player.x = 90;
+  const r = roundTrip(g);
+  assert.deepEqual([r.place, r.player.x, r.decor], ['street', 1500, decor]);
+  const buying = roundTrip({ ...g, state: 'confirm', confirm: { back: 'homeshop' } });
+  assert.deepEqual([buying.place, buying.player.x], ['street', 1500]);
+  assert.deepEqual(roundTrip({ ...midRun('street'), decor: undefined }).decor, { owned: [], coming: [] }, 'an older save has none');
+});

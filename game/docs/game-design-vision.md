@@ -155,6 +155,7 @@ mechanic works.
 | D143 | **Your own car, part 3: the electric engine.** £300 at the petrol station turns your petrol car electric. A full battery goes twice as far as a tank (eight drives). You plug it in at a charger outside your front door for £3; it fills over two hours, or while you sleep, and the car stays at home while it is charging. The petrol station has a fast charger: £10, full at once | "You start with petrol and then you move to electric if you pay for an electric engine", "You just go home and you have to put it on charge", "it's also cheaper to fill", "It's like outside the front door and you just need to plug it into charges. And it goes a bit, quite a bit further before it needs filling", "Yes, build it" |
 | D144 | **The look goes soft, like Bluey, and the seasons turn.** The scenery is soft and rounded, with texture, depth and glowing light: snowy and cosy in winter, blossom in spring, sunny and bright in summer, falling leaves in autumn. Each season lasts four days. The street is first; the panels and words, the signs, the other places and then the characters follow, one at a time. For the scenery this takes the place of D40's flat colour with no shading, and D33's snow now comes in winter; the characters keep D40 until they are planned | "The one I fancied was bluey because it was soft and it was beautiful", "Can you do like everything in Bluey's style? In winter, it would be snowy and cosy. In the summer, it would be sunny and bright", "it changes a different season as the days go by", "Yeah, go ahead start with the street for now" |
 | D145 | **The shops go soft, and dress up for a party each season.** Winter keeps Christmas. Spring is Easter, with a big bunny and a basket of painted eggs; summer is a beach party, with a palm tree and a smiley sun; autumn is a friendly Halloween, with pumpkins and a smiley ghost. Only what a shop wears changes: what it sells stays the same | Chose "Parties" over nature or a bit of both; "Yes, the shops" |
+| D146 | **Decorate your home, for cosy stars.** The Big Home Shop, a really big shop on the High Street, and an app on the phone sell the same twelve things at the same prices (£5 to £80): comfy things, fun things and pretty things. The van brings them the next morning, whichever way they are bought. You put each one anywhere you like in your room, and can move it or put it away. Everything you put out makes home cosier and earns stars, and each star means the Awake bar goes down more slowly: up to three in the caravan and five in a mobile home | Chose "Cosy stars" over things you use or just for looking at; "A new like a shop on the road, like a home shop, it's a really big shop though. And you can also order things on your phone too", "Both the same", "Put it anywhere", "Comfy things, Fun things, Pretty things", "Yes, build it" |
 | D42 | The game is called **Life**, and it is one game, not two: you go to the shops in real life, where you both work a list and spot a bargain | The designer's correction to an earlier framing of mine |
 | D43 | **Every shopper has their own shopping list.** The crowd is the market, and the crowd is the clock — dawdle and they take your items | Demand has to come from somewhere real |
 | D44 | **You see what people take, never how much money they have** | "If you saw how much money they had you wouldn't sell to the rich people — they just want it cheaper" |
@@ -754,7 +755,7 @@ is saved, and one with nothing owed and no reputation, or bad numbers, is droppe
 | **Bustum** | An app on the phone (P): the next three buses from each stop, on time or "Late: stuck in traffic", in the order they will really come. ← → switches to trains, which can be "Late: signal problems" |
 | **The train** | A station on the High Street, next to the bus stop. Trains every 20 to 40 game minutes, about a quarter held up by signal problems, 4 to 15 minutes late. Sit on the platform bench, pay £3 as you get on, and ride out through fields to the sea. Trains back from the seaside station the same way, and you step off beside the High Street station |
 | **The seaside** | A promenade along the sand and the sea, with beach huts, seagulls and things that change with the season. The ice cream van: £1.50, fills a quarter of your tummy, gone home at night. The pier, with an arch, a big wheel and a pavilion at the end: Enter to look out to sea. A little jetty by the pier, where the river boat goes up to the High Street (£2). People out for the day stroll along; nobody asks for things. Uber home works from here, and midnight sends you to sleep as anywhere |
-| **The High Street** | Sainsbury's ("Opening soon"), a toy shop, a shoe shop, a pet shop and a library (scenery for now), the river under its stone bridge with the boat to the seaside (£2), passers-by, and two people of its own asking for things. No park gate: home is by bus or the taxi. Letters to post are only brought to you on your own street |
+| **The High Street** | Sainsbury's ("Opening soon"), the Big Home Shop, which sells things to decorate your home (D146), a toy shop, a shoe shop, a pet shop and a library (scenery for now), the river under its stone bridge with the boat to the seaside (£2), passers-by, and two people of its own asking for things. No park gate: home is by bus or the taxi. Letters to post are only brought to you on your own street |
 | **Walking home** | A footpath sign at the far end of the seaside and of the High Street, for when you cannot pay the fare. Free, and slow: from the seaside a minute of walking while 2½ hours go by, past the coast, fields and town; from the High Street 20 seconds and half an hour. You get hungrier and sleepier as the clock runs, and arrive by your street's bus stop |
 | **The airport** | By train from the High Street (the station asks: Enter the seaside, A the airport, both £3) or by Uber (£4). A glass terminal with a departures board, the control tower and planes on the runway, the station back, an Uber pick-up and a footpath home (45 seconds, an hour and a half) |
 | **The plane** | To Italy from Gate 1, every one to two hours, about a fifth late from bad weather. £30 return: paid as you board going out, free coming home; the ticket is saved. Take-off, above the clouds over the sea, then landing (Enter lands sooner) |
@@ -891,6 +892,23 @@ refresh puts you outside its door.
 **Proven by** — `game/tests/homes.test.mjs` (all nine), and `your home and stamps are saved; in a
 mobile home a refresh puts you outside its door, and bad stamps are dropped` in `game/tests/save.test.mjs`.
 
+### Decorating your home (D146)
+
+**Rule** — the shop and the phone sell the same twelve things at the same prices, one of each, paid
+from your purse; an order comes the next new day, wherever you slept, and goes in the box; a thing
+stays on the wall or the floor it belongs to, clear of the card in the top left corner, and the quilt
+only goes on the bed; only things you have put out count; three cosy points (shown as moons) make a
+star, up to `HOMES[id].stars`; each star takes 5% off how fast you tire, on top of what the home does.
+On the phone Enter twice buys, and in the shop a question comes first, so nothing is bought by
+accident. Whether the TV, the music or the train is on is not saved. In the shop, a refresh puts you
+outside its door.
+**Where** — `game/data/furniture.js` (`FURNITURE`), `game/src/engine/decor.js` (`buyFurniture`, `deliver`,
+`keepInRoom`, `cosyStars`, `restFactor`, `decorFrom`), `game/src/engine/scenes/homeshop.js`
+(`installHomeShopScene`), `game/src/art/furniture.js` (`drawThing`), `game/src/art/homeshop.js`
+(`drawHomeShop`), `game/src/ui/decor.js` (`drawDecorPanel`, `drawHomeShopApp`), `game/src/ui/home.js` (`drawHome`).
+**Proven by** — `game/tests/decor.test.mjs`, and `the things in your home are saved where you put
+them; in the Big Home Shop you are saved outside its door` in `game/tests/save.test.mjs`.
+
 ### Homes abroad and euros (D134)
 
 **Rule** — the van is £10 within England and £40 if the old or new home is abroad; a home of the
@@ -986,6 +1004,8 @@ checked by eye.
 | **Moving up** | The Homes app shows what is for sale; the estate agent on the High Street sells it. A mobile home on your street by the park gate (£150), at the seaside (£200), or in Italy, France or Spain (£150 each), each with a FOR SALE board until you buy. The van brings your things: £10 in England, £40 to or from abroad, and you fly yourself. A mobile home can be moved for the van and any difference in price. In a mobile home the Awake bar runs down more slowly (more so by the sea), the cupboard holds 40 things (the caravan 20), and there is a making table for stamps. Once you move, the caravan is not yours |
 | **Euros** | Abroad, things cost euros, paid from the E-purse. The Wallet app on the phone shows both purses and swaps £5, £10 or £20 either way at £1 = €1.20, for a 50p fee; the money shop at the airport swaps for free. Plane tickets are in pounds. When the E-purse runs short, E-Loyds pays, up to €24 owed; hotels abroad go on E-Loyds. The Loyds app shows both cards and pays each back |
 | **Stamps** | At the making table: ↑ ↓ choose the picture, colour or border, ← → change it, Enter makes it. Plain: 20 minutes, £1. Fancy gold: an hour, £2.50. The day's favourite picture sells for double. Carry up to 12; Waitrose and the post office each buy three a day (M at their doors) |
+| **Decorating** | D at home opens your things: twelve cards, yours in colour, with your cosy stars. Enter picks one, the arrow keys move it anywhere (wall things on the wall, floor things on the floor), Enter puts it down; X puts it in the box under your bed. Enter or E by the TV, the music player or the train set turns it on. Everything comes with you when you move |
+| **Cosy stars** | Each thing you put out gives one, two or three moons, and three moons make a star: up to three stars in the caravan and five in a mobile home. Each star makes you tire 5% more slowly all day |
 | **The caravan** | Walk to the bed (sleep, new day: only from 7:00 pm, or when you are tired), the cupboard (put things away or take them out) the kitchen (eat a snack or make a meal), or the desk (write a shopping list) |
 | **Hunger** | The tummy bar shows on the street and in the park. Below 30% you walk at two thirds of your speed; at empty, under half |
 | **The kitchen** | Type to search by name, by meal ("breakfast") or by what goes in it ("cheese"). What you can eat now comes first. A meal uses one of each thing in it (cupboard first) and fills half your tummy; a snack fills a quarter; a birthday cake is six slices. Anything missing is named. Any meal at any time |
@@ -998,7 +1018,7 @@ checked by eye.
 | **Saved** | The day, the time, the tummy, how tired you are and the cupboard. Over the phone you are saved where you are; in a taxi, where it was going |
 
 Choices I made where the designer did not say, to check with them: the taxi costs £4; walking home is
-free, so nobody is stuck with no money; decorating waits for a furniture shop; cooking takes
+free, so nobody is stuck with no money; cooking takes
 from the cupboard before what you carry.
 
 ### Hunger, home and the day
@@ -1121,6 +1141,8 @@ in the game, for wherever the player is (`game/src/ui/hud.js` (`HELP`)).
 | S | At your workplace door: go shopping instead of working |
 | a–z 0–9 | At the post office: type the address from the sticker |
 | P | Your phone: taxi, wallet, your things (on the street, in the park, at home) |
+| D | At home: decorate, and see your cosy stars |
+| E | At home: turn on the TV, the music player or the train set |
 | Click a product | Take it if in reach, otherwise read about it |
 | Click a shopper | Nudge them aside |
 
@@ -1144,7 +1166,6 @@ Raised in playtesting and not yet built:
 
 - **More jobs**: stacking shelves, then selling and telling people about products (D71).
 - **Sainsbury's**, with a job there.
-- **Decorating the caravan** (a bed, a sofa, pictures), with a furniture shop to buy from.
 - The car and the car park.
 - A phone that pre-orders medicines from a pharmacy by the till, with a storeroom holding five of every medicine.
 - The **bakery**.
@@ -1230,3 +1251,4 @@ Raised in playtesting and not yet built:
 | 2026-12-22 | 1.55 | The airport goes soft and follows the seasons, with planes taking off, balloons, geese and a rainbow (D144) |
 | 2026-12-22 | 1.56 | The park and the caravan go soft and follow the seasons, with ponds, ducks, skaters and fairy lights (D144) |
 | 2026-12-22 | 1.57 | The inside of your home goes soft and cosy, with the season and the night sky through the windows (D144) |
+| 2026-12-22 | 1.58 | Decorate your home: the Big Home Shop, its phone app, twelve things to put anywhere, and cosy stars (D146) |

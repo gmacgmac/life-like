@@ -33,7 +33,6 @@ import {
 import { streetSpawnX, isAtDoor } from '../flow.js';
 import { PARK } from '../../art/park.js';
 import { isNight, tooSleepy, clockText, getTireder, MINUTES_PER_SECOND } from '../daytime.js';
-import { tireMinutes } from '../homes.js';
 import { getHungrier } from '../home.js';
 import { topUpRequests } from '../requests.js';
 import { RIVER, BUS_FARE, TRAIN_FARE, busAt, canPayFare, STREET_NAMES, timetable, nextBuses, arrivesAt, OFF_THE_BUS, RIDES, WALKS, walkClock, walkDone, PLACE_OF_STOP } from '../travel.js';
@@ -107,6 +106,8 @@ export function installStreetScene(core) {
         core.atMobileHome(front.home);
       } else if (front?.kind === 'estate') {
         core.openEstate();
+      } else if (front?.kind === 'homeshop') {
+        core.openHomeShop();
       } else if (front?.kind === 'hotel') {
         core.enterHotel(front.hotel, { state: 'street' });
       } else if (front?.kind === 'soon') {
@@ -505,6 +506,7 @@ export function installStreetScene(core) {
     if (front?.kind === 'hotel') return `${front.name}: press Enter to go in`;
     if (front?.kind === 'mobile') return core.mobilePrompt(front.home);
     if (front?.kind === 'estate') return 'Estate agent: press Enter to buy a home';
+    if (front?.kind === 'homeshop') return 'The Big Home Shop: press Enter to look round';
     if (front?.kind === 'river') return `River boat: press Enter to row to the seaside (${money(RIVER.fare)})`;
     if (front?.kind === 'walk') return 'Footpath: press Enter to walk home (free, but it takes a while)';
     if (front?.kind === 'train') return `Station: press Enter for trains to the seaside or the airport (${money(TRAIN_FARE)})`;
@@ -588,7 +590,7 @@ export function installStreetScene(core) {
     g.player.breath += dt * 2.1;
     const extra = walkClock(w.start, walk, w.t) - g.time;
     if (extra > 0) {
-      g.energy = getTireder(g.energy, tireMinutes(g.home, extra));
+      g.energy = getTireder(g.energy, core.tire(extra));
       g.hunger = getHungrier(g.hunger, extra / MINUTES_PER_SECOND);
       g.time += extra;
     }

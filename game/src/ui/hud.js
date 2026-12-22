@@ -378,12 +378,17 @@ const HELP = {
     ['N', 'work door, Boss: train new staff'],
     ['R', 'work door: your helper works (half pay)'],
     ['!', 'someone with a request: bring it for a reward'],
-    ['P', 'your phone: Uber, Bustum, Stay Away, Loyds, Homes, wallet, things'],
+    ['P', 'your phone: Uber, Bustum, Stay Away, Loyds, Homes, shop, wallet, things'],
     ['G', 'by a brick wall: spray your name (bad!)'],
     ['B', 'your bad habit, where you can do it (bad!)'],
     ['M', 'at Waitrose or the post office: sell your stamps'],
     ['C', 'at your own door: plug in your electric car'],
     ['N', 'start a new game'],
+  ],
+  homeshop: [
+    ['\u2190 \u2192', 'walk round the shop'],
+    ['Enter', 'buy the thing you are next to, or go out of the door'],
+    ['Esc', 'leave the shop'],
   ],
   estate: [
     ['\u2191 \u2193', 'choose a home'],
@@ -440,7 +445,7 @@ const HELP = {
     ['\u2190 \u2192', 'walk around the park'],
     ['Enter', 'at the caravan: go home; at the gate: the shops'],
     ['C', 'at your own door: plug in your electric car'],
-    ['P', 'your phone: Uber, Bustum, Stay Away, Loyds, Homes, wallet, things'],
+    ['P', 'your phone: Uber, Bustum, Stay Away, Loyds, Homes, shop, wallet, things'],
   ],
   seaside: [
     ['\u2190 \u2192', 'walk along the seafront'],
@@ -454,7 +459,7 @@ const HELP = {
     ['Enter', 'at a gate, a station or a stall: use it'],
     ['J  W', 'at the café, the churros stall or the gelato cart: ask for a job, then work'],
     ['Esc', 'stand up from a seat or a bench'],
-    ['P', 'your phone: Uber, Bustum, Stay Away, Loyds, Homes, wallet, things'],
+    ['P', 'your phone: Uber, Bustum, Stay Away, Loyds, Homes, shop, wallet, things'],
   ],
   river: [
     ['\u2190 \u2192', 'paddle: press them in turn, fast'],
@@ -478,6 +483,10 @@ const HELP = {
     ['Enter', 'use it; at the table, make a stamp'],
     ['\u2191 \u2193', 'choose in the cupboard, a dinner, or the stamp part'],
     ['\u2190 \u2192', 'at the table: change the picture, colour or border'],
+    ['D', 'decorate: your things, and your cosy stars'],
+    ['\u2190 \u2191 \u2192 \u2193', 'move a thing anywhere; Enter puts it down'],
+    ['X', 'put a thing back in the box'],
+    ['E', 'turn on the TV, the music or the train'],
     ['Esc', 'close the cupboard, cooker or table'],
     ['P', 'your phone'],
   ],
@@ -517,6 +526,7 @@ const HELP = {
   ],
 };
 const HELP_FOR = {
+  homeshop: 'homeshop',
   shop: 'shop', info: 'shop', putback: 'till', scan: 'till', receipt: 'till',
   street: 'street', confirm: 'street', trade: 'trade', secondhand: 'secondhand',
   office: 'office', work: 'work', post: 'post', park: 'park', home: 'home', phone: 'phone', taxi: 'park', bus: 'street', seaside: 'seaside', walk: 'street', airport: 'places', italy: 'places', france: 'places', spain: 'places', lobby: 'hotel', lift: 'hotel', room: 'hotel', boat: 'places', river: 'river', dock: 'dock', estate: 'estate', stampsell: 'stampsell', moneyshop: 'moneyshop', drive: 'drive', garage: 'garage',

@@ -252,10 +252,10 @@ export function installHotelScene(core) {
     H().night += dt;
     if (H().night < HOTEL_NIGHT.morning && !(H().night > 1 && input.tapped('Enter'))) return;
     const name = hotel().name;
-    core.startDay(FULL_ENERGY);
+    const van = core.startDay(FULL_ENERGY).length ? ' The van has left your new things at home 🚚' : '';
     H().night = null;
-    if (due()) say(`Good morning at ${name}! ☀️ Your stay is over: check out at the front desk with your card.`, 4);
-    else say(`Good morning at ${name}! ☀️ The fridge is full again. ${nightsLeft()} more night${nightsLeft() === 1 ? '' : 's'} here.`, 4);
+    if (due()) say(`Good morning at ${name}! ☀️ Your stay is over: check out at the front desk with your card.${van}`, 4);
+    else say(`Good morning at ${name}! ☀️ The fridge is full again. ${nightsLeft()} more night${nightsLeft() === 1 ? '' : 's'} here.${van}`, 4);
   }
 
   function updateLobby(dt) {

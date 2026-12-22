@@ -3,23 +3,23 @@
 //
 // A better home is worth having for what it changes, not how it looks: you tire more slowly
 // through the day (you slept better), the cupboard holds more, and there is a table to make
-// stamps on.
+// stamps on. `stars` is how many cosy stars its decorations can earn (D146).
 
 import { ABROAD } from './travel.js';
 
 export const HOMES = {
-  caravan: { name: 'Caravan', price: 0, cupboard: 20, tire: 1, table: false, step: 1 },
+  caravan: { name: 'Caravan', price: 0, cupboard: 20, tire: 1, table: false, step: 1, stars: 3 },
   'mobile-street': { name: 'Mobile home on the street', short: 'Mobile home', where: 'On your street', price: 150,
-    cupboard: 40, tire: 0.8, table: true, step: 2, place: 'street', note: 'On your street · walk to work' },
+    cupboard: 40, tire: 0.8, table: true, step: 2, stars: 5, place: 'street', note: 'On your street · walk to work' },
   'mobile-sea': { name: 'Mobile home by the sea', short: 'Mobile home', where: 'By the sea', price: 200, x: 640,
-    cupboard: 40, tire: 0.65, table: true, step: 2, place: 'seaside', note: 'By the sea · sleep even better' },
+    cupboard: 40, tire: 0.65, table: true, step: 2, stars: 5, place: 'seaside', note: 'By the sea · sleep even better' },
   // Abroad (D134): a mobile home in each country, where the money is euros.
   'mobile-italy': { name: 'Mobile home in Italy', short: 'Mobile home', where: 'In Italy 🇮🇹', price: 150, x: 1000,
-    cupboard: 40, tire: 0.8, table: true, step: 2, place: 'italy', note: 'In Italy · pizza and gelato' },
+    cupboard: 40, tire: 0.8, table: true, step: 2, stars: 5, place: 'italy', note: 'In Italy · pizza and gelato' },
   'mobile-france': { name: 'Mobile home in France', short: 'Mobile home', where: 'In France 🇫🇷', price: 150, x: 560,
-    cupboard: 40, tire: 0.8, table: true, step: 2, place: 'france', note: 'In France · by the sunset plains' },
+    cupboard: 40, tire: 0.8, table: true, step: 2, stars: 5, place: 'france', note: 'In France · by the sunset plains' },
   'mobile-spain': { name: 'Mobile home in Spain', short: 'Mobile home', where: 'In Spain 🇪🇸', price: 150, x: 2200,
-    cupboard: 40, tire: 0.8, table: true, step: 2, place: 'spain', note: 'In Spain · on the beach' },
+    cupboard: 40, tire: 0.8, table: true, step: 2, stars: 5, place: 'spain', note: 'In Spain · on the beach' },
 };
 export const HOME_IDS = Object.keys(HOMES);
 export const FOR_SALE = HOME_IDS.filter((id) => HOMES[id].price > 0);
@@ -53,6 +53,7 @@ export function buyHome(purse, current, id) {
   return { ok: true, purse: Math.round((purse - total) * 100) / 100, home: id };
 }
 
-// How tired a stretch of the day makes you, after the night in this home.
-export const tireMinutes = (home, minutes) => minutes * homeOf(home).tire;
+// How tired a stretch of the day makes you, after the night in this home. `rest` is what its
+// cosy stars do to that (D146, decor.js).
+export const tireMinutes = (home, minutes, rest = 1) => minutes * homeOf(home).tire * rest;
 export const cupboardFull = (home, store) => store.length >= homeOf(home).cupboard;

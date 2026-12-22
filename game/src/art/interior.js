@@ -111,19 +111,23 @@ function windows(ctx, home, air, dark = 0) {
 }
 
 // The whole room, before anyone is in it. `lamp` is how bright its lamp is: it goes out as you
-// fall asleep. While you are `lying` in bed, `drawBedtime` draws the bed instead.
-export function drawInterior(ctx, view, { home = 'caravan', season, time, shower = 0, t, spots, cooking = false, lamp = 1, lying = false }) {
+// fall asleep. While you are `lying` in bed, `drawBedtime` draws the bed instead. Your own things
+// (D146) go on in two layers: `onFloor` under the furniture, `inRoom` in front of it but still
+// under the lamp's light. `starry` is whether the starry quilt is on the bed.
+export function drawInterior(ctx, view, { home = 'caravan', season, time, shower = 0, t, spots, cooking = false, lamp = 1, lying = false, starry = false, onFloor, inRoom }) {
   const air = { season, time, shower, t }, at = (id) => spots.find((s) => s.id === id).x, inside = seasonInside(home, season);
   walls(ctx, view, home);
   windows(ctx, home, air);
   bunting(ctx, view, t, inside);
   shelf(ctx, home);
+  onFloor?.();
   door(ctx, at('door'), home, inside, time);
   cupboard(ctx, at('cupboard'), home, inside);
   if (home === 'caravan') plant(ctx, at('table')); else makingTable(ctx, at('table'));
   cooker(ctx, at('cooker'), t, home, cooking);
   desk(ctx, at('desk'));
-  if (!lying) bed(ctx, at('bed'), home);
+  if (!lying) bed(ctx, at('bed'), home, starry);
+  inRoom?.();
   pendant(ctx, home);
   roomLight(ctx, view, time, lamp, cooking ? at('cooker') : null);
 }
@@ -157,7 +161,7 @@ function walls(ctx, view, home) {
 }
 
 // Paper flags along the ceiling, in the season's colours, with fairy lights between them.
-const FLAGS = { winter: ['#E58A98', '#8CC4AE', '#FFFFFF'], spring: ['#F7A8C0', '#B9E2B4', '#FBDD7E'], summer: ['#8FD0E8', '#FFD04D', '#FF9FA8'], autumn: ['#F0A04B', '#D98A6A', '#FBCB6B'] };
+export const FLAGS = { winter: ['#E58A98', '#8CC4AE', '#FFFFFF'], spring: ['#F7A8C0', '#B9E2B4', '#FBDD7E'], summer: ['#8FD0E8', '#FFD04D', '#FF9FA8'], autumn: ['#F0A04B', '#D98A6A', '#FBCB6B'] };
 const flagLine = (view, i) => { const x = 286 + i * ((view.width - 316) / 24); return { x, y: 24 + Math.sin(((i % 8) / 8) * Math.PI) * 17 }; };
 function bunting(ctx, view, t, season) {
   ctx.save(); ctx.strokeStyle = '#D9CFE4'; ctx.lineWidth = 1.6; ctx.beginPath(); for (let i = 0; i <= 24; i++) { const { x, y } = flagLine(view, i); i ? ctx.lineTo(x, y) : ctx.moveTo(x, y); } ctx.stroke();
@@ -303,12 +307,23 @@ function patchwork(c, x, y, w, h) {
   }
   c.setLineDash([]);
 }
-function bed(ctx, x, home) {
-  sprite(ctx, `bed-${home}`, x - 124, FLOOR - 146, 250, 152, (c) => {
+// The starry quilt from the Big Home Shop (D146): moons and stars on a night blue sky.
+function starrySky(c, x, y, w, h) {
+  const next = scatter(96);
+  c.fillStyle = fade(c, 0, y, 0, y + h, '#8E9BD8', '#6F7CC0'); c.fillRect(x, y, w, h);
+  for (let k = 0; k * 22 < w; k++) for (let row = 0; row * 20 < h; row++) {
+    const px = x + 12 + k * 22 + (row % 2) * 11, py = y + 11 + row * 20;
+    if ((k + row * 2) % 4 === 1) { dot(c, px, py, 6, '#FFF3C8'); dot(c, px + 3, py - 1.4, 5, '#7F8CCD'); }
+    else star(c, px, py, 3.4 + next() * 1.6, (k + row) % 2 ? '#FFFFFF' : '#FFE08A');
+  }
+  for (let i = 0; i < 40; i++) dot(c, x + next() * w, y + next() * h, 0.9, 'rgba(255,255,255,0.8)');
+}
+export function bed(ctx, x, home, starry = false) {
+  sprite(ctx, `bed-${home}-${starry}`, x - 124, FLOOR - 146, 250, 152, (c) => {
     c.translate(124 - x, 146 - FLOOR);
     bedFrame(c, x);
     rr(c, x + 44, FLOOR - 101, 62, 33, 15, fade(c, 0, FLOOR - 101, 0, FLOOR - 68, '#FFFFFF', '#E6DCF0'));
-    quilt(c, x, FLOOR - 90, 156, 62);
+    quilt(c, x, FLOOR - 90, 156, 62, starry);
     rr(c, x + 34, FLOOR - 91, 20, 58, 9, fade(c, x + 34, 0, x + 54, 0, '#FFFFFF', '#F1E4EE'));
   });
   teddy(ctx, x + 62, FLOOR - 86);
@@ -321,9 +336,9 @@ function bedFrame(c, x) {
   for (const s of [-1, 1]) { rr(c, x + s * 51 - 45, FLOOR - 38, 90, 24, 6, fade(c, 0, FLOOR - 38, 0, FLOOR - 14, '#F0CBA8', '#D3A080')); ball(c, x + s * 51, FLOOR - 26, 4, '#F6CF7A'); }
 }
 // The quilt from the foot of the bed, `wide` of it, hanging a little over the side.
-function quilt(c, x, y, wide, deep) {
+function quilt(c, x, y, wide, deep, starry) {
   c.save(); rr(c, x - 108, y, wide, deep, 13); c.clip();
-  patchwork(c, x - 108, y, 170, deep);
+  (starry ? starrySky : patchwork)(c, x - 108, y, 170, deep);
   c.fillStyle = fade(c, 0, y, 0, y + deep, 'rgba(255,255,255,0.4)', 'rgba(255,255,255,0)', alpha(SHADOW, 0.2)); c.fillRect(x - 108, y, 170, deep);
   c.restore();
 }
@@ -335,13 +350,13 @@ function bear(c) {
 }
 
 // In bed: `you` draws the sleeper lying down, between the pillow and the quilt.
-export function drawBedtime(ctx, x, cover, you) {
+export function drawBedtime(ctx, x, cover, you, starry = false) {
   sprite(ctx, 'bed-empty', x - 124, FLOOR - 152, 250, 158, (c) => { c.translate(124 - x, 152 - FLOOR); bedFrame(c, x); rr(c, x + 44, FLOOR - 106, 64, 37, 16, fade(c, 0, FLOOR - 106, 0, FLOOR - 69, '#FFFFFF', '#E6DCF0')); });
   teddy(ctx, x + 146, FLOOR + 6);
   you();
   if (cover <= 0) return;
   const wide = 154 * cover;
-  quilt(ctx, x, FLOOR - 120, wide, 90);
+  quilt(ctx, x, FLOOR - 120, wide, 90, starry);
   if (wide > 24) rr(ctx, x - 108 + wide - 18, FLOOR - 121, 20, 86, 9, '#FFFBF6');
 }
 

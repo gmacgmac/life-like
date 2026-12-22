@@ -2,7 +2,7 @@
 // a mobile home, the stamp table inside it, and selling stamps at Waitrose and the post office.
 // Installed by game.js; the street, the seaside, the caravan and the phone reach it through core.
 
-import { HOMES, FOR_SALE, homeOf, buyHome, tireMinutes, moveCost, isAbroad } from '../homes.js';
+import { HOMES, FOR_SALE, homeOf, buyHome, moveCost, isAbroad } from '../homes.js';
 import { STREET_NAMES } from '../travel.js';
 import { PICTURES, COLOURS, BORDERS, BUYERS, BUYS_A_DAY, MAX_STAMPS, favouriteOn, makeStamp, sellStamp, soldToday, stampPrice, stampName } from '../stamps.js';
 import { MIDNIGHT, getTireder } from '../daytime.js';
@@ -105,7 +105,7 @@ export function installHomesScene(core) {
     if (!out) { say(`You can carry ${MAX_STAMPS} stamps. Sell some at Waitrose or the post office!`, 3.5); return; }
     g.stamps = out.stamps;
     g.time = Math.min(MIDNIGHT, g.time + out.minutes);
-    g.energy = getTireder(g.energy, tireMinutes(g.home, out.minutes));
+    g.energy = getTireder(g.energy, core.tire(out.minutes));
     takeBeep();
     say(`You made a ${stampName(design).toLowerCase()} stamp! It took ${out.minutes} minutes.`, 3);
   }

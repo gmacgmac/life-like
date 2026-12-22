@@ -1,6 +1,7 @@
 // Inside a shop: choosing who you are, walking the aisles, the till and the receipt.
 // Installed by game.js, which owns the shared state and the frame loop.
 
+import { noDecor } from '../decor.js';
 import { CHARACTERS } from '../../../data/characters.js';
 import { catalogueFor, shelfPrice, money } from '../catalogue.js';
 import { rng, generateList, buildReceipt } from '../list.js';
@@ -73,7 +74,7 @@ export function installShopScene(core) {
       g.requests = [];
       g.letters = [];
       Object.assign(g, {
-        day: 1, hunger: 100, time: WAKE, energy: FULL_ENERGY, store: [], graffiti: [], home: 'caravan', stamps: [], stampSales: null, euros: 0, ecard: { owed: 0 }, abroadJobs: {}, vanRounds: 0, car: false, fines: [], drive: null,
+        day: 1, hunger: 100, time: WAKE, energy: FULL_ENERGY, store: [], graffiti: [], home: 'caravan', stamps: [], stampSales: null, euros: 0, ecard: { owed: 0 }, abroadJobs: {}, vanRounds: 0, car: false, fines: [], drive: null, decor: noDecor(), homeShop: null,
         card: { owed: 0 }, booking: null,
         tab: character.owes ? newTab(character.owes) : null, lists: emptyHands(),
       });

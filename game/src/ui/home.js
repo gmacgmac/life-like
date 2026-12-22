@@ -17,6 +17,8 @@ import { mobileHome } from '../art/homes.js';
 import { HOMES, FOR_SALE, COMING_SOON } from '../engine/homes.js';
 import { SWAPS, SWAP_FEE } from '../engine/currency.js';
 import { drawTablePanel } from './stamps.js';
+import { drawDecorPanel, drawHolding, drawHomeShopApp } from './decor.js';
+import { drawThing, drawThingLight } from '../art/furniture.js';
 
 const INK = '#2B2620';
 const MUTED = '#6B6257';
@@ -27,7 +29,7 @@ const FLOOR = 440;
 // In bed (D116): lying on the mattress, head on the pillow, covers pulled up from the feet.
 // The rig stands with its feet at (x, y), so it is turned a quarter round to lie down; facing
 // the other way puts the face up to the ceiling.
-function sleeper(ctx, x, look, night, t) {
+function sleeper(ctx, x, look, night, t, starry) {
   drawBedtime(ctx, x, night.cover, () => {
     ctx.save();
     ctx.translate(x - 96, FLOOR - 95);
@@ -37,7 +39,7 @@ function sleeper(ctx, x, look, night, t) {
       pose: { phase: 0, walk: 0, breath: t * 1.2 }, eyesClosed: night.eyesClosed,
     });
     ctx.restore();
-  });
+  }, starry);
 }
 
 // The room goes dark for the night, then a warm dawn into full light, with Z z z while asleep.
@@ -56,16 +58,23 @@ function nightFalls(ctx, view, bedX, night, t, air) {
   text(ctx, 'Enter to skip', view.width / 2, view.height - 24, { size: 12, colour: light ? MUTED : 'rgba(255,255,255,0.8)', align: 'center' });
 }
 
-export function drawHome(ctx, { ui, player, look, stock, store, hunger, day, energy, time, view, t, hands, shown, chosen, kitchen, nounOf, home = 'caravan', season = 'summer', shower = 0, table = null, cupboardSize = null }) {
+export function drawHome(ctx, { ui, player, look, stock, store, hunger, day, energy, time, view, t, hands, shown, chosen, kitchen, nounOf, home = 'caravan', season = 'summer', shower = 0, table = null, cupboardSize = null, decor }) {
   const b = HOME_SPOTS.find((s) => s.id === 'bed');
   const night = ui.mode === 'bedtime' ? bedtimeAt(ui.t) : null;
   // Through the night the clock runs from when you went to bed round to morning (D122).
   const now = night ? nightClock(ui.t, ui.from ?? time, WAKE) : time;
   const air = { home, season, shower, time: now };
+  // Your own things (D146): further back than you, or nearer.
+  const things = (which, paint = drawThing) => decor.things.filter(which).forEach((o) => paint(ctx, o.id, o.x, o.y, { t, on: !!decor.on[o.id] && !night, evening: decor.evening * (night ? 1 - night.dark : 1) }));
+  const behind = (o) => o.id !== 'rug' && o.y <= FLOOR + 6;
   drawInterior(ctx, view, { ...air, time: night ? ui.from ?? time : time, t, spots: HOME_SPOTS, cooking: ui.mode === 'cook',
-    lamp: !night ? 1 : night.dawn > 0 ? 0 : 1 - night.dark, lying: night?.lying });
+    lamp: !night ? 1 : night.dawn > 0 ? 0 : 1 - night.dark, lying: night?.lying, starry: decor.starry,
+    onFloor: () => things((o) => o.id === 'rug'), inRoom: () => things(behind) });
+  if (decor.evening > 0) things(behind, drawThingLight);
   if (night?.lying) {
-    sleeper(ctx, b.x, look, night, t);
+    sleeper(ctx, b.x, look, night, t, decor.starry);
+    // The bed is drawn afresh with you in it, so what stands by it goes in front again.
+    things((o) => behind(o) && o.item.place === 'floor' && o.x - o.item.w / 2 < b.x + 126);
   } else {
     drawGroundShadow(ctx, player.x, FLOOR + 6, 27, 0.24);
     drawCharacter(ctx, look, {
@@ -73,6 +82,8 @@ export function drawHome(ctx, { ui, player, look, stock, store, hunger, day, ene
       pose: { phase: player.phase, walk: player.walk, breath: player.breath },
     });
   }
+  things((o) => o.id !== 'rug' && o.y > FLOOR + 6);
+  if (decor.hold) drawHolding(ctx, decor.hold.item, decor.hold.x, decor.hold.y, t);
   tummy(ctx, 16, { hunger, day, energy, time: now });
   if (night) nightFalls(ctx, view, b.x, night, t, air);
   drawWallClock(ctx, 544, 108, now, night?.dark ?? 0);
@@ -80,7 +91,8 @@ export function drawHome(ctx, { ui, player, look, stock, store, hunger, day, ene
   if (ui.mode === 'cupboard') cupboardPanel(ctx, ui, stock, store, view, cupboardSize);
   else if (ui.mode === 'table' && table) drawTablePanel(ctx, view, table);
   else if (ui.mode === 'cook') cookPanel(ctx, ui, stock, store, kitchen, nounOf, view);
-  else if (ui.mode === 'morning') morning(ctx, view, day, ui.fellAsleep);
+  else if (ui.mode === 'morning') morning(ctx, view, day, ui.fellAsleep, ui.arrived);
+  else if (decor.panel) drawDecorPanel(ctx, view, decor.panel);
   else if (ui.mode === 'desk') drawDesk(ctx, { ui, hands, shown, chosen, view });
 }
 
@@ -143,14 +155,19 @@ function cookPanel(ctx, ui, stock, store, kitchen, nounOf, view) {
 
 const cap = (s) => s.charAt(0).toUpperCase() + s.slice(1);
 
-function morning(ctx, view, day, fellAsleep) {
+function morning(ctx, view, day, fellAsleep, arrived = []) {
   ctx.fillStyle = 'rgba(255, 236, 170, 0.5)';
   ctx.fillRect(0, 0, view.width, view.height);
-  panel(ctx, view.width / 2 - 200, 150, 400, 130);
+  const van = arrived.length > 0;
+  panel(ctx, view.width / 2 - 200, 150, 400, van ? 166 : 130);
   text(ctx, `☀️  Good morning! Day ${day}`, view.width / 2, 200, { size: 24, weight: 700, colour: GOOD, align: 'center' });
   text(ctx, fellAsleep ? 'You fell asleep where you were! Still a bit tired.'
     : 'New people on the street want things today.', view.width / 2, 230, { size: 14, align: 'center', colour: fellAsleep ? BAD : INK });
-  text(ctx, 'Press Enter', view.width / 2, 262, { size: 12, colour: MUTED, align: 'center' });
+  if (van) {
+    text(ctx, `🚚 The van has been! ${arrived.length > 2 ? `${arrived.length} new things for your home` : `Your ${arrived.join(' and your ')}`}`, view.width / 2, 256, { size: 14, weight: 700, align: 'center' });
+    text(ctx, 'In the box under your bed. Press D to decorate', view.width / 2, 276, { size: 12, colour: GOOD, align: 'center' });
+  }
+  text(ctx, 'Press Enter', view.width / 2, van ? 302 : 262, { size: 12, colour: MUTED, align: 'center' });
 }
 
 export const PHONE_APPS = [
@@ -164,6 +181,7 @@ export const PHONE_APPS = [
   { id: 'stayaway', name: 'Stay Away', icon: '🏨', colour: '#F4A8C8' },
   { id: 'loyds', name: 'Loyds', icon: '💳', colour: '#7FC4A0' },
   { id: 'homes', name: 'Homes', icon: '🏡', colour: '#B8D88A' },
+  { id: 'homeshop', name: 'Big Home Shop', icon: '🛋️', colour: '#C9BDEE' },
 ];
 export const TAXI_STOPS = [
   { id: 'street', name: 'The shops' },
@@ -172,7 +190,7 @@ export const TAXI_STOPS = [
 ];
 
 // The phone, held up on the right of the screen (D89).
-export function drawPhone(ctx, { phone, here, purse, reputation, day, hunger, job, stock, letters, view, buses, hotels, bank, home = 'caravan', euros = 0, car = null }) {
+export function drawPhone(ctx, { phone, here, purse, reputation, day, hunger, job, stock, letters, view, buses, hotels, bank, home = 'caravan', euros = 0, car = null, homeShop = null }) {
   ctx.fillStyle = 'rgba(28, 24, 18, 0.35)';
   ctx.fillRect(0, 0, view.width, view.height);
   const x = view.width - 330, y = 30, w = 270, h = 480;
@@ -326,6 +344,10 @@ export function drawPhone(ctx, { phone, here, purse, reputation, day, hunger, jo
       text(ctx, r.id === home ? 'Your home ✓' : r.soon ? 'Coming soon' : r.where, ix + 64, ry + 35, { size: 10, colour: r.id === home ? GOOD : MUTED });
       text(ctx, money(r.price), ix + iw - 10, ry + 28, { size: 14, weight: 800, align: 'right', colour: r.soon ? MUTED : INK });
     });
+  }
+  if (homeShop) {
+    title('🛋️  Big Home Shop');
+    drawHomeShopApp(ctx, { x: ix, y: y + 92, w: iw, app: homeShop, index: phone.index });
   }
   if (phone.app === 'loyds') {
     // Loyds (D131) and E-Loyds (D135): each card, what you owe on it, and paying it back.

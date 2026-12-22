@@ -32,7 +32,8 @@ import { installHotelScene } from './scenes/hotel.js';
 import { installRiverScene } from './scenes/river.js';
 import { installHomesScene } from './scenes/homes.js';
 import { installDriveScene } from './scenes/drive.js';
-import { tireMinutes } from './homes.js';
+import { installHomeShopScene } from './scenes/homeshop.js';
+import { noDecor } from './decor.js';
 import { stayOver } from './hotels.js';
 import { createErrorGuard } from './guard.js';
 import { PLACE_IDS } from './travel.js';
@@ -65,7 +66,7 @@ export function createGame(canvas) {
     day: 1, hunger: 100, store: [], homeUi: null, phone: null, taxi: null, graffiti: [], tab: null,
     time: WAKE, energy: FULL_ENERGY, lists: [null, null], ownList: null, planeTicket: false,
     home: 'caravan', stamps: [], stampSales: null, euros: 0, ecard: { owed: 0 }, abroadJobs: {}, moneyShop: null,
-    vanRounds: 0, car: false, fines: [], drive: null,
+    vanRounds: 0, car: false, fines: [], drive: null, decor: noDecor(), homeShop: null,
     clock: 0,
     view: { ...VIEW, camera: 0 },
   };
@@ -109,7 +110,7 @@ export function createGame(canvas) {
   core.catalogue = catalogueFor(core.shop);
 
   // Each scene installs its actions on `core` and returns what it does in each state.
-  const scenes = [installShopScene, installStreetScene, installWorkScene, installPostScene, installHomeScene, installPlacesScene, installHotelScene, installRiverScene, installHomesScene, installDriveScene]
+  const scenes = [installShopScene, installStreetScene, installWorkScene, installPostScene, installHomeScene, installPlacesScene, installHotelScene, installRiverScene, installHomesScene, installDriveScene, installHomeShopScene]
     .map((install) => install(core));
   const handlers = (kind) => Object.assign({}, ...scenes.map((s) => s[kind]));
   const UPDATE = handlers('update');
@@ -128,11 +129,11 @@ export function createGame(canvas) {
   function passTime(dt) {
     const was = { time: g.time, energy: g.energy };
     g.time = advanceTime(g.time, dt);
-    g.energy = getTireder(g.energy, tireMinutes(g.home, g.time - was.time));
+    g.energy = getTireder(g.energy, core.tire(g.time - was.time));
     if (crossed(was.time, g.time, NIGHT)) core.say("It's getting dark! The shops are closing. Go home to bed.", 4);
     else if (crossed(was.time, g.time, VERY_LATE)) core.say("It's very late! Go to bed, or you'll fall asleep where you are.", 4);
     else if (was.energy >= TIRED_BELOW && g.energy < TIRED_BELOW) core.say("You're getting sleepy. Bedtime soon!", 3.5);
-    if (g.time >= MIDNIGHT && ['street', 'park', 'home', 'shop', 'walk', ...PLACE_IDS].includes(g.state)) core.fallAsleep();
+    if (g.time >= MIDNIGHT && ['street', 'park', 'home', 'shop', 'homeshop', 'walk', ...PLACE_IDS].includes(g.state)) core.fallAsleep();
   }
 
   function update(dt) {
@@ -289,7 +290,7 @@ export function createGame(canvas) {
       player: { ...newPlayer(), ...r.player },
       state: r.place, camera: 0,
       day: r.day, hunger: r.hunger, store: r.store, graffiti: r.graffiti, tab: r.tab, time: r.time, energy: r.energy, lists: r.lists, ownList: r.ownList, planeTicket: r.planeTicket, booking: r.booking, card: r.card,
-      home: r.home, stamps: r.stamps, stampSales: r.stampSales, euros: r.euros, ecard: r.ecard, abroadJobs: r.abroadJobs,
+      home: r.home, decor: r.decor, stamps: r.stamps, stampSales: r.stampSales, euros: r.euros, ecard: r.ecard, abroadJobs: r.abroadJobs,
       vanRounds: r.vanRounds, car: r.car, fines: r.fines,
     });
     if (g.state === 'park' || PLACE_IDS.includes(g.state)) g.street = null;

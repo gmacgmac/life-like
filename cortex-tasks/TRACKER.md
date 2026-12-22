@@ -48,7 +48,7 @@ keywords: [life game, eli, designer, open items]
 Last task audit: none yet
 
 Moving up has begun (D133, D134): mobile homes in England and abroad, stamps and euros are
-built. Promotions have begun (D138). Promotions are built (D138 to D140) and the car drives, with petrol, tyres and an electric engine (D141 to D143). The restyle has begun: the street has its soft look and seasons, and the card, the words, the signs, the shops, the seaside, the airport, the park and the inside of your home are done (D144, D145). Next are the rest of the restyle (N3), then Sainsbury's (N1).
+built. Promotions have begun (D138). Promotions are built (D138 to D140) and the car drives, with petrol, tyres and an electric engine (D141 to D143). The restyle has begun: the street has its soft look and seasons, and the card, the words, the signs, the shops, the seaside, the airport, the park and the inside of your home are done (D144, D145). You can decorate your home for cosy stars (D146). Next are the rest of the restyle (N3), then Sainsbury's (N1).
 
 ---
 
@@ -65,7 +65,7 @@ built. Promotions have begun (D138). Promotions are built (D138 to D140) and the
 | ID | Item | Why | Source |
 |---|---|---|---|
 | M1 | Check three office defaults with the designer | Wrong change is retried rather than the customer leaving; being fired loses that day's pay; good work does not raise reputation yet. Built as defaults, never ratified | Old log, 2026-11-15 |
-| M2 | Check the home defaults with the designer | Taxi £4, walking home free, cooking uses the cupboard first. Built as defaults, never ratified | Old log, 2026-11-15 |
+| M2 | Check the home defaults with the designer | Taxi £4, walking home free, cooking uses the cupboard first; the price and moons of each thing in the Big Home Shop, one of each, and the shop's name (D146). Built as defaults, never ratified | Old log, 2026-11-15 |
 
 ## LONG TERM
 
