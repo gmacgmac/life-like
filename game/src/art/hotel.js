@@ -2,6 +2,7 @@
 // Positions in the lobby and the rooms are scene coordinates, so the scene can walk you to
 // the desk, the lift, the bed or the door.
 
+import { ROUNDED, mix, lighter, darker, rr, fade, sprite, grain, bricks } from './paint.js';
 import { drawCharacter } from './character.js';
 import { lookFromSeed } from './looks.js';
 
@@ -16,10 +17,9 @@ export const ROOM_LAYOUT = {
 };
 
 function sign(ctx, x, y, w, words, colour, size = 14) {
-  ctx.fillStyle = colour;
-  ctx.fillRect(x - w / 2, y, w, size + 12);
-  ctx.fillStyle = '#FFFFFF';
-  ctx.font = `800 ${size}px system-ui, sans-serif`;
+  rr(ctx, x - w / 2, y, w, size + 12, 8, colour);
+  ctx.fillStyle = '#FFFAF2';
+  ctx.font = `700 ${size}px ${ROUNDED}`;
   ctx.textAlign = 'center';
   ctx.fillText(words, x, y + size + 3);
   ctx.textAlign = 'left';
@@ -28,33 +28,36 @@ function sign(ctx, x, y, w, words, colour, size = 14) {
 // A hotel on the street: tall, with lit windows, a striped awning over a revolving door, a
 // flag on top and the Stay Away sign.
 export function hotelFront(ctx, x, ground, name, colour = '#2C5A8C', wall = '#F1E6D2') {
-  const w = 240, left = x - w / 2, top = ground - 320;
-  ctx.fillStyle = wall;
-  ctx.fillRect(left, top, w, 320);
-  ctx.fillStyle = colour;
-  ctx.fillRect(left - 8, top - 10, w + 16, 14);
-  ctx.fillRect(x - 1, top - 60, 3, 50);
-  ctx.fillRect(x + 2, top - 60, 26, 16);
-  sign(ctx, x, top + 14, 200, `${name.toUpperCase()} ★★★`, colour, 14);
-  for (let row = 0; row < 3; row++) {
-    for (let col = 0; col < 4; col++) {
-      const wx = left + 22 + col * 54, wy = top + 56 + row * 56;
-      ctx.fillStyle = (row + col) % 3 === 0 ? '#FFE08A' : '#A9CBE0';
-      ctx.fillRect(wx, wy, 34, 38);
-      ctx.fillStyle = '#6B6257'; ctx.fillRect(wx - 3, wy + 38, 40, 4);
+  const w = 240, h = 320, soft = mix(wall, '#FFE9DC', 0.35), trim = mix(colour, '#FFE9E0', 0.12);
+  sprite(ctx, `hotel-${name}-${colour}-${wall}`, x - w / 2 - 24, ground - h - 74, w + 74, h + 80, (c) => {
+    c.translate(24, h + 74);
+    c.fillStyle = darker(soft, 0.34); c.beginPath(); c.moveTo(w - 2, -h + 4); c.lineTo(w + 11, -h + 14); c.lineTo(w + 11, 0); c.lineTo(w - 2, 0); c.closePath(); c.fill();
+    rr(c, 0, -h, w, h, [10, 10, 0, 0], fade(c, 0, 0, w, 0, lighter(soft, 0.3), soft, darker(soft, 0.1)));
+    bricks(c, 0, -h + 44, w, 170, soft, 52, 0.2);
+    rr(c, w / 2 - 1.5, -h - 62, 4, 56, 2, '#8C82A8');
+    c.fillStyle = trim; c.beginPath(); c.moveTo(w / 2 + 3, -h - 60); c.quadraticCurveTo(w / 2 + 18, -h - 66, w / 2 + 34, -h - 57); c.lineTo(w / 2 + 30, -h - 42); c.quadraticCurveTo(w / 2 + 16, -h - 50, w / 2 + 3, -h - 43); c.closePath(); c.fill();
+    rr(c, -9, -h - 12, w + 18, 18, 8, fade(c, 0, -h - 12, 0, -h + 6, lighter(trim, 0.25), trim));
+    for (let row = 0; row < 3; row++) {
+      for (let col = 0; col < 4; col++) {
+        const wx = 22 + col * 54, wy = -h + 56 + row * 56;
+        rr(c, wx - 4, wy - 4, 42, 46, [13, 13, 5, 5], '#FFF9EE');
+        rr(c, wx, wy, 34, 38, [10, 10, 3, 3], (row + col) % 3 === 0 ? fade(c, 0, wy, 0, wy + 38, '#FFF0C2', '#FFD48A') : fade(c, 0, wy, 0, wy + 38, '#BFD8F0', '#E4EEF6'));
+        for (const side of [0, 1]) { c.fillStyle = lighter(trim, 0.45); c.beginPath(); const e = wx + side * 34, d = side ? -1 : 1; c.moveTo(e, wy + 3); c.lineTo(e + d * 13, wy + 1); c.quadraticCurveTo(e + d * 12, wy + 18, e + d * 5, wy + 25); c.quadraticCurveTo(e + d * 8, wy + 31, e + d * 7, wy + 38); c.lineTo(e, wy + 38); c.closePath(); c.fill(); }
+        rr(c, wx - 5, wy + 39, 44, 5, 2.5, darker(soft, 0.2));
+      }
     }
-  }
-  // The striped awning and the revolving door.
-  for (let k = 0; k < 8; k++) {
-    ctx.fillStyle = k % 2 ? '#FFFFFF' : colour;
-    ctx.fillRect(x - 80 + k * 20, ground - 118, 20, 22);
-  }
-  ctx.fillStyle = '#3E3A36';
-  ctx.fillRect(x - 40, ground - 96, 80, 96);
-  ctx.fillStyle = '#C9E2EE';
-  ctx.fillRect(x - 34, ground - 90, 32, 84); ctx.fillRect(x + 2, ground - 90, 32, 84);
-  ctx.fillStyle = '#D9B04A';
-  ctx.fillRect(x - 2, ground - 96, 4, 96);
+    // The revolving door, and the striped awning over it.
+    rr(c, w / 2 - 44, -102, 88, 102, [16, 16, 0, 0], '#8C82A8');
+    for (const dx of [-37, 2]) rr(c, w / 2 + dx, -94, 35, 94, [dx < 0 ? 10 : 3, dx < 0 ? 3 : 10, 0, 0], fade(c, 0, -94, 0, 0, '#D9EAF8', '#FFE9C0'));
+    rr(c, w / 2 - 2, -94, 4, 94, 2, '#FFD98E');
+    for (let k = 0; k < 8; k++) {
+      const ax = w / 2 - 84 + k * 21, stripe = k % 2 ? '#FFFAF2' : trim;
+      c.fillStyle = fade(c, 0, -122, 0, -92, lighter(stripe, 0.2), k % 2 ? '#EDE2EE' : stripe);
+      c.beginPath(); c.moveTo(ax, -122); c.lineTo(ax + 21, -122); c.lineTo(ax + 21, -104); c.arc(ax + 10.5, -104, 10.5, 0, Math.PI); c.closePath(); c.fill();
+    }
+    c.translate(-24, -h - 74); grain(c, w + 74, h + 74, 53, 0.02);
+  });
+  sign(ctx, x, ground - h + 14, 200, `${name.toUpperCase()} ★★★`, colour, 14);
   sign(ctx, x + 84, ground - 70, 70, '📱 STAY AWAY', '#E0457B', 9);
 }
 

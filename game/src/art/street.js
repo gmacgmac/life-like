@@ -1,9 +1,15 @@
-// The street outside the shop: where the surplus gets sold. Same flat, bright treatment as
-// the shop interior, but cold — winter sky, snow underfoot, lit windows.
+// The street outside the shop: where the surplus gets sold. Painted soft (D144): rounded
+// buildings with brick, curtains and plants, under a sky that follows the clock, in whichever
+// season it is. The painting is in shopfront.js (buildings) and scenery.js (everything else).
 
 import { hotelFront } from './hotel.js';
 import { riverFront } from './river.js';
 import { mobileHome } from './homes.js';
+import { paintShopfront, shopWindows, officeWindows, shopSwing, chimneySmoke, officeTower, busStop, station, footpath, SHOP_PAD } from './shopfront.js';
+import { LOOK, drawSky, drawFar, drawTree, drawWeather, flowerBed, snowCap } from './scenery.js';
+import { ROUNDED, SHADOW, alpha, lighter, darker, mix, rr, dot, fade, sprite, strip, grain, bricks, scatter, seedOf } from './paint.js';
+
+export { station, footpath };
 
 export const STREET = {
   groundY: 452,      // the pavement the player stands on
@@ -12,14 +18,9 @@ export const STREET = {
   width: 2600,
 };
 
-const C = {
-  skyTop: '#9FC4DE', skyLow: '#D8E6EE',
-  far: '#B4C6D2', farRoof: '#9AAEBC',
-  pavement: '#E4E2E6', kerb: '#C2C0C6', road: '#9A99A2',
-  snow: '#FFFFFF', lamp: '#4A4A52', glow: 'rgba(255, 238, 190, 0.45)',
-  brickA: '#C4785E', brickB: '#9C8A72', brickC: '#7E93A4', brickD: '#B49A6A',
-  window: '#FFE9B8', door: '#5E4634', sign: '#1F7A5A',
-};
+const POST = '#6C6485', SIGN = '#1F7A5A';
+const WALL_HEIGHT = 74;
+const PLAIN = { season: 'winter', time: 12 * 60, shower: 0 };
 
 // The low walls in the gaps between shopfronts, left to right. Graffiti goes on these.
 export function wallGaps(street) {
@@ -31,48 +32,50 @@ export function wallGaps(street) {
   return out;
 }
 
-export function drawStreet(ctx, street, view, t = 0, tags = []) {
-  const sky = ctx.createLinearGradient(0, 0, 0, STREET.groundY);
-  sky.addColorStop(0, C.skyTop);
-  sky.addColorStop(1, C.skyLow);
-  ctx.fillStyle = sky;
-  ctx.fillRect(0, 0, view.width, STREET.groundY);
-
-  skyline(ctx, view);
-  lowWalls(ctx, street, view, tags);
-  shopfronts(ctx, street, view, t);
+// `air` is { season, time, shower }: what the day outside is like.
+export function drawStreet(ctx, street, view, t = 0, tags = [], air = PLAIN) {
+  drawSky(ctx, view, STREET.groundY, { ...air, t });
+  drawFar(ctx, view, STREET.groundY, air.season);
+  gardens(ctx, street, view, t, tags, air.season);
+  shopfronts(ctx, street, view, t, air);
   frontTags(ctx, street, view, tags);
-  ground(ctx, view);
-  cars(ctx, street, view);
-  signposts(ctx, street, view);
-  lamps(ctx, view);
-  snowfall(ctx, view, t);
+  ground(ctx, view, air, t);
 }
 
-const WALL_HEIGHT = 74;
+// What stands out on the pavement and the road, nearer than the buildings: drawn with the people.
+export function drawStreetThings(ctx, street, view, t, air) {
+  cars(ctx, street, view, air.season);
+  signposts(ctx, street, view, air.season);
+  lamps(ctx, view, air.season);
+  drawWeather(ctx, view, { ...air, t });
+}
 
-// A brick wall between each pair of shops, with any tags sprayed on it.
-function lowWalls(ctx, street, view, tags) {
+const onScreen = (view, x, w, room = 80) => x + w > -room && x < view.width + room;
+
+// Between the shops: trees behind a brick wall, with something growing at the foot of it.
+function gardens(ctx, street, view, t, tags, season) {
   for (const wall of wallGaps(street)) {
-    const x = wall.left - view.camera;
-    const w = wall.right - wall.left;
-    if (x + w < 0 || x > view.width) continue;
-    const top = STREET.groundY - WALL_HEIGHT;
-    ctx.fillStyle = '#B49A82';
-    ctx.fillRect(x, top, w, WALL_HEIGHT);
-    ctx.strokeStyle = 'rgba(0, 0, 0, 0.08)';
-    ctx.lineWidth = 1;
-    for (let row = 0; row * 12 < WALL_HEIGHT; row++) {
-      const by = top + row * 12;
-      ctx.beginPath(); ctx.moveTo(x, by); ctx.lineTo(x + w, by); ctx.stroke();
-      for (let bx = (row % 2) * 12; bx < w; bx += 24) {
-        ctx.beginPath(); ctx.moveTo(x + bx, by); ctx.lineTo(x + bx, by + 12); ctx.stroke();
-      }
+    const x = wall.left - view.camera, w = wall.right - wall.left, g = STREET.groundY;
+    if (!onScreen(view, x, w, 120)) continue;
+    const seed = seedOf(wall.after);
+    if (w > 70) {
+      drawTree(ctx, x + w * 0.34, g - 8, season, seed, t, 1.02);
+      drawTree(ctx, x + w * 0.76, g - 4, season, seed + 1, t, 0.78);
     }
-    ctx.fillStyle = C.snow;
-    ctx.fillRect(x - 2, top - 5, w + 4, 5);
-    const tag = tags.find((g) => g.after === wall.after);
-    if (tag) graffiti(ctx, tag, x + tag.at * w, top + WALL_HEIGHT / 2);
+    const top = WALL_HEIGHT + 16, colour = '#D9AFA0';
+    sprite(ctx, `wall-${wall.after}-${Math.round(w)}-${season}`, x - 6, g - top, w + 12, top + 6, (c) => {
+      c.translate(6, top);
+      c.fillStyle = fade(c, 0, -WALL_HEIGHT, 0, 0, lighter(colour, 0.22), colour, darker(colour, 0.18));
+      c.fillRect(0, -WALL_HEIGHT, w, WALL_HEIGHT);
+      bricks(c, 0, -WALL_HEIGHT + 6, w, WALL_HEIGHT - 4, colour, seed, 0.5);
+      c.fillStyle = alpha(SHADOW, 0.16); c.fillRect(0, -WALL_HEIGHT, w, 6);
+      rr(c, -4, -WALL_HEIGHT - 6, w + 8, 10, 4, lighter(colour, 0.5));
+      c.translate(-6, -top); grain(c, w + 12, top, seed, 0.06); c.translate(6, top);
+      if (LOOK[season].snow) snowCap(c, -5, -WALL_HEIGHT - 4, w + 10, 9, seed);
+      flowerBed(c, 4, 0, w - 8, season, seed);
+    });
+    const tag = tags.find((k) => k.after === wall.after);
+    if (tag) graffiti(ctx, tag, x + tag.at * w, g - WALL_HEIGHT / 2);
   }
 }
 
@@ -92,346 +95,93 @@ function graffiti(ctx, tag, cx, cy, size = 22) {
   ctx.save();
   ctx.translate(cx, cy);
   ctx.rotate(-0.08);
-  ctx.font = `900 italic ${size}px ui-rounded, 'Arial Rounded MT Bold', system-ui, sans-serif`;
+  ctx.font = `900 italic ${size}px ${ROUNDED}`;
   ctx.textAlign = 'center';
   ctx.textBaseline = 'middle';
   ctx.lineJoin = 'round';
   ctx.lineWidth = 5;
-  ctx.strokeStyle = '#2B2620';
+  ctx.strokeStyle = '#4A3F66';
   ctx.strokeText(tag.word.toUpperCase(), 0, 0);
   ctx.fillStyle = tag.colour;
   ctx.fillText(tag.word.toUpperCase(), 0, 0);
   const half = ctx.measureText(tag.word).width / 2;
-  ctx.fillRect(-half * 0.5, 8, 2.5, 10);
-  ctx.fillRect(half * 0.4, 8, 2.5, 6);
+  rr(ctx, -half * 0.5, 8, 2.5, 10, 1.2, tag.colour);
+  rr(ctx, half * 0.4, 8, 2.5, 6, 1.2, tag.colour);
   ctx.restore();
 }
 
-// A low roofline in the haze, so the street has somewhere to be.
-function skyline(ctx, view) {
-  const step = 120;
-  const first = Math.floor(view.camera * 0.4 / step) * step;
-  for (let wx = first; wx < first + view.width + step; wx += step) {
-    const x = wx - view.camera * 0.4;
-    const h = 90 + ((wx / step) % 4) * 26;
-    ctx.fillStyle = C.far;
-    ctx.fillRect(x, STREET.groundY - h, step - 10, h);
-    ctx.fillStyle = C.farRoof;
-    ctx.fillRect(x, STREET.groundY - h, step - 10, 7);
-    ctx.fillStyle = C.snow;
-    ctx.fillRect(x, STREET.groundY - h - 4, step - 10, 4);
-  }
-}
-
-// Each front is a real building: a flat upstairs with curtained windows, a painted sign, a
-// striped awning, a shop window with things on display, and a door. Shops you can go into say
-// OPEN on the door.
-function shopfronts(ctx, street, view, t) {
+function shopfronts(ctx, street, view, t, { season }) {
+  const g = STREET.groundY;
   for (const front of street.fronts) {
-    const x = front.x - view.camera;
-    const w = front.width;
-    if (x + w < -60 || x > view.width + 60) continue;
-    if (front.kind === 'office') { officeTower(ctx, front, x, t); continue; }
-    if (front.kind === 'park') { parkGate(ctx, front, x); continue; }
-    if (front.kind === 'bus') { busStop(ctx, front, x); continue; }
-    if (front.kind === 'train') { station(ctx, front, x, t); continue; }
-    if (front.kind === 'walk') { footpath(ctx, front.doorX - view.camera); continue; }
-    if (front.kind === 'mobile') { mobileHome(ctx, front.doorX - view.camera, STREET.groundY, { forSale: front.forSale, lit: front.lit }); continue; }
-    if (front.kind === 'river') { riverFront(ctx, front, x, STREET.groundY, t); continue; }
-    if (front.kind === 'hotel') { hotelFront(ctx, front.doorX - view.camera, STREET.groundY, front.name, front.signColour); continue; }
-    const top = STREET.groundY - front.height;
-    const sign = front.signColour ?? C.sign;
-
-    ctx.fillStyle = front.colour;
-    ctx.fillRect(x, top, w, front.height);
-    // Brick courses, faint, so the wall is a wall.
-    ctx.strokeStyle = 'rgba(0, 0, 0, 0.06)';
-    ctx.lineWidth = 1;
-    for (let by = top + 12; by < top + 70; by += 9) {
-      ctx.beginPath(); ctx.moveTo(x, by); ctx.lineTo(x + w, by); ctx.stroke();
-    }
-    ctx.fillStyle = C.snow;
-    ctx.fillRect(x - 4, top - 7, w + 8, 7);
-
-    // Upstairs: two windows with curtains and a warm light.
-    for (const fx of [0.25, 0.75]) {
-      const wx = x + w * fx - 18;
-      ctx.fillStyle = '#FFE6A8';
-      ctx.fillRect(wx, top + 18, 36, 40);
-      ctx.fillStyle = sign;
-      ctx.fillRect(wx, top + 18, 9, 40);
-      ctx.fillRect(wx + 27, top + 18, 9, 40);
-      ctx.fillStyle = 'rgba(255,255,255,0.85)';
-      ctx.fillRect(wx - 3, top + 58, 42, 4);
-    }
-
-    // The shop sign.
-    ctx.fillStyle = sign;
-    ctx.fillRect(x + 6, top + 72, w - 12, 26);
-    ctx.fillStyle = '#FFFFFF';
-    ctx.font = '600 13px ui-sans-serif, system-ui, sans-serif';
-    ctx.textAlign = 'center';
-    ctx.fillText(front.name.toUpperCase(), x + w / 2, top + 90);
-    ctx.textAlign = 'left';
-
-    // A striped awning over the window.
-    const ay = top + 100;
-    const stripes = Math.ceil(w / 18);
-    for (let i = 0; i < stripes; i++) {
-      ctx.fillStyle = i % 2 ? '#FFFFFF' : sign;
-      ctx.beginPath();
-      ctx.moveTo(x + i * 18, ay);
-      ctx.lineTo(x + Math.min(w, (i + 1) * 18), ay);
-      ctx.lineTo(x + Math.min(w, (i + 1) * 18) + 3, ay + 16);
-      ctx.lineTo(x + i * 18 + 3, ay + 16);
-      ctx.closePath();
-      ctx.fill();
-    }
-
-    // The shop window, with things on display on two little shelves.
-    const doorW = 34;
-    const doorX = x + w / 2 - doorW / 2;
-    const winTop = ay + 20;
-    const winH = STREET.groundY - winTop - 12;
-    for (const [wx, ww] of [[x + 8, doorX - x - 14], [doorX + doorW + 6, x + w - doorX - doorW - 14]]) {
-      if (ww < 16) continue;
-      ctx.fillStyle = '#FFF4D6';
-      ctx.fillRect(wx, winTop, ww, winH);
-      ctx.fillStyle = 'rgba(0,0,0,0.12)';
-      ctx.fillRect(wx, winTop + winH * 0.55, ww, 3);
-      const goods = Math.max(1, Math.floor(ww / 14));
-      for (let i = 0; i < goods; i++) {
-        ctx.fillStyle = DISPLAY[(i + front.name.length) % DISPLAY.length];
-        const gx = wx + 5 + i * ((ww - 10) / goods);
-        ctx.fillRect(gx, winTop + winH * 0.55 - 12, 8, 12);
-        ctx.fillRect(gx + 2, winTop + winH - 12, 7, 10);
-      }
-      ctx.fillStyle = 'rgba(255,255,255,0.35)';
-      ctx.beginPath();
-      ctx.moveTo(wx + 4, winTop + 4); ctx.lineTo(wx + 16, winTop + 4); ctx.lineTo(wx + 4, winTop + 22);
-      ctx.closePath(); ctx.fill();
-    }
-
-    // The door, with a glass panel, a handle and a step.
-    ctx.fillStyle = C.door;
-    ctx.fillRect(doorX, STREET.groundY - 60, doorW, 60);
-    ctx.fillStyle = 'rgba(255, 240, 200, 0.55)';
-    ctx.fillRect(doorX + 6, STREET.groundY - 54, doorW - 12, 24);
-    ctx.fillStyle = '#D9B468';
-    ctx.beginPath(); ctx.arc(doorX + doorW - 7, STREET.groundY - 26, 2.4, 0, Math.PI * 2); ctx.fill();
-    ctx.fillStyle = '#BDB8B0';
-    ctx.fillRect(doorX - 4, STREET.groundY - 3, doorW + 8, 4);
-
-    if (front.kind) {
-      const swing = Math.sin(t * 1.6 + front.x) * 0.06;
-      ctx.save();
-      ctx.translate(doorX + doorW / 2, STREET.groundY - 52);
-      ctx.rotate(swing);
-      const soon = front.kind === 'soon';
-      ctx.fillStyle = soon ? '#E07A2A' : '#1F7A4F';
-      ctx.fillRect(soon ? -22 : -14, 4, soon ? 44 : 28, 12);
-      ctx.fillStyle = '#FFFFFF';
-      ctx.font = '700 8px ui-sans-serif, system-ui, sans-serif';
-      ctx.textAlign = 'center';
-      ctx.fillText(soon ? 'OPENING SOON' : 'OPEN', 0, 13);
-      ctx.restore();
-      ctx.textAlign = 'left';
+    const x = front.x - view.camera, door = front.doorX - view.camera;
+    if (!onScreen(view, x, front.width)) continue;
+    if (front.kind === 'office') officeTower(ctx, front, x, g, t, season);
+    else if (front.kind === 'park') parkGate(ctx, front, x, t, season);
+    else if (front.kind === 'bus') busStop(ctx, front, x, g, season);
+    else if (front.kind === 'train') station(ctx, front, x, t, g, season);
+    else if (front.kind === 'walk') footpath(ctx, door, g);
+    else if (front.kind === 'mobile') {
+      mobileHome(ctx, door, g, { forSale: front.forSale, lit: front.lit });
+      if (LOOK[season].snow) snowCap(ctx, door - 196, g - 146, 312, 8, 3);
+    } else if (front.kind === 'river') riverFront(ctx, front, x, g, t, season);
+    else if (front.kind === 'hotel') hotelFront(ctx, door, g, front.name, front.signColour);
+    else {
+      const P = SHOP_PAD, w = front.width + P.side * 2, h = front.height + P.top + P.foot;
+      chimneySmoke(ctx, front, x, g, t, season);
+      sprite(ctx, `shop-${front.name}-${season}`, x - P.side, g - front.height - P.top, w, h, (c) => paintShopfront(c, front, season));
+      shopSwing(ctx, front, x, g, t);
     }
   }
 }
 
-// A bus shelter: a roof on posts, glass sides, a bench, a timetable, and the round bus sign
-// on its pole beside it.
-function busStop(ctx, front, x) {
-  const w = front.width, g = STREET.groundY;
-  const top = g - 120;
-  ctx.fillStyle = 'rgba(191, 216, 234, 0.55)';
-  ctx.fillRect(x + 10, top + 12, w - 60, 108);
-  ctx.fillStyle = '#4A4A52';
-  ctx.fillRect(x + 6, top, w - 52, 12);
-  ctx.fillRect(x + 8, top, 5, 120);
-  ctx.fillRect(x + w - 54, top, 5, 120);
-  ctx.fillStyle = '#FFFFFF';
-  ctx.fillRect(x + 4, top - 6, w - 48, 6);
-  ctx.fillStyle = '#7A5A3A';
-  ctx.fillRect(x + 20, g - 36, w - 80, 7);
-  ctx.fillStyle = '#FFFDF4';
-  ctx.fillRect(x + 22, top + 22, 34, 44);
-  ctx.fillStyle = '#C2C0C6';
-  for (let i = 0; i < 5; i++) ctx.fillRect(x + 26, top + 28 + i * 7, 26, 2);
-  const px = x + w - 22;
-  ctx.fillStyle = '#4A4A52';
-  ctx.fillRect(px - 3, g - 160, 6, 160);
-  ctx.fillStyle = front.signColour;
-  ctx.beginPath(); ctx.arc(px, g - 160, 20, 0, Math.PI * 2); ctx.fill();
-  ctx.fillStyle = '#FFFFFF';
-  ctx.beginPath(); ctx.arc(px, g - 160, 14, 0, Math.PI * 2); ctx.fill();
-  ctx.fillStyle = front.signColour;
-  ctx.font = '800 10px ui-sans-serif, system-ui, sans-serif';
-  ctx.textAlign = 'center';
-  ctx.fillText('BUS', px, g - 156);
-  ctx.textAlign = 'left';
-}
-
-// The way home on foot (D125): a wooden fingerpost with a little walking figure on it.
-export function footpath(ctx, x, ground = STREET.groundY) {
-  ctx.fillStyle = '#6E5236';
-  ctx.fillRect(x - 4, ground - 130, 8, 130);
-  ctx.fillStyle = '#2F6B2F';
-  ctx.beginPath();
-  ctx.moveTo(x - 6, ground - 124); ctx.lineTo(x + 70, ground - 124); ctx.lineTo(x + 84, ground - 111);
-  ctx.lineTo(x + 70, ground - 98); ctx.lineTo(x - 6, ground - 98); ctx.closePath(); ctx.fill();
-  ctx.fillStyle = '#FFFFFF';
-  ctx.font = '700 11px ui-sans-serif, system-ui, sans-serif';
-  ctx.fillText('\u{1F6B6} HOME', x + 2, ground - 107);
-  ctx.fillStyle = '#2F6B2F';
-  ctx.fillRect(x - 40, ground - 86, 80, 18);
-  ctx.fillStyle = '#FFFFFF';
-  ctx.font = '600 9px ui-sans-serif, system-ui, sans-serif';
-  ctx.textAlign = 'center';
-  ctx.fillText('FOOTPATH · FREE', x, ground - 74);
-  ctx.textAlign = 'left';
-}
-
-// The railway station (D124): a stone front with a clock, a big arched way in, and a board
-// of trains to the seaside.
-export function station(ctx, front, x, t, ground = STREET.groundY) {
-  const w = front.width, top = ground - front.height;
-  ctx.fillStyle = front.colour;
-  ctx.fillRect(x, top + 30, w, front.height - 30);
-  ctx.beginPath();
-  ctx.moveTo(x - 6, top + 34); ctx.lineTo(x + w / 2, top); ctx.lineTo(x + w + 6, top + 34); ctx.closePath();
-  ctx.fillStyle = '#8C7458'; ctx.fill();
-  ctx.fillStyle = C.snow;
-  ctx.fillRect(x - 6, top + 30, w + 12, 6);
-  // The clock in the gable, its hands just ticking round.
-  ctx.fillStyle = '#FFFDF4';
-  ctx.beginPath(); ctx.arc(x + w / 2, top + 20, 11, 0, Math.PI * 2); ctx.fill();
-  ctx.strokeStyle = '#2B2B2E'; ctx.lineWidth = 1.6;
-  ctx.beginPath(); ctx.moveTo(x + w / 2, top + 20); ctx.lineTo(x + w / 2, top + 12);
-  ctx.moveTo(x + w / 2, top + 20); ctx.lineTo(x + w / 2 + 6 * Math.cos(t * 0.2), top + 20 + 6 * Math.sin(t * 0.2));
-  ctx.stroke();
-  ctx.fillStyle = front.signColour;
-  ctx.fillRect(x + 14, top + 46, w - 28, 28);
-  ctx.fillStyle = '#FFFFFF';
-  ctx.font = '700 14px ui-sans-serif, system-ui, sans-serif';
-  ctx.textAlign = 'center';
-  ctx.fillText('\u{1F686}  STATION', x + w / 2, top + 66);
-  // The arch, with a glimpse of the platform and the sea poster beside it.
-  const ax = x + w / 2, aw = 76, ab = ground;
-  ctx.fillStyle = '#3E3A36';
-  ctx.beginPath();
-  ctx.moveTo(ax - aw / 2, ab); ctx.lineTo(ax - aw / 2, ab - 80);
-  ctx.arc(ax, ab - 80, aw / 2, Math.PI, 0); ctx.lineTo(ax + aw / 2, ab); ctx.closePath(); ctx.fill();
-  ctx.fillStyle = '#F2D04A';
-  ctx.fillRect(ax - aw / 2 + 6, ab - 30, aw - 12, 4);
-  ctx.fillStyle = '#9FC4DE';
-  ctx.fillRect(x + 14, top + 96, 40, 54);
-  ctx.fillStyle = '#E8D3A8';
-  ctx.fillRect(x + 14, top + 132, 40, 18);
-  ctx.fillStyle = '#4A7FB5';
-  ctx.fillRect(x + 14, top + 124, 40, 8);
-  ctx.fillStyle = '#2B2B2E';
-  ctx.fillRect(x + w - 58, top + 96, 44, 40);
-  ctx.fillStyle = '#F2B33A';
-  ctx.font = '700 7px ui-sans-serif, system-ui, sans-serif';
-  const [first, second] = front.board ?? ['SEASIDE', 'TRAINS'];
-  ctx.fillText(first, x + w - 36, top + 110);
-  ctx.fillText(second, x + w - 36, top + 124);
-  ctx.textAlign = 'left';
-}
-
-// The office: glass floors all the way up, and a lift you can watch going up and down the
-// middle of it.
-function officeTower(ctx, front, x, t) {
-  const w = front.width;
-  const top = STREET.groundY - front.height;
-  const glass = ctx.createLinearGradient(x, 0, x + w, 0);
-  glass.addColorStop(0, '#7FA2BE');
-  glass.addColorStop(0.5, '#B9D3E6');
-  glass.addColorStop(1, '#7C9DB8');
-  ctx.fillStyle = glass;
-  ctx.fillRect(x, top, w, front.height);
-  ctx.fillStyle = '#5E7488';
-  ctx.fillRect(x - 6, top - 10, w + 12, 12);
-  ctx.fillStyle = C.snow;
-  ctx.fillRect(x - 6, top - 15, w + 12, 5);
-
-  // Floors of windows, some lit, with the lift shaft up the middle.
-  const shaftX = x + w / 2 - 16;
-  for (let fy = top + 14; fy < STREET.groundY - 96; fy += 28) {
-    ctx.fillStyle = '#5E7488';
-    ctx.fillRect(x, fy + 22, w, 3);
-    for (let i = 0; i < 6; i++) {
-      const wx = x + 10 + i * ((w - 20) / 6);
-      if (wx + 22 > shaftX && wx < shaftX + 32) continue;
-      ctx.fillStyle = ((fy * 7 + i * 13) % 5) < 2 ? '#FFE9B8' : 'rgba(255,255,255,0.45)';
-      ctx.fillRect(wx, fy, 22, 18);
-    }
-  }
-  const shaftTop = top + 10;
-  const shaftBottom = STREET.groundY - 100;
-  ctx.fillStyle = 'rgba(40, 60, 80, 0.35)';
-  ctx.fillRect(shaftX, shaftTop, 32, shaftBottom - shaftTop);
-  const liftY = shaftTop + (shaftBottom - shaftTop - 30) * (0.5 + 0.5 * Math.sin(t * 0.45));
-  ctx.fillStyle = '#E8C46A';
-  ctx.fillRect(shaftX + 3, liftY, 26, 30);
-  ctx.fillStyle = '#FFF4D6';
-  ctx.fillRect(shaftX + 7, liftY + 5, 18, 14);
-
-  // The sign and a wide glass entrance.
-  ctx.fillStyle = front.signColour;
-  ctx.fillRect(x + 10, STREET.groundY - 94, w - 20, 26);
-  ctx.fillStyle = '#FFFFFF';
-  ctx.font = '700 13px ui-sans-serif, system-ui, sans-serif';
-  ctx.textAlign = 'center';
-  ctx.fillText('OFFICE  \u00B7  JOBS', x + w / 2, STREET.groundY - 76);
-  ctx.fillStyle = '#4A5A6A';
-  ctx.fillRect(x + w / 2 - 40, STREET.groundY - 62, 80, 62);
-  ctx.fillStyle = 'rgba(220, 240, 255, 0.75)';
-  ctx.fillRect(x + w / 2 - 36, STREET.groundY - 58, 34, 58);
-  ctx.fillRect(x + w / 2 + 2, STREET.groundY - 58, 34, 58);
-  ctx.fillStyle = '#1F7A4F';
-  ctx.fillRect(x + w / 2 - 14, STREET.groundY - 50, 28, 12);
-  ctx.fillStyle = '#FFFFFF';
-  ctx.font = '700 8px ui-sans-serif, system-ui, sans-serif';
-  ctx.fillText('OPEN', x + w / 2, STREET.groundY - 41);
-  ctx.textAlign = 'left';
+// Every window that lights up in the evening, as boxes on screen.
+export function streetWindows(street, view) {
+  const g = STREET.groundY;
+  return street.fronts.filter((f) => onScreen(view, f.x - view.camera, f.width, 40)).flatMap((f) => {
+    const x = f.x - view.camera;
+    if (f.kind === 'mobile' && f.lit) return [-168, -112, 24].map((dx) => ({ x: f.doorX - view.camera + dx, y: g - 116, w: 46, h: 40, r: 6 }));
+    if (['park', 'bus', 'walk', 'mobile', 'river'].includes(f.kind)) return [];
+    if (f.kind === 'office') return [{ x: x + f.width / 2 - 36, y: g - 58, w: 72, h: 58 }, ...officeWindows(f).filter((o) => o.lit).map((o) => ({ ...o, x: o.x + x, y: o.y + g }))];
+    if (f.kind === 'train') return [{ x: x + f.width / 2 - 34, y: g - 108, w: 68, h: 104, r: 34 }];
+    if (f.kind === 'hotel') return [0, 1, 2].flatMap((row) => [0, 1, 2, 3].filter((col) => (row + col) % 3 === 0).map((col) => ({ x: x + 22 + col * 54, y: g - 264 + row * 56, w: 34, h: 38 })));
+    return shopWindows(f).map((r) => ({ ...r, x: r.x + x, y: r.y + g }));
+  });
 }
 
 // The end of the street: railings, trees and a gate into the park where home is.
-function parkGate(ctx, front, x) {
-  const g = STREET.groundY;
-  ctx.fillStyle = '#7FB06A';
-  ctx.fillRect(x, g - 30, front.width, 30);
-  for (const tx of [30, 170]) {
-    ctx.fillStyle = '#6B4A33';
-    ctx.fillRect(x + tx - 5, g - 110, 10, 80);
-    ctx.fillStyle = '#3F7A3A';
-    ctx.beginPath(); ctx.arc(x + tx, g - 130, 38, 0, Math.PI * 2); ctx.fill();
-    ctx.fillStyle = C.snow;
-    ctx.beginPath(); ctx.arc(x + tx, g - 150, 26, Math.PI, 0); ctx.fill();
-  }
-  ctx.strokeStyle = '#2B2B2E';
-  ctx.lineWidth = 3;
-  for (let rx = 4; rx < front.width; rx += 12) {
-    if (rx > 70 && rx < 130) continue;
-    ctx.beginPath(); ctx.moveTo(x + rx, g); ctx.lineTo(x + rx, g - 56); ctx.stroke();
-  }
-  ctx.beginPath(); ctx.moveTo(x, g - 48); ctx.lineTo(x + front.width, g - 48); ctx.stroke();
-  ctx.fillStyle = front.signColour;
-  ctx.fillRect(x + 60, g - 96, 80, 24);
-  ctx.fillStyle = '#FFFFFF';
-  ctx.font = '700 12px ui-sans-serif, system-ui, sans-serif';
-  ctx.textAlign = 'center';
-  ctx.fillText('PARK \u2192', x + 100, g - 79);
-  ctx.textAlign = 'left';
+function parkGate(ctx, front, x, t, season) {
+  const g = STREET.groundY, L = LOOK[season];
+  drawTree(ctx, x + 26, g - 14, season, 12, t, 0.86);
+  drawTree(ctx, x + 176, g - 14, season, 14, t, 0.9);
+  sprite(ctx, `park-${season}`, x - 4, g - 120, front.width + 8, 126, (c) => {
+    c.translate(4, 120);
+    c.fillStyle = fade(c, 0, -34, 0, 0, lighter(L.grass, 0.3), L.grass);
+    c.beginPath(); c.moveTo(0, 0); c.lineTo(0, -26); c.quadraticCurveTo(front.width / 2, -42, front.width, -26); c.lineTo(front.width, 0); c.closePath(); c.fill();
+    flowerBed(c, 2, 0, 62, season, 71); flowerBed(c, 134, 0, 62, season, 72);
+    c.strokeStyle = POST; c.lineCap = 'round'; c.lineWidth = 3;
+    for (let rx = 5; rx < front.width; rx += 12) {
+      if (rx > 66 && rx < 134) continue;
+      c.beginPath(); c.moveTo(rx, 0); c.lineTo(rx, -54); c.stroke();
+      dot(c, rx, -57, 2.8, POST);
+    }
+    c.beginPath(); c.moveTo(2, -46); c.lineTo(64, -46); c.moveTo(136, -46); c.lineTo(front.width - 2, -46); c.stroke();
+    for (const px of [64, 136]) { rr(c, px - 5, -92, 10, 92, 4, POST); dot(c, px, -96, 7, lighter(POST, 0.25)); }
+    rr(c, 56, -98, 88, 28, 12, darker(front.signColour, 0.2)); rr(c, 56, -100, 88, 27, 12, front.signColour);
+    label(c, 'PARK →', 100, -82, 13);
+    if (L.snow) snowCap(c, 60, -98, 80, 6, 4);
+  });
 }
 
-const DISPLAY = ['#D4537E', '#3A72B8', '#E8A33A', '#1D9E75', '#B5192F', '#7F77DD', '#C8974A'];
+function label(c, words, x, y, size, colour = '#FFFFFF') {
+  c.fillStyle = colour;
+  c.font = `700 ${size}px ${ROUNDED}`;
+  c.textAlign = 'center';
+  c.fillText(words, x, y);
+  c.textAlign = 'left';
+}
 
 // Fingerposts, so the shops can be found without walking up and down looking.
-function signposts(ctx, street, view) {
+function signposts(ctx, street, view, season) {
   const doors = street.fronts.filter((f) => f.kind);
   // Spaced to miss the spots where you come out of a shop, so you are never standing on one.
   // The post is as tall as its list, so every arm stays above the pavement.
@@ -443,140 +193,156 @@ function signposts(ctx, street, view) {
     if (doors.some((f) => f.kind === 'bus' && Math.abs(f.doorX - wx) < 160)) continue;
     // Nor in the middle of the river, or in front of the mobile home.
     if (doors.some((f) => ['river', 'mobile'].includes(f.kind) && wx > f.x - 20 && wx < f.x + f.width + 20)) continue;
-    ctx.fillStyle = '#4A4A52';
-    ctx.fillRect(x - 3, STREET.groundY - tall, 6, tall);
+    ctx.fillStyle = fade(ctx, x - 4, 0, x + 4, 0, lighter(POST, 0.3), POST);
+    ctx.fillRect(x - 3.5, STREET.groundY - tall, 7, tall);
+    dot(ctx, x, STREET.groundY - tall - 3, 6, lighter(POST, 0.2));
+    if (LOOK[season].snow) dot(ctx, x, STREET.groundY - tall - 7, 5.5, '#FFFFFF', 3.4);
     doors.forEach((f, i) => {
       const dir = f.doorX >= wx ? 1 : -1;
       const y = STREET.groundY - tall + 2 + i * 22;
-      const label = f.kind === 'secondhand' ? 'Second-hand' : f.name;
-      ctx.font = '600 10px ui-sans-serif, system-ui, sans-serif';
-      const w = ctx.measureText(label).width + 24;
-      const bx = dir > 0 ? x + 2 : x - 2 - w;
-      ctx.fillStyle = f.signColour ?? C.sign;
-      ctx.beginPath();
-      if (dir > 0) {
-        ctx.moveTo(bx, y); ctx.lineTo(bx + w - 8, y); ctx.lineTo(bx + w, y + 9);
-        ctx.lineTo(bx + w - 8, y + 18); ctx.lineTo(bx, y + 18);
-      } else {
-        ctx.moveTo(bx + w, y); ctx.lineTo(bx + 8, y); ctx.lineTo(bx, y + 9);
-        ctx.lineTo(bx + 8, y + 18); ctx.lineTo(bx + w, y + 18);
-      }
-      ctx.closePath();
-      ctx.fill();
-      ctx.fillStyle = '#FFFFFF';
-      ctx.textAlign = 'center';
-      ctx.fillText(label, bx + w / 2 + (dir > 0 ? -3 : 3), y + 13);
-      ctx.textAlign = 'left';
+      const words = f.kind === 'secondhand' ? 'Second-hand' : f.name;
+      ctx.font = `700 10px ${ROUNDED}`;
+      const w = ctx.measureText(words).width + 26, bx = dir > 0 ? x + 2 : x - 2 - w, colour = f.signColour ?? SIGN;
+      // Rounded at the post, softly pointed at the end that shows the way.
+      const corners = dir > 0 ? [5, 10, 10, 5] : [10, 5, 5, 10];
+      rr(ctx, bx, y + 2, w, 18, corners, alpha(SHADOW, 0.3));
+      rr(ctx, bx, y, w, 18, corners, mix(colour, '#FFF1EA', 0.12));
+      label(ctx, `${dir < 0 ? '‹ ' : ''}${words}${dir > 0 ? ' ›' : ''}`, bx + w / 2, y + 13, 10);
     });
   }
 }
 
-// Traffic going by on the road, snow on the roofs.
-function cars(ctx, street, view) {
+// Traffic going by on the road, with snow on the roofs in winter.
+function cars(ctx, street, view, season) {
   for (const car of street.cars ?? []) {
     const x = car.x - view.camera;
     if (x < -120 || x > view.width + 120) continue;
-    const base = car.dir > 0 ? STREET.kerbY + 30 : STREET.kerbY + 46;
+    const base = car.dir > 0 ? STREET.kerbY + 30 : STREET.kerbY + 46, colour = mix(car.colour, '#FFE9E4', 0.22);
     ctx.save();
     ctx.translate(x, base);
     ctx.scale(car.dir, 1);
-    ctx.fillStyle = 'rgba(0,0,0,0.2)';
-    ctx.beginPath(); ctx.ellipse(0, 2, 46, 5, 0, 0, Math.PI * 2); ctx.fill();
-    ctx.fillStyle = car.colour;
-    ctx.beginPath();
-    ctx.moveTo(-46, -6); ctx.lineTo(-46, -20); ctx.lineTo(-24, -22); ctx.lineTo(-14, -36);
-    ctx.lineTo(18, -36); ctx.lineTo(30, -22); ctx.lineTo(46, -18); ctx.lineTo(46, -6);
-    ctx.closePath(); ctx.fill();
-    ctx.fillStyle = '#CFE6F2';
-    ctx.fillRect(-11, -33, 12, 10);
-    ctx.fillRect(4, -33, 13, 10);
-    ctx.fillStyle = '#FFFFFF';
-    ctx.fillRect(-14, -39, 32, 4);
-    ctx.fillStyle = '#FFF4B0';
-    ctx.fillRect(42, -16, 4, 5);
-    ctx.fillStyle = '#C0392B';
-    ctx.fillRect(-46, -16, 3, 5);
-    ctx.fillStyle = '#2B2B2E';
-    ctx.beginPath(); ctx.arc(-26, -6, 7, 0, Math.PI * 2); ctx.arc(26, -6, 7, 0, Math.PI * 2); ctx.fill();
-    ctx.fillStyle = '#9A9AA2';
-    ctx.beginPath(); ctx.arc(-26, -6, 3, 0, Math.PI * 2); ctx.arc(26, -6, 3, 0, Math.PI * 2); ctx.fill();
+    dot(ctx, 0, 2, 50, alpha(SHADOW, 0.32), 6);
+    rr(ctx, -27, -40, 52, 26, [16, 16, 4, 4], colour);
+    rr(ctx, -48, -24, 96, 20, [9, 12, 7, 7], fade(ctx, 0, -24, 0, -4, lighter(colour, 0.18), darker(colour, 0.22)));
+    rr(ctx, -21, -35, 19, 13, 4, '#DCEEF8'); rr(ctx, 2, -35, 18, 13, 4, '#DCEEF8');
+    ctx.strokeStyle = 'rgba(255,255,255,0.8)'; ctx.lineWidth = 2; ctx.lineCap = 'round';
+    ctx.beginPath(); ctx.moveTo(-16, -25); ctx.lineTo(-11, -32); ctx.moveTo(7, -25); ctx.lineTo(12, -32); ctx.stroke();
+    if (LOOK[season].snow) { dot(ctx, -1, -41, 25, '#CFCBE8', 5); dot(ctx, -1, -42.5, 24, '#FFFFFF', 4.6); }
+    rr(ctx, 42, -18, 6, 7, 3, '#FFF1B0'); rr(ctx, -48, -18, 5, 6, 2.5, '#E0637A');
+    for (const wx of [-27, 27]) { dot(ctx, wx, -5, 8.4, '#4C4562'); dot(ctx, wx, -5, 3.8, '#CFCBDD'); }
     ctx.restore();
   }
 }
 
-function ground(ctx, view) {
-  ctx.fillStyle = C.pavement;
-  ctx.fillRect(0, STREET.groundY, view.width, STREET.kerbY - STREET.groundY);
-  ctx.fillStyle = C.kerb;
-  ctx.fillRect(0, STREET.kerbY, view.width, 8);
-  ctx.fillStyle = C.road;
-  ctx.fillRect(0, STREET.kerbY + 8, view.width, view.height - STREET.kerbY - 8);
-
-  // Snow banked against the shopfronts and along the kerb.
-  ctx.fillStyle = C.snow;
-  ctx.beginPath();
-  ctx.moveTo(0, STREET.groundY + 8);
-  const step = 50;
-  const first = Math.floor(view.camera / step) * step;
-  for (let wx = first; wx < first + view.width + step * 2; wx += step) {
-    const x = wx - view.camera;
-    ctx.quadraticCurveTo(x - step / 2, STREET.groundY - 7 - ((wx / step) % 3) * 3, x, STREET.groundY + 3);
+// The pavement in slabs, the kerb and the road, with whatever the season has dropped on them.
+function ground(ctx, view, { season, shower }, t) {
+  const g = STREET.groundY, k = STREET.kerbY - g;
+  strip(ctx, `ground-${season}`, view, { depth: 1, period: 960, top: g - 14, height: view.height - g + 14 }, (c) => {
+    const L = LOOK[season], next = scatter(5), low = view.height - g;
+    c.translate(0, 14);
+    c.fillStyle = fade(c, 0, 0, 0, k, darker(L.path, 0.13), L.path, lighter(L.path, 0.3));
+    c.fillRect(0, 0, 960, k);
+    c.strokeStyle = alpha(SHADOW, 0.13); c.lineWidth = 1.6; c.lineCap = 'round';
+    c.beginPath();
+    for (let x = 0; x <= 960; x += 60) { c.moveTo(x + 5, 2); c.lineTo(x - 5, 15); c.moveTo(x + 25, 17); c.lineTo(x + 13, k); }
+    c.moveTo(0, 16); c.lineTo(960, 16); c.stroke();
+    c.fillStyle = fade(c, 0, k, 0, k + 9, lighter(L.path, 0.65), darker(L.path, 0.3)); c.fillRect(0, k, 960, 9);
+    c.fillStyle = fade(c, 0, k + 9, 0, low, darker(L.road, 0.16), L.road, lighter(L.road, 0.12)); c.fillRect(0, k + 9, 960, low);
+    for (let i = 0; i < 260; i++) dot(c, next() * 960, k + 12 + next() * (low - k), 0.8 + next(), next() < 0.5 ? 'rgba(255,255,255,0.16)' : alpha(SHADOW, 0.16));
+    for (let x = 0; x < 960; x += 48) rr(c, x + 6, low - 24, 27, 4, 2, 'rgba(255,250,240,0.8)');
+    if (L.snow) {
+      // Snow banked along the shops and the kerb, and trodden thin where people walk.
+      for (const [dy, colour] of [[4, '#D3CFEA'], [0, '#FFFFFF']]) {
+        c.fillStyle = colour; c.beginPath(); c.moveTo(0, 5 + dy); c.lineTo(0, 0);
+        for (let x = 0; x < 960; x += 60) c.quadraticCurveTo(x + 30, -11 - ((x / 60) % 3) * 2.5, x + 60, 0);
+        c.lineTo(960, 5 + dy);
+        for (let x = 960; x > 0; x -= 80) c.quadraticCurveTo(x - 40, 7 + ((x / 80) % 2) * 6 + dy, x - 80, 5 + dy);
+        c.closePath(); c.fill();
+        c.beginPath(); c.moveTo(0, k + 6 + dy); c.lineTo(0, k - 4);
+        for (let x = 0; x < 960; x += 80) c.quadraticCurveTo(x + 40, k - 10 - ((x / 80) % 2) * 3, x + 80, k - 4);
+        c.lineTo(960, k + 6 + dy);
+        for (let x = 960; x > 0; x -= 60) c.quadraticCurveTo(x - 30, k + 13 - ((x / 60) % 3) * 3 + dy, x - 60, k + 6 + dy);
+        c.closePath(); c.fill();
+      }
+      for (let i = 0; i < 12; i++) dot(c, next() * 960, 18 + next() * 8, 22 + next() * 26, 'rgba(255,255,255,0.55)', 3 + next() * 2);
+    } else {
+      // The soft shadow where the buildings meet the pavement.
+      c.fillStyle = fade(c, 0, 0, 0, 13, alpha(SHADOW, 0.3), alpha(SHADOW, 0)); c.fillRect(0, 0, 960, 13);
+      const bits = { spring: 70, summer: 14, autumn: 120 }[season];
+      for (let i = 0; i < bits; i++) {
+        const y = 3 + next() ** 1.7 * (low - 8), x = 8 + next() * 944;
+        c.fillStyle = season === 'summer' ? alpha(L.grass, 0.9) : alpha(L.leaf[Math.floor(next() * 3)], 0.92);
+        c.beginPath(); c.ellipse(x, y, season === 'autumn' ? 5.4 : 3, season === 'autumn' ? 2.6 : 1.7, next() * 3, 0, Math.PI * 2); c.fill();
+      }
+    }
+  });
+  if (shower > 0) {
+    // Puddles, with rings where the drops land.
+    for (let i = 0; i < 7; i++) {
+      const span = view.width + 240, x = (((i * 197 - view.camera) % span) + span) % span - 120, y = g + 18 + (i % 3) * 24, r = 26 + (i % 3) * 13;
+      dot(ctx, x, y, r, `rgba(196,220,244,${0.72 * shower})`, r * 0.16);
+      const p = (t * 1.3 + i * 0.37) % 1;
+      ctx.strokeStyle = `rgba(255,255,255,${(1 - p) * shower})`; ctx.lineWidth = 1.4;
+      ctx.beginPath(); ctx.ellipse(x, y, r * 0.75 * p, r * 0.12 * p, 0, 0, Math.PI * 2); ctx.stroke();
+    }
   }
-  ctx.lineTo(view.width + step, STREET.groundY + 14);
-  ctx.lineTo(0, STREET.groundY + 14);
-  ctx.closePath();
-  ctx.fill();
-  ctx.fillRect(0, STREET.kerbY - 4, view.width, 5);
-
-  ctx.strokeStyle = 'rgba(255,255,255,0.7)';
-  ctx.lineWidth = 3;
-  ctx.setLineDash([26, 22]);
-  ctx.beginPath();
-  ctx.moveTo(-view.camera % 48, view.height - 22);
-  ctx.lineTo(view.width, view.height - 22);
-  ctx.stroke();
-  ctx.setLineDash([]);
 }
 
-// Where the street lamps stand on screen, one every 320px of street. The night lights them.
+// Where the street lamps stand on screen, one every 320px of street. The evening lights them.
 export const LAMP_HEAD = STREET.groundY - 150;
 export function lampXs(view) {
   const step = 320;
-  const first = Math.floor(view.camera / step) * step;
+  // Half a step along, clear of the fingerposts.
+  const first = Math.floor(view.camera / step) * step - step / 2;
   const xs = [];
-  for (let wx = first; wx < first + view.width + step; wx += step) xs.push(wx - view.camera);
+  for (let wx = first; wx < first + view.width + step * 2; wx += step) xs.push(wx - view.camera);
   return xs;
 }
 
-function lamps(ctx, view) {
+// An old-fashioned lamp with a lantern, and a hanging basket for the season.
+function lamps(ctx, view, season) {
   for (const x of lampXs(view)) {
-    ctx.fillStyle = C.lamp;
-    ctx.fillRect(x - 3, STREET.groundY - 150, 6, 150);
-    ctx.fillRect(x - 14, STREET.groundY - 158, 28, 10);
-    const glow = ctx.createRadialGradient(x, STREET.groundY - 150, 4, x, STREET.groundY - 150, 110);
-    glow.addColorStop(0, C.glow);
-    glow.addColorStop(1, 'rgba(255, 238, 190, 0)');
-    ctx.fillStyle = glow;
-    ctx.beginPath();
-    ctx.arc(x, STREET.groundY - 150, 110, 0, Math.PI * 2);
-    ctx.fill();
-    ctx.fillStyle = C.snow;
-    ctx.fillRect(x - 14, STREET.groundY - 162, 28, 4);
+    sprite(ctx, `lamp-${season}`, x - 40, STREET.groundY - 186, 80, 192, (c) => {
+      const L = LOOK[season], next = scatter(8);
+      c.translate(40, 186);
+      dot(c, 0, 1, 15, alpha(SHADOW, 0.3), 3.6);
+      c.fillStyle = fade(c, -5, 0, 5, 0, lighter(POST, 0.35), POST, darker(POST, 0.3));
+      c.beginPath(); c.roundRect(-3, -134, 6, 134, 2); c.roundRect(-6, -34, 12, 34, 4); c.roundRect(-9, -7, 18, 8, 3); c.fill();
+      c.strokeStyle = POST; c.lineWidth = 3; c.lineCap = 'round';
+      c.beginPath(); c.moveTo(0, -116); c.quadraticCurveTo(14, -128, 25, -112); c.stroke();
+      rr(c, -10, -137, 20, 5, 2.5, POST);
+      c.fillStyle = fade(c, 0, -166, 0, -136, '#FFF9E8', '#FFE6AE');
+      c.beginPath(); c.moveTo(-8, -137); c.lineTo(-13, -162); c.lineTo(13, -162); c.lineTo(8, -137); c.closePath(); c.fill();
+      c.lineWidth = 2; c.stroke();
+      c.fillStyle = POST; c.beginPath(); c.moveTo(-17, -162); c.quadraticCurveTo(-8, -176, 0, -176); c.quadraticCurveTo(8, -176, 17, -162); c.closePath(); c.fill();
+      dot(c, 0, -178, 3.4, POST);
+      if (L.snow) snowCap(c, -16, -167, 32, 5, 2);
+      // The basket.
+      for (let i = 0; i < 26; i++) dot(c, 25 + (next() * 2 - 1) * 12, -104 + next() * 15, 2.6 + next() * 2, L.snow ? ['#6FA58A', '#8FBFA4'][i % 2] : mix(L.grass, '#5FA36E', next() * 0.7));
+      for (let i = 0; i < 13; i++) dot(c, 25 + (next() * 2 - 1) * 12, -106 + next() * 17, 2.4, L.blooms[i % L.blooms.length]);
+      if (L.snow) dot(c, 25, -107, 10, '#FFFFFF', 3.4);
+    });
   }
 }
 
-function snowfall(ctx, view, t) {
-  ctx.save();
-  ctx.fillStyle = '#FFFFFF';
-  for (let i = 0; i < 70; i++) {
-    const seed = i * 83.7;
-    const speed = 22 + (i % 6) * 9;
-    const y = (t * speed + seed) % (STREET.groundY + 40);
-    const x = ((seed * 9.3 + Math.sin(t * 0.5 + i) * 26) % (view.width + 60)) - 30;
-    ctx.globalAlpha = 0.5 + (i % 4) * 0.14;
-    ctx.beginPath();
-    ctx.arc(x, y, 1.5 + (i % 3) * 0.8, 0, Math.PI * 2);
-    ctx.fill();
+// In front of everyone: weather close up, and soft planting along the very bottom, so the
+// street has something nearer than you as well as something further away.
+export function drawStreetFront(ctx, view, t, air) {
+  const L = LOOK[air.season], span = 1500;
+  for (let i = 0; i < 2; i++) {
+    const x = ((((i * 760 + 420) - view.camera * 1.3) % span) + span) % span - 270;
+    if (x > view.width + 200) continue;
+    sprite(ctx, `near-${air.season}-${i}`, x - 200, view.height - 60, 400, 60, (c) => {
+      const next = scatter(i + 90);
+      c.globalAlpha = 0.9;
+      for (let k = 0; k < 30; k++) {
+        const px = 40 + next() * 320, r = 12 + next() * 16, py = 66 - Math.sin(((px - 20) / 360) * Math.PI) * 30 * next();
+        const colour = L.snow ? ['#FFFFFF', '#E6E3F5'][k % 2] : k % 4 === 3 ? L.blooms[k % L.blooms.length] : mix(L.grass, '#5FA36E', 0.2 + next() * 0.4);
+        const g = c.createRadialGradient(px, py, 0, px, py, r);
+        g.addColorStop(0, alpha(colour, 0.95)); g.addColorStop(0.55, alpha(colour, 0.7)); g.addColorStop(1, alpha(colour, 0));
+        c.fillStyle = g; c.beginPath(); c.arc(px, py, r, 0, Math.PI * 2); c.fill();
+      }
+    });
   }
-  ctx.restore();
+  drawWeather(ctx, view, { ...air, t }, true);
 }

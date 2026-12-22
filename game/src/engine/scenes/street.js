@@ -23,17 +23,18 @@ import { canSpray, spray, wallAt, loseReputation, REPUTATION_FOR_GRAFFITI, SPRAY
 import {
   doHabit, fakeFor, canSellVitamins, canTagFront, tagFront, addToTab, VITAMIN_PRICE, REPUTATION_FOR_HABIT,
 } from '../habits.js';
-import { drawStreet, STREET, lampXs, LAMP_HEAD } from '../../art/street.js';
+import { drawStreet, drawStreetThings, drawStreetFront, streetWindows, STREET, lampXs, LAMP_HEAD } from '../../art/street.js';
+import { lightStreet, lightLamps, drawLayer, lampsLit } from '../../art/scenery.js';
+import { seasonOn, showerAt } from '../seasons.js';
 import {
   sellTo, suggestedAsk, priceStep, streetBase, profitOn, wantedItem, wantLine, buyableFrom, secondhandOffer,
 } from '../trade.js';
 import { streetSpawnX, isAtDoor } from '../flow.js';
 import { PARK } from '../../art/park.js';
 import { tummy } from '../../ui/home.js';
-import { isNight, tooSleepy, darkness, clockText, getTireder, MINUTES_PER_SECOND } from '../daytime.js';
+import { isNight, tooSleepy, clockText, getTireder, MINUTES_PER_SECOND } from '../daytime.js';
 import { tireMinutes } from '../homes.js';
 import { getHungrier } from '../home.js';
-import { drawNight } from '../../art/night.js';
 import { topUpRequests } from '../requests.js';
 import { RIVER, BUS_FARE, TRAIN_FARE, busAt, canPayFare, STREET_NAMES, timetable, nextBuses, arrivesAt, OFF_THE_BUS, RIDES, WALKS, walkClock, walkDone, PLACE_OF_STOP } from '../travel.js';
 import { drawBusComing, drawBusRide, drawWaiting, drawSeated, drawTrainComing, drawTrainRide, drawWalker, drawWalkHome, drawPlaneComing, drawFlight } from '../../ui/travel.js';
@@ -337,42 +338,47 @@ export function installStreetScene(core) {
     const view = g.view;
     const { player, street } = g;
     for (const f of street.fronts) {
-      if (f.kind === 'mobile') Object.assign(f, { forSale: (g.home ?? 'caravan') === 'caravan', lit: g.home === f.home && isNight(g.time) });
+      if (f.kind === 'mobile') Object.assign(f, { forSale: (g.home ?? 'caravan') === 'caravan', lit: g.home === f.home && lampsLit(g.time) > 0.6 });
     }
-    drawStreet(ctx, street, view, g.clock, g.graffiti ?? []);
+    const air = { season: seasonOn(g.day), time: g.time, shower: showerAt(g.day, g.time) };
+    drawStreet(ctx, street, view, g.clock, g.graffiti ?? [], air);
     const mine = street.fronts.find((f) => f.kind === 'mobile' && f.home === g.home);
     if (mine) core.drawCarAtHome(mine.doorX + 210 - view.camera, STREET.groundY, -1);
+    lightStreet(ctx, view, g.time, streetWindows(street, view));
     const front = frontAt(street, player.x);
     const target = g.state === 'trade' ? g.trade.person : front || !peopleOut() ? null : nearestPerson(street, player.x);
 
-    for (const p of peopleOut() ? street.people : []) {
-      const px = p.x - view.camera;
-      if (px < -80 || px > view.width + 80) continue;
-      const look = npcLook(p.look);
-      if (p === target) drawGlowRing(ctx, px, STREET.groundY + 10, g.clock);
-      drawGroundShadow(ctx, px, STREET.groundY + 10, 24, 0.2);
-      drawCharacter(ctx, look, {
-        x: px, y: STREET.groundY + 10, height: 186, facing: p.facing,
-        pose: { phase: p.phase, walk: p.walk, breath: p.breath },
-      });
-      // Everyone shows what they are after, so the crowd can be read at a glance. The
-      // person you are next to says it in words instead.
-      const want = p.request?.product ?? wantedItem(p);
-      if (want && p.patience > 0 && p !== target) drawWantBubble(ctx, px, STREET.groundY - 196, want);
-      if (p.request && p !== target) drawRequestBadge(ctx, px + 16, STREET.groundY - 228);
-      if (p.letter && p !== target) drawLetterBadge(ctx, px, STREET.groundY - 214);
-      if (p.mood) drawShoveMark(ctx, px, STREET.groundY - 206, p.mood === 'cross' ? 0.6 : 0.2);
-    }
+    // Everything out on the pavement, on its own layer so it stands in front of the lit windows.
+    drawLayer(ctx, view, g.time, (pen) => {
+      drawStreetThings(pen, street, view, g.clock, air);
+      for (const p of peopleOut() ? street.people : []) {
+        const px = p.x - view.camera;
+        if (px < -80 || px > view.width + 80) continue;
+        const look = npcLook(p.look);
+        if (p === target) drawGlowRing(pen, px, STREET.groundY + 10, g.clock);
+        drawGroundShadow(pen, px, STREET.groundY + 10, 24, 0.2);
+        drawCharacter(pen, look, {
+          x: px, y: STREET.groundY + 10, height: 186, facing: p.facing,
+          pose: { phase: p.phase, walk: p.walk, breath: p.breath },
+        });
+        // Everyone shows what they are after, so the crowd can be read at a glance. The
+        // person you are next to says it in words instead.
+        const want = p.request?.product ?? wantedItem(p);
+        if (want && p.patience > 0 && p !== target) drawWantBubble(pen, px, STREET.groundY - 196, want);
+        if (p.request && p !== target) drawRequestBadge(pen, px + 16, STREET.groundY - 228);
+        if (p.letter && p !== target) drawLetterBadge(pen, px, STREET.groundY - 214);
+        if (p.mood) drawShoveMark(pen, px, STREET.groundY - 206, p.mood === 'cross' ? 0.6 : 0.2);
+      }
 
-    const px = player.x - view.camera;
-    if (g.state === 'bus' && g.bus?.waiting) {
-      drawSeated(ctx, g.character.look, px, STREET.groundY, player.breath);
-    } else {
-      drawWalker(ctx, g.character.look, player, g.stock, px, STREET.groundY);
-    }
-
-    // Dark over the street and everyone in it, but not over what is said or the panels.
-    drawNight(ctx, view, darkness(g.time), lampXs(view), LAMP_HEAD);
+      const px = player.x - view.camera;
+      if (g.state === 'bus' && g.bus?.waiting) {
+        drawSeated(pen, g.character.look, px, STREET.groundY, player.breath);
+      } else {
+        drawWalker(pen, g.character.look, player, g.stock, px, STREET.groundY);
+      }
+      drawStreetFront(pen, view, g.clock, air);
+    });
+    lightLamps(ctx, g.time, lampXs(view), LAMP_HEAD);
     if (target && g.state !== 'trade') {
       drawSpeech(ctx, target.x - view.camera, STREET.groundY - 200, speechFor(target));
     }

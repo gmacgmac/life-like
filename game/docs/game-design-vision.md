@@ -153,6 +153,7 @@ mechanic works.
 | D141 | **Your own car, part 1: getting it and driving.** The post office gives you a car for free after five van rounds. The My car app on the phone drives you anywhere with a road (your street, the High Street, the seaside, the airport, home; never over the sea). Driving is seen from above on three lanes: keep the car balanced in its lane, keep to the speed limit, stop at red lights. Speeding and red lights are £10 fines, sent as a message to your phone. A blue sign says where each lane goes; the wrong lane takes you to the wrong place. Part 2: petrol, worn tyres (£25 on a busy day, £20 on a quiet one) and breaking down. Part 3: a £300 electric engine, charged at home for £3, that goes further | "Hopefully we go a car, your own car to drive around first and then Sainsbury's after", "The post office van round gives you the car", "Five rounds, so it takes a little while", "Both" (drive anywhere fast, and new places), "you have to keep the balance between the right and the left and you have to get in the right lanes and you have to stop at the red lights", "if you're in the wrong lane you just go to the wrong place", "You get a fine of ten pounds", "the car can get you anywhere that doesn't involve going over water", "Yeah, go ahead and start building it." |
 | D142 | **Your own car, part 2: petrol, tyres and breaking down.** A full tank lasts four drives and costs £15 at the petrol station; tyres wear out after ten drives, and new ones cost £25 on a busy day or £20 on a quiet one. Worn tyres brake badly, so you can slide through a red light and be fined, and they can go flat. Running out of petrol or a flat tyre leaves you stuck: the breakdown truck takes you to the petrol station for £20 and an hour of your day. The petrol station is a place the car drives to | "It's hard to drive and it can break down and car uses a petrol", "It wears out after lots of driving and you need to replace tires otherwise it's most likely to break down or it will just slip through a red light and then you'll just get a fine", "Maybe new tires should be a little bit lower", "if those are people who bought them maybe 25 or maybe if barely anyone's bought them that day 20", "Yes, build it" |
 | D143 | **Your own car, part 3: the electric engine.** £300 at the petrol station turns your petrol car electric. A full battery goes twice as far as a tank (eight drives). You plug it in at a charger outside your front door for £3; it fills over two hours, or while you sleep, and the car stays at home while it is charging. The petrol station has a fast charger: £10, full at once | "You start with petrol and then you move to electric if you pay for an electric engine", "You just go home and you have to put it on charge", "it's also cheaper to fill", "It's like outside the front door and you just need to plug it into charges. And it goes a bit, quite a bit further before it needs filling", "Yes, build it" |
+| D144 | **The look goes soft, like Bluey, and the seasons turn.** The scenery is soft and rounded, with texture, depth and glowing light: snowy and cosy in winter, blossom in spring, sunny and bright in summer, falling leaves in autumn. Each season lasts four days. The street is first; the panels and words, the signs, the other places and then the characters follow, one at a time. For the scenery this takes the place of D40's flat colour with no shading, and D33's snow now comes in winter; the characters keep D40 until they are planned | "The one I fancied was bluey because it was soft and it was beautiful", "Can you do like everything in Bluey's style? In winter, it would be snowy and cosy. In the summer, it would be sunny and bright", "it changes a different season as the days go by", "Yeah, go ahead start with the street for now" |
 | D42 | The game is called **Life**, and it is one game, not two: you go to the shops in real life, where you both work a list and spot a bargain | The designer's correction to an earlier framing of mine |
 | D43 | **Every shopper has their own shopping list.** The crowd is the market, and the crowd is the clock — dawdle and they take your items | Demand has to come from somewhere real |
 | D44 | **You see what people take, never how much money they have** | "If you saw how much money they had you wouldn't sell to the rich people — they just want it cheaper" |
@@ -907,6 +908,23 @@ saved; in a mobile home abroad a refresh puts you outside it in that country` in
 `abroad you pay from the E-purse first, then on E-Loyds until you owe more than €24` and `a hotel abroad
 is booked and checked out on E-Loyds in euros; at home on Loyds in pounds` in `game/tests/homes.test.mjs`.
 
+## The look and the seasons (D144)
+
+**Rule** — a season lasts four days: winter from day 1, then spring, summer, autumn and winter
+again; showers fall only in spring, and only for part of a day. The season and the time of day
+change how the street looks and nothing about how you play. Through the day the light goes from
+clear to golden to a pink sunset, and then to a blue night with the moon, the lamps and the
+windows lit. People stand in front of the lit windows, never see-through. Only the two streets
+follow the seasons so far; the train station and the hotels have the soft look everywhere.
+**Where** — `game/src/engine/seasons.js` (`seasonOn`, `showerAt`), `game/src/art/paint.js`
+(`sprite`, `strip`, `scatter`: the shared brushes), `game/src/art/scenery.js` (`LOOK`, `drawSky`,
+`drawTree`, `drawWeather`, `lightStreet`, `drawLayer`, `lightLamps`), `game/src/art/street.js`
+(`drawStreet`, `drawStreetThings`, `drawStreetFront`, `streetWindows`),
+`game/src/art/shopfront.js` (`paintShopfront`, `officeTower`, `station`),
+`game/src/engine/scenes/street.js` (`drawStreetScene`).
+**Proven by** — `game/tests/seasons.test.mjs` for the calendar and the showers; the look is
+checked by eye.
+
 ## Home
 
 | | |
@@ -921,7 +939,7 @@ is booked and checked out on E-Loyds in euros; at home on Loyds in pounds` in `g
 | **Bedtime** | At the bed in the evening (or when tired): lie down, covers up, eyes close, the room goes dark, then a sunrise and "Good morning!". About seven seconds, and Enter skips. The clock and tummy stand still while you sleep. Falling asleep outside at midnight is still instant |
 | **Mornings** | You wake up a quarter full, whatever you went to bed on, so breakfast matters |
 | **The clock** | Each day starts at 8:00 am and reaches 10:00 pm in about ten minutes of play. The time shows beside the day |
-| **Night** | From 5:30 pm the street and the park get darker; from 9:00 pm it is night: dark, with the street lamps glowing. Every shop, the office and the post office are closed, and nobody is on the street. A warning at 9:00 pm and again at 11:00 pm |
+| **Night** | The street goes golden, then pink at sunset, and the lamps and windows light up; the other places get darker from 5:30 pm. From 9:00 pm it is night. Every shop, the office and the post office are closed, and nobody is on the street. A warning at 9:00 pm and again at 11:00 pm |
 | **Tiredness** | A second bar under the tummy, full when you wake. It drains through the day and you get sleepy at about 8:15 pm. Tired, you walk at two thirds of your speed; empty, under half, and you are too sleepy to shop or work |
 | **Midnight** | Still up at midnight, on the street, in the park, in a shop or not yet in bed: you fall asleep where you are and wake at home the next morning with the tiredness bar only part full. In a shift or a taxi, it waits until you are out |
 | **Saved** | The day, the time, the tummy, how tired you are and the cupboard. Over the phone you are saved where you are; in a taxi, where it was going |
@@ -1151,3 +1169,4 @@ Raised in playtesting and not yet built:
 | 2026-12-21 | 1.47 | Your own car, part 1: from the post office, driving with lanes, lights and fines (D141) |
 | 2026-12-21 | 1.48 | Your own car, part 2: petrol, worn tyres, the petrol station and the breakdown truck (D142) |
 | 2026-12-22 | 1.49 | Your own car, part 3: the electric engine, charged at home or fast at the petrol station (D143) |
+| 2026-12-22 | 1.50 | The soft look and the four seasons, on both streets (D144) |
