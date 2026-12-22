@@ -3,6 +3,7 @@
 // knows how a product looks.
 
 import { shadeOf } from './character.js';
+import { sprite, fade, alpha, SHADOW } from './paint.js';
 
 const round = (ctx, x, y, w, h, r) => {
   ctx.beginPath();
@@ -278,9 +279,22 @@ const SHAPES = {
 
 export function drawProduct(ctx, product, x, y, scale = 1) {
   const draw = SHAPES[product.shape] ?? SHAPES.box;
+  const big = scale > 1.1;
   ctx.save();
   ctx.translate(x, y);
-  draw(ctx, product.colour, scale);
+  ctx.scale(scale, scale);
+  sprite(ctx, `product-${product.shape}-${product.colour}-${big}`, -20, -42, 40, 44, (c) => {
+    c.save();
+    c.translate(20, 42);
+    draw(c, product.colour, 1);
+    c.restore();
+    // Light from the left and a lavender shade on the right, only where the product is painted.
+    c.globalCompositeOperation = 'source-atop';
+    c.fillStyle = fade(c, 7, 0, 33, 0, 'rgba(255,252,244,0.42)', 'rgba(255,252,244,0.06)', alpha(SHADOW, 0.3));
+    c.fillRect(0, 0, 40, 44);
+    c.fillStyle = fade(c, 0, 10, 0, 44, 'rgba(255,255,255,0.16)', 'rgba(255,255,255,0)', alpha(SHADOW, 0.2));
+    c.fillRect(0, 0, 40, 44);
+  }, big ? 4.6 : 2.4);
   ctx.restore();
 }
 

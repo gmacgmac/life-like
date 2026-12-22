@@ -21,13 +21,15 @@ const PRICE_TAG = { normal: '#FFD84A', special: '#D92B3A', risen: '#2F6FC0' };
 const PRICE_INK = { normal: '#3A2E10', special: '#FFFFFF', risen: '#FFFFFF' };
 
 export function panel(ctx, x, y, w, h, alpha = 0.94) {
+  const r = Math.min(18, h / 3);
   ctx.globalAlpha = alpha;
-  ctx.fillStyle = '#FFFDF7';
-  ctx.fillRect(x, y, w, h);
+  rr(ctx, x, y + 4, w, h, r, 'rgba(110,95,158,0.26)');
+  rr(ctx, x, y, w, h, r, '#FFFDF7');
   ctx.globalAlpha = 1;
-  ctx.strokeStyle = '#DCD2BE';
-  ctx.lineWidth = 1;
-  ctx.strokeRect(x + 0.5, y + 0.5, w - 1, h - 1);
+  rr(ctx, x + 1.5, y + 1.5, w - 3, h - 3, r - 1.5);
+  ctx.strokeStyle = '#EFE3E6';
+  ctx.lineWidth = 1.5;
+  ctx.stroke();
 }
 
 // The list never says right or wrong: that is the till's job (design decision D3). Crossing
@@ -303,7 +305,7 @@ function sideChip(ctx, view, side, turning) {
 }
 
 export function drawTillPrompt(ctx, view, message = 'Press Enter to go through the till') {
-  paper(ctx, view, view.height - 108, message, { tone: 'mint', least: 320 });
+  paper(ctx, view, view.height - 72, message, { tone: 'mint', least: 320 });
 }
 
 // A message that comes and goes, for things like being told to pay before leaving.

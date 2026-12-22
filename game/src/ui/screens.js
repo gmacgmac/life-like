@@ -6,6 +6,8 @@ import { drawProduct } from '../art/product.js';
 import { money, productName, shelfPrice } from '../engine/catalogue.js';
 import { aboutProduct } from '../../data/about.js';
 import { tillSummary } from '../engine/flow.js';
+import { drawTillWall, drawCounter, drawRegister } from '../art/shop.js';
+import { ROUNDED, rr } from '../art/paint.js';
 import { panel } from './hud.js';
 
 const INK = '#2B2620';
@@ -98,38 +100,20 @@ export function drawScan(ctx, { scan, shop, view, character, cashier, had = 0, t
   const FLOOR = 404;
   const BELT = 300;
 
-  ctx.fillStyle = '#EDE6D8';
-  ctx.fillRect(0, 0, view.width, FLOOR);
-  ctx.fillStyle = '#DCD2BE';
-  ctx.fillRect(0, FLOOR - 22, view.width, 22);
-  ctx.fillStyle = '#D8CFBE';
-  ctx.fillRect(0, FLOOR, view.width, view.height - FLOOR);
+  drawTillWall(ctx, view, FLOOR);
 
   // The cashier stands behind the counter, so they are drawn before it.
   drawCharacter(ctx, cashier, { x: view.width - 392, y: FLOOR - 6, height: 196, facing: -1 });
 
-  ctx.fillStyle = '#BFA887';
-  ctx.fillRect(150, BELT + 6, view.width - 300, FLOOR - BELT - 6);
-  ctx.fillStyle = '#D8C6A4';
-  ctx.fillRect(144, BELT - 2, view.width - 288, 10);
-  ctx.fillStyle = '#44464B';
-  ctx.fillRect(168, BELT - 6, view.width - 420, 6);
+  drawCounter(ctx, 150, BELT, view.width - 300, FLOOR);
 
-  // The register: a box, a screen, and the scanner the items pass over.
   const rx = view.width - 268;
-  ctx.fillStyle = '#9C8768';
-  ctx.fillRect(rx, BELT - 74, 74, 70);
-  ctx.fillStyle = '#2B2B2E';
-  ctx.fillRect(rx + 8, BELT - 66, 58, 36);
-  ctx.fillStyle = '#7FD4A8';
-  ctx.font = '500 13px ui-sans-serif, system-ui, sans-serif';
-  ctx.textAlign = 'right';
-  ctx.fillText(money(scan.running), rx + 60, BELT - 42);
+  drawRegister(ctx, rx, BELT, money(scan.running));
 
   drawCharacter(ctx, character.look, { x: 96, y: FLOOR - 6, height: 196, facing: 1 });
 
   ctx.fillStyle = INK;
-  ctx.font = '500 20px ui-sans-serif, system-ui, sans-serif';
+  ctx.font = `700 22px ${ROUNDED}`;
   ctx.textAlign = 'center';
   ctx.fillText('Scanning\u2026', view.width / 2, 64);
 
@@ -174,8 +158,7 @@ export function drawScan(ctx, { scan, shop, view, character, cashier, had = 0, t
 // The receipt: the only place that says right or wrong, and it says what you should have
 // grabbed (design decisions D3 and F from the interview).
 export function drawReceipt(ctx, { receipt, shop, view }) {
-  ctx.fillStyle = '#EDE6D8';
-  ctx.fillRect(0, 0, view.width, view.height);
+  drawTillWall(ctx, view, view.height - 100);
 
   const w = 560;
   const x = view.width / 2 - w / 2;
@@ -189,8 +172,15 @@ export function drawReceipt(ctx, { receipt, shop, view }) {
   ctx.fillStyle = MUTED;
   ctx.fillText('thank you for shopping with us', view.width / 2, 68);
 
+  // A long receipt is drawn a little smaller, so its last lines never run off the paper.
+  const top = 98, extra = receipt.surplus.length;
+  const rows = 5 + [receipt.stockSpend, receipt.refused?.length, receipt.ownList && receipt.scanned.length > extra, extra, receipt.leftAtTill.length].filter(Boolean).length;
+  const tall = receipt.lines.reduce((n, l) => n + (l.correct ? 26 : 41), 38) + rows * 22 + (extra ? Math.min(4, extra) * 15 + 6 : 0);
+  const fit = Math.min(1, (view.height - 76 - top) / tall);
+  ctx.save();
+  ctx.translate(view.width / 2, top); ctx.scale(fit, fit); ctx.translate(-view.width / 2, -top);
   ctx.textAlign = 'left';
-  let y = 98;
+  let y = top;
   for (const line of receipt.lines) {
     ctx.font = '500 13px ui-sans-serif, system-ui, sans-serif';
     ctx.fillStyle = line.correct ? GOOD : BAD;
@@ -256,10 +246,12 @@ export function drawReceipt(ctx, { receipt, shop, view }) {
   ctx.font = '500 17px ui-sans-serif, system-ui, sans-serif';
   ctx.fillStyle = receipt.perfect ? GOOD : INK;
   ctx.fillText(verdict(receipt), view.width / 2, y);
+  ctx.restore();
 
+  ctx.textAlign = 'center';
   ctx.font = '400 12px ui-sans-serif, system-ui, sans-serif';
   ctx.fillStyle = MUTED;
-  ctx.fillText('Enter to shop again  ·  R to change character', view.width / 2, view.height - 34);
+  ctx.fillText('Enter to shop again  ·  R to change character', view.width / 2, view.height - 52);
   ctx.textAlign = 'left';
 }
 
@@ -307,10 +299,8 @@ export function drawPutBack(ctx, { bag, index, budget, spent, shop, view }) {
     const ry = y + 148 + i * 26;
     const on = start + i === index;
     if (on) {
-      ctx.fillStyle = '#FFF2CE';
-      ctx.fillRect(x + 16, ry - 15, w - 32, 24);
-      ctx.strokeStyle = '#C89A2A'; ctx.lineWidth = 1.4;
-      ctx.strokeRect(x + 16.5, ry - 14.5, w - 33, 23);
+      rr(ctx, x + 16, ry - 15, w - 32, 24, 9, '#FFF2CE');
+      ctx.strokeStyle = '#E3B65A'; ctx.lineWidth = 1.4; ctx.stroke();
     }
     ctx.fillStyle = INK;
     ctx.font = `${on ? 500 : 400} 13px ui-sans-serif, system-ui, sans-serif`;
@@ -346,8 +336,7 @@ export function drawMoneyStrip(ctx, { had, total, x, y, w }) {
   const cw = w / 3;
   cells.forEach(([label, value, colour], i) => {
     const cx = x + i * cw;
-    ctx.fillStyle = i === 2 && m.over > 0 ? '#FBE9E7' : '#F4F1EA';
-    ctx.fillRect(cx + 3, y, cw - 6, 46);
+    rr(ctx, cx + 3, y, cw - 6, 46, 13, i !== 2 ? '#FBF3F0' : m.over > 0 ? '#FBE3E2' : '#E4F5EA');
     ctx.textAlign = 'center';
     ctx.fillStyle = MUTED;
     ctx.font = '400 11px ui-sans-serif, system-ui, sans-serif';

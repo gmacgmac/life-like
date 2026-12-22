@@ -15,6 +15,7 @@ import {
 import {
   drawReachArm, spawnFlyer, drawFlyer, drawTrolleyLoad, drawShoveMark, drawGroundShadow, drawWantBubble,
 } from '../../art/effects.js';
+import { seasonOn } from '../seasons.js';
 import { drawSeasonBackdrop, drawSeasonOverlay } from '../../art/season.js';
 import { drawList, drawPurse, drawFocus, drawTillPrompt } from '../../ui/hud.js';
 import { drawSelect, drawScan, drawReceipt, drawPutBack, drawInfoCard } from '../../ui/screens.js';
@@ -430,9 +431,9 @@ export function installShopScene(core) {
     const slot = slotUnderHand(world, player.x, player.level, player.side);
 
     drawShopBackground(ctx, world, view, player.side);
-    drawSeasonBackdrop(ctx, world, view, g.clock);
+    drawSeasonBackdrop(ctx, world, view, g.clock, seasonOn(g.day));
     drawBays(ctx, world, view);
-    drawSeasonOverlay(ctx, world, view, g.clock);
+    drawSeasonOverlay(ctx, world, view, g.clock, seasonOn(g.day));
     drawStock(ctx, world, view, slot, player.side);
     drawTill(ctx, world, view);
 

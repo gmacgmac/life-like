@@ -38,11 +38,13 @@ export function fade(ctx, x0, y0, x1, y1, ...stops) {
   return g;
 }
 
-const MAX_SPRITES = 140;
+const MAX_SPRITES = 260;
 const sprites = new Map();
-// Paints `key` once at the screen's own sharpness, w by h, then copies it to x, y.
-export function sprite(ctx, key, x, y, w, h, paint) {
-  const scale = Math.min(3, ctx.getTransform().a || 1);
+// Paints `key` once at the screen's own sharpness, w by h, then copies it to x, y. Something that
+// is drawn at many sizes gives its own sharpness, so it is not painted again for each one.
+export function sprite(ctx, key, x, y, w, h, paint, sharp = 0) {
+  const { a, b } = ctx.getTransform();   // both, so a turned or flipped thing keeps its size
+  const scale = sharp || Math.min(3, Math.hypot(a, b) || 1);
   const id = `${key}@${scale.toFixed(2)}`;
   let c = sprites.get(id);
   if (c) sprites.delete(id);
@@ -65,6 +67,16 @@ export function strip(ctx, key, view, { depth, period, top, height }, paint) {
   // On a whole pixel, or a hairline shows where two copies meet.
   const from = -Math.round((view.camera * depth) % period);
   for (let x = from; x < view.width; x += period) sprite(ctx, key, x, top, period, height, paint);
+}
+
+// A round thing with the light on its top left: what makes a flat circle look like a ball.
+export function ball(ctx, x, y, r, colour, ry = r) {
+  ctx.save();
+  ctx.translate(x, y); ctx.scale(1, ry / r);
+  const g = ctx.createRadialGradient(-r * 0.35, -r * 0.4, r * 0.08, 0, 0, r * 1.1);
+  g.addColorStop(0, lighter(colour, 0.5)); g.addColorStop(0.5, colour); g.addColorStop(1, darker(colour, 0.26));
+  dot(ctx, 0, 0, r, g);
+  ctx.restore();
 }
 
 // Paper grain over whatever is already painted on this sprite.
