@@ -38,8 +38,15 @@ export function lightAtTime(time) {
 export const lampsLit = (time) => Math.max(0, Math.min(1, (time - 16.5 * 60) / 150));
 
 // The moon and stars come out once the sun is down.
-const MOON = { x: 730, y: 86 };
-const moonUp = (time) => Math.max(0, Math.min(1, (time - 19.6 * 60) / 50));
+export const MOON = { x: 730, y: 86 };
+export const moonUp = (time) => Math.max(0, Math.min(1, (time - 19.6 * 60) / 50));
+
+// The sun: up in the morning, across the sky, and down. `low` is how near sunset it is.
+export function sunAt(view, time) {
+  const p = (time - 7 * 60) / (12 * 60);
+  return { p, x: view.width * (0.1 + p * 0.72), y: 96 + 640 * Math.max(0, p - 0.42) ** 1.6 + 120 * Math.max(0, 0.2 - p),
+    low: p < 1.04 ? Math.max(0, Math.min(1, (p - 0.55) * 3.4, (1.04 - p) * 10)) : 0 };
+}
 
 export function drawSky(ctx, view, ground, { season, time, t }) {
   const day = lightAtTime(time), late = moonUp(time);
@@ -61,9 +68,8 @@ export function drawSky(ctx, view, ground, { season, time, t }) {
     ctx.globalAlpha = 1;
   }
   // The sun crosses the sky and sinks behind the rooftops.
-  const p = (time - 7 * 60) / (12 * 60);
+  const { p, x, y } = sunAt(view, time);
   if (p < 1.04) {
-    const x = view.width * (0.1 + p * 0.72), y = 96 + 640 * Math.max(0, p - 0.42) ** 1.6 + 120 * Math.max(0, 0.2 - p);
     const colour = mix('#FFF6D8', '#FFC58A', Math.min(1, Math.max(0, (p - 0.6) * 2.6)));
     // It goes before the moon comes, however low the rooftops in front of it are.
     ctx.globalAlpha = Math.min(1, (1.04 - p) * 16);
@@ -75,7 +81,7 @@ export function drawSky(ctx, view, ground, { season, time, t }) {
   clouds(ctx, view, t, sky, season);
 }
 
-function halo(ctx, x, y, r, colour, strength) {
+export function halo(ctx, x, y, r, colour, strength) {
   const g = ctx.createRadialGradient(x, y, 4, x, y, r);
   g.addColorStop(0, alpha(colour, strength)); g.addColorStop(0.35, alpha(colour, strength * 0.36)); g.addColorStop(1, alpha(colour, 0));
   ctx.fillStyle = g;

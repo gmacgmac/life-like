@@ -2,9 +2,9 @@
 // buildings with brick, curtains and plants, under a sky that follows the clock, in whichever
 // season it is. The painting is in shopfront.js (buildings) and scenery.js (everything else).
 
-import { hotelFront } from './hotel.js';
+import { hotelFront, hotelWindows } from './hotel.js';
 import { riverFront } from './river.js';
-import { mobileHome } from './homes.js';
+import { mobileHome, homeWindows } from './homes.js';
 import { paintShopfront, shopWindows, officeWindows, shopSwing, chimneySmoke, officeTower, busStop, station, footpath, SHOP_PAD } from './shopfront.js';
 import { LOOK, drawSky, drawFar, drawTree, drawWeather, flowerBed, snowCap } from './scenery.js';
 import { ROUNDED, SHADOW, alpha, lighter, darker, mix, rr, dot, fade, sprite, strip, grain, bricks, scatter, seedOf } from './paint.js';
@@ -121,8 +121,7 @@ function shopfronts(ctx, street, view, t, { season }) {
     else if (front.kind === 'train') station(ctx, front, x, t, g, season);
     else if (front.kind === 'walk') footpath(ctx, door, g);
     else if (front.kind === 'mobile') {
-      mobileHome(ctx, door, g, { forSale: front.forSale, lit: front.lit });
-      if (LOOK[season].snow) snowCap(ctx, door - 196, g - 146, 312, 8, 3);
+      mobileHome(ctx, door, g, { forSale: front.forSale, lit: front.lit, season });
     } else if (front.kind === 'river') riverFront(ctx, front, x, g, t, season);
     else if (front.kind === 'hotel') hotelFront(ctx, door, g, front.name, front.signColour);
     else {
@@ -139,11 +138,11 @@ export function streetWindows(street, view) {
   const g = STREET.groundY;
   return street.fronts.filter((f) => onScreen(view, f.x - view.camera, f.width, 40)).flatMap((f) => {
     const x = f.x - view.camera;
-    if (f.kind === 'mobile' && f.lit) return [-168, -112, 24].map((dx) => ({ x: f.doorX - view.camera + dx, y: g - 116, w: 46, h: 40, r: 6 }));
+    if (f.kind === 'mobile' && f.lit) return homeWindows(f.doorX - view.camera, g);
     if (['park', 'bus', 'walk', 'mobile', 'river'].includes(f.kind)) return [];
     if (f.kind === 'office') return [{ x: x + f.width / 2 - 36, y: g - 58, w: 72, h: 58 }, ...officeWindows(f).filter((o) => o.lit).map((o) => ({ ...o, x: o.x + x, y: o.y + g }))];
     if (f.kind === 'train') return [{ x: x + f.width / 2 - 34, y: g - 108, w: 68, h: 104, r: 34 }];
-    if (f.kind === 'hotel') return [0, 1, 2].flatMap((row) => [0, 1, 2, 3].filter((col) => (row + col) % 3 === 0).map((col) => ({ x: x + 22 + col * 54, y: g - 264 + row * 56, w: 34, h: 38 })));
+    if (f.kind === 'hotel') return hotelWindows(x, g);
     return shopWindows(f).map((r) => ({ ...r, x: r.x + x, y: r.y + g }));
   });
 }
@@ -301,28 +300,30 @@ export function lampXs(view) {
 
 // An old-fashioned lamp with a lantern, and a hanging basket for the season.
 function lamps(ctx, view, season) {
-  for (const x of lampXs(view)) {
-    sprite(ctx, `lamp-${season}`, x - 40, STREET.groundY - 186, 80, 192, (c) => {
-      const L = LOOK[season], next = scatter(8);
-      c.translate(40, 186);
-      dot(c, 0, 1, 15, alpha(SHADOW, 0.3), 3.6);
-      c.fillStyle = fade(c, -5, 0, 5, 0, lighter(POST, 0.35), POST, darker(POST, 0.3));
-      c.beginPath(); c.roundRect(-3, -134, 6, 134, 2); c.roundRect(-6, -34, 12, 34, 4); c.roundRect(-9, -7, 18, 8, 3); c.fill();
-      c.strokeStyle = POST; c.lineWidth = 3; c.lineCap = 'round';
-      c.beginPath(); c.moveTo(0, -116); c.quadraticCurveTo(14, -128, 25, -112); c.stroke();
-      rr(c, -10, -137, 20, 5, 2.5, POST);
-      c.fillStyle = fade(c, 0, -166, 0, -136, '#FFF9E8', '#FFE6AE');
-      c.beginPath(); c.moveTo(-8, -137); c.lineTo(-13, -162); c.lineTo(13, -162); c.lineTo(8, -137); c.closePath(); c.fill();
-      c.lineWidth = 2; c.stroke();
-      c.fillStyle = POST; c.beginPath(); c.moveTo(-17, -162); c.quadraticCurveTo(-8, -176, 0, -176); c.quadraticCurveTo(8, -176, 17, -162); c.closePath(); c.fill();
-      dot(c, 0, -178, 3.4, POST);
-      if (L.snow) snowCap(c, -16, -167, 32, 5, 2);
-      // The basket.
-      for (let i = 0; i < 26; i++) dot(c, 25 + (next() * 2 - 1) * 12, -104 + next() * 15, 2.6 + next() * 2, L.snow ? ['#6FA58A', '#8FBFA4'][i % 2] : mix(L.grass, '#5FA36E', next() * 0.7));
-      for (let i = 0; i < 13; i++) dot(c, 25 + (next() * 2 - 1) * 12, -106 + next() * 17, 2.4, L.blooms[i % L.blooms.length]);
-      if (L.snow) dot(c, 25, -107, 10, '#FFFFFF', 3.4);
-    });
-  }
+  for (const x of lampXs(view)) lampPost(ctx, x, season);
+}
+
+export function lampPost(ctx, x, season) {
+  sprite(ctx, `lamp-${season}`, x - 40, STREET.groundY - 186, 80, 192, (c) => {
+    const L = LOOK[season], next = scatter(8);
+    c.translate(40, 186);
+    dot(c, 0, 1, 15, alpha(SHADOW, 0.3), 3.6);
+    c.fillStyle = fade(c, -5, 0, 5, 0, lighter(POST, 0.35), POST, darker(POST, 0.3));
+    c.beginPath(); c.roundRect(-3, -134, 6, 134, 2); c.roundRect(-6, -34, 12, 34, 4); c.roundRect(-9, -7, 18, 8, 3); c.fill();
+    c.strokeStyle = POST; c.lineWidth = 3; c.lineCap = 'round';
+    c.beginPath(); c.moveTo(0, -116); c.quadraticCurveTo(14, -128, 25, -112); c.stroke();
+    rr(c, -10, -137, 20, 5, 2.5, POST);
+    c.fillStyle = fade(c, 0, -166, 0, -136, '#FFF9E8', '#FFE6AE');
+    c.beginPath(); c.moveTo(-8, -137); c.lineTo(-13, -162); c.lineTo(13, -162); c.lineTo(8, -137); c.closePath(); c.fill();
+    c.lineWidth = 2; c.stroke();
+    c.fillStyle = POST; c.beginPath(); c.moveTo(-17, -162); c.quadraticCurveTo(-8, -176, 0, -176); c.quadraticCurveTo(8, -176, 17, -162); c.closePath(); c.fill();
+    dot(c, 0, -178, 3.4, POST);
+    if (L.snow) snowCap(c, -16, -167, 32, 5, 2);
+    // The basket.
+    for (let i = 0; i < 26; i++) dot(c, 25 + (next() * 2 - 1) * 12, -104 + next() * 15, 2.6 + next() * 2, L.snow ? ['#6FA58A', '#8FBFA4'][i % 2] : mix(L.grass, '#5FA36E', next() * 0.7));
+    for (let i = 0; i < 13; i++) dot(c, 25 + (next() * 2 - 1) * 12, -106 + next() * 17, 2.4, L.blooms[i % L.blooms.length]);
+    if (L.snow) dot(c, 25, -107, 10, '#FFFFFF', 3.4);
+  });
 }
 
 // In front of everyone: weather close up, and soft planting along the very bottom, so the

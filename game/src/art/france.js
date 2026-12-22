@@ -7,6 +7,7 @@ import { drawCharacter } from './character.js';
 import { lookFromSeed } from './looks.js';
 import { hotelFront } from './hotel.js';
 import { signBoard, BLUE, CREAM } from './sign.js';
+import { SHADOW, alpha, fade, sprite } from './paint.js';
 
 export const FRANCE = {
   groundY: 452,
@@ -320,12 +321,16 @@ function river(ctx, view, t) {
 export function boat(ctx, x, y, rock = 0) {
   ctx.save();
   ctx.translate(x, y); ctx.rotate(rock);
-  ctx.fillStyle = '#9A6A3A';
-  ctx.beginPath(); ctx.moveTo(-70, -26); ctx.lineTo(70, -26); ctx.quadraticCurveTo(60, 6, 30, 8); ctx.lineTo(-30, 8); ctx.quadraticCurveTo(-60, 6, -70, -26); ctx.fill();
-  ctx.fillStyle = '#C8322B';
-  ctx.fillRect(-64, -20, 128, 5);
-  ctx.fillStyle = '#7A5230';
-  ctx.fillRect(-72, -30, 144, 6);
+  sprite(ctx, 'rowing-boat', -82, -40, 164, 56, (c) => {
+    c.translate(82, 40);
+    c.beginPath(); c.moveTo(-73, -29); c.quadraticCurveTo(0, -21, 73, -29); c.quadraticCurveTo(62, 7, 32, 9); c.lineTo(-32, 9); c.quadraticCurveTo(-62, 7, -73, -29); c.closePath();
+    c.save(); c.clip();
+    c.fillStyle = fade(c, 0, -30, 0, 9, '#D9A67E', '#A87862'); c.fillRect(-76, -32, 152, 44);
+    c.strokeStyle = alpha(SHADOW, 0.24); c.lineWidth = 1.6; for (const d of [-6, 1]) { c.beginPath(); c.moveTo(-76, d - 5); c.quadraticCurveTo(0, d + 3, 76, d - 5); c.stroke(); }
+    c.strokeStyle = '#E27B78'; c.lineWidth = 6; c.beginPath(); c.moveTo(-76, -22); c.quadraticCurveTo(0, -13, 76, -22); c.stroke();
+    c.restore();
+    c.strokeStyle = '#F2D3AE'; c.lineWidth = 5; c.lineCap = 'round'; c.beginPath(); c.moveTo(-73, -30); c.quadraticCurveTo(0, -21, 73, -30); c.stroke();
+  });
   ctx.restore();
 }
 

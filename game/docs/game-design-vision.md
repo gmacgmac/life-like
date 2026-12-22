@@ -753,7 +753,7 @@ is saved, and one with nothing owed and no reputation, or bad numbers, is droppe
 | **Bus times** | Every 5 to 15 game minutes, never one pattern, now and then two together. About a third are stuck in traffic, 3 to 12 minutes late. Each stop has its own times for the day |
 | **Bustum** | An app on the phone (P): the next three buses from each stop, on time or "Late: stuck in traffic", in the order they will really come. ← → switches to trains, which can be "Late: signal problems" |
 | **The train** | A station on the High Street, next to the bus stop. Trains every 20 to 40 game minutes, about a quarter held up by signal problems, 4 to 15 minutes late. Sit on the platform bench, pay £3 as you get on, and ride out through fields to the sea. Trains back from the seaside station the same way, and you step off beside the High Street station |
-| **The seaside** | A promenade along the sand and the sea, with umbrellas, sandcastles and seagulls. The ice cream van: £1.50, fills a quarter of your tummy, gone home at night. The pier, with an arch and a pavilion at the end: Enter to look out to sea. A little jetty by the pier, where the river boat goes up to the High Street (£2). People out for the day stroll along; nobody asks for things. Uber home works from here, and midnight sends you to sleep as anywhere |
+| **The seaside** | A promenade along the sand and the sea, with beach huts, seagulls and things that change with the season. The ice cream van: £1.50, fills a quarter of your tummy, gone home at night. The pier, with an arch, a big wheel and a pavilion at the end: Enter to look out to sea. A little jetty by the pier, where the river boat goes up to the High Street (£2). People out for the day stroll along; nobody asks for things. Uber home works from here, and midnight sends you to sleep as anywhere |
 | **The High Street** | Sainsbury's ("Opening soon"), a toy shop, a shoe shop, a pet shop and a library (scenery for now), the river under its stone bridge with the boat to the seaside (£2), passers-by, and two people of its own asking for things. No park gate: home is by bus or the taxi. Letters to post are only brought to you on your own street |
 | **Walking home** | A footpath sign at the far end of the seaside and of the High Street, for when you cannot pay the fare. Free, and slow: from the seaside a minute of walking while 2½ hours go by, past the coast, fields and town; from the High Street 20 seconds and half an hour. You get hungrier and sleepier as the clock runs, and arrive by your street's bus stop |
 | **The airport** | By train from the High Street (the station asks: Enter the seaside, A the airport, both £3) or by Uber (£4). A glass terminal with a departures board, the control tower and planes on the runway, the station back, an Uber pick-up and a footpath home (45 seconds, an hour and a half) |
@@ -915,8 +915,9 @@ is booked and checked out on E-Loyds in euros; at home on Loyds in pounds` in `g
 again; showers fall only in spring, and only for part of a day. The season and the time of day
 change how the street looks and nothing about how you play. Through the day the light goes from
 clear to golden to a pink sunset, and then to a blue night with the moon, the lamps and the
-windows lit. People stand in front of the lit windows, never see-through. Only the two streets
-and the shops follow the seasons so far; the train station and the hotels have the soft look everywhere.
+windows lit. People stand in front of the lit windows, never see-through. Only the two
+streets, the shops and the seaside follow the seasons so far; the train station, the hotels and the
+mobile homes have the soft look everywhere.
 **Where** — `game/src/engine/seasons.js` (`seasonOn`, `showerAt`), `game/src/art/paint.js`
 (`sprite`, `strip`, `scatter`: the shared brushes), `game/src/art/scenery.js` (`LOOK`, `drawSky`,
 `drawTree`, `drawWeather`, `lightStreet`, `drawLayer`, `lightLamps`), `game/src/art/street.js`
@@ -943,6 +944,15 @@ on its paper, and every panel in the game has round corners.
 **Where** — `game/src/art/shop.js` (`drawShopBackground`, `drawBays`, `drawTill`, `drawTillWall`),
 `game/src/art/season.js` (`drawSeasonBackdrop`, `drawSeasonOverlay`), `game/src/art/decorations.js`
 (`santa`, `bunny`, `sun`, `ghost`), `game/src/art/product.js` (`drawProduct`), `game/src/ui/hud.js` (`panel`).
+**The seaside** — the sea, the sand and the promenade follow the seasons: parasols and sandcastles in
+summer, kites and a picnic in spring, a bonfire and a kite in autumn, snowmen in winter. A striped
+lighthouse stands on the cliffs and sweeps its light round in the evening, the sun goes down over
+open sea, a big wheel turns on the pier, and beach huts stand on the sand. These are to look at.
+Fewer people stroll by in winter and after dark.
+**Where** — `game/src/art/seaside.js` (`drawSeaside`, `drawSeasidePeople`, `seasideGlow`),
+`game/src/art/coast.js` (`drawSea`, `drawSand`, `drawPier`), `game/src/art/beach.js` (`beachThings`,
+`beachHuts`), `game/src/art/homes.js` (`mobileHome`), `game/src/engine/scenes/places.js` (`drawPlace`:
+a place with `soft` gets the light and lamps instead of the dark sheet).
 **Proven by** — `game/tests/seasons.test.mjs` for the calendar and the showers; the look is
 checked by eye.
 
@@ -960,7 +970,7 @@ checked by eye.
 | **Bedtime** | At the bed in the evening (or when tired): lie down, covers up, eyes close, the room goes dark, then a sunrise and "Good morning!". About seven seconds, and Enter skips. The clock and tummy stand still while you sleep. Falling asleep outside at midnight is still instant |
 | **Mornings** | You wake up a quarter full, whatever you went to bed on, so breakfast matters |
 | **The clock** | Each day starts at 8:00 am and reaches 10:00 pm in about ten minutes of play. The time shows beside the day |
-| **Night** | The street goes golden, then pink at sunset, and the lamps and windows light up; the other places get darker from 5:30 pm. From 9:00 pm it is night. Every shop, the office and the post office are closed, and nobody is on the street. A warning at 9:00 pm and again at 11:00 pm |
+| **Night** | The street and the seaside go golden, then pink at sunset, and the lamps and windows light up; the other places get darker from 5:30 pm. From 9:00 pm it is night. Every shop, the office and the post office are closed, and nobody is on the street. A warning at 9:00 pm and again at 11:00 pm |
 | **Tiredness** | A second bar under the tummy, full when you wake. It drains through the day and you get sleepy at about 8:15 pm. Tired, you walk at two thirds of your speed; empty, under half, and you are too sleepy to shop or work |
 | **Midnight** | Still up at midnight, on the street, in the park, in a shop or not yet in bed: you fall asleep where you are and wake at home the next morning with the tiredness bar only part full. In a shift or a taxi, it waits until you are out |
 | **Saved** | The day, the time, the tummy, how tired you are and the cupboard. Over the phone you are saved where you are; in a taxi, where it was going |
@@ -1194,3 +1204,4 @@ Raised in playtesting and not yet built:
 | 2026-12-22 | 1.51 | The top left card and the words at the bottom join the soft look (D144) |
 | 2026-12-22 | 1.52 | The signs join the soft look, from the airport to the hotels abroad (D144) |
 | 2026-12-22 | 1.53 | The shops go soft and dress for Christmas, Easter, a beach party and Halloween (D145) |
+| 2026-12-22 | 1.54 | The seaside goes soft and follows the seasons, with a lighthouse, a big wheel and beach huts (D144) |

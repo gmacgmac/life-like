@@ -10,11 +10,14 @@ import { money } from '../catalogue.js';
 import { euro, usesEuros, payEuros } from '../currency.js';
 import { abroadJobAt } from '../workabroad.js';
 import { HOMES } from '../homes.js';
-import { mobileHome } from '../../art/homes.js';
+import { mobileHome, homeWindows } from '../../art/homes.js';
 import { SWAPS } from '../currency.js';
 import { isNight, darkness, FULL_ENERGY } from '../daytime.js';
 import { beep } from '../audio.js';
-import { drawSeaside, SEASIDE } from '../../art/seaside.js';
+import { drawSeaside, drawSeasidePeople, seasideWindows, seasideLamps, seasideGlow, SEASIDE } from '../../art/seaside.js';
+import { drawLayer, lightStreet, lightLamps, lampsLit } from '../../art/scenery.js';
+import { drawStreetFront, LAMP_HEAD } from '../../art/street.js';
+import { seasonOn, showerAt } from '../seasons.js';
 import { drawAirport, AIRPORT } from '../../art/airport.js';
 import { drawItaly, ITALY } from '../../art/italy.js';
 import { drawFrance, FRANCE, walkersAt, drawCarouselRide, drawParisView } from '../../art/france.js';
@@ -176,6 +179,8 @@ export function installPlacesScene(core) {
   const PLACES = {
     seaside: {
       stop: 'sea', layout: SEASIDE, draw: drawSeaside, welcome: 'Welcome to the seaside! \u{1F3D6}️',
+      // Painted soft: it follows the season, and the evening is light and lamps, not a dark sheet.
+      soft: { people: drawSeasidePeople, windows: seasideWindows, lamps: seasideLamps, glow: seasideGlow },
       arrive: { train: SEASIDE.stationX, boat: SEASIDE.pierX, river: SEASIDE.riverX },
       spots: [
         hotelSpot('seaside', SEASIDE.hotelX),
@@ -327,30 +332,45 @@ export function installPlacesScene(core) {
     g.view.camera = g.camera;
   }
 
+  function drawYou(pen, place, what) {
+    const view = g.view, ground = place.layout.groundY, px = g.player.x - view.camera, look = g.character.look;
+    if (g.state === 'bus' && g.bus?.waiting) drawSeated(pen, look, px, ground, g.player.breath);
+    else if (what === 'rest') drawSeated(pen, look, place.layout.benchX - view.camera, ground, g.player.breath);
+    else if (what === 'swim') drawSwimmer(pen, look, px, ground, g.clock);
+    else if (what === 'carousel') drawCarouselRide(pen, look, place.layout.carouselX - view.camera, ground, g.clock);
+    else if (what === 'view') drawParisView(pen, view, g.clock);
+    else drawWalker(pen, look, { ...g.player, walk: what ? 0.6 : g.player.walk, dance: what === 'dance' ? 1 : 0 }, g.stock, px, ground);
+  }
+
   function drawPlace() {
-    const place = here(), view = g.view, ground = place.layout.groundY;
+    const place = here(), view = g.view, ground = place.layout.groundY, soft = place.soft;
+    const air = { season: seasonOn(g.day), time: g.time, shower: showerAt(g.day, g.time) };
     place.draw(ctx, view, g.clock, {
-      vanOpen: open(), open: open(),
+      vanOpen: open(), open: open(), ...air,
       built: doneToday(g.castles, g.day), picked: doneToday(g.oranges, g.day),
     });
+    const windows = soft?.windows(view, { vanOpen: open() }) ?? [];
     if (place.home) {
-      mobileHome(ctx, HOMES[place.home].x - view.camera, ground, { trim: place.home === 'mobile-sea' ? '#2C7AB8' : '#4A8FD9',
-        forSale: (g.home ?? 'caravan') === 'caravan', lit: g.home === place.home && isNight(g.time) });
+      const mine = g.home === place.home, door = HOMES[place.home].x - view.camera, lit = mine && (soft ? lampsLit(g.time) > 0.6 : isNight(g.time));
+      mobileHome(ctx, door, ground, { trim: place.home === 'mobile-sea' ? '#2C7AB8' : '#4A8FD9',
+        forSale: (g.home ?? 'caravan') === 'caravan', lit, season: soft ? air.season : 'summer' });
+      if (lit) windows.push(...homeWindows(door, ground));
       // Between the station and your home: the ice cream van is on the other side.
-      if (g.home === place.home) core.drawCarAtHome(HOMES[place.home].x - 254 - view.camera, ground, 1);
+      if (mine) core.drawCarAtHome(door - 254, ground, 1);
     }
-    const px = g.player.x - view.camera, what = g.player.doing?.what, look = g.character.look;
-    if (g.state === 'bus' && g.bus?.waiting) drawSeated(ctx, look, px, ground, g.player.breath);
-    else if (what === 'rest') drawSeated(ctx, look, place.layout.benchX - view.camera, ground, g.player.breath);
-    else if (what === 'swim') drawSwimmer(ctx, look, px, ground, g.clock);
-    else if (what === 'carousel') drawCarouselRide(ctx, look, place.layout.carouselX - view.camera, ground, g.clock);
-    else if (what === 'view') drawParisView(ctx, view, g.clock);
-    else {
-      drawWalker(ctx, look, { ...g.player, walk: what ? 0.6 : g.player.walk, dance: what === 'dance' ? 1 : 0 }, g.stock, px, ground);
+    const what = g.player.doing?.what;
+    if (soft) {
+      lightStreet(ctx, view, g.time, windows);
+      soft.glow(ctx, view, g.clock, air);
+      // Everyone stands on their own layer, in front of the lit windows.
+      drawLayer(ctx, view, g.time, (pen) => { soft.people(pen, view, g.clock, air); drawYou(pen, place, what); drawStreetFront(pen, view, g.clock, air); });
+      lightLamps(ctx, g.time, soft.lamps(view), LAMP_HEAD);
+    } else {
+      drawYou(ctx, place, what);
+      // The sunset lights you warm; anywhere else night falls as it does at home.
+      if (place.sunset) { ctx.fillStyle = 'rgba(255,130,70,0.12)'; ctx.fillRect(0, 0, view.width, view.height); }
+      else drawNight(ctx, view, darkness(g.time));
     }
-    // The sunset lights you warm; anywhere else night falls as it does at home.
-    if (place.sunset) { ctx.fillStyle = 'rgba(255,130,70,0.12)'; ctx.fillRect(0, 0, view.width, view.height); }
-    else drawNight(ctx, view, darkness(g.time));
     drawStreetHud(ctx, {
       stock: g.stock, purse: g.purse, reputation: g.reputation, hunger: g.hunger, day: g.day, energy: g.energy, time: g.time, view, euros: inEuros() || g.euros > 0 ? g.euros ?? 0 : null,
       prompt: !PLACES[g.state] ? null : what ? ACTIVITIES[what].words : spotAt(place, g.player.x)?.prompt() ?? null, letters: carriedLetters().length,

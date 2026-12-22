@@ -20,6 +20,10 @@ export const ROOM_LAYOUT = {
 const SCREEN = '#4B4269';   // the dark glass of the lift's display
 const sign = (ctx, x, y, w, words, colour, size = 14) => signBoard(ctx, x, y, words, { w, h: size + 12, size, colour });
 
+// The lit windows of a hotel whose left wall is at `left`.
+export const hotelWindows = (left, ground) => [0, 1, 2].flatMap((row) => [0, 1, 2, 3].filter((col) => (row + col) % 3 === 0)
+  .map((col) => ({ x: left + 22 + col * 54, y: ground - 264 + row * 56, w: 34, h: 38 })));
+
 // A hotel on the street: tall, with lit windows, a striped awning over a revolving door, a
 // flag on top and the Stay Away sign.
 export function hotelFront(ctx, x, ground, name, colour = '#2C5A8C', wall = '#F1E6D2') {

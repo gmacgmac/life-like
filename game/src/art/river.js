@@ -4,7 +4,7 @@
 import { boat } from './france.js';
 import { signBoard, CREAM } from './sign.js';
 import { LOOK, leafBall, drawTree, snowCap } from './scenery.js';
-import { SHADOW, alpha, lighter, rr, fade, sprite, scatter } from './paint.js';
+import { SHADOW, alpha, lighter, rr, dot, fade, sprite, scatter } from './paint.js';
 
 // A small sign on a post: where the boat goes, and how much.
 export const boatSign = (ctx, x, ground, words) => signBoard(ctx, x, ground - 123, words, { h: 26, size: 11, colour: CREAM, ink: '#4A5C9E', post: 97 });
@@ -63,16 +63,21 @@ export function riverFront(ctx, front, x, ground, t, season = 'summer') {
 
 // At the seaside the river boat ties up at a little jetty running down the sand to the sea.
 export function seaJetty(ctx, x, ground, t) {
-  const sea = 368, top = ground - 30;
-  ctx.fillStyle = '#B88E62';
-  ctx.beginPath(); ctx.moveTo(x - 14, sea); ctx.lineTo(x + 14, sea); ctx.lineTo(x + 30, top); ctx.lineTo(x - 30, top); ctx.closePath(); ctx.fill();
-  ctx.strokeStyle = 'rgba(80, 56, 32, 0.35)'; ctx.lineWidth = 1;
-  for (let i = 1; i < 6; i++) {
-    const py = sea + ((top - sea) * i) / 6, spread = 14 + (i / 6) * 16;
-    ctx.beginPath(); ctx.moveTo(x - spread, py); ctx.lineTo(x + spread, py); ctx.stroke();
-  }
+  const sea = 362, top = ground - 24, h = top - sea;
+  sprite(ctx, 'sea-jetty', x - 50, sea - 24, 100, h + 32, (c) => {
+    c.translate(50, 24);
+    c.fillStyle = alpha(SHADOW, 0.22); c.beginPath(); c.moveTo(-10, 4); c.lineTo(22, 4); c.lineTo(40, h + 4); c.lineTo(-26, h + 4); c.closePath(); c.fill();
+    c.fillStyle = fade(c, 0, 0, 0, h, '#D3AE92', '#EBCDB0'); c.beginPath(); c.moveTo(-15, 0); c.lineTo(15, 0); c.lineTo(32, h); c.lineTo(-32, h); c.closePath(); c.fill();
+    c.strokeStyle = alpha(SHADOW, 0.22); c.lineWidth = 1.6; c.lineCap = 'round';
+    for (let i = 1; i < 9; i++) { const f = (i / 9) ** 1.3, spread = 14 + f * 17; c.beginPath(); c.moveTo(-spread, f * h); c.lineTo(spread, f * h); c.stroke(); }
+    // Posts with a rope looped between them.
+    for (const s of [-1, 1]) {
+      c.strokeStyle = '#FFF4E2'; c.lineWidth = 2; c.beginPath(); c.moveTo(s * 16, -12); c.quadraticCurveTo(s * 23, h * 0.36, s * 32, h - 17); c.stroke();
+      for (const [px, py, tall] of [[16, 2, 16], [32, h, 20]]) { rr(c, s * px - 3, py - tall, 6, tall + 2, 2.5, fade(c, s * px - 3, 0, s * px + 3, 0, '#D3A78C', '#96716A')); dot(c, s * px, py - tall, 3.6, '#F2DCC2', 2); }
+    }
+  });
   ctx.save();
-  ctx.translate(x + 46, sea - 2); ctx.scale(0.55, 0.55);
+  ctx.translate(x + 62, sea + 1 + Math.sin(t * 1.3) * 1.2); ctx.scale(0.55, 0.55);
   boat(ctx, 0, 0, Math.sin(t * 1.6) * 0.06);
   ctx.restore();
 }
