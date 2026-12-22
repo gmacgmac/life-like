@@ -48,7 +48,7 @@ keywords: [life game, eli, designer, open items]
 Last task audit: none yet
 
 Moving up has begun (D133, D134): mobile homes in England and abroad, stamps and euros are
-built. Promotions have begun (D138). Promotions are built (D138 to D140) and the car drives, with petrol, tyres and an electric engine (D141 to D143). The restyle has begun: the street has its soft look and seasons, and the card, the words, the signs, the shops, the seaside, the airport, the park and the inside of your home are done (D144, D145). You can decorate your home for cosy stars (D146). Next are the rest of the restyle (N3), then Sainsbury's (N1).
+built. Promotions have begun (D138). Promotions are built (D138 to D140) and the car drives, with petrol, tyres and an electric engine (D141 to D143). The restyle has begun: the street has its soft look and seasons, and the card, the words, the signs, the shops, the seaside, the airport, the park and the inside of your home are done (D144, D145). You can decorate your home for cosy stars (D146), and the car is faster and fairer (D147). Next, in the designer's order: plan the characters, then the places abroad (N3), then Sainsbury's (N1).
 
 ---
 

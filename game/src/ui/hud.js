@@ -309,11 +309,11 @@ export function drawTillPrompt(ctx, view, message = 'Press Enter to go through t
 }
 
 // A message that comes and goes, for things like being told to pay before leaving.
-export function drawToast(ctx, view, toast) {
+export function drawToast(ctx, view, toast, y = view.height - 160) {
   if (!toast) return;
   ctx.save();
   ctx.globalAlpha = Math.min(1, toast.t * 2);
-  paper(ctx, view, view.height - 160, toast.text, { tone: 'peach' });
+  paper(ctx, view, y, toast.text, { tone: 'peach' });
   ctx.restore();
 }
 
@@ -499,8 +499,8 @@ const HELP = {
   ],
   drive: [
     ['\u2190 \u2192', 'steer: keep the car in its lane'],
-    ['\u2191', 'go faster (watch the speed limit)'],
-    ['\u2193', 'brake: stop at red lights'],
+    ['\u2191', 'go faster; let go when it says Slow down!'],
+    ['\u2193', 'brake: stop at red lights (the top of the road warns you)'],
     ['Lanes', 'the blue sign says where each lane goes'],
     ['Esc', 'park and get out'],
     ['Enter', 'stuck: phone the breakdown truck'],

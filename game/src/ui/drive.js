@@ -2,12 +2,12 @@
 // traffic lights and speed signs coming towards you, and the junction signs that say where
 // each lane goes. Drawing only; the rules are in engine/driving.js.
 
-import { lightAt, limitAt, stopName, tyresWorn, busyDay, garageChoices, ROUTE_LENGTH, LANES, PETROL_PRICE, FAST_CHARGE_PRICE, ENGINE_PRICE, TRUCK_PRICE } from '../engine/driving.js';
+import { lightAt, lightAhead, limitAt, slowDown, stopName, tyresWorn, busyDay, garageChoices, ROUTE_LENGTH, LANES, PETROL_PRICE, FAST_CHARGE_PRICE, ENGINE_PRICE, TRUCK_PRICE } from '../engine/driving.js';
 import { panel } from './hud.js';
 import { text, roundRect } from './office.js';
 import { sideCar, bolt } from '../art/car.js';
 import { signBoard, BLUE, GREEN, RED } from '../art/sign.js';
-import { SHADOW, alpha, dot, rr } from '../art/paint.js';
+import { ROUNDED, SHADOW, alpha, dot, fade, rr } from '../art/paint.js';
 
 const MUTED = '#6B6257';
 const BAD = '#B5392F';
@@ -56,8 +56,10 @@ export function drawDrive(ctx, { drive, view, t }) {
     trafficLight(ctx, ROAD_X + ROAD_W + 34, y - 30, lightAt(light, drive.t));
   }
   // The junction: a sign over the road names each lane's place; past it the lanes part.
-  const gy = ahead(route.junction.at - 40, d);
-  if (gy > -60 && gy < view.height + 60) {
+  // Signed twice: early, so there is time to change lanes, and again at the junction itself.
+  for (const at of [route.junction.at - 320, route.junction.at - 40]) {
+    const gy = ahead(at, d);
+    if (gy < -60 || gy > view.height + 60) continue;
     // One sign over each lane, on a bar across the road.
     rr(ctx, ROAD_X - 14, gy - 12, ROAD_W + 28, 8, 4, '#6C6485');
     route.junction.lanes.forEach((id, i) => {
@@ -70,6 +72,8 @@ export function drawDrive(ctx, { drive, view, t }) {
   });
 
   car(ctx, laneX(drive.x), CAR_Y, drive.stuck ? 0 : drive.drift, drive.stuck === 'tyre', drive.car.electric);
+
+  warnings(ctx, drive, t);
 
   // The dashboard: speed, the limit here, where you are going and how far.
   // On the right-hand grass, clear of the signs by the road.
@@ -97,6 +101,33 @@ export function drawDrive(ctx, { drive, view, t }) {
     panel(ctx, view.width / 2 - 180, 220, 360, 60);
     text(ctx, `Arriving at ${stopName(drive.done)}…`, view.width / 2, 256, { size: 17, weight: 700, align: 'center' });
   }
+}
+
+// What to watch for, across the top of the road (D147): the next traffic light with what it shows
+// now, and "Slow down!" with a bar that runs out when the fine comes.
+const LIGHT_WORDS = { green: 'Green light ahead', amber: 'Get ready to stop!', red: 'Red light: stop!' };
+function warnings(ctx, drive, t) {
+  if (drive.stuck || drive.done) return;
+  const cx = ROAD_X + ROAD_W / 2, words = (s, x, y, size, colour) => { ctx.font = `700 ${size}px ${ROUNDED}`; ctx.fillStyle = colour; ctx.textAlign = 'center'; ctx.fillText(s, x, y); ctx.textAlign = 'left'; };
+  const light = lightAhead(drive.route, drive.d);
+  if (light) {
+    const shows = lightAt(light, drive.t), [glow, tint] = { green: ['#3FBF5A', '#E1F6E4'], amber: ['#F2B233', '#FFF1CF'], red: ['#E0402F', '#FFE0DC'] }[shows];
+    rr(ctx, cx - 132, 17, 264, 46, 23, alpha(SHADOW, 0.4));
+    rr(ctx, cx - 132, 14, 264, 46, 23, fade(ctx, 0, 14, 0, 60, '#FFFFFF', tint));
+    dot(ctx, cx - 107, 37, 14, '#3A3548'); dot(ctx, cx - 107, 37, 10, glow);
+    words(LIGHT_WORDS[shows], cx + 16, 43, 17, '#4A3F5C');
+  }
+  const left = slowDown(drive);
+  if (left === null || drive.speedFined) return;
+  const swell = 1 + Math.sin(t * 7) * 0.03;
+  ctx.save();
+  ctx.translate(cx, 110); ctx.scale(swell, swell);
+  rr(ctx, -132, -34, 264, 76, 22, alpha(SHADOW, 0.4));
+  rr(ctx, -132, -38, 264, 76, 22, fade(ctx, 0, -38, 0, 38, '#F28B7D', '#D9544B'));
+  words('Slow down!', 0, 2, 28, '#FFFFFF');
+  rr(ctx, -106, 15, 212, 11, 5.5, 'rgba(255,255,255,0.3)');
+  if (left > 0.03) rr(ctx, -106, 15, 212 * left, 11, 5.5, '#FFE9A8');
+  ctx.restore();
 }
 
 function speedSign(ctx, x, y, limit) {

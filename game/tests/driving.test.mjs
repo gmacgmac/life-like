@@ -1,8 +1,9 @@
 import { test } from 'node:test';
 import assert from 'node:assert/strict';
-import { makeRoute, startDrive, driveStep, lightAt, limitAt, gotCar, laneOf, CAR_STOPS, ROUTE_LENGTH, LIGHT, FINE } from '../src/engine/driving.js';
+import { makeRoute, startDrive, driveStep, lightAt, limitAt, gotCar, laneOf, CAR_STOPS, LIGHT, FINE, LIGHT_WARNING, SPEEDING_SECONDS, lightAhead, slowDown, offRoad } from '../src/engine/driving.js';
 import { rng } from '../src/engine/list.js';
 
+const steady = (d) => ({ up: d.mph < 49 });
 const still = () => 0.5;   // no wobble, so a test drives dead straight
 const drive = (route, controls, seconds, random = still, dt = 1 / 30) => {
   let s = startDrive(route); const fines = [];
@@ -13,8 +14,25 @@ const drive = (route, controls, seconds, random = still, dt = 1 / 30) => {
   return { s, fines };
 };
 // A road with no lights in the way, to test one rule at a time.
-const plain = (over = {}) => ({ from: 'street', to: 'sea', zones: [{ at: 0, limit: 30 }], lights: [],
-  junction: { at: 400, lanes: ['airport', 'sea', 'high'] }, ...over });
+const plain = (over = {}) => ({ from: 'street', to: 'sea', zones: [{ at: 0, limit: 50 }], lights: [],
+  junction: { at: 1600, lanes: ['airport', 'sea', 'high'] }, ...over });
+
+// Somebody who sees everything four tenths of a second late, steering for `lane`.
+const slowDriver = (lane) => {
+  const seen = [];
+  return (s) => { seen.push(s); const p = seen[Math.max(0, seen.length - 13)]; return { ...steady(p), left: p.x > lane + 0.2, right: p.x < lane - 0.2 }; };
+};
+
+test('a driver who reacts slowly can hold a lane, change lanes and stay on the road', () => {
+  for (let i = 0; i < 60; i++) {
+    const lane = i % 3, steer = slowDriver(lane);
+    let off = false;
+    const { s, fines } = drive(plain(), (d) => { off ||= offRoad(d.x); return steer(d); }, 120, rng(i + 1));
+    assert.equal(s.done, plain().junction.lanes[lane], `trip ${i}`);
+    assert.equal(off, false, `trip ${i} stays off the grass`);
+    assert.deepEqual(fines, []);
+  }
+});
 
 test('five van rounds earn the car', () => {
   assert.equal(gotCar(4), false);
@@ -27,7 +45,7 @@ test('a route has two lights, three speed zones, and a junction with your stop i
     const r = makeRoute('street', 'sea', random);
     assert.equal(r.lights.length, 2);
     assert.equal(r.zones.length, 3);
-    assert.ok(r.zones.every((z) => [20, 30, 40].includes(z.limit)));
+    assert.ok(r.zones.every((z) => [40, 50, 60].includes(z.limit)));
     assert.equal(r.junction.lanes.length, 3);
     assert.equal(new Set(r.junction.lanes).size, 3);
     assert.ok(r.junction.lanes.includes('sea'));
@@ -46,30 +64,55 @@ test('lights go green, amber, red, and round again', () => {
 });
 
 test('keeping to the limit costs nothing, and you arrive in the lane you kept to', () => {
-  const { s, fines } = drive(plain(), (d) => ({ up: d.mph < 29 }), 120);
+  const { s, fines } = drive(plain(), steady, 120);
   assert.deepEqual(fines, []);
   assert.equal(s.done, 'sea');
   assert.ok(s.t > 20 && s.t < 45, `about half a minute, took ${s.t}`);
 });
 
-test('speeding is one £10 fine a zone, not one every second', () => {
-  const { fines } = drive(plain(), { up: true }, 120);
+test('speeding all the way is one £10 fine a trip, even through three zones', () => {
+  const zones = [{ at: 0, limit: 50 }, { at: 600, limit: 40 }, { at: 1160, limit: 50 }];
+  const { fines } = drive(plain({ zones }), { up: true }, 120);
   assert.equal(fines.length, 1);
   assert.match(fines[0], /speeding/);
   assert.equal(FINE, 10);
 });
 
+test('going too fast is a warning first; slow down in time and there is no fine', () => {
+  // Up to top speed, then off the pedal and on the brake once the warning is half used up.
+  let warned = false;
+  const { fines } = drive(plain(), (d) => { if (slowDown(d) !== null) warned = true; return slowDown(d) !== null && slowDown(d) < 0.5 ? { down: true } : { up: true }; }, 120);
+  assert.ok(warned);
+  assert.deepEqual(fines, []);
+  assert.equal(slowDown(startDrive(plain())), null, 'no warning when you are not speeding');
+  assert.ok(SPEEDING_SECONDS >= 4);
+});
+
+test('you are told about a light far enough ahead to stop from top speed', () => {
+  const light = { at: 900, offset: 0 }, route = plain({ lights: [light] });
+  assert.equal(lightAhead(route, 900 - LIGHT_WARNING - 1), null);
+  assert.equal(lightAhead(route, 900 - LIGHT_WARNING + 1), light);
+  assert.equal(lightAhead(route, 901), null, 'behind you, it no longer matters');
+  // Flat out, then braking a whole second after the warning.
+  let s = startDrive(route), seen = null;
+  for (let t = 0; t < 120 && !(seen && s.mph === 0); t += 1 / 30) {
+    if (lightAhead(route, s.d)) seen ??= s.t;
+    s = driveStep(s, seen && s.t > seen + 1 ? { down: true } : { up: true }, 1 / 30, still).drive;
+  }
+  assert.ok(s.d < 900, `stopped at ${s.d}`);
+});
+
 test('going through a red light is a fine; waiting for green is not', () => {
-  // A light that is red from the start for four seconds, 20 metres up the road.
+  // A light that is red from the start for a few seconds, 20 metres up the road.
   const light = { at: 20, offset: LIGHT.green + LIGHT.amber };
-  const rushed = drive(plain({ lights: [light] }), (d) => ({ up: d.mph < 29 }), 120);
+  const rushed = drive(plain({ lights: [light] }), steady, 120);
   assert.ok(rushed.fines.includes('going through a red light'));
-  const waited = drive(plain({ lights: [light] }), (d) => (d.d > 15 && lightAt(light, d.t) !== 'green' ? { down: true } : { up: d.mph < 29 }), 120);
+  const waited = drive(plain({ lights: [light] }), (d) => (d.d > 5 && lightAt(light, d.t) !== 'green' ? { down: true } : steady(d)), 120);
   assert.ok(!waited.fines.includes('going through a red light'));
 });
 
 test('the wrong lane takes you somewhere else', () => {
-  const { s } = drive(plain(), (d) => ({ up: d.mph < 29, left: d.x > 0.05 }), 120);
+  const { s } = drive(plain(), (d) => ({ ...steady(d), left: d.x > 0.05 }), 120);
   assert.equal(laneOf(s.x), 0);
   assert.equal(s.done, 'airport');
 });
@@ -78,12 +121,9 @@ test('the car wanders on its own, so you have to keep steering', () => {
   const { s } = drive({ ...plain(), zones: [{ at: 0, limit: 50 }] }, { up: true }, 120, rng(5));
   const moved = s.x !== 1;
   assert.ok(moved, 'left alone, it drifts');
-  assert.ok(ROUTE_LENGTH > 0);
 });
 
 import { NEW_CAR, tyresWorn, tyrePrice, busyDay, flatChance, WORN } from '../src/engine/driving.js';
-
-const steady = (d) => ({ up: d.mph < 29 });
 
 test('a full tank lasts four drives, and running dry leaves you stuck', () => {
   let car = { ...NEW_CAR };
@@ -113,8 +153,9 @@ test('tyres wear out after ten drives', () => {
 });
 
 test('worn tyres brake badly, so a late stop slides through the red light', () => {
-  const light = { at: 60, offset: 1.5 };   // red from 5 to 9 seconds in, as the car comes up to it
-  const brakeLate = (d) => (d.d > 48 ? { down: true } : { up: d.mph < 29 });
+  // Red just as the car comes up to it, about six seconds in.
+  const light = { at: 300, offset: LIGHT.green + LIGHT.amber - 5 };
+  const brakeLate = (d) => (d.d > 255 ? { down: true } : steady(d));
   const good = drive(plain({ lights: [light] }), brakeLate, 120);
   assert.deepEqual(good.fines, [], 'good tyres stop in time');
   let s = startDrive(plain({ lights: [light] }), { fuel: 1, tyres: 0.1 }); const fines = [];
@@ -129,7 +170,7 @@ test('only worn tyres go flat, worse the more worn; a flat leaves you stuck', ()
   const random = rng(6);
   const good = Array.from({ length: 100 }, () => makeRoute('street', 'sea', random, undefined, { tyres: 1 }));
   assert.ok(good.every((r) => r.flatAt === null));
-  let s = startDrive(plain({ flatAt: 30 }), { fuel: 1, tyres: 0.1 });
+  let s = startDrive(plain({ flatAt: 120 }), { fuel: 1, tyres: 0.1 });
   for (let t = 0; t < 120 && !s.done && !s.stuck; t += 1 / 30) s = driveStep(s, steady(s), 1 / 30, still).drive;
   assert.equal(s.stuck, 'tyre');
 });

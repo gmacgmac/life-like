@@ -221,7 +221,8 @@ export function createGame(canvas) {
     } else {
       DRAW[g.state]?.();
     }
-    drawToast(ctx, VIEW, g.toast);
+    // Lower down while you drive, or the message covers your own car.
+    drawToast(ctx, VIEW, g.toast, g.state === 'drive' ? VIEW.height - 54 : undefined);
     if (g.state !== 'select') {
       drawHelp(ctx, { view: VIEW, state: g.state, mouse: g.mouse, pinned: g.helpPinned });
     }

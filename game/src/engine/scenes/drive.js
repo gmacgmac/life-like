@@ -3,7 +3,7 @@
 // station, and the breakdown truck when you are stuck. Installed by game.js, which owns the
 // shared state.
 
-import { makeRoute, startDrive, driveStep, stopName, CAR_STOPS, FINE, NEW_CAR, PETROL_PRICE, TRUCK_PRICE, TRUCK_MINUTES, tyrePrice,
+import { makeRoute, startDrive, driveStep, slowDown, stopName, CAR_STOPS, FINE, NEW_CAR, PETROL_PRICE, TRUCK_PRICE, TRUCK_MINUTES, tyrePrice,
   ENGINE_PRICE, HOME_CHARGE_PRICE, FAST_CHARGE_PRICE, goElectric, gameMinutes, plugIn, chargedBy, unplug, garageChoices } from '../driving.js';
 import { rng } from '../list.js';
 import { beep } from '../audio.js';
@@ -108,6 +108,8 @@ export function installDriveScene(core) {
     const out = driveStep(d, controls, Math.min(dt, 0.05), d.random);
     g.drive = { ...out.drive, back: d.back, random: d.random, arrivedT: 0 };
     out.fines.forEach(fine);
+    // One soft ding as the "Slow down!" warning comes up.
+    if (slowDown(d) === null && slowDown(g.drive) !== null && !g.drive.speedFined) beep({ freq: 700, length: 0.18, type: 'sine', gain: 0.05 });
     // Kept at once, so a refresh while stuck does not fill the tank back up.
     if (g.drive.stuck) { g.car = { ...g.drive.car }; beep({ freq: 120, length: 0.4, type: 'sawtooth', gain: 0.05 }); }
   }

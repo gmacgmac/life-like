@@ -22,17 +22,22 @@ export const CAR_STOPS = [
 ];
 export const stopName = (id) => CAR_STOPS.find((s) => s.id === id)?.name ?? id;
 
-export const ROUTE_LENGTH = 450;    // metres; about half a minute at 30 mph
-export const MAX_MPH = 50;
-const ACCEL = 16, BRAKE = 40, COAST = 3;   // mph a second
-const METRES = 0.45;               // metres a second for each mph: a game road, not a real one
-const STEER = 2.2;                 // lanes a second
-const WOBBLE = 2.4, SETTLE = 0.8;  // how the car drifts, and how fast a drift dies away
-// A little over for a moment is forgiven, so slowing for a lower limit is fair to a young driver.
-const SPEEDING_GRACE = 3, SPEEDING_SECONDS = 1.5;
-const GRASS = 0.35, GRASS_MPH = 12;
+export const ROUTE_LENGTH = 1800;   // metres; a bit over half a minute at 50 mph (D147)
+export const MAX_MPH = 70;
+const ACCEL = 28, BRAKE = 44, COAST = 3;   // mph a second
+const METRES = 1.1;                // metres a second for each mph: a game road, not a real one
+const STEER = 1;                   // lanes a second; any quicker and a tap swerves too far to catch
+const WOBBLE = 1.2, SETTLE = 0.8;  // how the car drifts, and how fast a drift dies away
+// Going too fast is a warning first, and a fine only if you carry on (D147), so slowing for a
+// lower limit is fair to a young driver.
+const SPEEDING_GRACE = 3;
+export const SPEEDING_SECONDS = 4.5;
+// Off the road only once the car is past the pavement, not just touching it.
+const GRASS = 0.45, GRASS_MPH = 20;
+// How far ahead you are told about a traffic light: time enough to stop from any speed.
+export const LIGHT_WARNING = 280;
 // A traffic light's cycle in seconds.
-export const LIGHT = { green: 5, amber: 1.5, red: 4 };
+export const LIGHT = { green: 6, amber: 2, red: 3.5 };
 
 export const gotCar = (vanRounds) => vanRounds >= VAN_ROUNDS_FOR_CAR;
 
@@ -81,14 +86,14 @@ export const flatChance = (car) => (tyresWorn(car) ? 0.25 + (WORN - car.tyres) *
 // somewhere different, one of them where you want to go.
 export function makeRoute(from, to, random, stops = CAR_STOPS.map((s) => s.id), car = NEW_CAR) {
   const others = shuffled(stops.filter((id) => id !== to && id !== from), random);
-  const limits = [30, 20 + 20 * Math.floor(random() * 2), 30];
+  const limits = [50, 40 + 20 * Math.floor(random() * 2), 50];
   return {
     from, to,
-    zones: [{ at: 0, limit: limits[0] }, { at: 150, limit: limits[1] }, { at: 290, limit: limits[2] }],
-    lights: [110 + random() * 30, 240 + random() * 30].map((at) => ({ at, offset: random() * 10 })),
-    junction: { at: 400, lanes: shuffled([to, others[0], others[1]], random) },
+    zones: [{ at: 0, limit: limits[0] }, { at: 600, limit: limits[1] }, { at: 1160, limit: limits[2] }],
+    lights: [420 + random() * 120, 940 + random() * 120].map((at) => ({ at, offset: random() * 10 })),
+    junction: { at: 1600, lanes: shuffled([to, others[0], others[1]], random) },
     // Where a worn tyre goes flat on this drive, if it does.
-    flatAt: random() < flatChance(car) ? 60 + random() * 320 : null,
+    flatAt: random() < flatChance(car) ? 240 + random() * 1280 : null,
   };
 }
 
@@ -97,15 +102,21 @@ export function lightAt(light, t) {
   return p < LIGHT.green ? 'green' : p < LIGHT.green + LIGHT.amber ? 'amber' : 'red';
 }
 
+// The traffic light you are coming up to, once it is near enough to matter.
+export const lightAhead = (route, d) => route.lights.find((l) => l.at > d && l.at - d <= LIGHT_WARNING) ?? null;
+
 export const limitAt = (route, d) => [...route.zones].reverse().find((z) => d >= z.at).limit;
 
+// While you are going too fast: how much of the time to slow down is left, 1 to 0. Otherwise null.
+export const slowDown = (drive) => (drive.over > 0 ? Math.max(0, 1 - drive.over / SPEEDING_SECONDS) : null);
+
 export const startDrive = (route, car = NEW_CAR) =>
-  ({ route, car: { ...car }, x: 1, drift: 0, mph: 0, d: 0, t: 0, over: 0, finedZones: [], fines: [], done: null, stuck: null });
+  ({ route, car: { ...car }, x: 1, drift: 0, mph: 0, d: 0, t: 0, over: 0, speedFined: false, fines: [], done: null, stuck: null });
 
 // One moment of driving. controls: { left, right, up, down } held. Returns the drive and any
 // new fines, each with its reason.
 export function driveStep(drive, controls, dt, random) {
-  const s = { ...drive, finedZones: [...drive.finedZones], car: { ...drive.car } };
+  const s = { ...drive, car: { ...drive.car } };
   if (s.stuck || s.done) return { drive: s, fines: [] };
   const grip = tyresWorn(s.car) ? WORN_GRIP : 1;
   const fines = [];
@@ -124,8 +135,8 @@ export function driveStep(drive, controls, dt, random) {
 
   const zone = [...s.route.zones].reverse().find((z) => s.d >= z.at);
   s.over = s.mph > zone.limit + SPEEDING_GRACE ? s.over + dt : 0;
-  if (s.over >= SPEEDING_SECONDS && !s.finedZones.includes(zone.at)) {
-    s.finedZones.push(zone.at);
+  if (s.over >= SPEEDING_SECONDS && !s.speedFined) {
+    s.speedFined = true;
     fines.push(`speeding: ${Math.round(s.mph)} in a ${zone.limit}`);
   }
   for (const light of s.route.lights) {
