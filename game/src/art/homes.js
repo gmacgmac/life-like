@@ -54,24 +54,3 @@ export function mobileHome(ctx, cx, ground, { scale = 1, trim = '#4A8FD9', forSa
   }
   ctx.restore();
 }
-
-// The making table (D133): a little table with paper, a pot of pens and a stamp.
-export function makingTable(ctx, x, floor) {
-  ctx.fillStyle = '#B07A4A';
-  ctx.fillRect(x - 48, floor - 84, 96, 12);
-  ctx.fillRect(x - 44, floor - 72, 8, 72);
-  ctx.fillRect(x + 36, floor - 72, 8, 72);
-  ctx.fillStyle = '#FFFFFF';
-  ctx.fillRect(x - 40, floor - 92, 46, 8);
-  ctx.fillStyle = '#D9534F';
-  ctx.fillRect(x - 30, floor - 106, 18, 22);
-  ctx.strokeStyle = '#FFFFFF'; ctx.setLineDash([3, 3]); ctx.lineWidth = 2;
-  ctx.strokeRect(x - 30, floor - 106, 18, 22);
-  ctx.setLineDash([]);
-  ctx.fillStyle = '#5A7FA8';
-  ctx.fillRect(x + 14, floor - 110, 18, 26);
-  for (const [px, c] of [[18, '#F2C94C'], [23, '#5CB85C'], [28, '#9B6BC9']]) {
-    ctx.strokeStyle = c; ctx.lineWidth = 3;
-    ctx.beginPath(); ctx.moveTo(x + px, floor - 108); ctx.lineTo(x + px - 2, floor - 124); ctx.stroke();
-  }
-}

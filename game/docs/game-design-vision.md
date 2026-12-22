@@ -885,7 +885,7 @@ two days running; you carry up to 12 stamps, and each buyer takes three a day; i
 refresh puts you outside its door.
 **Where** — `game/src/engine/homes.js` (`HOMES`, `buyHome`, `tireMinutes`, `cupboardFull`),
 `game/src/engine/stamps.js` (`favouriteOn`, `makeStamp`, `stampPrice`, `sellStamp`), `game/src/engine/scenes/homes.js`
-(`installHomesScene`), `game/src/art/homes.js` (`mobileHome`, `makingTable`), `game/src/ui/stamps.js` (`drawStamp`,
+(`installHomesScene`), `game/src/art/homes.js` (`mobileHome`), `game/src/art/interior.js` (`makingTable`), `game/src/ui/stamps.js` (`drawStamp`,
 `drawTablePanel`), `game/src/engine/home.js` (`HOME_SPOTS`, `spotAt`), `game/src/engine/street.js` (`buildStreet`),
 `game/src/engine/save.js` (`snapshot`, `restore`).
 **Proven by** — `game/tests/homes.test.mjs` (all nine), and `your home and stamps are saved; in a
@@ -968,6 +968,13 @@ on the ponds, with ducklings in spring, and children skate on the ice in winter.
 when it gets dark. These are to look at.
 **Where** — `game/src/art/park.js` (`drawPark`, `drawParkPeople`, `parkWindows`, `parkGlow`),
 `game/src/art/parkland.js` (`drawParkland`, `parkPath`), `game/src/engine/scenes/home.js` (`drawParkScene`).
+**Inside your home** — wallpaper, a patchwork quilt, a teddy bear, a painted cupboard, a round-cornered
+cooker and a rug. The windows look out on where the home is (the park, the rooftops, the sea, or hills
+or sea abroad), with the season, the weather and the time of day. Each of the six homes has its own
+colour. The flags, the windowsill, the door wreath and the top of the cupboard change with the season;
+abroad it is always summer until the places there follow the seasons. The lamp comes on in the evening
+and goes out as you fall asleep, and the windows show the night and then the dawn. All to look at.
+**Where** — `game/src/art/interior.js` (`drawInterior`, `drawNightRoom`), `game/src/ui/home.js` (`drawHome`).
 **Proven by** — `game/tests/seasons.test.mjs` for the calendar and the showers; the look is
 checked by eye.
 
@@ -1012,7 +1019,7 @@ evening, slower when tired; no bed in the daytime unless tired, any bed from 7 p
 tiredness are saved, and an old save starts the morning rested.
 **Where** — `game/src/engine/home.js` (`getHungrier`, `walkFactor`, `cook`, `eatSnack`,
 `kitchenChoices`, `moveItem`, `newDay`, `canTakeTaxi`, `spotAt`, `bedtimeAt`, `BEDTIME`),
-`game/src/ui/home.js` (`sleeper`, `nightFalls`, `windowSky`), `game/src/art/character.js`
+`game/src/ui/home.js` (`sleeper`, `nightFalls`), `game/src/art/interior.js` (`drawBedtime`, `drawNightRoom`, `drawWallClock`), `game/src/art/character.js`
 (`characterLayers`, `eyesClosed`), `game/data/products.js`
 (`FAMILIES`), `game/src/engine/scenes/home.js` (`updateKitchen`), `game/src/engine/daytime.js` (`advanceTime`, `isNight`,
 `crossed`, `darkness`, `clockText`, `getTireder`, `isTired`, `tooSleepy`, `tiredFactor`,
@@ -1222,3 +1229,4 @@ Raised in playtesting and not yet built:
 | 2026-12-22 | 1.54 | The seaside goes soft and follows the seasons, with a lighthouse, a big wheel and beach huts (D144) |
 | 2026-12-22 | 1.55 | The airport goes soft and follows the seasons, with planes taking off, balloons, geese and a rainbow (D144) |
 | 2026-12-22 | 1.56 | The park and the caravan go soft and follow the seasons, with ponds, ducks, skaters and fairy lights (D144) |
+| 2026-12-22 | 1.57 | The inside of your home goes soft and cosy, with the season and the night sky through the windows (D144) |

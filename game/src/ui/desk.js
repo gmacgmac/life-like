@@ -118,17 +118,3 @@ function nameLines(ctx, name, x, y) {
     text(ctx, s, x, y + i * 12, { size: 10, align: 'center' });
   });
 }
-
-// The desk in the caravan: a little table with a pad of paper and a pencil.
-export function deskArt(ctx, x, floor) {
-  ctx.fillStyle = '#9C6E44';
-  ctx.fillRect(x - 46, floor - 96, 92, 12);
-  ctx.fillRect(x - 40, floor - 84, 8, 84);
-  ctx.fillRect(x + 32, floor - 84, 8, 84);
-  ctx.fillStyle = '#FFFDF4';
-  ctx.fillRect(x - 24, floor - 106, 34, 12);
-  ctx.strokeStyle = '#9CB8D8'; ctx.lineWidth = 1;
-  for (let i = 0; i < 2; i++) { ctx.beginPath(); ctx.moveTo(x - 22, floor - 102 + i * 4); ctx.lineTo(x + 8, floor - 102 + i * 4); ctx.stroke(); }
-  ctx.strokeStyle = '#E0A82A'; ctx.lineWidth = 3;
-  ctx.beginPath(); ctx.moveTo(x + 16, floor - 98); ctx.lineTo(x + 32, floor - 106); ctx.stroke();
-}

@@ -10,9 +10,10 @@ import { HOME_SPOTS, TAXI_FARE, bedtimeAt, nightClock } from '../engine/home.js'
 import { panel } from './hud.js';
 import { tummy } from './card.js';
 import { roundRect, text, choices } from './office.js';
-import { drawDesk, deskArt } from './desk.js';
+import { drawDesk } from './desk.js';
+import { drawInterior, drawBedtime, drawNightRoom, drawWallClock } from '../art/interior.js';
 import { drawNights } from './travel.js';
-import { makingTable, mobileHome } from '../art/homes.js';
+import { mobileHome } from '../art/homes.js';
 import { HOMES, FOR_SALE, COMING_SOON } from '../engine/homes.js';
 import { SWAPS, SWAP_FEE } from '../engine/currency.js';
 import { drawTablePanel } from './stamps.js';
@@ -23,70 +24,25 @@ const GOOD = '#1F7A5A';
 const BAD = '#B5392F';
 const FLOOR = 440;
 
-// A mobile home (D133) is a brighter room with a wider window: on the street, the park
-// across the road; by the sea, the sea.
-function room(ctx, view, home = 'caravan') {
-  const mobile = home !== 'caravan';
-  ctx.fillStyle = mobile ? '#EEF4F2' : '#F6EEDD';
-  ctx.fillRect(0, 0, view.width, FLOOR);
-  ctx.fillStyle = mobile ? '#4A8FD9' : '#D4537E';
-  ctx.fillRect(0, 150, view.width, 8);
-  ctx.fillStyle = '#B88A5A';
-  ctx.fillRect(0, FLOOR, view.width, view.height - FLOOR);
-  ctx.strokeStyle = 'rgba(0,0,0,0.08)';
-  for (let x = 0; x < view.width; x += 60) { ctx.beginPath(); ctx.moveTo(x, FLOOR); ctx.lineTo(x, view.height); ctx.stroke(); }
-  // A round-cornered window: the park outside, or the sea.
-  const wx = mobile ? 640 : 250, ww = mobile ? 200 : 120;
-  ctx.fillStyle = '#BFD8EA';
-  roundRect(ctx, wx, 40, ww, 80, 18); ctx.fill();
-  ctx.fillStyle = home === 'mobile-sea' ? '#3E7FB0' : '#7FB06A';
-  ctx.fillRect(wx + 4, 96, ww - 8, 20);
-  if (home === 'mobile-sea') { ctx.fillStyle = '#E8D3A2'; ctx.fillRect(wx + 4, 110, ww - 8, 6); }
-}
-
-function bed(ctx, x) {
-  ctx.fillStyle = '#6B4A33';
-  ctx.fillRect(x - 110, FLOOR - 70, 220, 70);
-  ctx.fillStyle = '#7F77DD';
-  ctx.fillRect(x - 104, FLOOR - 88, 170, 30);
-  ctx.fillStyle = '#FFFFFF';
-  roundRect(ctx, x + 50, FLOOR - 96, 54, 30, 10); ctx.fill();
-}
-
 // In bed (D116): lying on the mattress, head on the pillow, covers pulled up from the feet.
 // The rig stands with its feet at (x, y), so it is turned a quarter round to lie down; facing
 // the other way puts the face up to the ceiling.
 function sleeper(ctx, x, look, night, t) {
-  ctx.fillStyle = '#6B4A33';
-  ctx.fillRect(x - 110, FLOOR - 70, 220, 70);
-  ctx.fillStyle = '#FFFFFF';
-  roundRect(ctx, x + 50, FLOOR - 104, 58, 34, 12); ctx.fill();
-  ctx.save();
-  ctx.translate(x - 96, FLOOR - 95);
-  ctx.rotate(Math.PI / 2);
-  drawCharacter(ctx, look, {
-    x: 0, y: 0, height: 190, facing: -1,
-    pose: { phase: 0, walk: 0, breath: t * 1.2 }, eyesClosed: night.eyesClosed,
+  drawBedtime(ctx, x, night.cover, () => {
+    ctx.save();
+    ctx.translate(x - 96, FLOOR - 95);
+    ctx.rotate(Math.PI / 2);
+    drawCharacter(ctx, look, {
+      x: 0, y: 0, height: 190, facing: -1,
+      pose: { phase: 0, walk: 0, breath: t * 1.2 }, eyesClosed: night.eyesClosed,
+    });
+    ctx.restore();
   });
-  ctx.restore();
-  ctx.fillStyle = '#7F77DD';
-  roundRect(ctx, x - 106, FLOOR - 116, 150 * night.cover, 50, 10); ctx.fill();
-  ctx.fillStyle = 'rgba(255,255,255,0.18)';
-  ctx.fillRect(x - 100, FLOOR - 108, 140 * night.cover, 4);
 }
 
 // The room goes dark for the night, then a warm dawn into full light, with Z z z while asleep.
-function nightFalls(ctx, view, bedX, night, t) {
-  if (night.dark > 0) {
-    ctx.fillStyle = `rgba(10, 14, 40, ${0.86 * night.dark})`;
-    ctx.fillRect(0, 0, view.width, view.height);
-  }
-  const glow = Math.sin(Math.PI * night.dawn);
-  if (glow > 0) {
-    ctx.fillStyle = `rgba(255, 170, 110, ${0.28 * glow})`;
-    ctx.fillRect(0, 0, view.width, view.height);
-  }
-  windowSky(ctx, night, glow);
+function nightFalls(ctx, view, bedX, night, t, air) {
+  drawNightRoom(ctx, view, { ...air, t, dark: night.dark, dawn: night.dawn });
   if (night.eyesClosed && !night.done && night.dawn < 0.8) {
     for (let i = 0; i < 3; i++) {
       const rise = (t * 0.6 + i / 3) % 1;
@@ -95,114 +51,19 @@ function nightFalls(ctx, view, bedX, night, t) {
     }
   }
   const light = night.dark < 0.45;
-  text(ctx, night.dawn > 0 ? 'Morning is coming...' : 'Goodnight!', view.width / 2, 70,
+  text(ctx, night.dawn > 0 ? 'Morning is coming...' : 'Goodnight!', view.width / 2, 176,
     { size: 20, weight: 700, colour: light ? INK : '#FFFFFF', align: 'center' });
   text(ctx, 'Enter to skip', view.width / 2, view.height - 24, { size: 12, colour: light ? MUTED : 'rgba(255,255,255,0.8)', align: 'center' });
 }
 
-// The clock on the caravan wall (D122). Drawn over the dark at night with a soft glow, like a
-// clock with glowing hands, so you can watch it go round while you sleep.
-function wallClock(ctx, cx, cy, time, dark) {
-  const r = 32;
-  ctx.save();
-  if (dark > 0) { ctx.shadowColor = `rgba(255, 240, 190, ${0.7 * dark})`; ctx.shadowBlur = 18; }
-  ctx.fillStyle = '#8C6A4A';
-  ctx.beginPath(); ctx.arc(cx, cy, r + 5, 0, Math.PI * 2); ctx.fill();
-  ctx.shadowBlur = 0;
-  ctx.fillStyle = dark > 0.5 ? '#E9E4CF' : '#FFFDF6';
-  ctx.beginPath(); ctx.arc(cx, cy, r, 0, Math.PI * 2); ctx.fill();
-  ctx.fillStyle = INK;
-  for (let i = 0; i < 12; i++) {
-    const a = (i / 12) * Math.PI * 2;
-    const len = i % 3 === 0 ? 6 : 3;
-    ctx.save(); ctx.translate(cx, cy); ctx.rotate(a);
-    ctx.fillRect(-1, -r + 3, 2, len);
-    ctx.restore();
-  }
-  const hand = (turns, length, width, colour) => {
-    ctx.save(); ctx.translate(cx, cy); ctx.rotate(turns * Math.PI * 2);
-    ctx.fillStyle = colour;
-    ctx.fillRect(-width / 2, -length, width, length + 4);
-    ctx.restore();
-  };
-  hand((time % 720) / 720, r * 0.55, 4, INK);
-  hand((time % 60) / 60, r * 0.82, 2.5, '#B5392F');
-  ctx.fillStyle = INK;
-  ctx.beginPath(); ctx.arc(cx, cy, 3, 0, Math.PI * 2); ctx.fill();
-  ctx.restore();
-}
-
-// The caravan window (see room) through the night: stars and a moon, then a sunrise.
-function windowSky(ctx, night, glow) {
-  ctx.save();
-  roundRect(ctx, 250, 40, 120, 80, 18); ctx.clip();
-  if (night.dark > 0) {
-    ctx.globalAlpha = night.dark;
-    ctx.fillStyle = '#17204A'; ctx.fillRect(250, 40, 120, 80);
-    ctx.fillStyle = '#F6F0D0';
-    ctx.beginPath(); ctx.arc(340, 64, 10, 0, Math.PI * 2); ctx.fill();
-    ctx.fillStyle = '#17204A';
-    ctx.beginPath(); ctx.arc(345, 60, 9, 0, Math.PI * 2); ctx.fill();
-    ctx.fillStyle = '#FFFFFF';
-    for (const [sx, sy] of [[268, 56], [290, 70], [306, 50], [282, 92], [318, 84]]) ctx.fillRect(sx, sy, 2, 2);
-  }
-  if (glow > 0) {
-    ctx.globalAlpha = glow;
-    const sky = ctx.createLinearGradient(0, 40, 0, 120);
-    sky.addColorStop(0, '#F6A06A'); sky.addColorStop(1, '#FCE0A0');
-    ctx.fillStyle = sky; ctx.fillRect(250, 40, 120, 80);
-    ctx.fillStyle = '#FFD25A';
-    ctx.beginPath(); ctx.arc(310, 120 - 30 * night.dawn, 14, 0, Math.PI * 2); ctx.fill();
-  }
-  ctx.restore();
-}
-
-function cupboard(ctx, x) {
-  ctx.fillStyle = '#C9A06A';
-  ctx.fillRect(x - 60, FLOOR - 200, 120, 200);
-  ctx.strokeStyle = '#8C6A4A'; ctx.lineWidth = 3;
-  ctx.strokeRect(x - 56, FLOOR - 196, 56, 192);
-  ctx.strokeRect(x, FLOOR - 196, 56, 192);
-  ctx.fillStyle = '#D9B468';
-  ctx.beginPath(); ctx.arc(x - 8, FLOOR - 100, 4, 0, Math.PI * 2); ctx.arc(x + 8, FLOOR - 100, 4, 0, Math.PI * 2); ctx.fill();
-}
-
-function cooker(ctx, x, t, cooking) {
-  ctx.fillStyle = '#F2EFE8';
-  ctx.fillRect(x - 60, FLOOR - 110, 120, 110);
-  ctx.fillStyle = '#2B2B2E';
-  ctx.fillRect(x - 46, FLOOR - 80, 92, 60);
-  ctx.fillStyle = '#44464B';
-  for (const hx of [-28, 28]) { ctx.beginPath(); ctx.ellipse(x + hx, FLOOR - 112, 20, 5, 0, 0, Math.PI * 2); ctx.fill(); }
-  ctx.fillStyle = '#8A8D93';
-  ctx.fillRect(x - 46, FLOOR - 136, 52, 22);
-  if (cooking) {
-    ctx.fillStyle = 'rgba(255,255,255,0.7)';
-    for (let i = 0; i < 3; i++) {
-      ctx.beginPath(); ctx.arc(x - 20 + i * 10 + Math.sin(t * 3 + i) * 4, FLOOR - 150 - ((t * 30 + i * 12) % 40), 7, 0, Math.PI * 2); ctx.fill();
-    }
-  }
-}
-
-function door(ctx, x) {
-  ctx.fillStyle = '#8C6A4A';
-  ctx.fillRect(x - 36, FLOOR - 210, 72, 210);
-  ctx.fillStyle = '#BFD8EA';
-  ctx.fillRect(x - 24, FLOOR - 190, 48, 60);
-  ctx.fillStyle = '#D9B468';
-  ctx.beginPath(); ctx.arc(x + 24, FLOOR - 100, 4, 0, Math.PI * 2); ctx.fill();
-}
-
-export function drawHome(ctx, { ui, player, look, stock, store, hunger, day, energy, time, view, t, hands, shown, chosen, kitchen, nounOf, home = 'caravan', table = null, cupboardSize = null }) {
-  room(ctx, view, home);
-  const [b, c, k, d, desk, tbl] = HOME_SPOTS;
-  deskArt(ctx, desk.x, FLOOR);
-  if (home !== 'caravan') makingTable(ctx, tbl.x, FLOOR);
-  bed(ctx, b.x);
-  cupboard(ctx, c.x);
-  cooker(ctx, k.x, t, ui.mode === 'cook');
-  door(ctx, d.x);
+export function drawHome(ctx, { ui, player, look, stock, store, hunger, day, energy, time, view, t, hands, shown, chosen, kitchen, nounOf, home = 'caravan', season = 'summer', shower = 0, table = null, cupboardSize = null }) {
+  const b = HOME_SPOTS.find((s) => s.id === 'bed');
   const night = ui.mode === 'bedtime' ? bedtimeAt(ui.t) : null;
+  // Through the night the clock runs from when you went to bed round to morning (D122).
+  const now = night ? nightClock(ui.t, ui.from ?? time, WAKE) : time;
+  const air = { home, season, shower, time: now };
+  drawInterior(ctx, view, { ...air, time: night ? ui.from ?? time : time, t, spots: HOME_SPOTS, cooking: ui.mode === 'cook',
+    lamp: !night ? 1 : night.dawn > 0 ? 0 : 1 - night.dark, lying: night?.lying });
   if (night?.lying) {
     sleeper(ctx, b.x, look, night, t);
   } else {
@@ -212,11 +73,9 @@ export function drawHome(ctx, { ui, player, look, stock, store, hunger, day, ene
       pose: { phase: player.phase, walk: player.walk, breath: player.breath },
     });
   }
-  // Through the night the clock runs from when you went to bed round to morning (D122).
-  const now = night ? nightClock(ui.t, ui.from ?? time, WAKE) : time;
   tummy(ctx, 16, { hunger, day, energy, time: now });
-  if (night) nightFalls(ctx, view, b.x, night, t);
-  wallClock(ctx, 560, 112, now, night?.dark ?? 0);
+  if (night) nightFalls(ctx, view, b.x, night, t, air);
+  drawWallClock(ctx, 544, 108, now, night?.dark ?? 0);
 
   if (ui.mode === 'cupboard') cupboardPanel(ctx, ui, stock, store, view, cupboardSize);
   else if (ui.mode === 'table' && table) drawTablePanel(ctx, view, table);

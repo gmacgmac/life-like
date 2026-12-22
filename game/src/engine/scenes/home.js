@@ -479,7 +479,7 @@ export function installHomeScene(core) {
       nounOf,
       shown: g.homeUi.step === 'pick' ? deskShown(g.homeUi) : [],
       chosen: new Set(g.homeUi.step === 'pick' ? hands()[g.homeUi.hand]?.ids ?? [] : []),
-      home: g.home ?? 'caravan', cupboardSize: homeOf(g.home).cupboard,
+      home: g.home ?? 'caravan', season: seasonOn(g.day), shower: showerAt(g.day, g.time), cupboardSize: homeOf(g.home).cupboard,
       table: g.homeUi.mode === 'table' ? core.tableView(g.homeUi) : null,
     });
     if (g.homeUi.mode !== 'walk') return;
