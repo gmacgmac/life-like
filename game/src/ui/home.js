@@ -389,10 +389,10 @@ export function drawPhone(ctx, { phone, here, purse, reputation, day, hunger, jo
         text(ctx, s.name, ix + 14, sy + 21, { size: 14, weight: 600 });
         if (s.id === car.here) text(ctx, "You're here", ix + iw - 12, sy + 21, { size: 11, colour: MUTED, align: 'right' });
       });
-      // The car's petrol and tyres (D142): look after it at the petrol station.
+      // The car's petrol or battery, and its tyres (D142, D143).
       if (car.car) {
         const worn = car.car.tyres < 0.3;
-        text(ctx, `⛽ Petrol ${Math.round(car.car.fuel * 100)}%   🛞 Tyres ${worn ? 'worn!' : 'good'}`, x + w / 2, y + 362,
+        text(ctx, `${car.car.electric ? '🔋 Battery' : '⛽ Petrol'} ${Math.round(car.car.fuel * 100)}%${car.car.pluggedAt != null ? ' 🔌' : ''}   🛞 Tyres ${worn ? 'worn!' : 'good'}`, x + w / 2, y + 362,
           { size: 11, weight: 700, colour: worn || car.car.fuel < 0.25 ? BAD : GOOD, align: 'center' });
       }
       const last = car.fines[car.fines.length - 1];

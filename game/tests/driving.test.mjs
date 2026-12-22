@@ -141,3 +141,43 @@ test('new tyres cost £25 on a busy day and £20 on a quiet one, the same all da
   assert.equal(tyrePrice(7), tyrePrice(7));
   assert.equal(tyrePrice(7) === 25, busyDay(7));
 });
+
+import { goElectric, plugIn, chargedBy, unplug, gameMinutes, garageChoices, CHARGE_MINUTES, HOME_CHARGE_PRICE, FAST_CHARGE_PRICE, PETROL_PRICE } from '../src/engine/driving.js';
+
+const oneDrive = (car) => {
+  let s = startDrive(plain(), car);
+  for (let t = 0; t < 120 && !s.done && !s.stuck; t += 1 / 30) s = driveStep(s, steady(s), 1 / 30, still).drive;
+  return s;
+};
+
+test('the electric engine comes fully charged, keeps your tyres, and goes twice as far as a tank', () => {
+  let car = goElectric({ ...NEW_CAR, fuel: 0.1, tyres: 0.9 });
+  assert.deepEqual([car.electric, car.fuel, car.tyres], [true, 1, 0.9]);
+  for (let i = 0; i < 7; i++) {
+    const s = oneDrive({ ...car, tyres: 1 });
+    assert.equal(s.done, 'sea', `drive ${i + 1} gets there`);
+    car = s.car;
+  }
+  assert.ok(car.fuel > 0.1 && car.fuel < 0.15, 'one more drive left in it');
+  assert.equal(oneDrive({ ...car, fuel: 0.02 }).stuck, 'battery', 'a flat battery leaves you stuck');
+});
+
+test('plugged in at home the battery fills over two hours, through the night too, and no further', () => {
+  const at = gameMinutes(3, 600);
+  const car = plugIn({ ...goElectric(NEW_CAR), fuel: 0 }, at);
+  assert.equal(chargedBy(car, at).fuel, 0);
+  assert.equal(chargedBy(car, at + CHARGE_MINUTES / 2).fuel, 0.5);
+  assert.equal(chargedBy(car, at + CHARGE_MINUTES * 5).fuel, 1);
+  const late = plugIn({ ...car, fuel: 0 }, gameMinutes(3, 23 * 60));
+  assert.equal(chargedBy(late, gameMinutes(4, 8 * 60)).fuel, 1, 'full by the morning');
+  const off = unplug(car, at + CHARGE_MINUTES / 2);
+  assert.deepEqual([off.fuel, off.pluggedAt], [0.5, null]);
+  assert.equal(chargedBy(off, at + 9999).fuel, 0.5, 'unplugged, it stops filling');
+});
+
+test('charging at home is the cheapest, and the petrol station suits the car you have', () => {
+  assert.ok(HOME_CHARGE_PRICE < FAST_CHARGE_PRICE && FAST_CHARGE_PRICE < PETROL_PRICE);
+  assert.ok(garageChoices(NEW_CAR).includes('engine') && garageChoices(NEW_CAR).includes('petrol'));
+  const electric = garageChoices(goElectric(NEW_CAR));
+  assert.ok(electric.includes('charge') && !electric.includes('petrol') && !electric.includes('engine'));
+});

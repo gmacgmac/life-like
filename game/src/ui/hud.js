@@ -410,6 +410,7 @@ const HELP = {
     ['G', 'by a brick wall: spray your name (bad!)'],
     ['B', 'your bad habit, where you can do it (bad!)'],
     ['M', 'at Waitrose or the post office: sell your stamps'],
+    ['C', 'at your own door: plug in your electric car'],
     ['N', 'start a new game'],
   ],
   estate: [
@@ -466,12 +467,14 @@ const HELP = {
   park: [
     ['\u2190 \u2192', 'walk around the park'],
     ['Enter', 'at the caravan: go home; at the gate: the shops'],
+    ['C', 'at your own door: plug in your electric car'],
     ['P', 'your phone: Uber, Bustum, Stay Away, Loyds, Homes, wallet, things'],
   ],
   seaside: [
     ['\u2190 \u2192', 'walk along the seafront'],
     ['Enter', 'at the van: an ice cream; at the station: the train back'],
     ['Enter', 'at the footpath: walk home (free, takes ages)'],
+    ['C', 'at your own door: plug in your electric car'],
     ['P', 'your phone: Uber home, Bustum, wallet, your things'],
   ],
   places: [
@@ -522,8 +525,8 @@ const HELP = {
     ['Enter', 'stuck: phone the breakdown truck'],
   ],
   garage: [
-    ['\u2191 \u2193', 'choose: petrol, new tyres, or drive on'],
-    ['1 2 3', 'choose by number'],
+    ['\u2191 \u2193', 'petrol or charge, tyres, engine, drive on'],
+    ['1 2 3 4', 'choose by number'],
     ['Enter', 'buy it, or drive on'],
     ['P', 'your phone'],
   ],

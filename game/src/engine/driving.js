@@ -40,7 +40,7 @@ export const gotCar = (vanRounds) => vanRounds >= VAN_ROUNDS_FOR_CAR;
 // tyres last ten drives, then they are worn: the brakes grip less, so you can slide through a
 // red light, and a tyre can go flat. Run out of petrol or get a flat and you are stuck: the
 // breakdown truck takes you to the petrol station, for £20 and an hour of your day.
-export const NEW_CAR = { fuel: 1, tyres: 1 };
+export const NEW_CAR = { fuel: 1, tyres: 1, electric: false, pluggedAt: null };
 export const PETROL_PRICE = 15;
 export const TRUCK_PRICE = 20;
 export const TRUCK_MINUTES = 60;
@@ -48,6 +48,26 @@ export const WORN = 0.3;
 const FUEL_A_METRE = 1 / (ROUTE_LENGTH * 4);
 const WEAR_A_METRE = (1 - WORN) / 10 / ROUTE_LENGTH;   // worn after ten drives
 const WORN_GRIP = 0.3;              // how much of the brakes worn tyres leave
+
+// The electric engine (D143), from the petrol station. `fuel` is then the battery: a full one goes
+// twice as far as a tank. Plugged in outside your home it is cheap but takes time; the fast
+// charger at the petrol station is dearer and done at once.
+export const ENGINE_PRICE = 300;
+export const HOME_CHARGE_PRICE = 3;
+export const FAST_CHARGE_PRICE = 10;
+export const CHARGE_MINUTES = 120;  // from empty to full
+const BATTERY_REACH = 2;            // how many tanks of petrol a full battery is worth
+
+export const goElectric = (car) => ({ ...car, electric: true, fuel: 1, pluggedAt: null });
+// Minutes since the first day began, so a charge carries on through the night.
+export const gameMinutes = (day, time) => day * 24 * 60 + time;
+export const plugIn = (car, now) => ({ ...car, pluggedAt: now });
+// The car as it is now: what has gone into the battery since it was plugged in counts.
+export const chargedBy = (car, now) => (car.pluggedAt == null ? car
+  : { ...car, fuel: Math.min(1, car.fuel + Math.max(0, now - car.pluggedAt) / CHARGE_MINUTES) });
+export const unplug = (car, now) => ({ ...chargedBy(car, now), pluggedAt: null });
+// What the petrol station can do for this car.
+export const garageChoices = (car) => (car.electric ? ['charge', 'tyres', 'drive'] : ['petrol', 'tyres', 'engine', 'drive']);
 
 export const tyresWorn = (car) => car.tyres < WORN;
 // Tyres cost more on a day when lots of people are buying them. Each day is one or the other,
@@ -99,7 +119,7 @@ export function driveStep(drive, controls, dt, random) {
   if (offRoad(s.x)) s.mph = Math.min(s.mph, GRASS_MPH);
   const before = s.d;
   s.d += s.mph * METRES * dt;
-  s.car.fuel = Math.max(0, s.car.fuel - (s.d - before) * FUEL_A_METRE);
+  s.car.fuel = Math.max(0, s.car.fuel - (s.d - before) * FUEL_A_METRE / (s.car.electric ? BATTERY_REACH : 1));
   s.car.tyres = Math.max(0, s.car.tyres - (s.d - before) * WEAR_A_METRE);
 
   const zone = [...s.route.zones].reverse().find((z) => s.d >= z.at);
@@ -111,7 +131,7 @@ export function driveStep(drive, controls, dt, random) {
   for (const light of s.route.lights) {
     if (before < light.at && s.d >= light.at && lightAt(light, s.t) === 'red') fines.push(grip < 1 ? 'sliding through a red light on worn tyres' : 'going through a red light');
   }
-  if (s.car.fuel <= 0) { s.stuck = 'petrol'; s.mph = 0; }
+  if (s.car.fuel <= 0) { s.stuck = s.car.electric ? 'battery' : 'petrol'; s.mph = 0; }
   else if (s.route.flatAt !== null && s.route.flatAt !== undefined && s.d >= s.route.flatAt) { s.stuck = 'tyre'; s.mph = 0; }
   else if (s.d >= ROUTE_LENGTH) s.done = s.route.junction.lanes[laneOf(s.x)];
   s.fines = [...s.fines, ...fines];

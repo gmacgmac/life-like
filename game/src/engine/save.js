@@ -90,7 +90,7 @@ export function snapshot(g) {
     euros: g.euros ?? 0,
     ecard: { owed: g.ecard?.owed ?? 0 },
     abroadJobs: Object.fromEntries(Object.values(g.abroadJobs ?? {}).map(({ id, mistakes, shifts }) => [id, { id, mistakes, shifts }])),
-    vanRounds: g.vanRounds ?? 0, car: g.car ? { fuel: g.car.fuel ?? 1, tyres: g.car.tyres ?? 1 } : null, fines: (g.fines ?? []).map(({ day, reason }) => ({ day, reason })),
+    vanRounds: g.vanRounds ?? 0, car: g.car ? { fuel: g.car.fuel ?? 1, tyres: g.car.tyres ?? 1, electric: !!g.car.electric, pluggedAt: g.car.pluggedAt ?? null } : null, fines: (g.fines ?? []).map(({ day, reason }) => ({ day, reason })),
     outsideHome,
     player: { x: inHotel ? hotelDoorX(g) : outsideHome && outsideHome !== 'street' ? homeOf(g.home).x : g.player.x, side: g.player.side, level: g.player.level, facing: g.player.facing },
     booking: g.booking ? { hotel: g.booking.hotel, room: g.booking.room, day: g.booking.day, nights: g.booking.nights ?? 1,
@@ -226,7 +226,8 @@ export function restore(saved, deps) {
     vanRounds: Number.isInteger(saved.vanRounds) && saved.vanRounds > 0 ? saved.vanRounds : 0,
     // A car from before petrol and tyres (D142) comes back full and on new tyres.
     car: saved.car === true ? { ...NEW_CAR } : saved.car && typeof saved.car === 'object'
-      ? { fuel: unit(saved.car.fuel), tyres: unit(saved.car.tyres) } : null,
+      ? { fuel: unit(saved.car.fuel), tyres: unit(saved.car.tyres), electric: saved.car.electric === true,
+        pluggedAt: saved.car.electric === true && Number.isFinite(saved.car.pluggedAt) ? saved.car.pluggedAt : null } : null,
     fines: (Array.isArray(saved.fines) ? saved.fines : [])
       .filter((f) => Number.isInteger(f?.day) && typeof f.reason === 'string').slice(-20).map(({ day, reason }) => ({ day, reason })),
   };

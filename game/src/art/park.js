@@ -11,7 +11,8 @@ export const PARK = {
   caravanX: 980,    // the caravan door
 };
 
-export function drawPark(ctx, view, t) {
+// `parked` draws your car beside the caravan, behind the children running past it.
+export function drawPark(ctx, view, t, parked = null) {
   const cam = view.camera;
   const sky = ctx.createLinearGradient(0, 0, 0, PARK.groundY);
   sky.addColorStop(0, '#9FC4DE');
@@ -41,6 +42,7 @@ export function drawPark(ctx, view, t) {
   slide(ctx, 1260);
   roundabout(ctx, 1600, t);
   caravan(ctx, PARK.caravanX);
+  parked?.(PARK.caravanX - 250, PARK.groundY);
   // Children playing: one on each swing is drawn by swings(); these run about.
   for (const [i, home] of [[11, 700], [23, 1380], [37, 1680]].entries()) {
     const x = home[1] + Math.sin(t * 0.7 + i * 2) * 60;

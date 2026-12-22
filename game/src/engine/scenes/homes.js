@@ -44,7 +44,7 @@ export function installHomesScene(core) {
     if (g.home === id) { enterHome(); return; }
     say(`Moving here costs ${money(moveCost(g.home, id).total)}, the van included. The estate agent on the High Street sells it.`, 4);
   }
-  const mobilePrompt = (id) => (g.home === id ? 'Your mobile home! Press Enter to go in'
+  const mobilePrompt = (id) => (g.home === id ? `Your mobile home! Press Enter to go in${core.chargeWords()}`
     : `A mobile home: ${money(moveCost(g.home, id).total)} to move here. Press Enter`);
 
   // The estate agent (D133): the homes for sale, and buying one.

@@ -152,6 +152,7 @@ mechanic works.
 | D140 | **Promotions, part 3: training new staff.** The Boss can train a new worker (N at the work door). The new worker serves five customers at the till, each in three steps (scanning, a word, the change); stop a wrong step with Space, then pick the right tip from three. A wrong stop, a missed mistake or a wrong tip is your mistake. They make 3, then 2, then 1 mistake a shift. After three training shifts they are trained: a £50 bonus, they become your helper, and a new worker arrives. A helper works one shift a day for you at half pay (R at the work door) | "Both" (spotting mistakes and giving the right tip), "Yes, they get better each shift", "Both, then a new worker arrives" (a bonus and a helper), "Three shifts, so it's quick", "Half pay since you're resting", "Yeah, go ahead. Start building it." |
 | D141 | **Your own car, part 1: getting it and driving.** The post office gives you a car for free after five van rounds. The My car app on the phone drives you anywhere with a road (your street, the High Street, the seaside, the airport, home; never over the sea). Driving is seen from above on three lanes: keep the car balanced in its lane, keep to the speed limit, stop at red lights. Speeding and red lights are £10 fines, sent as a message to your phone. A blue sign says where each lane goes; the wrong lane takes you to the wrong place. Part 2: petrol, worn tyres (£25 on a busy day, £20 on a quiet one) and breaking down. Part 3: a £300 electric engine, charged at home for £3, that goes further | "Hopefully we go a car, your own car to drive around first and then Sainsbury's after", "The post office van round gives you the car", "Five rounds, so it takes a little while", "Both" (drive anywhere fast, and new places), "you have to keep the balance between the right and the left and you have to get in the right lanes and you have to stop at the red lights", "if you're in the wrong lane you just go to the wrong place", "You get a fine of ten pounds", "the car can get you anywhere that doesn't involve going over water", "Yeah, go ahead and start building it." |
 | D142 | **Your own car, part 2: petrol, tyres and breaking down.** A full tank lasts four drives and costs £15 at the petrol station; tyres wear out after ten drives, and new ones cost £25 on a busy day or £20 on a quiet one. Worn tyres brake badly, so you can slide through a red light and be fined, and they can go flat. Running out of petrol or a flat tyre leaves you stuck: the breakdown truck takes you to the petrol station for £20 and an hour of your day. The petrol station is a place the car drives to | "It's hard to drive and it can break down and car uses a petrol", "It wears out after lots of driving and you need to replace tires otherwise it's most likely to break down or it will just slip through a red light and then you'll just get a fine", "Maybe new tires should be a little bit lower", "if those are people who bought them maybe 25 or maybe if barely anyone's bought them that day 20", "Yes, build it" |
+| D143 | **Your own car, part 3: the electric engine.** £300 at the petrol station turns your petrol car electric. A full battery goes twice as far as a tank (eight drives). You plug it in at a charger outside your front door for £3; it fills over two hours, or while you sleep, and the car stays at home while it is charging. The petrol station has a fast charger: £10, full at once | "You start with petrol and then you move to electric if you pay for an electric engine", "You just go home and you have to put it on charge", "it's also cheaper to fill", "It's like outside the front door and you just need to plug it into charges. And it goes a bit, quite a bit further before it needs filling", "Yes, build it" |
 | D42 | The game is called **Life**, and it is one game, not two: you go to the shops in real life, where you both work a list and spot a bargain | The designer's correction to an earlier framing of mine |
 | D43 | **Every shopper has their own shopping list.** The crowd is the market, and the crowd is the clock — dawdle and they take your items | Demand has to come from somewhere real |
 | D44 | **You see what people take, never how much money they have** | "If you saw how much money they had you wouldn't sell to the rich people — they just want it cheaper" |
@@ -760,6 +761,7 @@ is saved, and one with nothing owed and no reputation, or bad numbers, is droppe
 | **Italy** | A sunny square of painted houses with green shutters and washing lines: the little airport (Gate 2 home), a gelato cart (€2, a quarter of your tummy), a pizzeria (€3 a slice, half), a fountain to make a wish at, a church bell, and people who say "Ciao!". Uber cannot drive over the sea. Food closes at night; at midnight you fall asleep and wake at home |
 | **Your own car** | Five finished van rounds at the post office, and the post office gives you a car (D141), told on the home-time bell. The My car app on the phone counts your van rounds until then; after, it lists where you can drive: your street, the High Street, the seaside, the airport and home (not once your home is abroad, nor from abroad or inside a hotel). The road is seen from above, three lanes, about half a minute: ← → steer (the car wanders, so you keep correcting), ↑ goes and ↓ brakes, up to 50 mph. Two traffic lights and three speed zones (30, then 20 or 40, then 30); going through a red light, or more than 3 mph over the limit for a second and a half, is a £10 fine (one a zone), paid from your purse, the rest on your Loyds card, and told as a message on your phone; the app lists your fines. Before the end a blue sign says where each lane goes, and you arrive wherever your lane goes. On the grass you slow right down. Esc parks and gets out where you started |
 | **Looking after the car** | The dashboard and the My car app show the petrol and the tyres (D142). A full tank lasts four drives; tyres last ten, then they are worn: the brakes have a third of their grip, so a late stop slides through a red light ("sliding through a red light on worn tyres", £10), and a tyre can go flat, the likelier the more worn. Out of petrol or with a flat you are stuck by the road: Enter phones the breakdown truck, £20 (the rest on your Loyds card) and an hour, and it tows you to the petrol station. The petrol station is in the car's list of places: fill up (£15), four new tyres (£25 on a busy day, £20 on a quiet one, the same all day), or drive on. A car from before this comes back full, on new tyres |
+| **The electric engine** | On the petrol station's menu for a petrol car: £300 from your purse, fitted at once with a full battery, and your tyres stay as they are (D143). The car turns blue with a bolt on its door. A full battery lasts eight drives. At your own front door in England (the caravan, or a mobile home) your car is parked outside, and C plugs an electric one in for £3: empty to full takes two hours of the day, and it carries on while you sleep. While it is plugged in you can only drive it from home; driving off unplugs it, as full as it got. A flat battery leaves you stuck like an empty tank, and the breakdown truck takes you to the petrol station, where the fast charger is £10 and done at once |
 | **Saved** | A refresh on the High Street or at the seaside keeps you there; on the bus or the train, you land where it was going; walking home, you are home |
 
 Choices I made where the designer did not say, to check with them: no park gate on the High
@@ -830,7 +832,7 @@ refresh.
 **Proven by** — `game/tests/hotels.test.mjs` (all nine), the two hotel tests in
 `game/tests/save.test.mjs` above, and `what you owe on your Loyds card survives a refresh`.
 
-### Your own car (D141, D142)
+### Your own car (D141, D142, D143)
 
 **Rule** — five van rounds earn the car; a route has two traffic lights, three speed zones of
 20, 30 or 40, and a junction whose three lanes go to three different places, one of them where
@@ -841,13 +843,19 @@ where you arrive; left alone the car drifts; the car, the van rounds and the fin
 and a drive is saved where it set off from. A full tank lasts four drives and running dry
 leaves you stuck; tyres are worn after ten drives; worn tyres brake badly, so a late stop slides
 through a red light; only worn tyres go flat, worse the more worn, and a flat leaves you stuck;
-tyres are £25 on a busy day and £20 on a quiet one, the same all day (D142).
+tyres are £25 on a busy day and £20 on a quiet one, the same all day (D142). The electric engine
+comes fully charged, keeps your tyres and goes twice as far as a tank; plugged in at home the
+battery fills over two hours, through the night too, and stops when unplugged; charging at home
+is the cheapest, then the fast charger, then petrol (D143).
 **Where** — `game/src/engine/driving.js` (`makeRoute`, `driveStep`, `lightAt`, `limitAt`,
-`gotCar`, `CAR_STOPS`, `tyresWorn`, `tyrePrice`, `busyDay`, `flatChance`),
-`game/src/engine/scenes/drive.js` (`installDriveScene`, `openGarage`, `updateGarage`),
+`gotCar`, `CAR_STOPS`, `tyresWorn`, `tyrePrice`, `busyDay`, `flatChance`,
+`goElectric`, `plugIn`, `chargedBy`, `unplug`, `garageChoices`),
+`game/src/engine/scenes/drive.js` (`installDriveScene`, `openGarage`, `updateGarage`,
+`plugInCar`, `drawCarAtHome`),
 `game/src/engine/scenes/home.js` (`carApp`), `game/src/ui/drive.js` (`drawDrive`, `drawGarage`),
+`game/src/art/car.js` (`sideCar`, `parkedCar`),
 `game/src/engine/save.js` (`snapshot`, `restore`).
-**Proven by** — `game/tests/driving.test.mjs` (all thirteen), and `your car with its petrol and tyres,
+**Proven by** — `game/tests/driving.test.mjs` (all sixteen), and `your car with its petrol and tyres,
 your van rounds and your fines are saved; a drive is saved where it set off from` in `game/tests/save.test.mjs`.
 
 ### The river boat (D132)
@@ -1142,3 +1150,4 @@ Raised in playtesting and not yet built:
 | 2026-12-21 | 1.46 | Promotions, part 3: training new staff, helpers and the bonus (D140) |
 | 2026-12-21 | 1.47 | Your own car, part 1: from the post office, driving with lanes, lights and fines (D141) |
 | 2026-12-21 | 1.48 | Your own car, part 2: petrol, worn tyres, the petrol station and the breakdown truck (D142) |
+| 2026-12-22 | 1.49 | Your own car, part 3: the electric engine, charged at home or fast at the petrol station (D143) |

@@ -53,6 +53,9 @@ export function installHomeScene(core) {
     g.state = 'park';
   }
 
+  // At the door of the caravan while it is still your home.
+  const atCaravan = () => Math.abs(g.player.x - PARK.caravanX) < 70 && (g.home ?? 'caravan') === 'caravan';
+
   function updatePark(dt) {
     walk(dt, 40, PARK.width - 40);
     const x = g.player.x;
@@ -68,6 +71,7 @@ export function installHomeScene(core) {
         g.state = 'home';
       }
     }
+    if (input.tapped('KeyC') && atCaravan()) core.plugInCar();
     g.camera = clamp(x - VIEW.width / 2, 0, PARK.width - VIEW.width);
     g.view.camera = g.camera;
   }
@@ -75,7 +79,7 @@ export function installHomeScene(core) {
   const parkPrompt = () => {
     const x = g.player.x;
     if (Math.abs(x - PARK.gateX) < 80) return 'Press Enter to walk back to the shops';
-    if (Math.abs(x - PARK.caravanX) < 70) return g.home && g.home !== 'caravan' ? 'Your old caravan' : 'Your caravan! Press Enter to go in';
+    if (Math.abs(x - PARK.caravanX) < 70) return g.home && g.home !== 'caravan' ? 'Your old caravan' : `Your caravan! Press Enter to go in${core.chargeWords()}`;
     return 'P for your phone';
   };
 
@@ -274,7 +278,9 @@ export function installHomeScene(core) {
   const CAR_FROM = { street: 'street', high: 'high', seaside: 'sea', airport: 'airport', park: 'home', home: 'home', garage: 'garage' };
   const carHere = () => CAR_FROM[phoneHere()] ?? null;
   const carStops = () => CAR_STOPS.filter((s) => s.id !== 'home' || !isAbroad(g.home));
-  const carView = () => ({ has: !!g.car, rounds: g.vanRounds ?? 0, stops: carStops(), here: carHere(), fines: g.fines ?? [], car: g.car });
+  const carView = () => ({ has: !!g.car, rounds: g.vanRounds ?? 0, stops: carStops(), here: carHere(), fines: g.fines ?? [], car: g.car ? core.myCar() : null });
+  // While it is charging the car is outside your home, not with you (D143).
+  const besideHome = () => g.phone.back === 'home' || phoneHere() === (homeOf(g.home).place ?? 'park');
 
   function carApp(ph, enter) {
     const stops = carStops();
@@ -287,6 +293,7 @@ export function installHomeScene(core) {
     else if (ABROAD.includes(phoneHere())) ph.message = "Your car is at home: it can't cross the sea!";
     else if (!from) ph.message = 'Get back to a street to drive.';
     else if (stop.id === from) ph.message = "You're already here!";
+    else if (g.car.pluggedAt != null && !besideHome() && !isAbroad(g.home)) ph.message = 'Your car is plugged in at home. Go and get it!';
     else { g.phone = null; core.startDriving(from, stop.id, ph.back, stops.map((s) => s.id)); }
   }
 
@@ -482,7 +489,7 @@ export function installHomeScene(core) {
 
   function drawParkScene() {
     const view = g.view;
-    drawPark(ctx, view, g.clock);
+    drawPark(ctx, view, g.clock, (g.home ?? 'caravan') === 'caravan' ? (x, ground) => core.drawCarAtHome(x, ground, 1) : null);
     drawWalker(ctx, g.character.look, g.player, g.stock, g.player.x - view.camera, PARK.groundY);
     drawNight(ctx, view, darkness(g.time));
     drawStreetHud(ctx, {

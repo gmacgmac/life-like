@@ -323,6 +323,7 @@ export function installPlacesScene(core) {
     }
     core.walk(dt, 40, place.layout.width - 40);
     if (input.tapped('Enter')) spotAt(place, g.player.x)?.act();
+    if (input.tapped('KeyC') && place.home === g.home && Math.abs(g.player.x - HOMES[g.home].x) < NEAR) core.plugInCar();
     g.camera = clamp(g.player.x - VIEW.width / 2, 0, place.layout.width - VIEW.width);
     g.view.camera = g.camera;
   }
@@ -336,6 +337,8 @@ export function installPlacesScene(core) {
     if (place.home) {
       mobileHome(ctx, HOMES[place.home].x - view.camera, ground, { trim: place.home === 'mobile-sea' ? '#2C7AB8' : '#4A8FD9',
         forSale: (g.home ?? 'caravan') === 'caravan', lit: g.home === place.home && isNight(g.time) });
+      // Between the station and your home: the ice cream van is on the other side.
+      if (g.home === place.home) core.drawCarAtHome(HOMES[place.home].x - 254 - view.camera, ground, 1);
     }
     const px = g.player.x - view.camera, what = g.player.doing?.what, look = g.character.look;
     if (g.state === 'bus' && g.bus?.waiting) drawSeated(ctx, look, px, ground, g.player.breath);

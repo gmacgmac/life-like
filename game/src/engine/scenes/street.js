@@ -84,6 +84,7 @@ export function installStreetScene(core) {
     const person = peopleOut() ? nearestPerson(street, player.x) : null;
     const front = frontAt(street, player.x);
     if (input.tapped('KeyG')) sprayHere();
+    if (input.tapped('KeyC') && front?.kind === 'mobile' && g.home === front.home) core.plugInCar();
     if (input.tapped('KeyB')) streetHabit(person);
     // Waitrose and the post office buy the stamps you make (D133).
     if (input.tapped('KeyM') && stampBuyer(front) && !closedWhy(front)) core.openStampSale(stampBuyer(front));
@@ -339,6 +340,8 @@ export function installStreetScene(core) {
       if (f.kind === 'mobile') Object.assign(f, { forSale: (g.home ?? 'caravan') === 'caravan', lit: g.home === f.home && isNight(g.time) });
     }
     drawStreet(ctx, street, view, g.clock, g.graffiti ?? []);
+    const mine = street.fronts.find((f) => f.kind === 'mobile' && f.home === g.home);
+    if (mine) core.drawCarAtHome(mine.doorX + 210 - view.camera, STREET.groundY, -1);
     const front = frontAt(street, player.x);
     const target = g.state === 'trade' ? g.trade.person : front || !peopleOut() ? null : nearestPerson(street, player.x);
 
