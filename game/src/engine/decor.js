@@ -5,8 +5,12 @@
 // `decor` is { owned: [{ id, out, x, y }], coming: [id] }. A thing that is not `out` is in the box
 // under the bed. x and y are the foot of a floor thing and the middle of a wall thing.
 
-import { FURNITURE, furnitureOf } from '../../data/furniture.js';
+import { furnitureOf } from '../../data/furniture.js';
+import { postcardOf } from '../../data/postcards.js';
 import { homeOf, roomWidth } from './homes.js';
+
+// Anything that can stand or hang in your home: from the shop, or a postcard (D150).
+export const thingOf = (id) => furnitureOf(id) ?? postcardOf(id);
 
 export const noDecor = () => ({ owned: [], coming: [] });
 
@@ -46,12 +50,12 @@ export function keepInRoom(item, x, y, home = 'caravan') {
 export const startSpot = (item, x, home) => keepInRoom(item, x, item.place === 'wall' ? 200 : 470, home);
 
 const change = (decor, id, to) => ({ ...decor, owned: decor.owned.map((o) => (o.id === id ? { ...o, ...to } : o)) });
-export const putOut = (decor, id, x, y, home) => change(decor, id, { out: true, ...keepInRoom(furnitureOf(id), x, y, home) });
+export const putOut = (decor, id, x, y, home) => change(decor, id, { out: true, ...keepInRoom(thingOf(id), x, y, home) });
 export const putAway = (decor, id) => change(decor, id, { out: false });
 
 // What is out, furthest away first, so nearer things are drawn in front. A rug is under it all.
 export const thingsOut = (decor) => decor.owned.filter((o) => o.out)
-  .map((o) => ({ ...o, item: furnitureOf(o.id) }))
+  .map((o) => ({ ...o, item: thingOf(o.id) }))
   .sort((a, b) => (b.id === 'rug') - (a.id === 'rug') || a.y - b.y);
 
 // Something close by that Enter can turn on.
@@ -69,14 +73,14 @@ export const restFactor = (stars) => 1 - stars * REST_PER_STAR;
 export const toNextStar = (home, decor) => (cosyStars(home, decor) >= homeOf(home).stars ? null
   : POINTS_PER_STAR - (cosyPoints(decor) % POINTS_PER_STAR));
 
-// From a save: a thing the shop does not sell, or a second one, is dropped, and one that is
+// From a save: a thing there is no such thing as, or a second one, is dropped, and one that is
 // nowhere sensible goes back in the box.
 export function decorFrom(saved, home) {
-  const known = (id, i, all) => FURNITURE.some((f) => f.id === id) && all.indexOf(id) === i;
+  const known = (id, i, all) => !!thingOf(id) && all.indexOf(id) === i;
   const list = (Array.isArray(saved?.owned) ? saved.owned : []).filter(Boolean);
   const ids = list.map((o) => o.id);
   const owned = list.filter((o, i) => known(o.id, i, ids)).map(({ id, out, x, y }) => (out === true && Number.isFinite(x) && Number.isFinite(y)
-    ? { id, out: true, ...keepInRoom(furnitureOf(id), x, y, home) } : { id, out: false, x: 0, y: 0 }));
+    ? { id, out: true, ...keepInRoom(thingOf(id), x, y, home) } : { id, out: false, x: 0, y: 0 }));
   const coming = (Array.isArray(saved?.coming) ? saved.coming : []).filter((id, i, all) => known(id, i, all) && !owned.some((o) => o.id === id));
   return { owned, coming };
 }

@@ -14,6 +14,9 @@ export const LOOK = {
     path: '#F3E5D2', road: '#AFA8B6', blooms: ['#FF8FA3', '#FFD04D', '#FFFFFF', '#FF9E5E', '#A98BE6'] },
   autumn: { sky: ['#A6C6E6', '#E0DAE4', '#FFE2BE'], leaf: ['#D9743F', '#F0A04B', '#FBCB6B'], grass: '#D6C98A', hill: ['#E6D8CC', '#E6C59E'],
     path: '#EEDFD2', road: '#A9A0B2', blooms: ['#F0A04B', '#C96A8E', '#F6C75A'] },
+  // Winter in the warm countries (D150): crisp and green, with no snow lying or falling.
+  mild: { sky: ['#9FC3EC', '#D3DDF2', '#FDEADB'], leaf: ['#5F947E', '#7FB394', '#B7D5A9'], grass: '#B4CC9C', hill: ['#CBD6DA', '#B4C9B2'],
+    path: '#EADFD6', road: '#A9A4BC', blooms: ['#E0607A', '#F0909C', '#FFFFFF'] },
 };
 
 // The light through the day, by the clock: what the sky blends towards and by how much, and
@@ -279,7 +282,7 @@ export function flowerBed(c, x, ground, w, season, seed) {
 
 // The weather. `near` is the layer in front of everyone: fewer, bigger and softer.
 export function drawWeather(ctx, view, { season, t, shower = 0 }, near = false) {
-  const n = near ? 9 : { winter: 74, spring: 22, summer: 12, autumn: 20 }[season];
+  const n = season === 'mild' ? 0 : near ? 9 : { winter: 74, spring: 22, summer: 12, autumn: 20 }[season];
   const L = LOOK[season], h = view.height + 40, w = view.width + 80, drift = view.camera * (near ? 1.25 : 0.7);
   ctx.save();
   for (let i = 0; i < n; i++) {

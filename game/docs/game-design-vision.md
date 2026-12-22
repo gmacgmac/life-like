@@ -159,6 +159,7 @@ mechanic works.
 | D147 | **A faster car on a longer road, with fairer fines.** The road is four times longer and goes by more than twice as fast for the same speed on the dial, with limits of 40, 50 and 60, so a trip still takes about half a minute but feels quick. Going too fast is a big "Slow down!" first, and a fine only if you carry on for four and a half seconds, at most one a trip (it was one a zone after a second and a half). The steering is gentle, the car wanders half as much, each traffic light is told about before you can see it, and the lane signs come twice. A red light is still £10, and petrol and tyres last as many drives as before | "when you're trying to drive it, it's too hard and you go super slow. If we make the road longer, the car can go faster, quicker, and you don't get a fine so easily", "Yes, build it" |
 | D148 | **Really big rooms, with empty space to fill.** The room at home goes on past the front door: twice as long as the screen in the caravan and three times in a mobile home. The new part has only a floor, a wall, windows and lamps; the bed, the kitchen, the desk and the door stay where they were. The screen follows you, or the thing you are moving. From outside a home looks as small as before | "I realised my room was too small to put anything else in it. So can you solve that problem for me? Making the rooms are like really big and there's like empty space that you can just fill up", "Yes, build it" |
 | D149 | **New people: tall, slim and soft, with faces and walks that show how they feel.** Everyone in the game has the new look and keeps their own hair, skin and clothes. You look happy when your Tummy and Awake bar are fine, extra happy for a few seconds after something good (being paid, eating, being trusted more), sleepy with droopy eyes and yawns, hungry with a hand on your tummy, and cross for a few seconds after something bad (a fine, losing reputation, the boss telling you off). Happy people bounce as they walk; everyone else goes gently. Other people have moods too: most are happy, a few sleepy or grumpy. In our own style, not a copy of anybody else's characters. Replaces the body and face in D40 | "I chose the tall and soft and then I do like the faces that you've given them but they all look so fat", "I like the happy one like depends on how you're feeling", "Yes, just like that", "Bouncy or gentle, depending on your mood", "Yes, build it" |
+| D150 | **Soft Italy, with season postcards to collect.** The first place abroad to go soft, and it follows the seasons in its own way: twinkly lights and a Christmas tree by the fountain in winter, with a dusting of snow only on the far mountains; blossom and full balconies in spring; sunflowers and washing on the lines in summer; golden hills, grapes and pumpkins in autumn. The square is longer, so the mobile home no longer stands over the gelato cart. A stand sells one postcard, €1, only the one for the season it is; miss it and you wait for that season to come round. They hang on your wall anywhere, each makes home a bit cosier, and all four turn to shiny gold frames. The phone shows the ones you have and the ones still to find. Spain and then France come next, each with four of its own | "Yes, their own way" (the seasons abroad), "Yes, postcards", "Yes, build it" |
 | D42 | The game is called **Life**, and it is one game, not two: you go to the shops in real life, where you both work a list and spot a bargain | The designer's correction to an earlier framing of mine |
 | D43 | **Every shopper has their own shopping list.** The crowd is the market, and the crowd is the clock — dawdle and they take your items | Demand has to come from somewhere real |
 | D44 | **You see what people take, never how much money they have** | "If you saw how much money they had you wouldn't sell to the rich people — they just want it cheaper" |
@@ -778,7 +779,7 @@ is saved, and one with nothing owed and no reputation, or bad numbers, is droppe
 | **The plane** | To Italy from Gate 1, every one to two hours, about a fifth late from bad weather. £30 return: paid as you board going out, free coming home; the ticket is saved. Take-off, above the clouds over the sea, then landing (Enter lands sooner) |
 | **Spain** | From Gate 3 at the airport, on the same £30 return. A long road, beach then town. The beach: the little aeropuerto (Gate 1 home), palm trees, umbrellas, a lifeguard tower, a churros stall (€2, a quarter of your tummy), three spots to build a sandcastle (one each a day; it stays all day), and the sea to swim in (20 minutes, your Awake bar up a little, your tummy down). Under the PLAZA arch, the town: white houses, five orange trees (a free orange each a day), a café (paella €4, three quarters of your tummy), flamenco dancers and a guitarist (Enter to dance with them), and Hotel Sol, a Stay Away hotel (D130). The stall and café close at night |
 | **France** | From Gate 2 at the airport, on the same £30 return. A long road into Paris, always at sunset whatever the clock says. The little airport (Gate 1 home); grassy plains with a bench to watch the sun from (30 minutes go by and your Awake bar fills a little; Esc stands you up) and a picnic stall (croissant €2, a quarter; baguette €3, half); a lavender field (pick up to five bunches, sell one to each person walking by for €1, once each a day); a river under a stone bridge, where a boat takes you home to the seaside in England for €7 (it drifts, or press ← and → in turn to paddle faster); then Paris: a merry-go-round (€1), the Café de Paris (hot chocolate €2, a quarter of your tummy and a little more awake), a boulangerie (pain au chocolat €2), and the Eiffel Tower (€2 for the lift to see all of Paris). Nothing here shuts. At midnight you still fall asleep and wake at home |
-| **Italy** | A sunny square of painted houses with green shutters and washing lines: the little airport (Gate 2 home), a gelato cart (€2, a quarter of your tummy), a pizzeria (€3 a slice, half), a fountain to make a wish at, a church bell, and people who say "Ciao!". Uber cannot drive over the sea. Food closes at night; at midnight you fall asleep and wake at home |
+| **Italy** | A square of painted houses with shutters and balconies, in four seasons (D150): the little airport (Gate 2 home), a gelato cart (€2, a quarter of your tummy), the postcard stand (€1, this season's card, never closed), a pizzeria (€3 a slice, half), a fountain to make a wish at, a church bell, and people who say "Ciao!". Uber cannot drive over the sea. Food closes at night; at midnight you fall asleep and wake at home |
 | **Your own car** | Five finished van rounds at the post office, and the post office gives you a car (D141), told on the home-time bell. The My car app on the phone counts your van rounds until then; after, it lists where you can drive: your street, the High Street, the seaside, the airport and home (not once your home is abroad, nor from abroad or inside a hotel). The road is seen from above, three lanes, about half a minute: ← → steer (the car wanders a little, so you keep correcting), ↑ goes and ↓ brakes, up to 70 mph. Two traffic lights and three speed zones (50, then 40 or 60, then 50) (D147). The top of the road tells you about the next light, and what it shows, well before you reach it. More than 3 mph over the limit brings up "Slow down!" with a bar that runs out in four and a half seconds; if it does, that is a £10 fine, once a trip. Going through a red light is a £10 fine too. Fines are paid from your purse, the rest on your Loyds card, and told as a message on your phone; the app lists your fines. Before the end blue signs say, twice, where each lane goes, and you arrive wherever your lane goes. On the grass you slow right down. Esc parks and gets out where you started |
 | **Looking after the car** | The dashboard and the My car app show the petrol and the tyres (D142). A full tank lasts four drives; tyres last ten, then they are worn: the brakes have a third of their grip, so a late stop slides through a red light ("sliding through a red light on worn tyres", £10), and a tyre can go flat, the likelier the more worn. Out of petrol or with a flat you are stuck by the road: Enter phones the breakdown truck, £20 (the rest on your Loyds card) and an hour, and it tows you to the petrol station. The petrol station is in the car's list of places: fill up (£15), four new tyres (£25 on a busy day, £20 on a quiet one, the same all day), or drive on. A car from before this comes back full, on new tyres |
 | **The electric engine** | On the petrol station's menu for a petrol car: £300 from your purse, fitted at once with a full battery, and your tyres stay as they are (D143). The car turns blue with a bolt on its door. A full battery lasts eight drives. At your own front door in England (the caravan, or a mobile home) your car is parked outside, and C plugs an electric one in for £3: empty to full takes two hours of the day, and it carries on while you sleep. While it is plugged in you can only drive it from home; driving off unplugs it, as full as it got. A flat battery leaves you stuck like an empty tank, and the breakdown truck takes you to the petrol station, where the fast charger is £10 and done at once |
@@ -930,6 +931,20 @@ outside its door.
 **Proven by** — `game/tests/decor.test.mjs`, and `the things in your home are saved where you put
 them; in the Big Home Shop you are saved outside its door` in `game/tests/save.test.mjs`.
 
+### Season postcards (D150)
+
+**Rule** — a country has four postcards, one for each season, €1 each from the E-purse or E-Loyds; its stand
+only has the card for the season it is now, one of each is all you need, and the stand never closes. A
+card goes straight into the box at home, and from there it is a wall thing like any other: hung
+anywhere, one cosy moon while it is up, moved with you and saved. Once you have all four of a
+country's cards, on the wall or in the box, they all have gold frames. A refresh at the stand puts you
+back in the square.
+**Where** — `game/data/postcards.js` (`POSTCARDS`, `POSTCARD_PRICE`), `game/src/engine/postcards.js`
+(`cardOnSale`, `collectCard`, `isGold`), `game/src/engine/decor.js` (`thingOf`), `game/src/engine/scenes/places.js`
+(`cardSpot`, `updateCardStand`), `game/src/art/postcards.js` (`drawPostcard`), `game/src/ui/postcards.js`
+(`drawCardStand`, `drawPostcardApp`).
+**Proven by** — `game/tests/postcards.test.mjs`, and the stand and the hung card in `game/tests/save.test.mjs`.
+
 ### Homes abroad and euros (D134)
 
 **Rule** — the van is £10 within England and £40 if the old or new home is abroad; a home of the
@@ -955,7 +970,7 @@ again; showers fall only in spring, and only for part of a day. The season and t
 change how the street looks and nothing about how you play. Through the day the light goes from
 clear to golden to a pink sunset, and then to a blue night with the moon, the lamps and the
 windows lit. People stand in front of the lit windows, never see-through. Only the two
-streets, the shops, the seaside, the airport and the park follow the seasons so far; the train station, the hotels and the
+streets, the shops, the seaside, the airport, the park and Italy follow the seasons so far; the train station, the hotels and the
 mobile homes have the soft look everywhere.
 **Where** — `game/src/engine/seasons.js` (`seasonOn`, `showerAt`), `game/src/art/paint.js`
 (`sprite`, `strip`, `scatter`: the shared brushes), `game/src/art/scenery.js` (`LOOK`, `drawSky`,
@@ -999,6 +1014,16 @@ evening. Hot air balloons float over in summer, geese fly past in autumn, a snow
 runway in winter, and a rainbow comes out with the spring rain. These are to look at.
 **Where** — `game/src/art/airport.js` (`drawAirport`, `drawAirportPeople`, `airportGlow`),
 `game/src/art/airfield.js` (`drawAirfield`, `plane`), `game/src/art/street.js` (`pavement`, `drawCars`).
+**Italy** — its winter is mild: no snow falls or lies in the square, only on the far mountains (D150).
+Winter has lights strung along the houses and a Christmas tree by the fountain; spring has blossom trees
+and the fullest balconies; summer has sunflowers on the hills and washing flapping on the lines; autumn
+has golden hills, grapes over the pizzeria's table, pumpkins and drifting leaves. In the evening the
+windows, the lamps, the fountain and the tree glow. A window behind the tree, the fountain, the cart or
+the stand stays dark, so no light shines through them. The houses and the church on the postcards are
+painted by the same code as the square.
+**Where** — `game/src/art/italy.js` (`drawItaly`, `drawItalyPeople`, `italyWindows`, `italyGlow`),
+`game/src/art/italyhouses.js` (`paintHouse`, `paintChurch`, `pizzeria`), `game/src/art/italyhills.js`
+(`drawItalianHills`), `game/src/engine/seasons.js` (`mildSeason`), `game/src/art/scenery.js` (`LOOK`, its `mild`).
 **The park** — a lawn with two ponds, a bandstand and trees behind, and a playground beside the path.
 The caravan has curtains, flower boxes and fairy lights; its windows and fairy lights glow in the
 evening while you live there, and its chimney smokes in autumn and winter. By the playground there is
@@ -1011,7 +1036,7 @@ when it gets dark. These are to look at.
 cooker and a rug. The windows look out on where the home is (the park, the rooftops, the sea, or hills
 or sea abroad), with the season, the weather and the time of day. Each of the six homes has its own
 colour. The flags, the windowsill, the door wreath and the top of the cupboard change with the season;
-abroad it is always summer until the places there follow the seasons. The lamp comes on in the evening
+in Italy they follow its seasons, and in France and Spain it is always summer until those places do. The lamp comes on in the evening
 and goes out as you fall asleep, the empty part of the room has windows and lamps of its own, and the windows show the night and then the dawn. All to look at.
 **Where** — `game/src/art/interior.js` (`drawInterior`, `drawNightRoom`), `game/src/ui/home.js` (`drawHome`).
 **Proven by** — `game/tests/seasons.test.mjs` for the calendar and the showers; the look is
@@ -1027,6 +1052,7 @@ checked by eye.
 | **Stamps** | At the making table: ↑ ↓ choose the picture, colour or border, ← → change it, Enter makes it. Plain: 20 minutes, £1. Fancy gold: an hour, £2.50. The day's favourite picture sells for double. Carry up to 12; Waitrose and the post office each buy three a day (M at their doors) |
 | **Your room** | It goes on past the front door, twice as long as the screen in the caravan and three times in a mobile home, and that part is empty for you to fill (D148). The screen follows you |
 | **Decorating** | D at home opens your things: twelve cards, yours in colour, with your cosy stars. Enter picks one, the arrow keys move it anywhere (wall things on the wall, floor things on the floor), Enter puts it down; X puts it in the box under your bed. Enter or E by the TV, the music player or the train set turns it on. Everything comes with you when you move |
+| **Postcards** | The second page of your things (keep going down past the last row, D150). Hang them like any wall thing. The Postcards app on the phone shows which you have, which are missing, and which is on sale now |
 | **Cosy stars** | Each thing you put out gives one, two or three moons, and three moons make a star: up to three stars in the caravan and five in a mobile home. Each star makes you tire 5% more slowly all day |
 | **The caravan** | Walk to the bed (sleep, new day: only from 7:00 pm, or when you are tired), the cupboard (put things away or take them out) the kitchen (eat a snack or make a meal), or the desk (write a shopping list) |
 | **Hunger** | The tummy bar shows on the street and in the park. Below 30% you walk at two thirds of your speed; at empty, under half |
@@ -1276,3 +1302,4 @@ Raised in playtesting and not yet built:
 | 2026-12-22 | 1.59 | The car goes faster on a longer road, steers gently, and warns you before a fine (D147) |
 | 2026-12-22 | 1.60 | The rooms at home are really big, with empty space to fill (D148) |
 | 2026-12-22 | 1.61 | New people: tall, slim and soft, with faces and walks that show how they feel (D149) |
+| 2026-12-22 | 1.62 | Italy is soft, in four seasons of its own, with a postcard to collect in each (D150) |

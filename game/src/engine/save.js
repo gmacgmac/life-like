@@ -46,7 +46,7 @@ export function snapshot(g) {
   // In your car (D141), you are saved where you set off from: the drive starts again.
   const at = inHotel ? g.hotel.outside.state : { confirm: g.confirm?.back, phone: g.phone?.back, taxi: g.taxi?.to, drive: g.drive?.back,
     work: g.work?.back, office: g.office?.back,
-    dock: g.dock?.back, river: g.river?.back,
+    dock: g.dock?.back, river: g.river?.back, cardstand: g.cardStand?.back,
     bus: PLACE_OF_STOP[g.bus?.to] ?? 'bus' }[g.state] ?? g.state;
   const outsideHome = at === 'home' ? homeOf(g.home).place ?? null : null;
   const place = g.state === 'select' ? null : outsideHome ?? PLACE[at] ?? 'street';

@@ -548,7 +548,7 @@ export function installHomeScene(core) {
     drawPhone(ctx, {
       phone: g.phone, here: uberHere(), purse: g.purse, reputation: g.reputation, day: g.day,
       hunger: g.hunger, job: g.job ? `${getJob(g.job.id)?.name} · ${rankOf(g.job).name}${toNext(g.job) === null ? '' : ` (${toNext(g.job)} to go)`}${isBoss(g.job) ? ` · Training ${g.job.trainShifts ?? 0}/3${g.job.helpers ? ` · Helpers ${g.job.helpers}` : ''}` : ''}` : null, stock: g.stock,
-      letters: carriedLetters(), view: VIEW, buses: bustum(), hotels: stayAwayView(), bank: loydsView(), home: g.home ?? 'caravan', euros: g.euros ?? 0, car: carView(), homeShop: g.phone.app === 'homeshop' ? core.homeShopView() : null,
+      letters: carriedLetters(), view: VIEW, buses: bustum(), hotels: stayAwayView(), bank: loydsView(), home: g.home ?? 'caravan', euros: g.euros ?? 0, car: carView(), homeShop: g.phone.app === 'homeshop' ? core.homeShopView() : null, postcards: g.phone.app === 'postcards' ? core.postcardView() : null,
     });
   }
 

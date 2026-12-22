@@ -23,33 +23,40 @@ function moons(ctx, x, y, r, n, colour = '#7E8CCB') {
   for (let k = 0; k < n; k++) { const cx = x + k * r * 2.7; ctx.beginPath(); ctx.arc(cx, y, r, 0.75, Math.PI * 1.75); ctx.arc(cx + r * 0.42, y - r * 0.24, r * 0.86, Math.PI * 1.62, 0.95, true); ctx.closePath(); ctx.fill(); }
 }
 
-const COLS = 4, CARD = { w: 172, h: 104, gap: 10 };
+const COLS = 4, CARD = { w: 172, h: 104, gap: 10 }, PAGE = 12;
 export const DECOR_COLS = COLS;
 const LABEL = { out: ['In your room', '#2B7F5F'], box: ['In the box', '#B0693A'], coming: ['Coming tomorrow', '#4672AE'] };
 
-// Every thing the shop sells: yours in colour, the ones you have not got yet pale, so you can see
-// what is left to collect.
-export function drawDecorPanel(ctx, view, { cards, index, stars, most, next }) {
+// Every thing the shop sells, then a page of postcards (D150): yours in colour, the ones you have
+// not got yet pale, so you can see what is left to collect.
+export function drawDecorPanel(ctx, view, { cards, index, stars, most, next, t }) {
   ctx.fillStyle = alpha(SHADOW, 0.35); ctx.fillRect(0, 0, view.width, view.height);
   const w = COLS * (CARD.w + CARD.gap) + 38, x = (view.width - w) / 2, y = 24, h = 480;
   rr(ctx, x + 3, y + 5, w, h, 26, alpha(SHADOW, 0.35));
   rr(ctx, x, y, w, h, 26, fade(ctx, x, y, x + w, y + h, '#FFEAF0', '#FFFBF4', '#E4F5EA'));
-  write(ctx, 'Decorate your home', x + 28, y + 40, 21, { align: 'left' });
+  const page = Math.floor(index / PAGE);
+  ['Your things', 'Postcards'].forEach((words, k) => {
+    const tx = x + 26 + k * 138;
+    rr(ctx, tx, y + 16, 130, 32, 16, k === page ? '#FFF1C4' : 'rgba(255,255,255,0.55)');
+    if (k === page) { ctx.strokeStyle = '#F2B84B'; ctx.lineWidth = 2; ctx.stroke(); }
+    write(ctx, words, tx + 65, y + 38, 15.5, { colour: k === page ? PLUM : '#9A8DAA' });
+  });
   write(ctx, 'Cosy stars', x + w - 206, y + 38, 14, { align: 'right' });
   drawStars(ctx, x + w - 112, y + 33, 12, stars, most);
   write(ctx, next === null ? 'Your home is as cosy as can be! You get tired much more slowly.' : `Put out ${next} more moon${next === 1 ? '' : 's'} for ${stars ? 'another' : 'your first'} star. Every star helps you stay awake longer.`, x + 28, y + 64, 12.5, { align: 'left', weight: 500, colour: '#75668A' });
-  cards.forEach(({ item, status }, i) => {
-    const cx = x + 24 + (i % COLS) * (CARD.w + CARD.gap), cy = y + 80 + Math.floor(i / COLS) * (CARD.h + CARD.gap), on = i === index, mine = status !== 'none';
+  cards.slice(page * PAGE, (page + 1) * PAGE).forEach(({ item, status, gold }, i) => {
+    const cx = x + 24 + (i % COLS) * (CARD.w + CARD.gap), cy = y + 80 + Math.floor(i / COLS) * (CARD.h + CARD.gap), on = i === index % PAGE, mine = status !== 'none';
     rr(ctx, cx, cy, CARD.w, CARD.h, 16, on ? '#FFF1C4' : mine ? '#FFFFFF' : 'rgba(255,255,255,0.45)');
     if (on) { ctx.strokeStyle = '#F2B84B'; ctx.lineWidth = 3; ctx.stroke(); }
-    ctx.save(); if (!mine) ctx.globalAlpha = 0.28; drawThingIcon(ctx, item.id, cx + 46, cy + 48, 66); ctx.restore();
-    write(ctx, item.name, cx + 88, cy + 32, 12.5, { align: 'left', colour: mine ? PLUM : '#9A8DAA' });
+    ctx.save(); if (!mine) ctx.globalAlpha = 0.28; drawThingIcon(ctx, item.id, cx + 46, cy + 48, item.season ? 78 : 66, t, gold); ctx.restore();
+    write(ctx, item.season ? { winter: 'Winter', spring: 'Spring', summer: 'Summer', autumn: 'Autumn' }[item.season] : item.name, cx + (item.season ? 92 : 88), cy + 32, 12.5, { align: 'left', colour: mine ? PLUM : '#9A8DAA' });
     moons(ctx, cx + 95, cy + 47, 6.4, item.cosy, mine ? undefined : '#CFC6DC');
-    const [words, colour] = LABEL[status] ?? [`£${item.price} in the shop`, '#9A8DAA'];
+    const [words, colour] = LABEL[status] ?? [item.season ? `Sold there in ${item.season}` : `£${item.price} in the shop`, '#9A8DAA'];
     write(ctx, words, cx + CARD.w / 2, cy + 94, 11, { colour });
   });
+  if (page) ['Every season the stand in the square in Italy has a new postcard.', 'Get all 4 and they turn into shiny gold frames!'].forEach((words, k) => write(ctx, words, view.width / 2, y + 236 + k * 24, 14.5, { colour: '#75668A' }));
   const pick = cards[index].status;
-  write(ctx, `Arrows choose  ·  ${{ out: 'Enter to move it  ·  X to put it in the box', box: 'Enter to put it in your room', coming: 'The van brings it tomorrow morning', none: 'Get it at the Big Home Shop, or on your phone' }[pick]}  ·  Esc to close`, view.width / 2, y + h - 18, 12.5, { colour: '#75668A' });
+  write(ctx, `Arrows choose  ·  ${{ out: 'Enter to move it  ·  X to put it in the box', box: 'Enter to put it in your room', coming: 'The van brings it tomorrow morning', none: page ? 'Get it at the postcard stand in Italy' : 'Get it at the Big Home Shop, or on your phone' }[pick]}  ·  Esc to close`, view.width / 2, y + h - 18, 12.5, { colour: '#75668A' });
 }
 
 // Round the thing you are holding, so you can see it is still moving.

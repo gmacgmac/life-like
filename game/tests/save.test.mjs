@@ -389,6 +389,7 @@ test('your euros are saved; in a mobile home abroad a refresh puts you outside i
   assert.equal(atWork.place, 'france', 'a shift abroad is saved outside the café');
   assert.deepEqual(atWork.abroadJobs, { 'cafe-paris': job }, 'your job abroad is kept; a made-up one is dropped');
   assert.equal(roundTrip({ ...midRun('street'), state: 'moneyshop', moneyShop: { back: 'airport' } }).place, 'airport');
+  assert.equal(roundTrip({ ...midRun('street'), state: 'cardstand', cardStand: { back: 'italy' } }).place, 'italy');
 });
 
 test('your car with its petrol and tyres, your van rounds and your fines are saved; a drive is saved where it set off from', () => {
@@ -408,7 +409,7 @@ test('your car with its petrol and tyres, your van rounds and your fines are sav
 });
 
 test('the things in your home are saved where you put them; in the Big Home Shop you are saved outside its door', () => {
-  const decor = { owned: [{ id: 'tv', out: true, x: 500, y: 450 }, { id: 'poster', out: false, x: 0, y: 0 }], coming: ['lamp'] };
+  const decor = { owned: [{ id: 'tv', out: true, x: 500, y: 450 }, { id: 'poster', out: false, x: 0, y: 0 }, { id: 'card-italy-winter', out: true, x: 700, y: 180 }], coming: ['lamp'] };
   const g = { ...midRun('street'), state: 'homeshop', homeShop: { doorX: 1500 }, decor };
   g.player.x = 90;
   const r = roundTrip(g);

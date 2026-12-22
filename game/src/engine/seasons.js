@@ -7,6 +7,9 @@ export const SEASON_DAYS = 4;
 
 export const seasonOn = (day) => SEASONS[Math.floor(Math.max(0, day - 1) / SEASON_DAYS) % SEASONS.length];
 
+// Winter in the warm countries (D150): cold and twinkly, and it never snows in the square.
+export const mildSeason = (season) => (season === 'winter' ? 'mild' : season);
+
 // Spring has soft showers: 0 dry to 1 raining, easing in and out twice a day.
 export function showerAt(day, time) {
   if (seasonOn(day) !== 'spring') return 0;

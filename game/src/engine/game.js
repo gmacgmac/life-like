@@ -66,7 +66,7 @@ export function createGame(canvas) {
     job: null, office: null, work: null, letters: [], post: null,
     day: 1, hunger: 100, store: [], homeUi: null, phone: null, taxi: null, graffiti: [], tab: null,
     time: WAKE, energy: FULL_ENERGY, lists: [null, null], ownList: null, planeTicket: false,
-    home: 'caravan', stamps: [], stampSales: null, euros: 0, ecard: { owed: 0 }, abroadJobs: {}, moneyShop: null,
+    home: 'caravan', stamps: [], stampSales: null, euros: 0, ecard: { owed: 0 }, abroadJobs: {}, moneyShop: null, cardStand: null,
     vanRounds: 0, car: false, fines: [], drive: null, decor: noDecor(), homeShop: null,
     clock: 0,
     view: { ...VIEW, camera: 0 },

@@ -3,7 +3,9 @@
 // The rules are in engine/decor.js.
 
 import { FURNITURE, furnitureOf } from '../../../data/furniture.js';
-import { buyFurniture, deliver, statusOf, startSpot, keepInRoom, putOut, putAway, thingsOut, funNear, cosyStars, toNextStar, restFactor } from '../decor.js';
+import { POSTCARDS, COUNTRIES } from '../../../data/postcards.js';
+import { collection, isGold } from '../postcards.js';
+import { buyFurniture, deliver, statusOf, startSpot, keepInRoom, putOut, putAway, thingsOut, thingOf, funNear, cosyStars, toNextStar, restFactor } from '../decor.js';
 import { homeOf, tireMinutes } from '../homes.js';
 import { money } from '../catalogue.js';
 import { beep, takeBeep, tillDone } from '../audio.js';
@@ -29,6 +31,10 @@ export function installHomeShopScene(core) {
   const backKey = () => input.tapped('Escape') || input.tapped('Backspace');
   const stars = () => cosyStars(g.home, g.decor);
   const cards = () => FURNITURE.map((item) => ({ item, status: statusOf(g.decor, item.id) }));
+  // Everything you can put up at home: the shop's things, then the postcards (D150).
+  const COLLECTION = [...FURNITURE, ...POSTCARDS];
+  const mine = () => COLLECTION.map((item) => ({ item, status: statusOf(g.decor, item.id), gold: isGold(g.decor, item.id) }));
+  const postcardView = () => ({ sets: Object.keys(COUNTRIES).map((country) => ({ country, cards: collection(g.decor, country) })), season: seasonOn(g.day), t: g.clock });
 
   // Buying is the same in the shop and on the phone. Returns what went wrong, or null.
   function buy(id) {
@@ -130,7 +136,7 @@ export function installHomeShopScene(core) {
   }
 
   // At home: D opens your collection; pick a thing and move it anywhere (D146).
-  function openDecor(ui, id = null) { Object.assign(ui, { mode: 'decor', index: Math.max(0, FURNITURE.findIndex((f) => f.id === id)) }); }
+  function openDecor(ui, id = null) { Object.assign(ui, { mode: 'decor', index: Math.max(0, COLLECTION.findIndex((f) => f.id === id)) }); }
 
   function afterChange(before) {
     const now = stars();
@@ -139,13 +145,13 @@ export function installHomeShopScene(core) {
 
   function updateDecor(ui) {
     if (backKey() || input.tapped('KeyD')) { ui.mode = 'walk'; return; }
-    const n = FURNITURE.length;
     const step = (input.tapped('ArrowRight') ? 1 : 0) - (input.tapped('ArrowLeft') ? 1 : 0) + (input.tapped('ArrowDown') ? DECOR_COLS : 0) - (input.tapped('ArrowUp') ? DECOR_COLS : 0);
-    if (step) ui.index = (ui.index + step + n) % n;
-    const item = FURNITURE[ui.index], status = statusOf(g.decor, item.id), before = stars();
+    if (step) ui.index = (ui.index + step + COLLECTION.length) % COLLECTION.length;
+    const item = COLLECTION[ui.index], status = statusOf(g.decor, item.id), before = stars();
     if (input.tapped('KeyX') && status === 'out') { g.decor = putAway(g.decor, item.id); takeBeep(); return; }
     if (!enterKey()) return;
     if (status === 'coming') { say(`The van brings the ${called(item)} tomorrow morning.`, 3); return; }
+    if (status === 'none' && item.country) { say(`${item.name}: get it at the postcard stand in ${COUNTRIES[item.country].name}, in ${item.season}.`, 3.5); return; }
     if (status === 'none') { say(`The ${called(item)} is £${item.price} at the Big Home Shop on the High Street, or on your phone.`, 3.5); return; }
     if (item.place === 'bed') {
       // The quilt only goes on the bed, so there is nothing to move.
@@ -160,7 +166,7 @@ export function installHomeShopScene(core) {
   }
 
   function updatePlace(ui, dt) {
-    const h = ui.hold, item = furnitureOf(h.id), before = stars();
+    const h = ui.hold, item = thingOf(h.id), before = stars();
     const dx = (input.down('ArrowRight') ? 1 : 0) - (input.down('ArrowLeft') ? 1 : 0), dy = (input.down('ArrowDown') ? 1 : 0) - (input.down('ArrowUp') ? 1 : 0);
     Object.assign(h, keepInRoom(item, h.x + dx * 360 * dt, h.y + dy * (item.place === 'wall' ? 220 : 110) * dt, g.home));
     if (input.tapped('Escape')) { openDecor(ui, h.id); ui.hold = null; return; }
@@ -198,14 +204,14 @@ export function installHomeShopScene(core) {
     const ui = g.homeUi, hold = ui?.mode === 'place' ? ui.hold : null;
     const shown = hold ? putOut(g.decor, hold.id, hold.x, hold.y, g.home) : g.decor;
     return {
-      things: thingsOut(shown).filter((o) => o.item.place !== 'bed'), on: ui?.on ?? {}, starry: statusOf(g.decor, 'quilt') === 'out',
-      hold: hold && { ...hold, item: furnitureOf(hold.id) }, evening: lampsLit(g.time),
-      panel: ui?.mode === 'decor' ? { cards: cards(), index: ui.index, stars: stars(), most: homeOf(g.home).stars, next: toNextStar(g.home, g.decor) } : null,
+      things: thingsOut(shown).filter((o) => o.item.place !== 'bed').map((o) => ({ ...o, gold: isGold(g.decor, o.id) })), on: ui?.on ?? {}, starry: statusOf(g.decor, 'quilt') === 'out',
+      hold: hold && { ...hold, item: thingOf(hold.id) }, evening: lampsLit(g.time),
+      panel: ui?.mode === 'decor' ? { cards: mine(), index: ui.index, t: g.clock, stars: stars(), most: homeOf(g.home).stars, next: toNextStar(g.home, g.decor) } : null,
     };
   }
   const placePrompt = () => paper(ctx, VIEW, VIEW.height - 62, 'Arrows move it  ·  Enter to put it here  ·  X for the box  ·  Esc to go back');
 
-  Object.assign(core, { openHomeShop, homeShopApp, homeShopView: () => ({ rows: cards() }), deliverFurniture, openDecor, updateDecor, updatePlace, useFun, funWords, playMusic, decorView, placePrompt,
+  Object.assign(core, { openHomeShop, homeShopApp, postcardView, homeShopView: () => ({ rows: cards() }), deliverFurniture, openDecor, updateDecor, updatePlace, useFun, funWords, playMusic, decorView, placePrompt,
     // How tired a stretch of the day makes you, in this home with its cosy stars.
     tire: (minutes) => tireMinutes(g.home, minutes, restFactor(stars())) });
 

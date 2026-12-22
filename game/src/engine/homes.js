@@ -14,7 +14,7 @@ export const HOMES = {
   'mobile-sea': { name: 'Mobile home by the sea', short: 'Mobile home', where: 'By the sea', price: 200, x: 640,
     cupboard: 40, tire: 0.65, table: true, step: 2, stars: 5, room: 2880, place: 'seaside', note: 'By the sea · sleep even better' },
   // Abroad (D134): a mobile home in each country, where the money is euros.
-  'mobile-italy': { name: 'Mobile home in Italy', short: 'Mobile home', where: 'In Italy 🇮🇹', price: 150, x: 1000,
+  'mobile-italy': { name: 'Mobile home in Italy', short: 'Mobile home', where: 'In Italy 🇮🇹', price: 150, x: 1400,
     cupboard: 40, tire: 0.8, table: true, step: 2, stars: 5, room: 2880, place: 'italy', note: 'In Italy · pizza and gelato' },
   'mobile-france': { name: 'Mobile home in France', short: 'Mobile home', where: 'In France 🇫🇷', price: 150, x: 560,
     cupboard: 40, tire: 0.8, table: true, step: 2, stars: 5, room: 2880, place: 'france', note: 'In France · by the sunset plains' },

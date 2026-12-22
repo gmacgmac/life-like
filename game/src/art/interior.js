@@ -2,6 +2,8 @@
 // and the light of the day. A caravan is cream and pink; a mobile home (D133) has a wider window
 // and its own colour. Drawing only: what each thing does is in engine/home.js.
 
+import { drawItalianHills } from './italyhills.js';
+import { mildSeason } from '../engine/seasons.js';
 import { SHADOW, alpha, mix, lighter, darker, rr, dot, ball, fade, sprite, scatter, grain } from './paint.js';
 import { LOOK, drawSky, drawFar, drawHills, drawWeather, lightAtTime, lampsLit, leafBall, flowerBed, halo } from './scenery.js';
 import { drawParkland } from './parkland.js';
@@ -35,14 +37,15 @@ const windowsOf = (home, room) => {
 // Whether something this far from `x` shows on the screen.
 const near = (room, x, reach) => x + reach > (room.camera ?? 0) && x - reach < (room.camera ?? 0) + (room.seen ?? room.width);
 
-// The places abroad have no seasons outside yet, so their windows always look out on summer.
-const ABROAD = ['mobile-italy', 'mobile-france', 'mobile-spain'];
+// France and Spain have no seasons outside yet, so their windows always look out on summer.
+const ABROAD = ['mobile-france', 'mobile-spain'];
 export const seasonInside = (home, season) => (ABROAD.includes(home) ? 'summer' : season);
 
 // What is outside, drawn small and far away. Both windows share one long view, so the sun and
 // the moon are only ever in one of them.
 const FAR = 0.42, SLIDE = -82, VIEW = { width: 2200, height: 560, camera: 0 };
-function outside(ctx, win, home, { season, time, shower, t }) {
+function outside(ctx, win, home, { season: real, time, shower, t }) {
+  const season = home === 'mobile-italy' ? mildSeason(real) : real;
   const air = { season, time, shower, t }, L = LOOK[season], slide = win.slide ?? SLIDE;
   ctx.save();
   rr(ctx, win.x, win.y, win.w, win.h, win.r); ctx.clip();
@@ -51,19 +54,13 @@ function outside(ctx, win, home, { season, time, shower, t }) {
   if (home === 'mobile-sea' || home === 'mobile-spain') { drawSea(ctx, VIEW, air); drawSand(ctx, VIEW, 452, air); }
   else if (home === 'caravan') drawParkland(ctx, VIEW, 452, air);
   else {
-    if (home === 'mobile-street') drawFar(ctx, VIEW, 372, season); else drawHills(ctx, VIEW, 400, season);
+    if (home === 'mobile-street') drawFar(ctx, VIEW, 372, season); else if (home === 'mobile-italy') drawItalianHills(ctx, VIEW, 400, season); else drawHills(ctx, VIEW, 400, season);
     ctx.fillStyle = fade(ctx, 0, 340, 0, 452, lighter(L.grass, 0.2), darker(L.grass, 0.06)); ctx.fillRect(0, home === 'mobile-street' ? 366 : 344, VIEW.width, 200);
-    if (home === 'mobile-italy') for (let i = 0; i < 16; i++) cypress(ctx, 330 + i * 116, 356 + (i % 3) * 8, 92 + (i % 4) * 16);
     if (home === 'mobile-france') for (let row = 0; row < 4; row++) for (let x = 300; x < VIEW.width; x += 26 + row * 5) dot(ctx, x + row * 9, 352 + row * 11, 13 + row * 3, row % 2 ? '#B9A0E6' : '#A58AD6', 5 + row * 1.6);
   }
   ctx.save(); ctx.translate((win.x - slide) / FAR, 0); drawWeather(ctx, { width: win.w / FAR, height: 460, camera: 0 }, air); ctx.restore();
   ctx.globalCompositeOperation = 'multiply'; ctx.fillStyle = lightAtTime(time).light; ctx.fillRect(0, -400, VIEW.width, 1200);
   ctx.restore();
-}
-function cypress(ctx, x, y, tall) {
-  sprite(ctx, `cypress-${tall}`, x - 16, y - tall, 32, tall + 4, (c) => {
-    c.fillStyle = fade(c, 0, 0, 32, 0, '#8CB88A', '#6A9C78', '#587F72'); c.beginPath(); c.moveTo(16, 0); c.bezierCurveTo(30, tall * 0.35, 32, tall * 0.8, 20, tall); c.lineTo(12, tall); c.bezierCurveTo(0, tall * 0.8, 2, tall * 0.35, 16, 0); c.fill();
-  });
 }
 
 // The frame, its curtains and what stands on the sill. `night` paints them as the dark room

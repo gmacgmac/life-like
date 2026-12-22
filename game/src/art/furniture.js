@@ -6,6 +6,8 @@
 import { SHADOW, alpha, lighter, darker, rr, dot, ball, fade, sprite, scatter, grain } from './paint.js';
 import { halo } from './scenery.js';
 import { star } from './decorations.js';
+import { drawPostcard } from './postcards.js';
+import { postcardOf } from '../../data/postcards.js';
 
 const NIGHTBLUE = '#7E8CCB', WOOD = '#D9A982', PLUM = '#5A4B6C', PINK = '#F4A7B8', SKY = '#8FD0E8';
 const line = (c, colour, width, path) => { c.strokeStyle = colour; c.lineWidth = width; c.lineCap = 'round'; c.beginPath(); path(c); c.stroke(); };
@@ -231,7 +233,9 @@ function twinkle(ctx, x, y, t, evening) {
 }
 
 const glow = (ctx, x, y, r, colour, strength) => { ctx.save(); ctx.globalCompositeOperation = 'screen'; halo(ctx, x, y, r, colour, strength); ctx.restore(); };
-export function drawThing(ctx, id, x, y, { t = 0, on = false, evening = 0 } = {}) {
+export function drawThing(ctx, id, x, y, { t = 0, on = false, evening = 0, gold = false } = {}) {
+  const card = postcardOf(id);
+  if (card) { drawPostcard(ctx, card, x, y, card.w, { gold, t }); return; }
   if (id !== 'lights') still(ctx, id, x, y);
   if (id === 'music') record(ctx, x, y, t, on);
   if (id === 'train') drawTrain(ctx, x, y, t, on);
@@ -248,7 +252,9 @@ export function drawThingLight(ctx, id, x, y, { t = 0, on = false, evening = 0 }
 // Any of them small, in the middle of a box `size` across: for the lists and the phone.
 const EXTENT = { rug: [184, -20, 22], armchair: [118, -117, 2], beanbag: [98, -76, 4], quilt: [90, -58, 2], tv: [124, -144, 2], music: [88, -100, 2],
   dollshouse: [114, -127, 2], train: [194, -46, 10], picture: [94, -37, 38], poster: [66, -45, 45], lights: [192, -20, 22], lamp: [66, -127, 2] };
-export function drawThingIcon(ctx, id, x, y, size, t = 0) {
+export function drawThingIcon(ctx, id, x, y, size, t = 0, gold = false) {
+  const card = postcardOf(id);
+  if (card) { drawPostcard(ctx, card, x, y, size, { gold, t }); return; }
   const [w, top, bottom] = EXTENT[id], s = Math.min(size / w, size / (bottom - top));
   ctx.save();
   ctx.translate(x, y); ctx.scale(s, s);

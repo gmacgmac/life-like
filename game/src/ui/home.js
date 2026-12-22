@@ -18,6 +18,7 @@ import { HOMES, FOR_SALE, COMING_SOON } from '../engine/homes.js';
 import { SWAPS, SWAP_FEE } from '../engine/currency.js';
 import { drawTablePanel } from './stamps.js';
 import { drawDecorPanel, drawHolding, drawHomeShopApp } from './decor.js';
+import { drawPostcardApp } from './postcards.js';
 import { drawThing, drawThingLight } from '../art/furniture.js';
 
 const INK = '#2B2620';
@@ -72,7 +73,7 @@ export function drawHome(ctx, { ui, player, look, stock, store, hunger, day, ene
   ctx.save();
   ctx.translate(-camera, 0);
   // Your own things (D146): further back than you, or nearer.
-  const things = (which, paint = drawThing) => decor.things.filter(which).forEach((o) => paint(ctx, o.id, o.x, o.y, { t, on: !!decor.on[o.id] && !night, evening: decor.evening * (night ? 1 - night.dark : 1) }));
+  const things = (which, paint = drawThing) => decor.things.filter(which).forEach((o) => paint(ctx, o.id, o.x, o.y, { t, gold: o.gold, on: !!decor.on[o.id] && !night, evening: decor.evening * (night ? 1 - night.dark : 1) }));
   const behind = (o) => o.id !== 'rug' && o.y <= FLOOR + 6;
   drawInterior(ctx, room, { ...air, time: night ? ui.from ?? time : time, t, spots: HOME_SPOTS, cooking: ui.mode === 'cook',
     lamp: !night ? 1 : night.dawn > 0 ? 0 : 1 - night.dark, lying: night?.lying, starry: decor.starry,
@@ -192,6 +193,8 @@ export const PHONE_APPS = [
   { id: 'loyds', name: 'Loyds', icon: '💳', colour: '#7FC4A0' },
   { id: 'homes', name: 'Homes', icon: '🏡', colour: '#B8D88A' },
   { id: 'homeshop', name: 'Big Home Shop', icon: '🛋️', colour: '#C9BDEE' },
+  // The season postcards you have and the ones still to find (D150).
+  { id: 'postcards', name: 'Postcards', icon: '💌', colour: '#F6C4AE' },
 ];
 export const TAXI_STOPS = [
   { id: 'street', name: 'The shops' },
@@ -200,7 +203,7 @@ export const TAXI_STOPS = [
 ];
 
 // The phone, held up on the right of the screen (D89).
-export function drawPhone(ctx, { phone, here, purse, reputation, day, hunger, job, stock, letters, view, buses, hotels, bank, home = 'caravan', euros = 0, car = null, homeShop = null }) {
+export function drawPhone(ctx, { phone, here, purse, reputation, day, hunger, job, stock, letters, view, buses, hotels, bank, home = 'caravan', euros = 0, car = null, homeShop = null, postcards = null }) {
   ctx.fillStyle = 'rgba(28, 24, 18, 0.35)';
   ctx.fillRect(0, 0, view.width, view.height);
   const x = view.width - 330, y = 30, w = 270, h = 480;
@@ -358,6 +361,10 @@ export function drawPhone(ctx, { phone, here, purse, reputation, day, hunger, jo
   if (homeShop) {
     title('🛋️  Big Home Shop');
     drawHomeShopApp(ctx, { x: ix, y: y + 92, w: iw, app: homeShop, index: phone.index });
+  }
+  if (postcards) {
+    title('💌  Postcards');
+    drawPostcardApp(ctx, { x: ix, y: y + 92, w: iw, ...postcards });
   }
   if (phone.app === 'loyds') {
     // Loyds (D131) and E-Loyds (D135): each card, what you owe on it, and paying it back.

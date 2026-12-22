@@ -17,9 +17,13 @@ import { beep } from '../audio.js';
 import { drawSeaside, drawSeasidePeople, seasideWindows, seasideLamps, seasideGlow, SEASIDE } from '../../art/seaside.js';
 import { drawLayer, lightStreet, lightLamps, lampsLit } from '../../art/scenery.js';
 import { drawStreetFront, LAMP_HEAD } from '../../art/street.js';
-import { seasonOn, showerAt } from '../seasons.js';
+import { seasonOn, showerAt, mildSeason } from '../seasons.js';
 import { drawAirport, drawAirportPeople, airportWindows, airportLamps, airportGlow, AIRPORT } from '../../art/airport.js';
-import { drawItaly, ITALY } from '../../art/italy.js';
+import { drawItaly, drawItalyPeople, italyWindows, italyLamps, italyGlow, ITALY } from '../../art/italy.js';
+import { POSTCARD_PRICE } from '../../../data/postcards.js';
+import { cardOnSale, collectCard, collection, countCards, isGold } from '../postcards.js';
+import { statusOf } from '../decor.js';
+import { drawCardStand } from '../../ui/postcards.js';
 import { drawFrance, FRANCE, walkersAt, drawCarouselRide, drawParisView } from '../../art/france.js';
 import { drawSpain, SPAIN } from '../../art/spain.js';
 import { drawNight } from '../../art/night.js';
@@ -35,7 +39,7 @@ export function installPlacesScene(core) {
   const walkHome = (...a) => core.walkHome(...a);
 
   // Abroad, prices are in euros and paid from the E-purse (D134). Plane tickets stay in pounds.
-  const inEuros = () => usesEuros(g.state) || usesEuros(g.phone?.back);
+  const inEuros = () => usesEuros(g.state) || usesEuros(g.phone?.back) || usesEuros(g.cardStand?.back);
   const cash = (n) => (inEuros() ? euro(n) : money(n));
   const wallet = () => (inEuros() ? 'euros' : 'purse');
   const short = (price) => (inEuros()
@@ -176,6 +180,30 @@ export function installPlacesScene(core) {
   const hotelSpot = (id, x) => ({ x, act: () => core.enterHotel(id, { state: id, x }),
     prompt: () => `${HOTELS[id].name}: press Enter to go in` });
 
+  // The postcard stand (D150): only ever this season's card, €1, and it is an honesty box, so it
+  // never shuts.
+  const cardNow = (country) => cardOnSale(country, seasonOn(g.day));
+  const cardSpot = (country, x) => ({ x, act: () => { g.cardStand = { back: g.state, message: null }; g.state = 'cardstand'; },
+    prompt: () => (statusOf(g.decor, cardNow(country).id) === 'none' ? `Postcards: press Enter to look at ${cardNow(country).name} (${euro(POSTCARD_PRICE)})`
+      : isGold(g.decor, cardNow(country).id) ? 'Postcards: you have them all! ✨' : `Postcards: you have ${cardNow(country).name}. Come back next season for a new one!`) });
+  function updateCardStand() {
+    const s = g.cardStand, card = cardNow(s.back);
+    if (input.tapped('Escape') || input.tapped('Backspace')) { g.state = s.back; g.cardStand = null; return; }
+    if (!(input.tapped('Enter') || input.tapped('Space'))) return;
+    const out = collectCard(g.decor, card.id);
+    if (!out.ok) { g.state = s.back; g.cardStand = null; return; }
+    if (!spend(POSTCARD_PRICE)) { s.message = short(POSTCARD_PRICE); return; }
+    g.decor = out.decor;
+    const have = countCards(g.decor, s.back), all = collection(g.decor, s.back).length;
+    beep({ freq: have === all ? 1040 : 880, length: 0.2, type: 'sine', gain: 0.045 });
+    s.message = `${have === all ? `All ${all} postcards! They have shiny gold frames now ✨` : "It's in the box under your bed. Press D at home to hang it up!"}${cardNote()}`;
+  }
+  function drawCardStandScene() {
+    drawPlace();
+    const card = cardNow(g.cardStand.back);
+    drawCardStand(ctx, VIEW, { card, cards: collection(g.decor, g.cardStand.back), country: g.cardStand.back, price: euro(POSTCARD_PRICE), yours: statusOf(g.decor, card.id) !== 'none', message: g.cardStand.message, t: g.clock });
+  }
+
   const PLACES = {
     seaside: {
       stop: 'sea', layout: SEASIDE, draw: drawSeaside, welcome: 'Welcome to the seaside! \u{1F3D6}️',
@@ -220,6 +248,8 @@ export function installPlacesScene(core) {
     },
     italy: {
       stop: 'italy', layout: ITALY, draw: drawItaly, welcome: 'Benvenuti in Italia! Welcome to Italy! \u{1F1EE}\u{1F1F9}',
+      // Its winter has no snow in the square, so it goes by the warm countries' seasons (D150).
+      soft: { people: drawItalyPeople, windows: italyWindows, lamps: italyLamps, glow: italyGlow, mild: true },
       arrive: { plane: ITALY.gateX },
       spots: [
         hotelSpot('italy', ITALY.hotelX),
@@ -229,6 +259,7 @@ export function installPlacesScene(core) {
           prompt: () => (open() ? `Gelato: press Enter for ${ITALY_FOOD.gelato.name} (${cash(ITALY_FOOD.gelato.price)}), or a job` : 'The gelato cart is closed for the night') },
         { x: ITALY.pizzaX, act: eat(ITALY_FOOD.pizza, '\u{1F355} Buonissimo! Half your tummy filled.'),
           prompt: () => (open() ? `Pizzeria: press Enter for ${ITALY_FOOD.pizza.name} (${cash(ITALY_FOOD.pizza.price)})` : 'The pizzeria is closed for the night') },
+        cardSpot('italy', ITALY.cardsX),
         { x: ITALY.fountainX, act: () => say('You make a wish at the fountain. ✨', 2.5),
           prompt: () => 'The fountain: press Enter to make a wish' },
         { x: ITALY.churchX, act: () => say('The church bell rings: dong, dong!', 2.5),
@@ -298,7 +329,7 @@ export function installPlacesScene(core) {
     place.spots.push({ x: home.x, act: () => core.atMobileHome(id), prompt: () => core.mobilePrompt(id) });
   }
 
-  const here = () => PLACES[g.state] ?? PLACES[g.phone?.back] ?? PLACES[g.dock?.back] ?? PLACES[g.moneyShop?.back] ?? PLACES[g.confirm?.back] ?? PLACES[PLACE_OF_STOP[g.bus?.from]];
+  const here = () => PLACES[g.state] ?? PLACES[g.phone?.back] ?? PLACES[g.dock?.back] ?? PLACES[g.moneyShop?.back] ?? PLACES[g.cardStand?.back] ?? PLACES[g.confirm?.back] ?? PLACES[PLACE_OF_STOP[g.bus?.from]];
   // Someone to sell to comes first; otherwise the nearest thing to do where you stand.
   const spotAt = (place, x) => place.extraSpot?.() ?? place.spots.find((s) => Math.abs(x - s.x) < (s.range ?? NEAR)) ?? null;
 
@@ -345,10 +376,10 @@ export function installPlacesScene(core) {
 
   function drawPlace() {
     const place = here(), view = g.view, ground = place.layout.groundY, soft = place.soft;
-    const air = { season: seasonOn(g.day), time: g.time, shower: showerAt(g.day, g.time) };
+    const season = seasonOn(g.day), air = { season: soft?.mild ? mildSeason(season) : season, time: g.time, shower: showerAt(g.day, g.time) };
     place.draw(ctx, view, g.clock, {
       vanOpen: open(), open: open(), ...air,
-      built: doneToday(g.castles, g.day), picked: doneToday(g.oranges, g.day),
+      built: doneToday(g.castles, g.day), picked: doneToday(g.oranges, g.day), card: cardOnSale(place.stop, season),
     });
     const windows = soft?.windows(view, { vanOpen: open() }) ?? [];
     if (place.home) {
@@ -404,8 +435,8 @@ export function installPlacesScene(core) {
 
   const ids = Object.keys(PLACES);
   return {
-    update: { ...Object.fromEntries(ids.map((id) => [id, updatePlace])), boat: updateBoat, moneyshop: updateMoneyShop },
-    draw: { ...Object.fromEntries(ids.map((id) => [id, drawPlace])), boat: drawBoat, moneyshop: drawMoneyShop },
+    update: { ...Object.fromEntries(ids.map((id) => [id, updatePlace])), boat: updateBoat, moneyshop: updateMoneyShop, cardstand: updateCardStand },
+    draw: { ...Object.fromEntries(ids.map((id) => [id, drawPlace])), boat: drawBoat, moneyshop: drawMoneyShop, cardstand: drawCardStandScene },
     click: {},
   };
 }
