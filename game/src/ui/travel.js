@@ -4,7 +4,8 @@
 import { STREET } from '../art/street.js';
 import { plane } from '../art/airfield.js';
 import { drawLayer } from '../art/scenery.js';
-import { boat } from '../art/france.js';
+import { rr, fade } from '../art/paint.js';
+import { boat } from '../art/franceland.js';
 import { lookFromSeed } from '../art/looks.js';
 import { laneOf } from '../engine/travel.js';
 import { drawCharacter, handPoints } from '../art/character.js';
@@ -115,11 +116,8 @@ export function drawSeated(ctx, look, x, ground, breath) {
   ctx.beginPath(); ctx.rect(x - 90, 0, 180, seat); ctx.clip();
   drawCharacter(ctx, look, { x, y: ground + 54, height: 196, facing: 1, pose: { breath } });
   ctx.restore();
-  ctx.fillStyle = '#7A5A3A';
-  ctx.fillRect(x - 46, seat, 92, 9);
-  ctx.fillStyle = '#5E4430';
-  ctx.fillRect(x - 40, seat + 9, 6, 21);
-  ctx.fillRect(x + 34, seat + 9, 6, 21);
+  for (const dx of [-40, 34]) rr(ctx, x + dx, seat + 7, 6, 23, 3, '#8478A4');
+  rr(ctx, x - 48, seat, 96, 10, 5, fade(ctx, 0, seat, 0, seat + 10, '#F6D6B0', '#CE9C80'));
 }
 
 // Sat waiting: the time now, the next bus or train, and how to give up waiting.

@@ -91,8 +91,9 @@ export const ITALY_FOOD = {
   pizza: { name: 'a slice of pizza', price: 3, fill: 50 },
 };
 
-// What the flight costs: the return ticket going out, and nothing coming home on it.
-export const flightFare = (from, hasTicket) => (ABROAD.includes(from) && hasTicket ? 0 : RIDES.plane.fare);
+// What the flight costs: the return ticket going out, and nothing coming home on it. With the
+// golden ticket (D152) every flight is free.
+export const flightFare = (from, hasTicket, golden = false) => (golden || (ABROAD.includes(from) && hasTicket) ? 0 : RIDES.plane.fare);
 
 // France (D127): a picnic stall on the plains at the edge of Paris.
 export const FRANCE_FOOD = {

@@ -17,6 +17,10 @@ export function collectCard(decor, id) {
 
 export const collection = (decor, country) => setOf(country).map((card) => ({ item: card, status: statusOf(decor, card.id) }));
 export const countCards = (decor, country) => collection(decor, country).filter((c) => c.status !== 'none').length;
+// Every card from every country wins the golden plane ticket (D152): all flights are free from
+// then on. It is worked out from the cards themselves, so there is nothing more to save or lose.
+export const cardTotal = (decor) => ({ have: POSTCARDS.filter((c) => statusOf(decor, c.id) !== 'none').length, all: POSTCARDS.length });
+export const hasGoldenTicket = (decor) => { const { have, all } = cardTotal(decor); return have === all; };
 // All of a country's cards turn gold once you have every one, on the wall or in the box.
 export const isGold = (decor, id) => {
   const country = postcardOf(id)?.country;

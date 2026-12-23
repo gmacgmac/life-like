@@ -3,7 +3,6 @@
 // each rule is pinned by a test.
 
 export const WAKE = 8 * 60;
-export const DUSK = 17 * 60 + 30;          // the sky starts to darken
 export const BEDTIME_FROM = 19 * 60;       // you may go to bed from here
 export const NIGHT = 21 * 60;              // dark, closed, nobody about
 export const VERY_LATE = 23 * 60;
@@ -15,11 +14,6 @@ export const MINUTES_PER_SECOND = (DAY_END - WAKE) / DAY_SECONDS;
 export const advanceTime = (time, dt) => Math.min(MIDNIGHT, time + dt * MINUTES_PER_SECOND);
 export const isNight = (time) => time >= NIGHT;
 export const crossed = (before, after, mark) => before < mark && after >= mark;
-
-// How dark the outside is, 0 to MAX_DARK, getting darker from dusk until night.
-export const MAX_DARK = 0.62;
-export const darkness = (time) =>
-  time <= DUSK ? 0 : Math.min(MAX_DARK, MAX_DARK * (time - DUSK) / (NIGHT - DUSK));
 
 // "8:00 am", "12:30 pm", "9:05 pm".
 export function clockText(time) {

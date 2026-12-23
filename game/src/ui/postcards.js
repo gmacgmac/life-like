@@ -3,6 +3,7 @@
 
 import { ROUNDED, SHADOW, alpha, rr, dot, fade } from '../art/paint.js';
 import { drawPostcard } from '../art/postcards.js';
+import { goldenTicket, sparkleBurst } from '../art/goldenticket.js';
 import { COUNTRIES } from '../../data/postcards.js';
 
 const PLUM = '#5A4B6C', SOFT = '#75668A';
@@ -45,6 +46,7 @@ export function drawCardStand(ctx, view, { card, cards, country, price, yours, m
 }
 
 // On the phone: a page for each country, with the cards you have and the ones still to find.
+// Under them, how near you are to the golden ticket (D152), or the ticket itself once it is yours.
 export function drawPostcardApp(ctx, { x, y, w, sets, index, season, t }) {
   const { country, cards } = sets[index], top = y;
   const gold = have(cards) === cards.length;
@@ -58,6 +60,24 @@ export function drawPostcardApp(ctx, { x, y, w, sets, index, season, t }) {
   });
   sets.forEach((s, k) => dot(ctx, x + w / 2 + (k - (sets.length - 1) / 2) * 15, top + 316, k === index ? 4.6 : 3.4, k === index ? '#E58FAE' : '#DCD0E2'));
   write(ctx, '← → for another country', x + w / 2, top + 338, 11, { colour: PLUM });
-  write(ctx, 'Each card is only sold in its own season.', x + w / 2, top + 274, 10.5, { weight: 500, colour: SOFT });
-  write(ctx, 'Get all 4 for shiny gold frames!', x + w / 2, top + 290, 10.5, { weight: 500, colour: SOFT });
+  const all = sets.flatMap((s) => s.cards);
+  if (have(all) === all.length) { goldenTicket(ctx, x + w / 2, top + 281, 118, t); return; }
+  write(ctx, 'Get all 4 for shiny gold frames!', x + w / 2, top + 272, 10.5, { weight: 500, colour: SOFT });
+  write(ctx, `✈️ Golden ticket: ${have(all)} of ${all.length} cards`, x + w / 2, top + 291, 11.5, { colour: '#B07A1E' });
+}
+
+// The moment you win it: the ticket swings up out of a burst of sparkles. `t` counts from then.
+export function drawTicketWon(ctx, view, { t }) {
+  const x = view.width / 2, y = 220, grown = Math.min(1, t * 1.5), pop = 1 + Math.sin(grown * Math.PI) * 0.16 - (1 - grown) ** 3;
+  ctx.fillStyle = `rgba(74,62,120,${0.62 * grown})`; ctx.fillRect(0, 0, view.width, view.height);
+  ctx.save(); ctx.translate(x, y); ctx.rotate(t * 0.12);
+  for (let k = 0; k < 14; k++) { const a = (k / 14) * Math.PI * 2; ctx.fillStyle = fade(ctx, 0, 0, Math.cos(a) * 560, Math.sin(a) * 560, `rgba(255,226,140,${0.4 * grown})`, 'rgba(255,226,140,0)'); ctx.beginPath(); ctx.moveTo(0, 0); ctx.lineTo(Math.cos(a - 0.1) * 580, Math.sin(a - 0.1) * 580); ctx.lineTo(Math.cos(a + 0.1) * 580, Math.sin(a + 0.1) * 580); ctx.closePath(); ctx.fill(); }
+  ctx.restore();
+  sparkleBurst(ctx, x, y, t);
+  ctx.save(); ctx.translate(x, y); ctx.rotate(Math.sin(t * 1.6) * 0.035 - (1 - grown) * 0.6); ctx.scale(Math.max(0.01, pop), Math.max(0.01, pop)); goldenTicket(ctx, 0, 0, 420, t); ctx.restore();
+  ctx.save(); ctx.globalAlpha = Math.min(1, Math.max(0, (t - 0.5) * 2)); ctx.shadowColor = 'rgba(60,46,100,0.55)'; ctx.shadowBlur = 8;
+  write(ctx, 'You found every postcard!', x, 92, 32, { colour: '#FFF3C4', weight: 800 });
+  write(ctx, 'Every plane is free for you now, for ever.', x, 372, 21, { colour: '#FFFDF6' });
+  write(ctx, 'It is in your Postcards app. Press Enter to go on.', x, 404, 15, { colour: '#F3E8FA', weight: 600 });
+  ctx.restore();
 }

@@ -1,7 +1,7 @@
 // The river boat (D132): the river that runs under the High Street and out to the sea, the
 // stone bridge it passes under, and the little docks where the rowing boat waits at each end.
 
-import { boat } from './france.js';
+import { boat } from './franceland.js';
 import { signBoard, CREAM } from './sign.js';
 import { LOOK, leafBall, drawTree, snowCap } from './scenery.js';
 import { SHADOW, alpha, lighter, rr, dot, fade, sprite, scatter } from './paint.js';

@@ -1,8 +1,8 @@
 import { test } from 'node:test';
 import assert from 'node:assert/strict';
 import {
-  WAKE, NIGHT, MIDNIGHT, BEDTIME_FROM, DAY_SECONDS, MAX_DARK, FULL_ENERGY, TIRED_BELOW,
-  advanceTime, isNight, crossed, darkness, clockText, getTireder, isTired, tooSleepy, tiredFactor, canSleep,
+  WAKE, NIGHT, MIDNIGHT, BEDTIME_FROM, DAY_SECONDS, FULL_ENERGY, TIRED_BELOW,
+  advanceTime, isNight, crossed, clockText, getTireder, isTired, tooSleepy, tiredFactor, canSleep,
 } from '../src/engine/daytime.js';
 
 test('a day runs from 8 am to 10 pm in about ten minutes, and the clock stops at midnight', () => {
@@ -17,15 +17,6 @@ test('the clock reads like a real one', () => {
   assert.equal(clockText(12 * 60 + 30), '12:30 pm');
   assert.equal(clockText(21 * 60 + 5.9), '9:05 pm');
   assert.equal(clockText(MIDNIGHT), '12:00 am');
-});
-
-test('it is light all day, gets darker from dusk, and is darkest from night', () => {
-  assert.equal(darkness(WAKE), 0);
-  assert.equal(darkness(17 * 60), 0);
-  const evening = darkness(19 * 60);
-  assert.ok(evening > 0 && evening < MAX_DARK);
-  assert.equal(darkness(NIGHT), MAX_DARK);
-  assert.equal(darkness(23 * 60), MAX_DARK);
 });
 
 test('a warning is said once, when the time passes its mark', () => {

@@ -26,6 +26,7 @@ function moons(ctx, x, y, r, n, colour = '#7E8CCB') {
 
 const COLS = 4, CARD = { w: 172, h: 104, gap: 10 }, PAGE = 12;
 export const DECOR_COLS = COLS;
+const LANDS = Object.values(COUNTRIES).map((c) => c.name).join(', ').replace(/, ([^,]*)$/, ' and $1');
 const LABEL = { out: ['In your room', '#2B7F5F'], box: ['In the box', '#B0693A'], coming: ['Coming tomorrow', '#4672AE'] };
 
 // Every thing the shop sells, then a page of postcards (D150): yours in colour, the ones you have
@@ -55,7 +56,7 @@ export function drawDecorPanel(ctx, view, { cards, index, stars, most, next, t }
     const [words, colour] = LABEL[status] ?? [item.season ? `${COUNTRIES[item.country].name}, in ${item.season}` : `£${item.price} in the shop`, '#9A8DAA'];
     write(ctx, words, cx + CARD.w / 2, cy + 94, 11, { colour });
   });
-  if (page) write(ctx, `Each season the stands in ${Object.values(COUNTRIES).map((c) => c.name).join(' and ')} have a new postcard. Get all 4 from a country for gold frames!`, view.width / 2, y + h - 48, 13);
+  if (page) write(ctx, `Each season the stands in ${LANDS} have a new postcard. All 4 from one country turn gold!`, view.width / 2, y + h - 48, 13);
   const pick = cards[index].status;
   write(ctx, `Arrows choose  ·  ${{ out: 'Enter to move it  ·  X to put it in the box', box: 'Enter to put it in your room', coming: 'The van brings it tomorrow morning', none: page ? `Get it at the postcard stand in ${COUNTRIES[cards[index].item.country].name}` : 'Get it at the Big Home Shop, or on your phone' }[pick]}  ·  Esc to close`, view.width / 2, y + h - 18, 12.5, { colour: '#75668A' });
 }

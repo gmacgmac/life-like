@@ -331,10 +331,11 @@ function butterfly(ctx, view, t, i) {
 // The light of the day falls on the street as a tint, not a dark sheet, so the colours stay
 // sweet; then the windows give their light back. People are on a layer of their own (see
 // drawLayer), so a lit window shines behind them and never through them.
-export function lightStreet(ctx, view, time, windows) {
+// `light` is another colour of light, for a place the clock does not change (sunset.js).
+export function lightStreet(ctx, view, time, windows, light = lightAtTime(time).light) {
   ctx.save();
   ctx.globalCompositeOperation = 'multiply';
-  ctx.fillStyle = lightAtTime(time).light;
+  ctx.fillStyle = light;
   ctx.fillRect(0, 0, view.width, view.height);
   const lit = lampsLit(time);
   if (lit > 0) {
@@ -351,7 +352,7 @@ export function lightStreet(ctx, view, time, windows) {
 
 // Draws `paint` on a clear layer, tints it with the light of the day, and lays it on top.
 let layer = null;
-export function drawLayer(ctx, view, time, paint) {
+export function drawLayer(ctx, view, time, paint, tint = lightAtTime(time).light) {
   layer ??= document.createElement('canvas').getContext('2d');
   const { canvas } = ctx, scale = ctx.getTransform().a;
   if (layer.canvas.width !== canvas.width || layer.canvas.height !== canvas.height) Object.assign(layer.canvas, { width: canvas.width, height: canvas.height });
@@ -363,7 +364,7 @@ export function drawLayer(ctx, view, time, paint) {
   layer.restore();
   // Multiplying would paint the empty parts too. This wash turns white into exactly the
   // colour of the light and leaves the darks dark, only where something is drawn.
-  const light = lightAtTime(time).light.match(/\d+/g).map((v) => v / 255), a = (1 - Math.min(...light)) * 0.9;
+  const light = tint.match(/\d+/g).map((v) => v / 255), a = (1 - Math.min(...light)) * 0.9;
   if (a > 0.005) {
     layer.save();
     layer.globalCompositeOperation = 'source-atop';

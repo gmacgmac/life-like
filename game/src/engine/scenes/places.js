@@ -12,7 +12,7 @@ import { abroadJobAt } from '../workabroad.js';
 import { HOMES } from '../homes.js';
 import { mobileHome, homeWindows } from '../../art/homes.js';
 import { SWAPS } from '../currency.js';
-import { isNight, darkness, FULL_ENERGY } from '../daytime.js';
+import { isNight, FULL_ENERGY } from '../daytime.js';
 import { beep } from '../audio.js';
 import { drawSeaside, drawSeasidePeople, seasideWindows, seasideLamps, seasideGlow, SEASIDE } from '../../art/seaside.js';
 import { drawLayer, lightStreet, lightLamps, lampsLit } from '../../art/scenery.js';
@@ -21,12 +21,14 @@ import { seasonOn, showerAt, mildSeason } from '../seasons.js';
 import { drawAirport, drawAirportPeople, airportWindows, airportLamps, airportGlow, AIRPORT } from '../../art/airport.js';
 import { drawItaly, drawItalyPeople, italyWindows, italyLamps, italyGlow, ITALY } from '../../art/italy.js';
 import { POSTCARD_PRICE } from '../../../data/postcards.js';
-import { cardOnSale, collectCard, collection, countCards, isGold } from '../postcards.js';
+import { cardOnSale, collectCard, collection, countCards, isGold, hasGoldenTicket } from '../postcards.js';
 import { statusOf } from '../decor.js';
-import { drawCardStand } from '../../ui/postcards.js';
-import { drawFrance, FRANCE, walkersAt, drawCarouselRide, drawParisView } from '../../art/france.js';
+import { drawCardStand, drawTicketWon } from '../../ui/postcards.js';
+import { drawFrance, drawFrancePeople, franceWindows, franceLamps, franceGlow, FRANCE, walkersAt } from '../../art/france.js';
+import { drawCarouselRide } from '../../art/carousel.js';
+import { drawParisView } from '../../art/parisview.js';
+import { SUNSET_TIME, sunsetLight } from '../../art/sunset.js';
 import { drawSpain, drawSpainPeople, spainWindows, spainLamps, spainGlow, SPAIN } from '../../art/spain.js';
-import { drawNight } from '../../art/night.js';
 import { drawStreetHud } from '../../ui/card.js';
 import { HOTELS } from '../hotels.js';
 import { drawWalker, drawSeated, drawSwimmer, drawBoatRide, drawListMenu } from '../../ui/travel.js';
@@ -75,7 +77,11 @@ export function installPlacesScene(core) {
   };
   const ICE = { price: ICE_CREAM, fill: ICE_CREAM_FILL };
 
-  const fly = (to, from) => () => waitFor('plane', to, from, flightFare(from, g.planeTicket));
+  const fly = (to, from) => () => waitFor('plane', to, from, flightFare(from, g.planeTicket, golden()));
+  // The golden ticket (D152): every postcard wins it, and then all the gates say so.
+  const golden = () => hasGoldenTicket(g.decor), FREE = 'Golden ticket: fly free! ✨';
+  const outFare = () => (golden() ? FREE : `${money(RIDES.plane.fare)} return`);
+  const homeFare = () => (golden() ? FREE : g.planeTicket ? 'on your return ticket' : money(RIDES.plane.fare));
 
   // Things that take a few seconds while you stay put: Esc stops early, with nothing gained.
   const ACTIVITIES = {
@@ -188,6 +194,8 @@ export function installPlacesScene(core) {
       : isGold(g.decor, cardNow(country).id) ? 'Postcards: you have them all! ✨' : `Postcards: you have ${cardNow(country).name}. Come back next season for a new one!`) });
   function updateCardStand() {
     const s = g.cardStand, card = cardNow(s.back);
+    // The big moment waits for you: a key pressed too soon would skip it.
+    if (s.won !== undefined && g.clock - s.won < 1.2) return;
     if (input.tapped('Escape') || input.tapped('Backspace')) { g.state = s.back; g.cardStand = null; return; }
     if (!(input.tapped('Enter') || input.tapped('Space'))) return;
     const out = collectCard(g.decor, card.id);
@@ -197,9 +205,13 @@ export function installPlacesScene(core) {
     const have = countCards(g.decor, s.back), all = collection(g.decor, s.back).length;
     beep({ freq: have === all ? 1040 : 880, length: 0.2, type: 'sine', gain: 0.045 });
     s.message = `${have === all ? `All ${all} postcards! They have shiny gold frames now ✨` : "It's in the box under your bed. Press D at home to hang it up!"}${cardNote()}`;
+    if (!golden()) return;
+    s.won = g.clock;
+    [660, 880, 1100, 1320].forEach((freq, i) => setTimeout(() => beep({ freq, length: 0.3, type: 'sine', gain: 0.045 }), i * 130));
   }
   function drawCardStandScene() {
     drawPlace();
+    if (g.cardStand.won !== undefined) { drawTicketWon(ctx, VIEW, { t: g.clock - g.cardStand.won }); return; }
     const card = cardNow(g.cardStand.back);
     drawCardStand(ctx, VIEW, { card, cards: collection(g.decor, g.cardStand.back), country: g.cardStand.back, price: euro(POSTCARD_PRICE), yours: statusOf(g.decor, card.id) !== 'none', message: g.cardStand.message, t: g.clock });
   }
@@ -237,11 +249,11 @@ export function installPlacesScene(core) {
         { x: AIRPORT.moneyX, act: () => { g.moneyShop = { back: 'airport', index: 0, message: null }; g.state = 'moneyshop'; },
           prompt: () => 'Money shop: press Enter to swap pounds and euros (no fee)' },
         { x: AIRPORT.gateX, act: fly('italy', 'airport'),
-          prompt: () => `Gate 1: press Enter to wait for the plane to Italy (${money(RIDES.plane.fare)} return)` },
+          prompt: () => `Gate 1: press Enter to wait for the plane to Italy (${outFare()})` },
         { x: AIRPORT.gate2X, act: fly('france', 'airport'),
-          prompt: () => `Gate 2: press Enter to wait for the plane to France (${money(RIDES.plane.fare)} return)` },
+          prompt: () => `Gate 2: press Enter to wait for the plane to France (${outFare()})` },
         { x: AIRPORT.gate3X, act: fly('spain', 'airport'),
-          prompt: () => `Gate 3: press Enter to wait for the plane to Spain (${money(RIDES.plane.fare)} return)` },
+          prompt: () => `Gate 3: press Enter to wait for the plane to Spain (${outFare()})` },
         { x: AIRPORT.footpathX, act: () => walkHome('airport'),
           prompt: () => 'Footpath: press Enter to walk home (free, but it takes ages)' },
       ],
@@ -254,7 +266,7 @@ export function installPlacesScene(core) {
       spots: [
         hotelSpot('italy', ITALY.hotelX),
         { x: ITALY.gateX, act: fly('airport', 'italy'),
-          prompt: () => `Gate 2: press Enter to wait for the plane home (${g.planeTicket ? 'on your return ticket' : money(RIDES.plane.fare)})` },
+          prompt: () => `Gate 2: press Enter to wait for the plane home (${homeFare()})` },
         { x: ITALY.gelatoX, act: openToWork(eat(ITALY_FOOD.gelato, '\u{1F368} Delizioso! A quarter of your tummy filled.'), () => `${ITALY_FOOD.gelato.name} (${cash(ITALY_FOOD.gelato.price)})`),
           prompt: () => (open() ? `Gelato: press Enter for ${ITALY_FOOD.gelato.name} (${cash(ITALY_FOOD.gelato.price)}), or a job` : 'The gelato cart is closed for the night') },
         { x: ITALY.pizzaX, act: eat(ITALY_FOOD.pizza, '\u{1F355} Buonissimo! Half your tummy filled.'),
@@ -269,12 +281,14 @@ export function installPlacesScene(core) {
     // Always sunset, like magic (D127): no night falls here and the stall never shuts.
     france: {
       stop: 'france', layout: FRANCE, draw: drawFrance, sunset: true,
+      soft: { people: drawFrancePeople, windows: franceWindows, lamps: franceLamps, glow: franceGlow },
       welcome: 'Bienvenue en France! Welcome to France! \u{1F1EB}\u{1F1F7}',
       arrive: { plane: FRANCE.gateX },
       spots: [
         hotelSpot('france', FRANCE.hotelX),
+        cardSpot('france', FRANCE.cardsX),
         { x: FRANCE.gateX, act: fly('airport', 'france'),
-          prompt: () => `Gate 1: press Enter to wait for the plane home (${g.planeTicket ? 'on your return ticket' : money(RIDES.plane.fare)})` },
+          prompt: () => `Gate 1: press Enter to wait for the plane home (${homeFare()})` },
         { x: FRANCE.benchX, act: start('rest'),
           prompt: () => 'The bench: press Enter to sit and watch the sunset' },
         { x: FRANCE.stallX - 50, range: 50, act: eat(FRANCE_FOOD.croissant, '\u{1F950} Délicieux! A quarter of your tummy filled.', true),
@@ -306,7 +320,7 @@ export function installPlacesScene(core) {
       arrive: { plane: SPAIN.gateX },
       spots: [
         { x: SPAIN.gateX, act: fly('airport', 'spain'),
-          prompt: () => `Gate 1: press Enter to wait for the plane home (${g.planeTicket ? 'on your return ticket' : money(RIDES.plane.fare)})` },
+          prompt: () => `Gate 1: press Enter to wait for the plane home (${homeFare()})` },
         { x: SPAIN.churrosX, act: openToWork(eat(SPAIN_FOOD.churros, '\u{1F369} ¡Qué rico! A quarter of your tummy filled.'), () => `${SPAIN_FOOD.churros.name} (${cash(SPAIN_FOOD.churros.price)})`),
           prompt: () => (open() ? `Churros: press Enter for ${SPAIN_FOOD.churros.name} (${cash(SPAIN_FOOD.churros.price)}), or a job` : 'The churros stall is closed for the night') },
         { x: SPAIN.swimX, act: start('swim'), prompt: () => 'The sea: press Enter to go for a swim' },
@@ -372,38 +386,36 @@ export function installPlacesScene(core) {
     else if (what === 'rest') drawSeated(pen, look, place.layout.benchX - view.camera, ground, g.player.breath);
     else if (what === 'swim') drawSwimmer(pen, look, px, ground, g.clock);
     else if (what === 'carousel') drawCarouselRide(pen, look, place.layout.carouselX - view.camera, ground, g.clock);
-    else if (what === 'view') drawParisView(pen, view, g.clock);
     else drawWalker(pen, look, { ...g.player, walk: what ? 0.6 : g.player.walk, dance: what === 'dance' ? 1 : 0 }, g.stock, px, ground);
   }
 
   function drawPlace() {
     const place = here(), view = g.view, ground = place.layout.groundY, soft = place.soft;
-    const season = seasonOn(g.day), air = { season: soft?.mild ? mildSeason(season) : season, time: g.time, shower: showerAt(g.day, g.time) };
+    // Where it is always sunset the clock never moves the light, and each season has its own.
+    const season = seasonOn(g.day), time = place.sunset ? SUNSET_TIME : g.time, light = place.sunset ? sunsetLight(season) : undefined;
+    const air = { season: soft.mild ? mildSeason(season) : season, time, shower: showerAt(g.day, g.time) };
     place.draw(ctx, view, g.clock, {
       vanOpen: open(), open: open(), ...air,
       built: doneToday(g.castles, g.day), picked: doneToday(g.oranges, g.day), card: cardOnSale(place.stop, season),
     });
-    const windows = soft?.windows(view, { vanOpen: open() }) ?? [];
+    const windows = soft.windows(view, { vanOpen: open(), season: air.season });
     if (place.home) {
-      const mine = g.home === place.home, door = HOMES[place.home].x - view.camera, lit = mine && (soft ? lampsLit(g.time) > 0.6 : isNight(g.time));
+      const mine = g.home === place.home, door = HOMES[place.home].x - view.camera, lit = mine && (place.sunset || lampsLit(time) > 0.6);
       mobileHome(ctx, door, ground, { trim: place.home === 'mobile-sea' ? '#2C7AB8' : '#4A8FD9',
-        forSale: (g.home ?? 'caravan') === 'caravan', lit, season: soft ? air.season : 'summer' });
+        forSale: (g.home ?? 'caravan') === 'caravan', lit, season: air.season });
       if (lit) windows.push(...homeWindows(door, ground));
       // Between the station and your home: the ice cream van is on the other side.
       if (mine) core.drawCarAtHome(door - 254, ground, 1);
     }
     const what = g.player.doing?.what;
-    if (soft) {
-      lightStreet(ctx, view, g.time, windows);
+    // The view from the tower fills the whole screen, in its own light.
+    if (what === 'view') drawParisView(ctx, view, g.clock, season);
+    else {
+      lightStreet(ctx, view, time, windows, light);
       soft.glow(ctx, view, g.clock, air);
       // Everyone stands on their own layer, in front of the lit windows.
-      drawLayer(ctx, view, g.time, (pen) => { soft.people(pen, view, g.clock, air); drawYou(pen, place, what); drawStreetFront(pen, view, g.clock, air); });
-      lightLamps(ctx, g.time, soft.lamps(view), LAMP_HEAD);
-    } else {
-      drawYou(ctx, place, what);
-      // The sunset lights you warm; anywhere else night falls as it does at home.
-      if (place.sunset) { ctx.fillStyle = 'rgba(255,130,70,0.12)'; ctx.fillRect(0, 0, view.width, view.height); }
-      else drawNight(ctx, view, darkness(g.time));
+      drawLayer(ctx, view, time, (pen) => { soft.people(pen, view, g.clock, air); drawYou(pen, place, what); drawStreetFront(pen, view, g.clock, air); }, light);
+      lightLamps(ctx, time, soft.lamps(view), LAMP_HEAD);
     }
     drawStreetHud(ctx, {
       stock: g.stock, purse: g.purse, reputation: g.reputation, hunger: g.hunger, day: g.day, energy: g.energy, time: g.time, view, euros: inEuros() || g.euros > 0 ? g.euros ?? 0 : null,

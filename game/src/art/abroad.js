@@ -21,9 +21,9 @@ export function twinkles(ctx, a, y, b, y2, t, lit) {
 }
 
 // Words in a bubble, its tail towards whoever says them.
-export function speech(ctx, x, y, words, grown) {
+export function speech(ctx, x, y, words, grown, w = 58) {
   ctx.save(); ctx.translate(x, y); ctx.scale(grown, grown);
-  ctx.fillStyle = '#FFFDF6'; ctx.beginPath(); ctx.roundRect(-29, -16, 58, 32, 16); ctx.moveTo(-14, 11); ctx.lineTo(-22, 27); ctx.lineTo(-1, 14); ctx.closePath(); ctx.fill();
+  ctx.fillStyle = '#FFFDF6'; ctx.beginPath(); ctx.roundRect(-w / 2, -16, w, 32, 16); ctx.moveTo(-14, 11); ctx.lineTo(-22, 27); ctx.lineTo(-1, 14); ctx.closePath(); ctx.fill();
   ctx.font = `700 14px ${ROUNDED}`; ctx.textAlign = 'center'; ctx.fillStyle = '#5A4B6C'; ctx.fillText(words, 0, 5); ctx.textAlign = 'left';
   ctx.restore();
 }

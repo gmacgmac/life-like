@@ -180,7 +180,7 @@ function inTheSky(ctx, view, season, shower, t) {
     ctx.restore();
   }
 }
-function balloon(ctx, i) {
+export function balloon(ctx, i) {
   const [a, b] = [['#F58FA0', '#FFE0A0'], ['#7FC4E8', '#FFFBF0'], ['#B9A6E8', '#F9C6D4']][i];
   sprite(ctx, `balloon-${i}`, -52, -62, 104, 156, (c) => {
     c.translate(52, 62);

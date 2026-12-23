@@ -9,6 +9,7 @@ import { LOOK, drawSky, drawFar, drawHills, drawWeather, lightAtTime, lampsLit, 
 import { drawParkland } from './parkland.js';
 import { drawSea, drawSand } from './coast.js';
 import { drawSpanishHills } from './spaincoast.js';
+import { SUNSET, drawPlains, drawSunset, sunsetLight } from './sunset.js';
 import { pumpkin, star } from './decorations.js';
 
 const FLOOR = 440, WOOD = '#D9A982';
@@ -38,8 +39,6 @@ const windowsOf = (home, room) => {
 // Whether something this far from `x` shows on the screen.
 const near = (room, x, reach) => x + reach > (room.camera ?? 0) && x - reach < (room.camera ?? 0) + (room.seen ?? room.width);
 
-// France has no seasons outside yet, so its windows always look out on summer.
-export const seasonInside = (home, season) => (home === 'mobile-france' ? 'summer' : season);
 const WARM = ['mobile-italy', 'mobile-spain'];   // no snow falls there
 
 // What is outside, drawn small and far away. Both windows share one long view, so the sun and
@@ -51,16 +50,21 @@ function outside(ctx, win, home, { season: real, time, shower, t }) {
   ctx.save();
   rr(ctx, win.x, win.y, win.w, win.h, win.r); ctx.clip();
   ctx.translate(slide, win.down); ctx.scale(FAR, FAR);
-  drawSky(ctx, VIEW, 412, air);
+  // In France it is always sunset, with the sun where the window by the bed can see it.
+  const france = home === 'mobile-france';
+  if (france) drawSunset(ctx, VIEW, { season, t, sunX: 640 }); else drawSky(ctx, VIEW, 412, air);
   if (home === 'mobile-sea' || home === 'mobile-spain') { drawSea(ctx, VIEW, air, home === 'mobile-spain' ? drawSpanishHills : undefined); drawSand(ctx, VIEW, 452, air); }
   else if (home === 'caravan') drawParkland(ctx, VIEW, 452, air);
+  else if (france) {
+    drawPlains(ctx, VIEW, 452, season);
+    for (let row = 0; row < 4; row++) for (let x = 300; x < VIEW.width; x += 26 + row * 5) dot(ctx, x + row * 9, 382 + row * 11, 13 + row * 3, L.snow ? ['#D8D0EE', '#FFFFFF'][row % 2] : row % 2 ? '#B9A0E6' : '#A58AD6', 5 + row * 1.6);
+  }
   else {
     if (home === 'mobile-street') drawFar(ctx, VIEW, 372, season); else if (home === 'mobile-italy') drawItalianHills(ctx, VIEW, 400, season); else drawHills(ctx, VIEW, 400, season);
     ctx.fillStyle = fade(ctx, 0, 340, 0, 452, lighter(L.grass, 0.2), darker(L.grass, 0.06)); ctx.fillRect(0, home === 'mobile-street' ? 366 : 344, VIEW.width, 200);
-    if (home === 'mobile-france') for (let row = 0; row < 4; row++) for (let x = 300; x < VIEW.width; x += 26 + row * 5) dot(ctx, x + row * 9, 352 + row * 11, 13 + row * 3, row % 2 ? '#B9A0E6' : '#A58AD6', 5 + row * 1.6);
   }
   ctx.save(); ctx.translate((win.x - slide) / FAR, 0); drawWeather(ctx, { width: win.w / FAR, height: 460, camera: 0 }, air); ctx.restore();
-  ctx.globalCompositeOperation = 'multiply'; ctx.fillStyle = lightAtTime(time).light; ctx.fillRect(0, -400, VIEW.width, 1200);
+  ctx.globalCompositeOperation = 'multiply'; ctx.fillStyle = france ? sunsetLight(season) : lightAtTime(time).light; ctx.fillRect(0, -400, VIEW.width, 1200);
   ctx.restore();
 }
 
@@ -109,9 +113,9 @@ function sill(ctx, x, y, season, night) {
 }
 
 function windows(ctx, room, home, air, dark = 0) {
-  const season = seasonInside(home, air.season), shower = season === air.season ? air.shower : 0;
+  const { season } = air;
   for (const win of windowsOf(home, room)) {
-    outside(ctx, win, home, { ...air, season, shower });
+    outside(ctx, win, home, air);
     if (dark < 1) windowFrame(ctx, win, home, season, false);
     if (dark > 0) { ctx.save(); ctx.globalAlpha = dark; windowFrame(ctx, win, home, season, true); ctx.restore(); }
   }
@@ -122,14 +126,14 @@ function windows(ctx, room, home, air, dark = 0) {
 // (D146) go on in two layers: `onFloor` under the furniture, `inRoom` in front of it but still
 // under the lamp's light. `starry` is whether the starry quilt is on the bed.
 export function drawInterior(ctx, view, { home = 'caravan', season, time, shower = 0, t, spots, cooking = false, lamp = 1, lying = false, starry = false, onFloor, inRoom }) {
-  const air = { season, time, shower, t }, at = (id) => spots.find((s) => s.id === id).x, inside = seasonInside(home, season);
+  const air = { season, time, shower, t }, at = (id) => spots.find((s) => s.id === id).x;
   walls(ctx, view, home);
   windows(ctx, view, home, air);
-  bunting(ctx, view, t, inside);
+  bunting(ctx, view, t, season);
   shelf(ctx, home);
   onFloor?.();
-  door(ctx, at('door'), home, inside, time);
-  cupboard(ctx, at('cupboard'), home, inside);
+  door(ctx, at('door'), home, season, time);
+  cupboard(ctx, at('cupboard'), home, season);
   if (home === 'caravan') plant(ctx, at('table')); else makingTable(ctx, at('table'));
   cooker(ctx, at('cooker'), t, home, cooking);
   desk(ctx, at('desk'));
@@ -208,7 +212,7 @@ function door(ctx, x, home, season, time) {
     // A letter box, and a mat to wipe your feet on.
     rr(c, x - 14, top + 132, 28, 9, 4, '#F6CF7A'); rr(c, x - 10, top + 135, 20, 2.4, 1.2, '#C99B52');
   });
-  const L = LOOK[season], sky = L.sky.map((s, i) => mix(mix(s, day.sky[i], day.much), day.light, 0.12));
+  const L = LOOK[season], sky = home === 'mobile-france' ? SUNSET[season].sky : L.sky.map((s, i) => mix(mix(s, day.sky[i], day.much), day.light, 0.12));
   rr(ctx, x - 21, top + 20, 42, 58, 18, fade(ctx, 0, top + 20, 0, top + 78, sky[0], sky[1], sky[2]));
   sprite(ctx, `door-hanging-${season}`, x - 24, top + 72, 48, 44, (c) => {
     c.translate(24, 22);

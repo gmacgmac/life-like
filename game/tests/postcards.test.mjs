@@ -2,14 +2,15 @@ import test from 'node:test';
 import assert from 'node:assert/strict';
 import { POSTCARDS, COUNTRIES, POSTCARD_PRICE } from '../data/postcards.js';
 import { FURNITURE } from '../data/furniture.js';
-import { cardOnSale, collectCard, collection, countCards, isGold } from '../src/engine/postcards.js';
+import { cardOnSale, collectCard, collection, countCards, isGold, cardTotal, hasGoldenTicket } from '../src/engine/postcards.js';
 import { noDecor, statusOf, putOut, putAway, cosyPoints, decorFrom, keepInRoom, thingOf } from '../src/engine/decor.js';
 import { SEASONS, SEASON_DAYS, seasonOn, mildSeason } from '../src/engine/seasons.js';
 import { roomWidth } from '../src/engine/homes.js';
+import { flightFare, ABROAD } from '../src/engine/travel.js';
 
 const have = (...ids) => ids.reduce((d, id) => collectCard(d, id).decor, noDecor());
 const cardsOf = (country) => POSTCARDS.filter((c) => c.country === country).map((c) => c.id);
-const italy = cardsOf('italy'), spain = cardsOf('spain');
+const italy = cardsOf('italy'), spain = cardsOf('spain'), france = cardsOf('france');
 
 test('every country has one card for each season, for €1, and no card shares a name with a thing from the shop', () => {
   assert.equal(POSTCARD_PRICE, 1);
@@ -61,12 +62,34 @@ test('each country is a set of its own: four from Italy are gold while Spain sti
 });
 
 test('each stand sells its own country in every season', () => {
-  for (const season of SEASONS) assert.deepEqual(['italy', 'spain'].map((c) => cardOnSale(c, season).id), [`card-italy-${season}`, `card-spain-${season}`]);
+  for (const season of SEASONS) assert.deepEqual(Object.keys(COUNTRIES).map((c) => cardOnSale(c, season).id), Object.keys(COUNTRIES).map((c) => `card-${c}-${season}`));
 });
 
 test('a refresh keeps your cards where you hung them', () => {
   const d = putOut(have(...italy), italy[2], 800, 150, 'mobile-italy');
   assert.deepEqual(decorFrom(JSON.parse(JSON.stringify(d)), 'mobile-italy'), d);
+});
+
+test('all twelve postcards win the golden ticket, in any order, and one short does not', () => {
+  const all = [...france, ...italy, ...spain];
+  assert.equal(all.length, 12);
+  for (const last of all) {
+    const eleven = have(...all.filter((id) => id !== last));
+    assert.deepEqual([hasGoldenTicket(eleven), cardTotal(eleven).have], [false, 11]);
+    assert.equal(hasGoldenTicket(collectCard(eleven, last).decor), true);
+  }
+  assert.equal(hasGoldenTicket(noDecor()), false);
+});
+
+test('the golden ticket is still yours after a refresh, and with your cards hung up or put away', () => {
+  const d = putOut(have(...italy, ...spain, ...france), france[0], 700, 150, 'caravan');
+  assert.equal(hasGoldenTicket(decorFrom(JSON.parse(JSON.stringify(d)), 'caravan')), true);
+  assert.equal(hasGoldenTicket(putAway(d, france[0])), true);
+});
+
+test('with the golden ticket every flight is free, there and back; without it they cost what they did', () => {
+  for (const from of ['airport', ...ABROAD]) for (const ticket of [true, false]) assert.equal(flightFare(from, ticket, true), 0);
+  assert.equal(flightFare('airport', false, false), 30);
 });
 
 test('abroad the winter is mild and every other season is itself', () => {

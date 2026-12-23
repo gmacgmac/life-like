@@ -2,12 +2,15 @@
 // with its own buildings and trees, so it looks like where you bought it. x, y is the
 // middle of the card and `w` how wide it is.
 
-import { SHADOW, ROUNDED, alpha, lighter, scatter, rr, dot, ball, fade, sprite } from './paint.js';
+import { SHADOW, ROUNDED, alpha, mix, lighter, scatter, rr, dot, ball, fade, sprite } from './paint.js';
 import { LOOK, leafBall } from './scenery.js';
 import { cypress } from './italyhills.js';
 import { paintHouse, paintChurch } from './italyhouses.js';
 import { paintCasa } from './spainhouses.js';
 import { paintCrown, paintTrunk, CROWN_AT } from './spaincoast.js';
+import { SUNSET } from './sunset.js';
+import { paintEiffel, paintMaison, TOWER_AT } from './parishouses.js';
+import { paintLavender } from './franceland.js';
 import { star, pumpkin } from './decorations.js';
 import { mildSeason } from '../engine/seasons.js';
 
@@ -15,6 +18,7 @@ const W = 104, H = 78, PIC = { x: -46, y: -33, w: 92, h: 55 };
 const PLACES = {
   italy: { name: 'ITALIA', paint: paintItaly, words: { winter: 'Buon Natale!', spring: 'Primavera', summer: 'Ciao, sole!', autumn: 'Autunno' } },
   spain: { name: 'ESPAÑA', paint: paintSpain, words: { winter: '¡Feliz Navidad!', spring: 'Primavera', summer: '¡Hola, sol!', autumn: 'Otoño' } },
+  france: { name: 'FRANCE', paint: paintFrance, words: { winter: 'Joyeux Noël !', spring: 'Le printemps', summer: 'Bonjour, soleil !', autumn: "L'automne" } },
 };
 
 function paintItaly(c, season) {
@@ -143,4 +147,41 @@ export function drawPostcard(ctx, card, x, y, w = W, { gold = false, t = 0 } = {
     const gx = -W / 2 + p * W; ctx.fillStyle = fade(ctx, gx, 0, gx + 26, 12, 'rgba(255,255,255,0)', 'rgba(255,255,255,0.95)', 'rgba(255,255,255,0)'); ctx.fillRect(-W / 2, -H / 2, W, H);
   }
   ctx.restore();
+}
+
+// France: this season's sunset over the river, the Eiffel Tower, and a corner of Paris.
+function paintFrance(c, season) {
+  const S = SUNSET[season], L = LOOK[season], next = scatter(31), { x, y, w, h } = PIC, low = y + h, floor = low - 11, night = season === 'winter';
+  c.fillStyle = fade(c, 0, y, 0, floor, ...S.sky); c.fillRect(x, y, w, h);
+  const sx = x + 60, sy = floor - 13; for (const [r, a] of [[27, 0.16], [19, 0.24], [12.5, 0.4]]) dot(c, sx, sy, r, alpha(S.glow, a)); dot(c, sx, sy, 7.6, lighter(S.sun, 0.4));
+  for (const [px, py, r] of [[8, 9, 5], [14, 7.6, 6], [21, 9, 5], [70, 6.4, 4.4], [76, 5.2, 5.6], [83, 6.6, 4.6]]) dot(c, x + px, y + py, r, alpha(mix(S.glow, '#FFFFFF', 0.45), 0.72), r * 0.34);
+  for (const [px, r, ry, colour] of [[18, 46, 15, S.far], [78, 44, 13, S.far], [48, 56, 8, mix(S.near, L.grass, 0.3)]]) dot(c, x + px, floor + 4, r, colour, ry);
+  const put = (px, py, s, paint) => { c.save(); c.translate(x + px, floor + py); c.scale(s, s); paint(); c.restore(); };
+  c.fillStyle = fade(c, 0, floor - 1, 0, low, lighter(L.path, 0.3), mix(L.path, '#EAD0CC', 0.5)); c.fillRect(x, floor - 1, w, 13);
+  put(66, 1, 0.13, () => paintMaison(c, { w: 176, floors: 2, i: 2 }, season));
+  put(33, 1, 0.105, () => paintEiffel(c, season));
+  if (season !== 'summer') { c.fillStyle = fade(c, 0, floor + 4, 0, low, mix(S.sky[2], S.sun, 0.4), mix(S.sky[1], S.sky[0], 0.3)); c.beginPath(); c.moveTo(x, low); c.lineTo(x, floor + 5); c.quadraticCurveTo(x + 40, floor + 2.6, x + w, floor + 5.6); c.lineTo(x + w, low); c.closePath(); c.fill(); for (let i = 0; i < 22; i++) rr(c, x + next() * w, floor + 5.6 + next() * 5, 3 + next() * 5, 0.55, 0.3, alpha('#FFF6E0', 0.75)); }
+  ({ winter: franceWinter, spring: franceSpring, summer: franceSummer, autumn: franceAutumn })[season](c, x, floor, next, L);
+  if (night) for (let i = 0; i < 34; i++) dot(c, x + next() * w, y + next() * h, 0.4 + next() * 0.7, 'rgba(255,255,255,0.92)');
+}
+function franceWinter(c, x, floor) {
+  for (let i = 0; i < 26; i++) { const f = Math.floor(i / 2) / 13, px = x + 33 + (i % 2 ? 1 : -1) * TOWER_AT(f) * 0.1, py = floor - f * 44; dot(c, px, py, 1.7, alpha(BULBS[i % 4], 0.45)); dot(c, px, py, 0.75, lighter(BULBS[i % 4], 0.4)); }
+  dot(c, x + 33, floor - 46, 4, 'rgba(255,236,170,0.5)'); star(c, x + 33, floor - 46, 2.2, '#FFE9A0');
+  // A hut at the Christmas market, under the snow.
+  const hx = x + 11; rr(c, hx - 6.6, floor - 9, 13.2, 12.6, 0.8, '#D3A083'); rr(c, hx - 5.2, floor - 7.6, 10.4, 5.4, 0.8, '#FFE2A0'); rr(c, hx - 7.2, floor - 2.6, 14.4, 1.4, 0.7, '#F6CDA2'); for (const [i, dx] of [-3.4, 0, 3.4].entries()) ball(c, hx + dx, floor - 5.6, 0.95, ['#F08F7E', '#8FC3A8', '#F6C75A'][i]);
+  c.fillStyle = '#FFFFFF'; c.beginPath(); c.moveTo(hx - 8.8, floor - 8); c.quadraticCurveTo(hx - 3, floor - 14, hx, floor - 16); c.quadraticCurveTo(hx + 3, floor - 14, hx + 8.8, floor - 8); c.quadraticCurveTo(hx + 4, floor - 6.6, hx, floor - 8); c.quadraticCurveTo(hx - 4, floor - 6.6, hx - 8.8, floor - 8); c.fill();
+}
+function franceSpring(c, x, floor, next, L) {
+  for (const [px, r] of [[9, 9], [58, 7], [88, 9]]) { rr(c, x + px - 0.8, floor - 11, 1.6, 15, 0.7, '#A07C78'); for (const [dx, dy] of [[-4, -11], [4, -12], [0, -17]]) leafBall(c, x + px + dx, floor + dy, r * 0.7, L.leaf, next, 34); }
+  for (let i = 0; i < 26; i++) { c.fillStyle = L.leaf[i % 3]; c.beginPath(); c.ellipse(x + next() * PIC.w, floor - 26 + next() * 36, 1.1, 0.6, next() * 3, 0, Math.PI * 2); c.fill(); }
+}
+function franceSummer(c, x, floor, next) {
+  for (const [px, py, r, a, b] of [[10, -34, 5.4, '#F58FA0', '#FFE0A0'], [54, -38, 4.4, '#7FC4E8', '#FFFBF0'], [82, -36, 3.4, '#B9A6E8', '#F9C6D4']]) {
+    const bx = x + px, by = floor + py; c.save(); c.beginPath(); c.moveTo(bx - r * 0.3, by + r * 1.5); c.bezierCurveTo(bx - r, by + r * 0.8, bx - r, by + r * 0.4, bx - r, by); c.arc(bx, by, r, Math.PI, 0); c.bezierCurveTo(bx + r, by + r * 0.4, bx + r, by + r * 0.8, bx + r * 0.3, by + r * 1.5); c.closePath(); c.clip(); c.fillStyle = fade(c, bx - r, 0, bx + r, 0, lighter(a, 0.3), a); c.fillRect(bx - r, by - r, r * 2, r * 3); dot(c, bx, by, r * 0.42, b, r * 1.6); c.restore(); rr(c, bx - r * 0.24, by + r * 1.8, r * 0.48, r * 0.4, 0.4, '#B98A72');
+  }
+  for (const [row, dy] of [[0, 4.4], [1, 8], [2, 12]]) for (let k = 0; k < 4; k++) { c.save(); c.translate(x - 2 + k * 25 - row * 4, floor + dy); c.scale(0.21 + row * 0.02, 0.21 + row * 0.02); paintLavender(c, 120, 32, 'summer', row * 5 + k); c.restore(); }
+}
+function franceAutumn(c, x, floor, next, L) {
+  for (const [px, r] of [[7, 9.5], [89, 9]]) { rr(c, x + px - 0.9, floor - 12, 1.8, 16, 0.8, '#94736E'); for (const [dx, dy] of [[-4, -12], [4, -13], [0, -19]]) leafBall(c, x + px + dx, floor + dy, r * 0.72, L.leaf, next, 36); }
+  for (let i = 0; i < 30; i++) { const f = i / 30; c.fillStyle = L.leaf[i % 3]; c.beginPath(); c.ellipse(x + 12 + f * 60 + Math.sin(f * 9) * 8, floor - 38 + f * 40 + Math.cos(f * 7) * 5, 1.9, 0.95, next() * 3, 0, Math.PI * 2); c.fill(); }
 }
