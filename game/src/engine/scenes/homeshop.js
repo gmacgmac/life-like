@@ -34,7 +34,7 @@ export function installHomeShopScene(core) {
   // Everything you can put up at home: the shop's things, then the postcards (D150).
   const COLLECTION = [...FURNITURE, ...POSTCARDS];
   const mine = () => COLLECTION.map((item) => ({ item, status: statusOf(g.decor, item.id), gold: isGold(g.decor, item.id) }));
-  const postcardView = () => ({ sets: Object.keys(COUNTRIES).map((country) => ({ country, cards: collection(g.decor, country) })), season: seasonOn(g.day), t: g.clock });
+  const postcardView = () => ({ sets: Object.keys(COUNTRIES).map((country) => ({ country, cards: collection(g.decor, country) })), index: g.phone.index, season: seasonOn(g.day), t: g.clock });
 
   // Buying is the same in the shop and on the phone. Returns what went wrong, or null.
   function buy(id) {

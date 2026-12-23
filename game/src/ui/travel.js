@@ -331,7 +331,7 @@ export function drawFlight(ctx, { view, t, ride, to }) {
 // Swimming (D128): out in the sea, only your head and shoulders above the waves, bobbing.
 export function drawSwimmer(ctx, look, x, ground, t) {
   // A little way out from the shore, so you are in the sea and not on the sand.
-  const water = ground - 62, bob = Math.sin(t * 3) * 3;
+  const water = ground - 96, bob = Math.sin(t * 3) * 3;
   ctx.save();
   ctx.beginPath(); ctx.rect(x - 90, 0, 180, water); ctx.clip();
   drawCharacter(ctx, look, { x, y: ground + 42 + bob, height: 196, facing: 1, pose: { phase: t * 5, walk: 0.5, breath: t } });

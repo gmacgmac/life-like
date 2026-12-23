@@ -2,19 +2,20 @@
 // lighthouse, waves washing up the sand, the pier, and what is on the beach in each season.
 // Nearer things slide past faster than far ones. x is on screen; `cam` is how far you walked.
 
-import { ROUNDED, SHADOW, alpha, mix, lighter, darker, rr, dot, ball, fade, sprite, strip, scatter, grain } from './paint.js';
+import { ROUNDED, SHADOW, alpha, mix, lighter, darker, rr, dot, ball, fade, sprite, strip, scatter } from './paint.js';
 import { LOOK, MOON, lightAtTime, moonUp, sunAt, flowerBed, snowCap } from './scenery.js';
 import { star } from './decorations.js';
 
 export const HORIZON = 250, SHORE = 366;
-const SEA = { winter: ['#B4C6E4', '#8FACD6', '#A9C6E0'], spring: ['#A4D6EC', '#74B8DE', '#9ADBDC'], summer: ['#8FD6F0', '#4FB3DF', '#8CE0DC'], autumn: ['#B4C8E4', '#86A9D0', '#AACDD6'] };
-const SAND = { winter: ['#EFE4DC', '#E2D2CB'], spring: ['#FBEBCB', '#F0D5AA'], summer: ['#FFEEC6', '#F6D69E'], autumn: ['#F4E0C4', '#E4C49E'] };
+const SEA = { winter: ['#B4C6E4', '#8FACD6', '#A9C6E0'], mild: ['#A9CCEC', '#76AEDC', '#9CD3DC'], spring: ['#A4D6EC', '#74B8DE', '#9ADBDC'], summer: ['#8FD6F0', '#4FB3DF', '#8CE0DC'], autumn: ['#B4C8E4', '#86A9D0', '#AACDD6'] };
+export const SAND = { winter: ['#EFE4DC', '#E2D2CB'], mild: ['#F8E9CE', '#EBD0AA'], spring: ['#FBEBCB', '#F0D5AA'], summer: ['#FFEEC6', '#F6D69E'], autumn: ['#F4E0C4', '#E4C49E'] };
 const wrap = (v, span) => ((v % span) + span) % span;
 const line = (c, colour, width, ...p) => { c.strokeStyle = colour; c.lineWidth = width; c.lineCap = 'round'; c.beginPath(); c.moveTo(p[0], p[1]); for (let i = 2; i < p.length; i += 2) c.lineTo(p[i], p[i + 1]); c.stroke(); };
 
-export function drawSea(ctx, view, { season, time, t }) {
+// `land` paints what stands across the water: white cliffs here, or another country's hills.
+export function drawSea(ctx, view, { season, time, t }, land = headland) {
   const day = lightAtTime(time), cam = view.camera, sea = SEA[season].map((c, i) => mix(c, day.sky[i ? 1 : 2], day.much * [0.62, 0.36, 0.3][i]));
-  headland(ctx, view, season);
+  land(ctx, view, season);
   ctx.fillStyle = fade(ctx, 0, HORIZON, 0, SHORE + 8, ...sea);
   ctx.fillRect(0, HORIZON, view.width, SHORE + 8 - HORIZON);
   // Haze where the sea meets the sky, so there is no hard line.

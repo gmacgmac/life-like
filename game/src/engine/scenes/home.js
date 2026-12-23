@@ -29,6 +29,7 @@ import { drawWalker } from '../../ui/travel.js';
 import { homeOf, roomWidth, cupboardFull, isAbroad } from '../homes.js';
 import { CAR_STOPS, VAN_ROUNDS_FOR_CAR } from '../driving.js';
 import { SWAPS, SWAP_FEE, swapMoney, euro, E_CARD_LIMIT } from '../currency.js';
+import { COUNTRIES } from '../../../data/postcards.js';
 import { drawHome, drawPhone, drawTaxiRide, PHONE_APPS, TAXI_STOPS } from '../../ui/home.js';
 
 export function installHomeScene(core) {
@@ -338,6 +339,11 @@ export function installHomeScene(core) {
     if (ph.app === 'wallet') { swapIn(ph, enter, SWAP_FEE); return; }
     if (ph.app === 'car') { carApp(ph, enter); return; }
     if (ph.app === 'homeshop') { core.homeShopApp(ph, enter); return; }
+    // One page for each country; any arrow turns it.
+    if (ph.app === 'postcards') {
+      const n = Object.keys(COUNTRIES).length, turn = (input.tapped('ArrowRight') || input.tapped('ArrowDown')) - (input.tapped('ArrowLeft') || input.tapped('ArrowUp'));
+      ph.index = (ph.index + n + turn) % n;
+    }
     if (ph.app === 'bustum' && input.tapped('ArrowLeft')) ph.index = (ph.index + KINDS.length - 1) % KINDS.length;
     if (ph.app === 'bustum' && input.tapped('ArrowRight')) ph.index = (ph.index + 1) % KINDS.length;
     if (ph.app !== 'taxi') { if (enter) Object.assign(ph, { app: null, index: 0 }); return; }

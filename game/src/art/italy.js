@@ -10,11 +10,11 @@ import { signBoard, CREAM, RED } from './sign.js';
 import { lampPost } from './street.js';
 import { LOOK, drawSky, drawTree, drawWeather, halo, lampsLit } from './scenery.js';
 import { drawItalianHills, cypress } from './italyhills.js';
-import { aeroporto, church, churchWindows, house, houseWindows, pergola, pizzeria, pizzeriaWindows, pot, spill, AIR } from './italyhouses.js';
+import { aeroporto, church, churchWindows, house, houseWindows, pergola, pizzeria, pizzeriaWindows, pot, spill, airportWindows } from './italyhouses.js';
 import { drawGroundShadow } from './effects.js';
 import { pumpkin, star } from './decorations.js';
-import { drawPostcard } from './postcards.js';
-import { SHADOW, ROUNDED, alpha, mix, lighter, darker, rr, dot, ball, fade, sprite, strip, scatter } from './paint.js';
+import { BULBS, cardStand, speech, twinkles } from './abroad.js';
+import { SHADOW, alpha, mix, lighter, darker, rr, dot, ball, fade, sprite, strip, scatter } from './paint.js';
 
 export const ITALY = {
   groundY: 452,
@@ -46,7 +46,7 @@ export const italyLamps = (view) => LAMPS.map((x) => x - view.camera);
 export function italyWindows(view, { vanOpen }) {
   const g = ITALY.groundY, cam = view.camera;
   return [
-    { x: ITALY.gateX - AIR.w / 2 + 20, y: g - 108, w: AIR.w - 40, h: 58, r: 11 }, ...hotelWindows(ITALY.hotelX - 120, g),
+    ...airportWindows(ITALY.gateX, g), ...hotelWindows(ITALY.hotelX - 120, g),
     ...HOUSES.flatMap((h) => houseWindows(h, g)).filter((w) => !hidden(w)), ...pizzeriaWindows(ITALY.pizzaX, g).slice(vanOpen ? 0 : 2), ...churchWindows(ITALY.churchX, g),
   ].map((w) => ({ ...w, x: w.x - cam })).filter((w) => w.x > -200 && w.x < view.width + 100);
 }
@@ -74,7 +74,7 @@ export function drawItaly(ctx, view, t, { vanOpen = true, season = 'summer', tim
   if (season === 'autumn') for (const [x, r] of [[1836, 21], [1868, 15], [676, 17], [2216, 19], [2648, 16]]) if (on(x, 40)) harvest(ctx, x, g, r);
   if (on(900, 60)) scooter(ctx, 893, g);
   if (on(ITALY.gelatoX, 110)) gelato(ctx, ITALY.gelatoX, t, season, vanOpen);
-  if (on(ITALY.cardsX, 80)) cardStand(ctx, ITALY.cardsX, card);
+  if (on(ITALY.cardsX, 80)) cardStand(ctx, ITALY.cardsX, g, card);
   if (on(TREE, 120)) { if (season === 'mild') christmasTree(ctx, TREE, g); else drawTree(ctx, TREE, g, season, 2, t, 0.92); }
   if (on(ITALY.fountainX, 130)) fountain(ctx, ITALY.fountainX, t);
   if (on(ITALY.fountainX - 150, 90)) pigeons(ctx, ITALY.fountainX - 160, g, t);
@@ -85,7 +85,6 @@ export function drawItaly(ctx, view, t, { vanOpen = true, season = 'summer', tim
 // winter, the tree, and the fountain, lit from under its water.
 // Each hangs from [x, height] to [x, height]: from a lamp, along the houses, to the next lamp.
 const STRINGS = [[616, 180, 800, 236], [800, 236, 964, 206], [964, 206, 1158, 180], [2098, 240, 2256, 206], [2256, 206, 2430, 236], [2430, 236, 2610, 180]];
-const BULBS = ['#FFD66E', '#FF9FB2', '#8FDCA8', '#8CC8F4', '#FFF0C0'];
 export function italyGlow(ctx, view, t, { season, time }) {
   const g = ITALY.groundY, cam = view.camera, lit = lampsLit(time);
   ctx.save();
@@ -102,15 +101,6 @@ export function italyGlow(ctx, view, t, { season, time }) {
   }
   ctx.restore();
 }
-function twinkles(ctx, a, y, b, y2, t, lit) {
-  const n = Math.round((b - a) / 19), at = (i) => { const f = i / n; return [a + (b - a) * f, y + (y2 - y) * f + f * (1 - f) * 108]; };
-  line(ctx, 'rgba(110,130,120,0.75)', 1.6, (p) => { p.moveTo(a, y); p.quadraticCurveTo((a + b) / 2, (y + y2) / 2 + 54, b, y2); });
-  for (let i = 1; i < n; i++) {
-    const [x, by] = at(i), bright = 0.55 + 0.45 * Math.sin(t * 2.2 + i * 1.9), colour = BULBS[i % 5];
-    ctx.globalCompositeOperation = 'screen'; halo(ctx, x, by + 5, 12 + 14 * lit, colour, (0.3 + 0.5 * lit) * bright);
-    ctx.globalCompositeOperation = 'source-over'; dot(ctx, x, by + 5, 3.4, lighter(colour, 0.1 + bright * 0.55), 4.4);
-  }
-}
 
 // Out in the square, nearer than the buildings: the lamps, the weather, and people going for an
 // evening walk, who call out hello the Italian way.
@@ -126,12 +116,6 @@ export function drawItalyPeople(ctx, view, t, { season, time, shower }) {
     const say = Math.sin(t * 0.5 + i * 1.7);
     if (say > 0.8) speech(ctx, x + 34, g - 196, 'Ciao!', Math.min(1, (say - 0.8) * 12));
   }
-}
-function speech(ctx, x, y, words, grown) {
-  ctx.save(); ctx.translate(x, y); ctx.scale(grown, grown);
-  ctx.fillStyle = '#FFFDF6'; ctx.beginPath(); ctx.roundRect(-29, -16, 58, 32, 16); ctx.moveTo(-14, 11); ctx.lineTo(-22, 27); ctx.lineTo(-1, 14); ctx.closePath(); ctx.fill();
-  ctx.font = `700 14px ${ROUNDED}`; ctx.textAlign = 'center'; ctx.fillStyle = '#5A4B6C'; ctx.fillText(words, 0, 5); ctx.textAlign = 'left';
-  ctx.restore();
 }
 
 // The square itself: little round-edged stones, bigger as they come nearer, with pale stone bands.
@@ -300,18 +284,4 @@ function gelato(ctx, x, t, season, open) {
     for (const wx of [-46, 46]) { line(c, '#C98A7A', 4, (p) => p.arc(wx, -17, 17, 0, Math.PI * 2)); for (let k = 0; k < 8; k++) line(c, '#D9A08E', 1.6, (p) => { p.moveTo(wx, -17); p.lineTo(wx + Math.cos(k * 0.785) * 16, -17 + Math.sin(k * 0.785) * 16); }); ball(c, wx, -17, 4.4, '#FFE3A6'); }
   });
   signBoard(ctx, x, g - 66, open ? 'GELATO €2' : 'CLOSED', { h: 24, size: 13, colour: CREAM, ink: RED });
-}
-
-// The postcard stand: a rack that turns, full of the one card you can get this season.
-function cardStand(ctx, x, card) {
-  const g = ITALY.groundY;
-  sprite(ctx, 'italy-card-rack', x - 60, g - 160, 120, 168, (c) => {
-    c.translate(60, 160);
-    dot(c, 0, 0, 36, alpha(SHADOW, 0.3), 5);
-    rr(c, -2.5, -150, 5, 150, 2, '#8C82A8'); for (const s of [-1, 1]) line(c, '#8C82A8', 4, (p) => { p.moveTo(0, -8); p.lineTo(s * 24, -1); });
-    rr(c, -50, -136, 100, 114, 11, fade(c, -50, 0, 50, 0, '#FFFBF2', '#F6DFC6', '#DDBDAC')); rr(c, -45, -131, 90, 104, 8, 'rgba(150,120,150,0.13)');
-    ball(c, 0, -152, 5, '#FFD98A');
-  });
-  if (card) for (let row = 0; row < 3; row++) for (let col = 0; col < 2; col++) { drawPostcard(ctx, card, x - 21.5 + col * 43, g - 113 + row * 34, 40); rr(ctx, x - 42 + col * 43, g - 100 + row * 34, 41, 3, 1.5, '#B9A0B4'); }
-  signBoard(ctx, x, g - 172, 'POSTCARDS €1', { h: 24, size: 12, colour: CREAM, ink: '#3E7A9C' });
 }

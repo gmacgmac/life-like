@@ -39,7 +39,7 @@ export function beachThings(ctx, season, t, y) {
   things[season]();
 }
 
-function parasol(ctx, x, y, t, colour, i) {
+export function parasol(ctx, x, y, t, colour, i) {
   sprite(ctx, `lounge-${i}`, x - 60, y - 34, 130, 42, (c) => {
     c.translate(60, 34);
     // A towel, and a deckchair with a striped seat.
@@ -62,7 +62,7 @@ function parasol(ctx, x, y, t, colour, i) {
   ctx.restore();
 }
 
-function sandcastle(ctx, x, y, season, t) {
+export function sandcastle(ctx, x, y, season, t) {
   const snow = LOOK[season].snow;
   sprite(ctx, `castle-${season}`, x - 46, y - 52, 92, 60, (c) => {
     c.translate(46, 52);
@@ -79,7 +79,7 @@ function sandcastle(ctx, x, y, season, t) {
   ctx.fillStyle = '#F08F9C'; ctx.beginPath(); ctx.moveTo(x + 1, y - 62); ctx.quadraticCurveTo(x + 8, y - 62 + Math.sin(t * 5) * 2, x + 14, y - 57); ctx.lineTo(x + 1, y - 52); ctx.closePath(); ctx.fill();
 }
 
-function beachBall(ctx, x, y) {
+export function beachBall(ctx, x, y) {
   sprite(ctx, 'beach-ball-small', x - 15, y - 26, 30, 32, (c) => {
     dot(c, 16, 28, 11, alpha(SHADOW, 0.25), 2.6);
     c.save(); c.beginPath(); c.arc(15, 15, 12.5, 0, Math.PI * 2); c.clip();
@@ -89,7 +89,7 @@ function beachBall(ctx, x, y) {
 }
 
 // A kite tied to a peg, swooping about on the breeze with its tail of bows.
-function kite(ctx, x, y, t, colour, second) {
+export function kite(ctx, x, y, t, colour, second) {
   const kx = x + 34 + Math.sin(t * 0.7) * 26, ky = 128 + Math.sin(t * 1.1) * 15, tilt = Math.sin(t * 0.7 + 0.6) * 0.24;
   ctx.save();
   ctx.lineCap = 'round'; ctx.strokeStyle = 'rgba(255,255,255,0.85)'; ctx.lineWidth = 1.2;
@@ -157,7 +157,7 @@ export function bonfireGlow(ctx, x, y, t, time) {
   ctx.restore();
 }
 
-function windbreak(ctx, x, y) {
+export function windbreak(ctx, x, y) {
   sprite(ctx, 'windbreak', x - 62, y - 46, 124, 54, (c) => {
     c.translate(62, 46);
     dot(c, 0, 2, 56, alpha(SHADOW, 0.22), 4);

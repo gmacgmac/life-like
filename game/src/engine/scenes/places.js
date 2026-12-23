@@ -25,7 +25,7 @@ import { cardOnSale, collectCard, collection, countCards, isGold } from '../post
 import { statusOf } from '../decor.js';
 import { drawCardStand } from '../../ui/postcards.js';
 import { drawFrance, FRANCE, walkersAt, drawCarouselRide, drawParisView } from '../../art/france.js';
-import { drawSpain, SPAIN } from '../../art/spain.js';
+import { drawSpain, drawSpainPeople, spainWindows, spainLamps, spainGlow, SPAIN } from '../../art/spain.js';
 import { drawNight } from '../../art/night.js';
 import { drawStreetHud } from '../../ui/card.js';
 import { HOTELS } from '../hotels.js';
@@ -301,6 +301,7 @@ export function installPlacesScene(core) {
     // A long road (D128): the beach at one end, the town square at the other.
     spain: {
       stop: 'spain', layout: SPAIN, draw: drawSpain,
+      soft: { people: drawSpainPeople, windows: spainWindows, lamps: spainLamps, glow: spainGlow, mild: true },
       welcome: '¡Bienvenidos a España! Welcome to Spain! \u{1F1EA}\u{1F1F8}',
       arrive: { plane: SPAIN.gateX },
       spots: [
@@ -314,6 +315,7 @@ export function installPlacesScene(core) {
           prompt: () => (open() ? `Café: press Enter for ${SPAIN_FOOD.paella.name} (${cash(SPAIN_FOOD.paella.price)})` : 'The café is closed for the night') },
         { x: SPAIN.flamencoX, act: start('dance'), prompt: () => 'Flamenco! Press Enter to dance with them' },
         hotelSpot('spain', SPAIN.hotelX),
+        cardSpot('spain', SPAIN.cardsX),
         ...SPAIN.oranges.map(orangeSpot),
       ],
     },

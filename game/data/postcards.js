@@ -11,7 +11,11 @@ export const POSTCARDS = [
   card('italy', 'spring', 'Spring in Italy', 'pink blossom by the fountain'),
   card('italy', 'summer', 'Summer in Italy', 'sunflowers in the sunshine'),
   card('italy', 'autumn', 'Autumn in Italy', 'golden hills and pumpkins'),
+  card('spain', 'winter', 'Winter in Spain', 'fairy lights on the palm trees'),
+  card('spain', 'spring', 'Spring in Spain', 'kites and orange blossom'),
+  card('spain', 'summer', 'Summer in Spain', 'umbrellas by the sparkly sea'),
+  card('spain', 'autumn', 'Autumn in Spain', 'surfers and paper lanterns'),
 ];
 
-export const COUNTRIES = { italy: { name: 'Italy', flag: '🇮🇹' } };
+export const COUNTRIES = { italy: { name: 'Italy', flag: '🇮🇹' }, spain: { name: 'Spain', flag: '🇪🇸' } };
 export const postcardOf = (id) => POSTCARDS.find((c) => c.id === id);

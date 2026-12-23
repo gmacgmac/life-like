@@ -1,10 +1,11 @@
 // Decorating your home (D146) on screen: your collection as a page of cards with the cosy stars
 // on top, the thing you are moving about, and the Big Home Shop's app on the phone.
 
-import { ROUNDED, SHADOW, alpha, rr, dot, fade } from '../art/paint.js';
+import { ROUNDED, SHADOW, alpha, rr, fade } from '../art/paint.js';
 import { star } from '../art/decorations.js';
 import { drawThingIcon } from '../art/furniture.js';
 import { text } from './office.js';
+import { COUNTRIES } from '../../data/postcards.js';
 
 const PLUM = '#5A4B6C';
 const write = (ctx, words, x, y, size, { colour = PLUM, weight = 700, align = 'center' } = {}) => {
@@ -49,14 +50,14 @@ export function drawDecorPanel(ctx, view, { cards, index, stars, most, next, t }
     rr(ctx, cx, cy, CARD.w, CARD.h, 16, on ? '#FFF1C4' : mine ? '#FFFFFF' : 'rgba(255,255,255,0.45)');
     if (on) { ctx.strokeStyle = '#F2B84B'; ctx.lineWidth = 3; ctx.stroke(); }
     ctx.save(); if (!mine) ctx.globalAlpha = 0.28; drawThingIcon(ctx, item.id, cx + 46, cy + 48, item.season ? 78 : 66, t, gold); ctx.restore();
-    write(ctx, item.season ? { winter: 'Winter', spring: 'Spring', summer: 'Summer', autumn: 'Autumn' }[item.season] : item.name, cx + (item.season ? 92 : 88), cy + 32, 12.5, { align: 'left', colour: mine ? PLUM : '#9A8DAA' });
+    write(ctx, item.season ? `${{ winter: 'Winter', spring: 'Spring', summer: 'Summer', autumn: 'Autumn' }[item.season]} ${COUNTRIES[item.country].flag}` : item.name, cx + (item.season ? 92 : 88), cy + 32, 12.5, { align: 'left', colour: mine ? PLUM : '#9A8DAA' });
     moons(ctx, cx + 95, cy + 47, 6.4, item.cosy, mine ? undefined : '#CFC6DC');
-    const [words, colour] = LABEL[status] ?? [item.season ? `Sold there in ${item.season}` : `£${item.price} in the shop`, '#9A8DAA'];
+    const [words, colour] = LABEL[status] ?? [item.season ? `${COUNTRIES[item.country].name}, in ${item.season}` : `£${item.price} in the shop`, '#9A8DAA'];
     write(ctx, words, cx + CARD.w / 2, cy + 94, 11, { colour });
   });
-  if (page) ['Every season the stand in the square in Italy has a new postcard.', 'Get all 4 and they turn into shiny gold frames!'].forEach((words, k) => write(ctx, words, view.width / 2, y + 236 + k * 24, 14.5, { colour: '#75668A' }));
+  if (page) write(ctx, `Each season the stands in ${Object.values(COUNTRIES).map((c) => c.name).join(' and ')} have a new postcard. Get all 4 from a country for gold frames!`, view.width / 2, y + h - 48, 13);
   const pick = cards[index].status;
-  write(ctx, `Arrows choose  ·  ${{ out: 'Enter to move it  ·  X to put it in the box', box: 'Enter to put it in your room', coming: 'The van brings it tomorrow morning', none: page ? 'Get it at the postcard stand in Italy' : 'Get it at the Big Home Shop, or on your phone' }[pick]}  ·  Esc to close`, view.width / 2, y + h - 18, 12.5, { colour: '#75668A' });
+  write(ctx, `Arrows choose  ·  ${{ out: 'Enter to move it  ·  X to put it in the box', box: 'Enter to put it in your room', coming: 'The van brings it tomorrow morning', none: page ? `Get it at the postcard stand in ${COUNTRIES[cards[index].item.country].name}` : 'Get it at the Big Home Shop, or on your phone' }[pick]}  ·  Esc to close`, view.width / 2, y + h - 18, 12.5, { colour: '#75668A' });
 }
 
 // Round the thing you are holding, so you can see it is still moving.

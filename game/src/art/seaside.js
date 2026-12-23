@@ -215,7 +215,7 @@ function van(ctx, x, t, open, season) {
 }
 
 // Seagulls gliding about on white wings with grey tips.
-function gulls(ctx, view, t) {
+export function gulls(ctx, view, t) {
   ctx.save();
   for (let i = 0; i < 5; i++) {
     const size = [1, 0.7, 0.85, 0.55, 0.75][i], span = view.width + 160;

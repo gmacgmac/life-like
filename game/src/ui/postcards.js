@@ -1,7 +1,7 @@
 // The postcard stand close up, and your collection on the phone (D150). Drawing only: the rules
 // are in engine/postcards.js.
 
-import { ROUNDED, SHADOW, alpha, rr, fade } from '../art/paint.js';
+import { ROUNDED, SHADOW, alpha, rr, dot, fade } from '../art/paint.js';
 import { drawPostcard } from '../art/postcards.js';
 import { COUNTRIES } from '../../data/postcards.js';
 
@@ -44,21 +44,20 @@ export function drawCardStand(ctx, view, { card, cards, country, price, yours, m
   write(ctx, yours ? 'Enter to go back' : 'Enter to buy it  ·  Esc to go back', view.width / 2, y + h - 16, 12.5, { colour: SOFT, weight: 500 });
 }
 
-// On the phone: every card there is, the ones you have and the ones still to find.
-export function drawPostcardApp(ctx, { x, y, w, sets, season, t }) {
-  let top = y;
-  for (const { country, cards } of sets) {
-    const gold = have(cards) === cards.length;
-    write(ctx, `${COUNTRIES[country].flag} ${COUNTRIES[country].name}`, x + 2, top + 12, 14, { align: 'left' });
-    write(ctx, gold ? 'All 4! ✨' : `${have(cards)} of ${cards.length}`, x + w - 2, top + 12, 13, { align: 'right', colour: gold ? '#B07A1E' : SOFT });
-    cards.forEach((c, i) => {
-      const cx = x + w * (i % 2 ? 0.75 : 0.25), cy = top + 66 + Math.floor(i / 2) * 116;
-      slot(ctx, c, cx, cy, 98, gold, t);
-      write(ctx, SEASON_WORDS[c.item.season], cx, cy + 54, 11.5);
-      write(ctx, { out: 'On your wall', box: 'In the box' }[c.status] ?? (c.item.season === season ? 'On sale now!' : 'Not yet'), cx, cy + 68, 10, { weight: 500, colour: c.status === 'none' ? (c.item.season === season ? '#C0454C' : '#9A8DAA') : '#2B7F5F' });
-    });
-    top += 268;
-  }
-  write(ctx, 'Each card is only sold in its own season.', x + w / 2, top + 6, 10.5, { weight: 500, colour: SOFT });
-  write(ctx, 'Get all 4 for shiny gold frames!', x + w / 2, top + 22, 10.5, { weight: 500, colour: SOFT });
+// On the phone: a page for each country, with the cards you have and the ones still to find.
+export function drawPostcardApp(ctx, { x, y, w, sets, index, season, t }) {
+  const { country, cards } = sets[index], top = y;
+  const gold = have(cards) === cards.length;
+  write(ctx, `${COUNTRIES[country].flag} ${COUNTRIES[country].name}`, x + 2, top + 12, 14, { align: 'left' });
+  write(ctx, gold ? 'All 4! ✨' : `${have(cards)} of ${cards.length}`, x + w - 2, top + 12, 13, { align: 'right', colour: gold ? '#B07A1E' : SOFT });
+  cards.forEach((c, i) => {
+    const cx = x + w * (i % 2 ? 0.75 : 0.25), cy = top + 66 + Math.floor(i / 2) * 116;
+    slot(ctx, c, cx, cy, 98, gold, t);
+    write(ctx, SEASON_WORDS[c.item.season], cx, cy + 54, 11.5);
+    write(ctx, { out: 'On your wall', box: 'In the box' }[c.status] ?? (c.item.season === season ? 'On sale now!' : 'Not yet'), cx, cy + 68, 10, { weight: 500, colour: c.status === 'none' ? (c.item.season === season ? '#C0454C' : '#9A8DAA') : '#2B7F5F' });
+  });
+  sets.forEach((s, k) => dot(ctx, x + w / 2 + (k - (sets.length - 1) / 2) * 15, top + 316, k === index ? 4.6 : 3.4, k === index ? '#E58FAE' : '#DCD0E2'));
+  write(ctx, '← → for another country', x + w / 2, top + 338, 11, { colour: PLUM });
+  write(ctx, 'Each card is only sold in its own season.', x + w / 2, top + 274, 10.5, { weight: 500, colour: SOFT });
+  write(ctx, 'Get all 4 for shiny gold frames!', x + w / 2, top + 290, 10.5, { weight: 500, colour: SOFT });
 }

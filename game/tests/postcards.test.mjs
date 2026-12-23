@@ -8,7 +8,8 @@ import { SEASONS, SEASON_DAYS, seasonOn, mildSeason } from '../src/engine/season
 import { roomWidth } from '../src/engine/homes.js';
 
 const have = (...ids) => ids.reduce((d, id) => collectCard(d, id).decor, noDecor());
-const italy = POSTCARDS.filter((c) => c.country === 'italy').map((c) => c.id);
+const cardsOf = (country) => POSTCARDS.filter((c) => c.country === country).map((c) => c.id);
+const italy = cardsOf('italy'), spain = cardsOf('spain');
 
 test('every country has one card for each season, for €1, and no card shares a name with a thing from the shop', () => {
   assert.equal(POSTCARD_PRICE, 1);
@@ -48,6 +49,19 @@ test('the frames turn gold when you have all four, wherever they are, and not be
   assert.deepEqual(collection(three, 'italy').map((c) => c.status), ['box', 'box', 'box', 'none']);
   for (const id of italy) assert.equal(isGold(putOut(four, italy[0], 700, 200, 'caravan'), id), true);
   assert.equal(isGold(four, 'poster'), false, 'only postcards have a gold frame');
+});
+
+test('each country is a set of its own: four from Italy are gold while Spain still has some to find', () => {
+  const d = have(...italy, spain[0]);
+  assert.equal(isGold(d, italy[0]), true);
+  assert.equal(isGold(d, spain[0]), false);
+  assert.deepEqual([countCards(d, 'italy'), countCards(d, 'spain')], [4, 1]);
+  const both = have(...italy, ...spain);
+  for (const id of [...italy, ...spain]) assert.equal(isGold(both, id), true);
+});
+
+test('each stand sells its own country in every season', () => {
+  for (const season of SEASONS) assert.deepEqual(['italy', 'spain'].map((c) => cardOnSale(c, season).id), [`card-italy-${season}`, `card-spain-${season}`]);
 });
 
 test('a refresh keeps your cards where you hung them', () => {

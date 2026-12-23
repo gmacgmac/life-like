@@ -98,16 +98,19 @@ export function pot(ctx, x, g, season, lemon = false) {
   });
 }
 
-export const AIR = { w: 270, h: 168 };
+const AIR = { w: 270, h: 168 };
+// The two side panes light up at night. The middle stays dark, as the gate sign hangs over it.
+export const airportWindows = (x, g) => [-115, 61].map((dx, i) => ({ x: x + dx, y: g - 108, w: 54, h: 58, r: i ? [2, 11, 11, 2] : [11, 2, 2, 11] }));
 // The little airport: cream walls, a wide window on the runway, and a striped wind sock.
-export function aeroporto(ctx, x, g, t, season) {
-  sprite(ctx, `italy-airport-${season}`, x - 160, g - 210, 320, 218, (c) => {
+const ITALIAN = { id: 'italy', name: 'AEROPORTO', gate: 'GATE 2 → HOME', roof: TILE, colour: BLUE, sock: '#F08A7E' };
+export function aeroporto(ctx, x, g, t, season, { id, name, gate, roof, colour, sock } = ITALIAN) {
+  sprite(ctx, `${id}-airport-${season}`, x - 160, g - 210, 320, 218, (c) => {
     c.translate(160, 210);
     const { w, h } = AIR, l = -w / 2;
     dot(c, 0, 0, w * 0.55, alpha(SHADOW, 0.28), 6);
     rr(c, l, -h, w, h, [26, 26, 0, 0], fade(c, l, 0, -l, 0, '#FFFBF0', '#F8E9D2', '#E8D3C8'));
     rr(c, l, -14, w, 14, 0, '#DDBFB0');
-    rr(c, l - 8, -h - 6, w + 16, 15, 7.5, fade(c, 0, -h - 6, 0, -h + 9, '#F0AE8E', '#DB8D6C'));
+    rr(c, l - 8, -h - 6, w + 16, 15, 7.5, fade(c, 0, -h - 6, 0, -h + 9, lighter(roof, 0.3), roof));
     rr(c, l + 16, -112, w - 32, 66, 14, '#FFFFFF'); rr(c, l + 20, -108, w - 40, 58, 11, fade(c, 0, -108, 0, -50, '#A9D0EE', '#E6F2F6'));
     c.save(); rr(c, l + 20, -108, w - 40, 58, 11); c.clip();
     // A plane waiting on the grass outside.
@@ -119,12 +122,12 @@ export function aeroporto(ctx, x, g, t, season) {
     for (const s of [-1, 1]) { const dx = s < 0 ? -35 : 1.5; rr(c, dx, -83, 33.5, 83, [s < 0 ? 14 : 3, s < 0 ? 3 : 14, 0, 0], fade(c, 0, -83, 0, 0, '#CBE2F2', '#F6EBD6')); rr(c, s * 6 - 1.5, -44, 3, 16, 1.5, '#8C82A8'); }
     spill(c, l + 18, -46, 68, season, 91); spill(c, 50, -46, 68, season, 92);
   });
-  signBoard(ctx, x, g - AIR.h + 13, '✈️  AEROPORTO', { w: 214, h: 32, size: 16, colour: BLUE });
-  signBoard(ctx, x, g - 116, 'GATE 2 → HOME', { h: 23, size: 11.5 });
+  signBoard(ctx, x, g - AIR.h + 13, `✈️  ${name}`, { w: 214, h: 32, size: 16, colour });
+  signBoard(ctx, x, g - 116, gate, { h: 23, size: 11.5 });
   // The wind sock fills and drops.
   const px = x + 118, py = g - AIR.h - 6, blow = Math.sin(t * 1.4) * 4;
   rr(ctx, px - 1.5, py - 44, 3, 46, 1.5, '#8C82A8');
-  for (let k = 0; k < 4; k++) { ctx.fillStyle = k % 2 ? '#FFFBF4' : '#F08A7E'; const a = px + k * 9, b = a + 9.5, y = (q) => py - 40 + (q - px) * 0.16 + Math.sin(t * 5 + q * 0.1) * 1.4 + blow * ((q - px) / 40); ctx.beginPath(); ctx.moveTo(a, y(a) - 7 + k); ctx.lineTo(b, y(b) - 6 + k); ctx.lineTo(b, y(b) + 6 - k); ctx.lineTo(a, y(a) + 7 - k); ctx.closePath(); ctx.fill(); }
+  for (let k = 0; k < 4; k++) { ctx.fillStyle = k % 2 ? '#FFFBF4' : sock; const a = px + k * 9, b = a + 9.5, y = (q) => py - 40 + (q - px) * 0.16 + Math.sin(t * 5 + q * 0.1) * 1.4 + blow * ((q - px) / 40); ctx.beginPath(); ctx.moveTo(a, y(a) - 7 + k); ctx.lineTo(b, y(b) - 6 + k); ctx.lineTo(b, y(b) + 6 - k); ctx.lineTo(a, y(a) + 7 - k); ctx.closePath(); ctx.fill(); }
 }
 
 export const PIZZA = { w: 270, h: 224 };

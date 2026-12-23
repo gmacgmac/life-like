@@ -8,6 +8,7 @@ import { SHADOW, alpha, mix, lighter, darker, rr, dot, ball, fade, sprite, scatt
 import { LOOK, drawSky, drawFar, drawHills, drawWeather, lightAtTime, lampsLit, leafBall, flowerBed, halo } from './scenery.js';
 import { drawParkland } from './parkland.js';
 import { drawSea, drawSand } from './coast.js';
+import { drawSpanishHills } from './spaincoast.js';
 import { pumpkin, star } from './decorations.js';
 
 const FLOOR = 440, WOOD = '#D9A982';
@@ -37,21 +38,21 @@ const windowsOf = (home, room) => {
 // Whether something this far from `x` shows on the screen.
 const near = (room, x, reach) => x + reach > (room.camera ?? 0) && x - reach < (room.camera ?? 0) + (room.seen ?? room.width);
 
-// France and Spain have no seasons outside yet, so their windows always look out on summer.
-const ABROAD = ['mobile-france', 'mobile-spain'];
-export const seasonInside = (home, season) => (ABROAD.includes(home) ? 'summer' : season);
+// France has no seasons outside yet, so its windows always look out on summer.
+export const seasonInside = (home, season) => (home === 'mobile-france' ? 'summer' : season);
+const WARM = ['mobile-italy', 'mobile-spain'];   // no snow falls there
 
 // What is outside, drawn small and far away. Both windows share one long view, so the sun and
 // the moon are only ever in one of them.
 const FAR = 0.42, SLIDE = -82, VIEW = { width: 2200, height: 560, camera: 0 };
 function outside(ctx, win, home, { season: real, time, shower, t }) {
-  const season = home === 'mobile-italy' ? mildSeason(real) : real;
+  const season = WARM.includes(home) ? mildSeason(real) : real;
   const air = { season, time, shower, t }, L = LOOK[season], slide = win.slide ?? SLIDE;
   ctx.save();
   rr(ctx, win.x, win.y, win.w, win.h, win.r); ctx.clip();
   ctx.translate(slide, win.down); ctx.scale(FAR, FAR);
   drawSky(ctx, VIEW, 412, air);
-  if (home === 'mobile-sea' || home === 'mobile-spain') { drawSea(ctx, VIEW, air); drawSand(ctx, VIEW, 452, air); }
+  if (home === 'mobile-sea' || home === 'mobile-spain') { drawSea(ctx, VIEW, air, home === 'mobile-spain' ? drawSpanishHills : undefined); drawSand(ctx, VIEW, 452, air); }
   else if (home === 'caravan') drawParkland(ctx, VIEW, 452, air);
   else {
     if (home === 'mobile-street') drawFar(ctx, VIEW, 372, season); else if (home === 'mobile-italy') drawItalianHills(ctx, VIEW, 400, season); else drawHills(ctx, VIEW, 400, season);
