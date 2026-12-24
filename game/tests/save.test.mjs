@@ -422,6 +422,14 @@ test('the things in your home are saved where you put them; in the Big Home Shop
   assert.deepEqual(roundTrip({ ...midRun('street'), decor: undefined }).decor, { owned: [], coming: [] }, 'an older save has none');
 });
 
+test('your recipe book survives a refresh, and one half way through a go at a secret bake is outside the bakery (D157)', () => {
+  const recipes = { found: ['hedgehogs'], tries: { applepuffs: [['dough', 'honey']] } };
+  assert.deepEqual(roundTrip({ ...midRun('street'), recipes }).recipes, recipes);
+  assert.deepEqual(roundTrip({ ...midRun('street'), recipes: undefined }).recipes, { found: [], tries: {} }, 'an older save has none');
+  const going = roundTrip({ ...midRun('street'), state: 'work', work: { kind: 'bake', go: { stage: 'mix' } }, recipes });
+  assert.deepEqual([going.place, going.recipes], ['street', recipes]);
+});
+
 test('the spotting book survives a refresh, and one made as the fox cub follows you home is where you were (D153)', () => {
   assert.deepEqual(roundTrip({ ...midRun('street'), sightings: ['whale', 'cat'] }).sightings, ['whale', 'cat']);
   assert.deepEqual(roundTrip({ ...midRun('street'), sightings: undefined }).sightings, [], 'an older save has none');

@@ -8,10 +8,9 @@ import { newFox, stepFox, strokeFox, nearFox } from '../fox.js';
 import { RIDE_SECS } from '../travel.js';
 import { roomWidth } from '../homes.js';
 import { seasonOn } from '../seasons.js';
-import { beep } from '../audio.js';
+import { beep, chime } from '../audio.js';
 import { drawLookout, drawFoxWon } from '../../ui/spotting.js';
 
-const chime = (notes, gap = 90) => notes.forEach((freq, k) => setTimeout(() => beep({ freq, length: 0.2, type: 'sine', gain: 0.045 }), k * gap));
 // How long before Enter is listened to, so a press meant for the ride does not skip the moment.
 const MOMENT = 2.4;
 

@@ -25,6 +25,7 @@ import { planSurprise } from '../surprises.js';
 import { installSurprises } from './surprises.js';
 import { makeSpecial } from '../specials.js';
 import { installSpecials } from './specials.js';
+import { installRecipes } from './recipes.js';
 import { SPECIALS } from '../../../data/specials.js';
 import { afterShift, payFor, rankOf, isBoss, makeShelves, makeStackItem, rightShelf, makeDelivery, rightDeliveryAnswer, ALL_HERE } from '../promotion.js';
 
@@ -32,6 +33,7 @@ export function installWorkScene(core) {
   const { g, ctx, input, VIEW, say, round2, digitTapped, uniformLook } = core;
   const { updateSurprise, tidied } = installSurprises(core);
   const { updateMaking, putDown } = installSpecials(core);
+  const { offerGo, updateGo, goView } = installRecipes(core);
 
   // A shift is for your job at home or for a job abroad (D136), kept apart so you can have both.
   // Abroad you are paid in euros, into the E-purse, and go back to the place you came from.
@@ -472,6 +474,12 @@ export function installWorkScene(core) {
 
   function updateWork(dt) {
     const w = g.work;
+    // Paid and done for the day: your own go at a secret bake (D157), before you go home.
+    if (w.go) {
+      if (w.out) { w.out.t -= dt; if (w.out.t <= 0) w.out = null; }
+      if (updateGo(dt)) endShift();
+      return;
+    }
     if (w.bell) {
       w.bell.t = (w.bell.t ?? 0) + dt;
       if (w.bell.kind === 'home' && input.tapped('KeyB')) { shiftHabit(); return; }
@@ -493,6 +501,7 @@ export function installWorkScene(core) {
       } else {
         loseJob();
       }
+      if (kind === 'home' && w.kind === 'bake' && offerGo()) return;
       endShift();
       return;
     }
@@ -597,7 +606,7 @@ export function installWorkScene(core) {
     drawWork(ctx, {
       work: g.work, job: { name: job.name, mistakes: jobRec()?.mistakes ?? 0, rank: g.work?.abroad ? null : rankOf(g.job).name,
         boss: !g.work?.abroad && isBoss(g.job), post: job.counter === 'post' }, hunger: g.hunger, day: g.day, energy: g.energy, time: g.time,
-      look: uniformLook(job), view: VIEW, t: g.clock, cash, air: airNow(),
+      look: uniformLook(job), view: VIEW, t: g.clock, cash, air: airNow(), go: g.work?.go ? goView() : null,
     });
   }
 

@@ -35,6 +35,7 @@ import { installDriveScene } from './scenes/drive.js';
 import { installHomeShopScene } from './scenes/homeshop.js';
 import { installSpottingScene } from './scenes/spotting.js';
 import { noDecor } from './decor.js';
+import { newBook } from './recipebook.js';
 import { moodOf, stepFeelings } from './mood.js';
 import { stayOver } from './hotels.js';
 import { createErrorGuard } from './guard.js';
@@ -71,6 +72,8 @@ export function createGame(canvas) {
     vanRounds: 0, car: false, fines: [], drive: null, decor: noDecor(), homeShop: null,
     // The spotting book, what this ride has to spot, and the fox cub it wins (D153).
     sightings: [], lookout: null, fox: null, foxWon: null,
+    // Your own recipe book, and what the bakery sold from it last night (D157).
+    recipes: newBook(), bakeSales: null,
     clock: 0,
     view: { ...VIEW, camera: 0 },
   };
@@ -233,7 +236,7 @@ export function createGame(canvas) {
     // Lower down while you drive, or the message covers your own car.
     drawToast(ctx, VIEW, g.toast, g.state === 'drive' ? VIEW.height - 54 : undefined);
     if (g.state !== 'select') {
-      drawHelp(ctx, { view: VIEW, state: g.state, mouse: g.mouse, pinned: g.helpPinned });
+      drawHelp(ctx, { view: VIEW, state: g.state, shift: g.work?.go ? 'recipes' : g.work?.kind, mouse: g.mouse, pinned: g.helpPinned });
     }
     ctx.restore();
   }
@@ -301,7 +304,7 @@ export function createGame(canvas) {
       player: { ...newPlayer(), ...r.player },
       state: r.place, camera: 0,
       day: r.day, hunger: r.hunger, store: r.store, graffiti: r.graffiti, tab: r.tab, time: r.time, energy: r.energy, lists: r.lists, ownList: r.ownList, planeTicket: r.planeTicket, booking: r.booking, card: r.card,
-      home: r.home, decor: r.decor, sightings: r.sightings, stamps: r.stamps, stampSales: r.stampSales, euros: r.euros, ecard: r.ecard, abroadJobs: r.abroadJobs,
+      home: r.home, decor: r.decor, sightings: r.sightings, recipes: r.recipes, stamps: r.stamps, stampSales: r.stampSales, euros: r.euros, ecard: r.ecard, abroadJobs: r.abroadJobs,
       vanRounds: r.vanRounds, car: r.car, fines: r.fines,
     });
     if (g.state === 'park' || PLACE_IDS.includes(g.state)) g.street = null;

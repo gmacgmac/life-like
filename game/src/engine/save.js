@@ -15,6 +15,7 @@ import { HOMES, homeOf } from './homes.js';
 import { abroadJob } from './workabroad.js';
 import { decorFrom, noDecor } from './decor.js';
 import { bookFrom } from './spotting.js';
+import { bookFrom as recipesFrom, newBook } from './recipebook.js';
 import { isStamp, MAX_STAMPS } from './stamps.js';
 
 export const SAVE_KEY = 'life.save.v1';
@@ -90,6 +91,7 @@ export function snapshot(g) {
     home: g.home ?? 'caravan',
     decor: g.decor ?? noDecor(),
     sightings: g.sightings ?? [],
+    recipes: g.recipes ?? newBook(),
     stamps: g.stamps ?? [],
     stampSales: g.stampSales ?? null,
     euros: g.euros ?? 0,
@@ -226,6 +228,7 @@ export function restore(saved, deps) {
     home: HOMES[saved.home] ? saved.home : 'caravan',
     decor: decorFrom(saved.decor, saved.home),
     sightings: bookFrom(saved.sightings),
+    recipes: recipesFrom(saved.recipes),
     // A stamp that is not one the table can make is dropped.
     stamps: (saved.stamps ?? []).filter(isStamp).slice(0, MAX_STAMPS),
     stampSales: Number.isInteger(saved.stampSales?.day) ? saved.stampSales : null,

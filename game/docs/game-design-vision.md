@@ -166,6 +166,7 @@ mechanic works.
 | D154 | **Soft hotels, with a pool and a diving board.** The lobby, the lift and the bedrooms of all five hotels are redrawn soft, each in its own style: Seaview blue and white with shells, the Town Hotel cosy with a fireplace, Hotel Roma warm stone and arches, Hôtel Lumière pink and gold, Hotel Sol white with bright tiles. The windows show the season and the time of day, and the lobbies change with the season. Every hotel has a pool, free for guests with their key and open until nine at night; the lift asks where to. On the diving board, press Space as the board dips, three times, to go up high; hold Space to somersault; let go in time to go in straight, or it is a belly flop. Three judges mark the bounce, the somersaults and the splash, and the mark out of 10 is their average. Three dives a day, ten minutes and a bit of tummy each. A perfect 10 makes that night free, once a day: off the bill, or money back if you have paid. Prices, booking, the cards, the fridge, room service, the TV, the garden and sleeping are as they were | "Yes, plan hotels", "A swimming pool", "Diving board", "A free night", "Yes, build it" |
 | D155 | **The boss's jobs go soft, with surprise boxes.** Stacking shelves, checking deliveries, training new staff and the job office are redrawn soft: a bright shop aisle in the shop's own colour, a yard with a big lorry and the real season and light, a cosy till with a new worker who starts nervous and ends proud, and a waiting room with a sofa, plants and a big desk. On some shifts of shelves or deliveries (never more than one a shift) a box wobbles; Space opens it. Inside is a lost animal (a kitten, a duckling), a silly mix-up (100 rubber ducks, a teddy as big as you) or a thank you present (chocolates, flowers). The kind choice wins a treasure for your home; the cheeky one gives £5 or £10, a full tummy, or an animal that knocks things over for you to tidy, and that surprise can come again. Pay, mistakes, promotions, helpers, lunch and the interview questions are as they were | "Yes, plan work rooms", "The boss's jobs", "Surprise boxes", "A lost animal", "Silly mix-ups", "A thank you present", "Treasures for home", "Yes, build it" |
 | D156 | **The tills and cafés go soft, and abroad you make the food.** The shop tills, the post office counter, the Café de Paris, the churros stall, the gelato cart and the staff lunch room are redrawn soft, with a round-buttoned calculator and a soft card for the bell. Abroad you look out from under your own awning at the place itself, in its season. Each customer there wants one special thing: pick what goes in it (two fillings for a crêpe, a topping for churros, two flavours and a topping for gelato), then hold Space to pour, dip or scoop and let go at the dotted line. Perfect is a €2 tip, nearly is €1, and messy or the wrong things is no tip, but they still eat it and it is never a mistake. The clock stops while you make it. Hellos, change, pay, mistakes, lunch and interviews are as they were | "Yes, plan them", "Make the food", "A mix of both", "Yes, build it" |
+| D157 | **Soft baking and post, and your own recipe book.** The bakery kitchen (a warm wall, a glowing oven, four big bowls, shelves that fill up as you bake), letter sorting (soft sacks, a wall of letters, a pretty envelope) and the post van (a round red van on a street of twelve little houses, in the real season and light) are redrawn soft. After each baking shift you get one go at a secret bake: pick one of eight riddles, choose the two things to mix, bake it and take it out golden. Right, and it goes in your recipe book; wrong is a funny flop, and that riddle gets a better clue next time. Raw or burnt just goes back in, a mix you have tried before does not cost your go, and you can skip it. The bakery sells every bake you have found from a stand with your name on it, and each morning you get 50p for each one sold, even if you work somewhere else. The orders, letters, round, pay, mistakes, lunch and earning the car are as they were | "Yes, plan them", "Your own recipes", "The bakery sells it", "Follow clues", "Yes, build it" |
 | D42 | The game is called **Life**, and it is one game, not two: you go to the shops in real life, where you both work a list and spot a bargain | The designer's correction to an earlier framing of mine |
 | D43 | **Every shopper has their own shopping list.** The crowd is the market, and the crowd is the clock — dawdle and they take your items | Demand has to come from somewhere real |
 | D44 | **You see what people take, never how much money they have** | "If you saw how much money they had you wouldn't sell to the rich people — they just want it cheaper" |
@@ -565,6 +566,7 @@ At the post office door you choose to work a shift at the counter or post your l
 |---|---|
 | **Open jobs** | Superdrug (2 questions), the corner shop, Waitrose, the bakery and the post office (3 each). Sainsbury's says "coming soon" |
 | **Baking** | At the bakery door, K starts a baking shift. Ten orders: the ticket names one of eight bakes; the recipe board shows each bake's two ingredients. Press 1 to 4 to put them in from four bowls (two are wrong). Then the oven heats over five seconds: Space in the golden zone. Too early is raw, too late or left in is burnt; the bowls stay in and it goes back in the oven. Lunch after five orders, home after ten. Pay is £30, £20 or £10, where fast is about 8 seconds an order and slow over 18. Enter or T at the door works the till instead, selling bakery things |
+| **Your secret bakes** | After the home bell of a baking shift, your recipe book opens for one go (D157). ↑ ↓ chooses a riddle, Enter tries it; arrows and Enter pick two of twelve things from the pantry; Space takes it out of the oven when it is golden. Esc goes home without a go. The Recipe book app on your phone shows what you have found and the clues so far |
 | **The post van** | At the post office door, V starts a van round on one street of twelve little houses, each with its number on the door. The clipboard shows six deliveries in order. ← → drive the red van; stop outside the right door (its number lights up) and press Space. The wrong house is a mistake; Space between houses just says to stop at a door. Lunch after three deliveries, home after six. Pay is £30, £20 or £10, where fast is about 12 seconds a delivery and slow over 30 |
 | **Sorting letters** | At the post office door, S starts a sorting shift. Ten letters, one at a time: read the address and press 1 to 4 for its sack, using the guide on the wall (1 round here, no town; 2 Yorkshire: Leeds, York, Hull, Ripon; 3 rest of England: Bath, Derby, Ely, Wells; 4 abroad). A wrong sack is a mistake and the same letter comes back. Lunch after five letters, home after ten. Pay is £30, £20 or £10 as at the till, but fast means about 6 seconds a letter and slow over 15 |
 | **The post office counter** | The same shift as a till, but customers buy stamps, books of stamps, envelopes, padded envelopes, postcards and parcel postage at the counter's own prices. The uniform is red with a letter badge. There is no staff discount, as there is nothing on shelves to buy |
@@ -670,6 +672,20 @@ your pay.
 `game/src/engine/office.js` (`makeCustomer`), `game/src/ui/making.js` (`drawMaking`, `makingPrompt`),
 `game/src/art/cooking.js` (`drawCooking`), `game/src/art/food.js` (`drawFood`, `drawIngredient`).
 **Proven by** — `game/tests/specials.test.mjs` (all nine).
+
+### Your own recipe book (D157)
+
+**Rule** — eight secret bakes, each made of two things from the pantry, and each with a riddle and two plainer clues.
+One go after each finished baking shift, until all eight are found. A mix that answers a different riddle still counts.
+A wrong mix is remembered against its riddle, brings the next clue and says how many of the two were right; the same
+mix is refused for that riddle afterwards. Raw or burnt only means baking it again, and nothing here is a mistake at
+work. Each night the bakery sells one to four of every bake you have found, at 50p each: about £10 a day with all
+eight. The money is in your purse in the morning, at home or in a hotel. The book is saved.
+**Where** — `game/data/bakes.js` (`PANTRY`, `SECRET_BAKES`, `FLOPS`), `game/src/engine/recipebook.js` (`newGo`, `putIn`,
+`mixOf`, `bakeStep`, `openOven`, `cluesFor`, `sellBakes`), `game/src/engine/scenes/recipes.js` (`installRecipes`),
+`game/src/ui/recipes.js` (`drawGo`, `drawRecipesApp`), `game/src/art/baking.js` (`drawPantry`, `drawBake`, `drawFlop`),
+`game/src/art/bakestand.js` (`drawBakeStand`).
+**Proven by** — `game/tests/recipebook.test.mjs` (all eleven), and the recipe book's own test in `game/tests/save.test.mjs`.
 
 ### A shift at the till
 
@@ -1046,8 +1062,8 @@ clear to golden to a pink sunset, and then to a blue night with the moon, the la
 windows lit. People stand in front of the lit windows, never see-through. The two
 streets, the shops, the seaside, the airport, the park, the inside of your home, Italy, Spain, France, the
 rides and the hotels follow the seasons; so do the shelves, the delivery yard, the training
-till and the job office (D155), and the tills, the cafés abroad and the staff lunch room (D156). The bakery
-kitchen, sorting letters and the post van do not yet.
+till and the job office (D155), and the tills, the cafés abroad and the staff lunch room (D156), and the bakery
+kitchen, letter sorting and the post van (D157).
 **Where** — `game/src/engine/seasons.js` (`seasonOn`, `showerAt`), `game/src/art/paint.js`
 (`sprite`, `strip`, `scatter`: the shared brushes), `game/src/art/scenery.js` (`LOOK`, `drawSky`,
 `drawTree`, `drawWeather`, `lightStreet`, `drawLayer`, `lightLamps`), `game/src/art/street.js`
@@ -1160,7 +1176,7 @@ checked by eye.
 **The rooms you work in** (D155) — each shop's walls, valance and lorry are its own sign colour, so you know where
 you work. A window shows the town in its season and light, and the lamps come on in the evening. Deliveries are
 outside: the sky, the weather and the paving are the season's own, and the people and boxes keep more of their own
-colour at night so they can still be counted. The bakery kitchen, sorting and the post van still have the old look.
+colour at night so they can still be counted.
 **Where** — `game/src/art/workroom.js` (`workWalls`, `workWindow`, `hangingLamps`, `person`, `bosses`, `shiftSlip`,
 `options`), `game/src/ui/stacking.js` (`drawStacking`), `game/src/ui/deliveries.js` (`drawDeliveries`),
 `game/src/ui/training.js` (`drawTraining`), `game/src/ui/joboffice.js` (`drawOffice`).
@@ -1171,6 +1187,12 @@ light there, so Paris is always at sunset. The calculator goes away while there 
 **Where** — `game/src/ui/till.js` (`drawTill`), `game/src/ui/calculator.js` (`drawCalculator`, `calcButtons`),
 `game/src/ui/bell.js` (`drawBell`), `game/src/ui/lunchroom.js` (`drawLunchRoom`), `game/src/art/cafes.js`
 (`drawCafe`, `cafeCounter`).
+**The bakery kitchen, letter sorting and the post van** (D157) — the oven glows as it heats, and the shelves fill with
+what you have baked. Each sack has its own colour, the same on the guide. The van's street has the season's trees,
+gardens and weather; its windows and the van's headlamp light up in the evening, and the house numbers stay bright so
+they can always be read.
+**Where** — `game/src/ui/bakery.js` (`drawBaking`), `game/src/ui/sorting.js` (`drawSorting`), `game/src/ui/van.js`
+(`drawVanRound`), `game/src/art/postround.js` (`drawHouse`, `roundGround`, `postVan`, `vanGlow`).
 
 ## Home
 
@@ -1309,7 +1331,7 @@ in the game, for wherever the player is (`game/src/ui/hud.js` (`HELP`)).
 | C | Go straight to the till, or out of the door with an empty trolley |
 | Enter | Pay at the till; leave by the door; offer something on the street |
 | N | Start a new game, after asking |
-| H | Keep the key help open |
+| H | Keep the key help open. At work it shows only the keys for the job you are doing |
 | 1 2 3 | Choose an answer in the interview, or what to say at the till |
 | 1 2 3 4 | At work abroad: pick what goes in the food you are making |
 | Space (hold) | At work abroad: pour, dip or scoop, and let go at the dotted line |
@@ -1320,7 +1342,8 @@ in the game, for wherever the player is (`game/src/ui/hud.js` (`HELP`)).
 | Space | At work: scan the next thing, then give the change |
 | S | At your workplace door: go shopping instead of working |
 | a–z 0–9 | At the post office: type the address from the sticker |
-| P | Your phone: taxi, wallet, your things, your spotting book and more (on the street, in the park, at home) |
+| Arrows, Enter | After a baking shift: choose a riddle, then the two things for your secret bake |
+| P | Your phone: taxi, wallet, your things, your spotting book, your recipe book and more (on the street, in the park, at home) |
 | D | At home: decorate, and see your cosy stars |
 | E | At home: turn on the TV, the music player or the train set |
 | S | At home: stroke your fox cub, once it lives with you |
@@ -1443,3 +1466,4 @@ Raised in playtesting and not yet built:
 | 2026-12-24 | 1.66 | The hotels are soft, each in its own style, with a pool and a diving board; a perfect 10 wins a free night (D154) |
 | 2026-12-24 | 1.67 | The boss's jobs and the job office are soft; surprise boxes at work, with six treasures to win for home (D155) |
 | 2026-12-24 | 1.68 | The tills, the cafés abroad, the lunch room and the bell are soft; you make the food abroad, for a bigger tip (D156) |
+| 2026-12-24 | 1.69 | The bakery kitchen, letter sorting and the post van are soft; a recipe book of eight secret bakes that the bakery sells for you (D157) |

@@ -57,11 +57,11 @@ export const bubble = (ctx, x, y, words, { max = 300, cross = false } = {}) =>
 
 const SCREENS = { sort: drawSorting, van: drawVanRound, bake: drawBaking, stack: drawStacking, deliveries: drawDeliveries, train: drawTraining };
 
-export function drawWork(ctx, { work, job, look, view, t, hunger, day, energy, time, air, cash = money }) {
+export function drawWork(ctx, { work, job, look, view, t, hunger, day, energy, time, air, go = null, cash = money }) {
   if (work.lunch) { drawLunchRoom(ctx, { lunch: work.lunch, look, view, t, hunger, day, energy, time, air }); return; }
   const screen = SCREENS[work.kind];
   if (!screen) { drawTill(ctx, { work, job, look, view, t, air, cash }); return; }
-  screen(ctx, { work, job, look, view, t, air });
+  screen(ctx, { work, job, look, view, t, air, go });
   if (work.kind === 'stack' || work.kind === 'deliveries') { drawBoxAtWork(ctx, view, { work, t }); drawSurpriseCard(ctx, view, { work, look, t }); }
   if (work.bell) drawBell(ctx, work.bell, view, cash);
 }

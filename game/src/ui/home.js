@@ -20,6 +20,7 @@ import { drawTablePanel } from './stamps.js';
 import { drawDecorPanel, drawHolding, drawHomeShopApp } from './decor.js';
 import { drawPostcardApp } from './postcards.js';
 import { drawSpottingApp, heart } from './spotting.js';
+import { drawRecipesApp } from './recipes.js';
 import { drawFox } from '../art/fox.js';
 import { drawThing, drawThingLight } from '../art/furniture.js';
 
@@ -110,7 +111,7 @@ export function drawHome(ctx, { ui, player, look, stock, store, hunger, day, ene
   if (ui.mode === 'cupboard') cupboardPanel(ctx, ui, stock, store, view, cupboardSize);
   else if (ui.mode === 'table' && table) drawTablePanel(ctx, view, table);
   else if (ui.mode === 'cook') cookPanel(ctx, ui, stock, store, kitchen, nounOf, view);
-  else if (ui.mode === 'morning') morning(ctx, view, day, ui.fellAsleep, ui.arrived);
+  else if (ui.mode === 'morning') morning(ctx, view, day, ui.fellAsleep, ui.arrived, ui.sold);
   else if (decor.panel) drawDecorPanel(ctx, view, { ...decor.panel, look });
   else if (ui.mode === 'desk') drawDesk(ctx, { ui, hands, shown, chosen, view });
 }
@@ -174,11 +175,11 @@ function cookPanel(ctx, ui, stock, store, kitchen, nounOf, view) {
 
 const cap = (s) => s.charAt(0).toUpperCase() + s.slice(1);
 
-function morning(ctx, view, day, fellAsleep, arrived = []) {
+function morning(ctx, view, day, fellAsleep, arrived = [], sold = null) {
   ctx.fillStyle = 'rgba(255, 236, 170, 0.5)';
   ctx.fillRect(0, 0, view.width, view.height);
   const van = arrived.length > 0;
-  panel(ctx, view.width / 2 - 200, 150, 400, van ? 166 : 130);
+  panel(ctx, view.width / 2 - 200, 150, 400, 130 + (van ? 36 : 0) + (sold ? 40 : 0));
   text(ctx, `☀️  Good morning! Day ${day}`, view.width / 2, 200, { size: 24, weight: 700, colour: GOOD, align: 'center' });
   text(ctx, fellAsleep ? 'You fell asleep where you were! Still a bit tired.'
     : 'New people on the street want things today.', view.width / 2, 230, { size: 14, align: 'center', colour: fellAsleep ? BAD : INK });
@@ -186,7 +187,13 @@ function morning(ctx, view, day, fellAsleep, arrived = []) {
     text(ctx, `🚚 The van has been! ${arrived.length > 2 ? `${arrived.length} new things for your home` : `Your ${arrived.join(' and your ')}`}`, view.width / 2, 256, { size: 14, weight: 700, align: 'center' });
     text(ctx, 'In the box under your bed. Press D to decorate', view.width / 2, 276, { size: 12, colour: GOOD, align: 'center' });
   }
-  text(ctx, 'Press Enter', view.width / 2, van ? 302 : 262, { size: 12, colour: MUTED, align: 'center' });
+  // What the bakery sold of your own recipes yesterday (D157).
+  if (sold) {
+    const y = van ? 300 : 258;
+    text(ctx, `🧁 The bakery sold ${sold.count} of your bakes: +${money(sold.money)}`, view.width / 2, y, { size: 14, weight: 700, align: 'center' });
+    text(ctx, `${sold.best} sold the most`, view.width / 2, y + 19, { size: 12, colour: GOOD, align: 'center' });
+  }
+  text(ctx, 'Press Enter', view.width / 2, (van ? 302 : 262) + (sold ? 40 : 0), { size: 12, colour: MUTED, align: 'center' });
 }
 
 export const PHONE_APPS = [
@@ -205,6 +212,8 @@ export const PHONE_APPS = [
   { id: 'postcards', name: 'Postcards', icon: '💌', colour: '#F6C4AE' },
   // The special things to spot on your rides (D153).
   { id: 'spotting', name: 'Spotting book', icon: '🔍', colour: '#B9DDE6' },
+  // Your secret bakes and the riddles still to solve (D157).
+  { id: 'recipes', name: 'Recipe book', icon: '🧁', colour: '#F8D9A8' },
 ];
 export const TAXI_STOPS = [
   { id: 'street', name: 'The shops' },
@@ -213,7 +222,7 @@ export const TAXI_STOPS = [
 ];
 
 // The phone, held up on the right of the screen (D89).
-export function drawPhone(ctx, { phone, here, purse, reputation, day, hunger, job, stock, letters, view, buses, hotels, bank, home = 'caravan', euros = 0, car = null, homeShop = null, postcards = null, spotting = null }) {
+export function drawPhone(ctx, { phone, here, purse, reputation, day, hunger, job, stock, letters, view, buses, hotels, bank, home = 'caravan', euros = 0, car = null, homeShop = null, postcards = null, spotting = null, recipes = null }) {
   ctx.fillStyle = 'rgba(28, 24, 18, 0.35)';
   ctx.fillRect(0, 0, view.width, view.height);
   const x = view.width - 330, y = 30, w = 270, h = 480;
@@ -379,6 +388,10 @@ export function drawPhone(ctx, { phone, here, purse, reputation, day, hunger, jo
   if (spotting) {
     title('🔍  Spotting book');
     drawSpottingApp(ctx, { x: ix, y: y + 88, w: iw, ...spotting });
+  }
+  if (recipes) {
+    title('🧁  Recipe book');
+    drawRecipesApp(ctx, { x: ix, y: y + 88, w: iw, ...recipes });
   }
   if (phone.app === 'loyds') {
     // Loyds (D131) and E-Loyds (D135): each card, what you owe on it, and paying it back.

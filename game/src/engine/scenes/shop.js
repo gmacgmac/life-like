@@ -2,6 +2,7 @@
 // Installed by game.js, which owns the shared state and the frame loop.
 
 import { noDecor } from '../decor.js';
+import { newBook } from '../recipebook.js';
 import { CHARACTERS } from '../../../data/characters.js';
 import { catalogueFor, shelfPrice, money } from '../catalogue.js';
 import { rng, generateList, buildReceipt } from '../list.js';
@@ -17,6 +18,7 @@ import {
 import {
   drawReachArm, spawnFlyer, drawFlyer, drawTrolleyLoad, drawShoveMark, drawGroundShadow, drawWantBubble,
 } from '../../art/effects.js';
+import { drawBakeStand } from '../../art/bakestand.js';
 import { seasonOn } from '../seasons.js';
 import { drawSeasonBackdrop, drawSeasonOverlay } from '../../art/season.js';
 import { drawList, drawPurse, drawFocus, drawTillPrompt } from '../../ui/hud.js';
@@ -35,6 +37,7 @@ import {
 
 const SCAN_INTERVAL = 0.42;
 const REACH_TIME = 0.44;
+const BAKE_STAND_X = 236;   // between the door and the till
 
 // The cashier is staff, not one of the ten, so they get their own look rather than
 // borrowing a character the player might also be playing as.
@@ -75,7 +78,7 @@ export function installShopScene(core) {
       g.requests = [];
       g.letters = [];
       Object.assign(g, {
-        feelings: null, day: 1, hunger: 100, time: WAKE, energy: FULL_ENERGY, store: [], graffiti: [], home: 'caravan', stamps: [], stampSales: null, euros: 0, ecard: { owed: 0 }, abroadJobs: {}, vanRounds: 0, car: false, fines: [], drive: null, decor: noDecor(), homeShop: null, sightings: [], lookout: null, fox: null, foxWon: null,
+        feelings: null, day: 1, hunger: 100, time: WAKE, energy: FULL_ENERGY, store: [], graffiti: [], home: 'caravan', stamps: [], stampSales: null, euros: 0, ecard: { owed: 0 }, abroadJobs: {}, vanRounds: 0, car: false, fines: [], drive: null, decor: noDecor(), homeShop: null, sightings: [], recipes: newBook(), bakeSales: null, lookout: null, fox: null, foxWon: null,
         card: { owed: 0 }, booking: null,
         tab: character.owes ? newTab(character.owes) : null, lists: emptyHands(),
       });
@@ -438,6 +441,8 @@ export function installShopScene(core) {
     drawSeasonOverlay(ctx, world, view, g.clock, seasonOn(g.day));
     drawStock(ctx, world, view, slot, player.side);
     drawTill(ctx, world, view);
+    // The secret bakes you have found are for sale here, under your name (D157).
+    if (core.shop.id === 'bakery') drawBakeStand(ctx, BAKE_STAND_X - view.camera, LAYOUT.floorY + 2, g.recipes.found, g.character.name);
 
     for (const s of world.shoppers) {
       if (s.side !== player.side) continue;

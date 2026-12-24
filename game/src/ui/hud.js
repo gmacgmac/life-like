@@ -354,6 +354,10 @@ export function drawStreetBanner(ctx, view, t) {
 }
 
 // Key commands, behind a question mark in the bottom-left corner. Hover it, or press H.
+const SHIFT_END = [
+  ['B', 'at home time: your bad habit, if it is a work one'],
+  ['Esc', 'go home early'],
+];
 const HELP = {
   shop: [
     ['← →', 'walk (into people to push past)'],
@@ -426,7 +430,7 @@ const HELP = {
     ['Enter', 'apply, or answer'],
     ['Esc', 'leave the office'],
   ],
-  work: [
+  counter: [
     ['Space', 'scan the next thing'],
     ['1 2 3', 'say something to the customer'],
     ['1 2 3', 'abroad: say hello back in their language (a \u20AC1 tip)'],
@@ -437,17 +441,21 @@ const HELP = {
     ['Enter', 'equals'],
     ['\u232B', 'clear the calculator'],
     ['Space', 'give the change'],
-    ['1 2 3 4', 'sorting letters: drop it in that sack'],
-    ['1 2 3 4', 'stacking shelves: put it on that shelf'],
-    ['1 2 3 4', 'deliveries: the short line, or 4 if all there'],
-    ['Space', 'stacking or deliveries: open a wobbly box'],
-    ['Space', 'training: stop the new worker going wrong'],
-    ['1 2 3', 'training: pick the right way to teach them'],
-    ['\u2190 \u2192', 'post van: drive along the street'],
-    ['Space', 'post van: deliver at this door'],
-    ['B', 'at home time: your bad habit, if it is a work one'],
-    ['Esc', 'go home early'],
+    ...SHIFT_END,
   ],
+  sort: [['1 2 3 4', 'drop the letter in that sack'], ...SHIFT_END],
+  stack: [['1 2 3 4', 'put it on that shelf'], ['Space', 'open a wobbly box'], ...SHIFT_END],
+  deliveries: [['1 2 3 4', 'the short line, or 4 if all there'], ['Space', 'open a wobbly box'], ...SHIFT_END],
+  train: [['Space', 'stop the new worker going wrong'], ['1 2 3', 'pick the right way to teach them'], ...SHIFT_END],
+  bake: [['1 2 3 4', 'put it in the mix'], ['Space', 'take it out of the oven when it is golden'], ...SHIFT_END],
+  recipes: [
+    ['\u2191 \u2193', 'choose a riddle'],
+    ['Arrows', 'move round the pantry'],
+    ['Enter', 'try that riddle, or put that thing in (or take it out)'],
+    ['Space', 'take it out of the oven when it is golden'],
+    ['Esc', 'back to the book, or go home'],
+  ],
+  van: [['\u2190 \u2192', 'drive along the street'], ['Space', 'deliver at this door'], ...SHIFT_END],
   park: [
     ['\u2190 \u2192', 'walk around the park'],
     ['Enter', 'at the caravan: go home; at the gate: the shops'],
@@ -521,7 +529,7 @@ const HELP = {
     ['\u2191 \u2193', 'choose'],
     ['Enter', 'open, ride, drive, book, pay back, swap money'],
     ['\u2190 \u2192', 'nights in Stay Away; bus or train'],
-    ['\u2190 \u2191 \u2192 \u2193', 'move about your spotting book'],
+    ['\u2190 \u2191 \u2192 \u2193', 'move about your spotting book and recipe book'],
     ['Esc', 'back'],
     ['P', 'put the phone away'],
   ],
@@ -557,12 +565,12 @@ const HELP_FOR = {
   homeshop: 'homeshop',
   shop: 'shop', info: 'shop', putback: 'till', scan: 'till', receipt: 'till',
   street: 'street', confirm: 'street', trade: 'trade', secondhand: 'secondhand',
-  office: 'office', work: 'work', post: 'post', park: 'park', home: 'home', phone: 'phone', taxi: 'ride', bus: 'ride', seaside: 'seaside', walk: 'ride', airport: 'places', italy: 'places', france: 'places', spain: 'places', lobby: 'hotel', lift: 'hotel', room: 'hotel', pool: 'pool', boat: 'boat', foxwon: 'foxwon', river: 'river', dock: 'dock', estate: 'estate', stampsell: 'stampsell', moneyshop: 'moneyshop', cardstand: 'cardstand', drive: 'drive', garage: 'garage',
+  office: 'office', post: 'post', park: 'park', home: 'home', phone: 'phone', taxi: 'ride', bus: 'ride', seaside: 'seaside', walk: 'ride', airport: 'places', italy: 'places', france: 'places', spain: 'places', lobby: 'hotel', lift: 'hotel', room: 'hotel', pool: 'pool', boat: 'boat', foxwon: 'foxwon', river: 'river', dock: 'dock', estate: 'estate', stampsell: 'stampsell', moneyshop: 'moneyshop', cardstand: 'cardstand', drive: 'drive', garage: 'garage',
 };
 
 export const HELP_BUTTON = { x: 30, y: -30, r: 15 };   // y is measured from the bottom
 
-export function drawHelp(ctx, { view, state, mouse, pinned }) {
+export function drawHelp(ctx, { view, state, shift, mouse, pinned }) {
   const bx = HELP_BUTTON.x;
   const by = view.height + HELP_BUTTON.y;
   const hover = Math.hypot(mouse.x - bx, mouse.y - by) <= HELP_BUTTON.r + 4;
@@ -580,7 +588,8 @@ export function drawHelp(ctx, { view, state, mouse, pinned }) {
   ctx.restore();
 
   if (!hover && !pinned) return;
-  const rows = HELP[HELP_FOR[state] ?? 'shop'];
+  // At work, only the keys for the job in hand: all of them together are taller than the screen.
+  const rows = state === 'work' ? HELP[shift] ?? HELP.counter : HELP[HELP_FOR[state] ?? 'shop'];
   const keyFont = `600 12px ${MONO}`, wordFont = `400 12px ${ROUNDED}`;
   const wide = (face, words) => { ctx.font = face; return ctx.measureText(words).width; };
   // As wide as its longest line.

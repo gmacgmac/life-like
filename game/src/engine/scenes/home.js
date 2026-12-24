@@ -269,6 +269,7 @@ export function installHomeScene(core) {
   // (D91), and as rested as the night allowed.
   function sleep(energy) {
     g.homeUi.arrived = startDay(energy);
+    g.homeUi.sold = g.bakeSales;
     g.homeUi.mode = 'morning';
   }
 
@@ -285,6 +286,7 @@ export function installHomeScene(core) {
     g.letters = topUpLetters(g.letters, rng(seed + 2), makeLetterId);
     g.street = null;
     beep({ freq: 660, length: 0.2, type: 'sine', gain: 0.04 });
+    core.sellMyBakes();
     // The van has been to your home in the night, wherever you slept (D146).
     return core.deliverFurniture();
   }
@@ -348,6 +350,7 @@ export function installHomeScene(core) {
       ph.index = (ph.index + n + turn) % n;
     }
     if (ph.app === 'spotting') core.spottingApp(ph);
+    if (ph.app === 'recipes') core.recipesApp(ph);
     if (ph.app === 'bustum' && input.tapped('ArrowLeft')) ph.index = (ph.index + KINDS.length - 1) % KINDS.length;
     if (ph.app === 'bustum' && input.tapped('ArrowRight')) ph.index = (ph.index + 1) % KINDS.length;
     if (ph.app !== 'taxi') { if (enter) Object.assign(ph, { app: null, index: 0 }); return; }
@@ -563,7 +566,7 @@ export function installHomeScene(core) {
     drawPhone(ctx, {
       phone: g.phone, here: uberHere(), purse: g.purse, reputation: g.reputation, day: g.day,
       hunger: g.hunger, job: g.job ? `${getJob(g.job.id)?.name} · ${rankOf(g.job).name}${toNext(g.job) === null ? '' : ` (${toNext(g.job)} to go)`}${isBoss(g.job) ? ` · Training ${g.job.trainShifts ?? 0}/3${g.job.helpers ? ` · Helpers ${g.job.helpers}` : ''}` : ''}` : null, stock: g.stock,
-      letters: carriedLetters(), view: VIEW, buses: bustum(), hotels: stayAwayView(), bank: loydsView(), home: g.home ?? 'caravan', euros: g.euros ?? 0, car: carView(), homeShop: g.phone.app === 'homeshop' ? core.homeShopView() : null, postcards: g.phone.app === 'postcards' ? core.postcardView() : null, spotting: g.phone.app === 'spotting' ? core.spottingView() : null,
+      letters: carriedLetters(), view: VIEW, buses: bustum(), hotels: stayAwayView(), bank: loydsView(), home: g.home ?? 'caravan', euros: g.euros ?? 0, car: carView(), homeShop: g.phone.app === 'homeshop' ? core.homeShopView() : null, postcards: g.phone.app === 'postcards' ? core.postcardView() : null, spotting: g.phone.app === 'spotting' ? core.spottingView() : null, recipes: g.phone.app === 'recipes' ? core.recipesView(g.phone.index) : null,
     });
   }
 

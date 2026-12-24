@@ -35,3 +35,6 @@ const strike = () => {
   beep({ freq: 5600, length: 0.15, type: 'sine', gain: 0.01 });
 };
 export const bellRing = () => { strike(); setTimeout(strike, 380); };
+
+// A little tune, one note after another.
+export const chime = (notes, gap = 90) => notes.forEach((freq, k) => setTimeout(() => beep({ freq, length: 0.2, type: 'sine', gain: 0.045 }), k * gap));
