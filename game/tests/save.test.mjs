@@ -326,11 +326,14 @@ test('paddling home on the boat, a refresh lands you at the seaside', () => {
 });
 
 test('in a hotel, a refresh puts you outside its door, still holding your room', () => {
-  const booking = { hotel: 'italy', room: 'suite', day: 1, nights: 3, price: 6, paid: false, key: true, flowers: 2, flowerDay: 1 };
-  const r = roundTrip({ ...midRun('street'), state: 'lobby', booking, hotel: { at: 'italy', outside: { state: 'italy', x: 480 }, night: null } });
-  assert.equal(r.place, 'italy');
-  assert.equal(r.player.x, 480);
-  assert.deepEqual(r.booking, booking);
+  const booking = { hotel: 'italy', room: 'suite', day: 1, nights: 3, price: 6, paid: false, key: true, flowers: 2, flowerDay: 1,
+    ate: { day: 1, ids: ['pasta'] }, dives: { day: 1, count: 2 }, free: 1, freeDay: 1 };
+  for (const state of ['lobby', 'pool']) {
+    const r = roundTrip({ ...midRun('street'), state, booking, hotel: { at: 'italy', outside: { state: 'italy', x: 480 }, night: null } });
+    assert.equal(r.place, 'italy');
+    assert.equal(r.player.x, 480);
+    assert.deepEqual(r.booking, booking);
+  }
 });
 
 test('what you owe on your Loyds card survives a refresh', () => {

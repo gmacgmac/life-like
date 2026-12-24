@@ -122,7 +122,7 @@ export function drawCharacter(ctx, spec, { x, y, height = 160, facing = 1, pose,
   const top = TOP[spec.top] ?? TOP.tee, legs = LEG[spec.legs] ?? LEG.trousers, shoes = SHOE_PART[spec.shoes] ?? SHOE_PART.trainer;
   const style = HAIR_STYLE[spec.hairStyle] ?? HAIR_STYLE.crop;
   const cloth = CLOTH[spec.topColour] ?? CLOTH.grey, legCloth = CLOTH[spec.legColour] ?? CLOTH.denim;
-  const shoe = SHOE[spec.shoeColour] ?? SHOE.white, extra = CLOTH[spec.extraColour] ?? CLOTH.burgundy;
+  const shoe = spec.shoes === 'bare' ? skin.base : SHOE[spec.shoeColour] ?? SHOE.white, extra = CLOTH[spec.extraColour] ?? CLOTH.burgundy;
   const life = eyesClosed ? { blink: false, glance: 0, yawn: 0 } : alive(pose?.breath ?? 0, spec, mood);
   const still = Math.max(0, 1 - (pose?.walk ?? 0) * 3) * (1 - (pose?.dance ?? 0));
   // Lying down is no time for a hand on the tummy.

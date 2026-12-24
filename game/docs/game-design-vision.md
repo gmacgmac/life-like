@@ -163,6 +163,7 @@ mechanic works.
 | D151 | **Soft Spain, with four postcards of its own.** Spain follows the seasons in its own way: a cosy beach in winter with no snow, fairy lights wound round the palm trees and a campfire on the sand; kites, a picnic and white blossom on the orange trees in spring; umbrellas, beach balls and a sparkly sea in summer; big waves with surfers, golden light and paper lanterns in the square in autumn. The mobile home has a space of its own, away from the palm trees and the lifeguard tower. The postcard stand is in the square by the café and works as in Italy (D150): €1, one for the season it is, four to collect for gold frames. The phone has a page for each country. France comes next | "Yes, plan Spain", "Buy them" (rather than win them in a flamenco dancing game), "Yes, build it" |
 | D152 | **Soft France, always at sunset, and the golden plane ticket.** Everywhere in France is redrawn soft, and the sunset that never ends (D127) is a different one each season: pink and purple with snow, a Christmas market and lights on the Eiffel Tower in winter; peach with pink blossom along the river in spring; big and golden with bright lavender and hot air balloons in summer; deep orange and red with leaves drifting past the tower in autumn. The windows of the mobile home there show the same sunsets. The postcard stand is near the tower and works as in Italy (D150). All 12 postcards, in any order, win the golden plane ticket: every flight is free for ever. The van still costs money and planes can still be late. The rooms you work and ride in come next | "Yes, plan France", "Golden plane ticket" (what to win for all 12), "Yes, build it" |
 | D153 | **Soft rides, the spotting book, and a fox cub.** The bus, the train, the plane, the Uber, the long walk home, the river boat and the boat from France are redrawn soft: they follow the season and the time of day, and what goes by fits where you are going. The bus and the Uber ride for about 8 seconds, the train 11 and the plane 12; Enter still gets you there sooner. Special things go past on some rides, and Space while one is there puts it in the spotting book, a new app on the phone. A miss comes back another day, and a wrong press costs nothing. All 12 win a fox cub that lives in your home, wherever home is, and you can stroke it. Prices, timetables, late buses, paddling, racing and driving your own car are as they were. The hotels and then the work rooms come next | "Rides first", "Spot things", "A pet at home", "Yes, build it" |
+| D154 | **Soft hotels, with a pool and a diving board.** The lobby, the lift and the bedrooms of all five hotels are redrawn soft, each in its own style: Seaview blue and white with shells, the Town Hotel cosy with a fireplace, Hotel Roma warm stone and arches, Hôtel Lumière pink and gold, Hotel Sol white with bright tiles. The windows show the season and the time of day, and the lobbies change with the season. Every hotel has a pool, free for guests with their key and open until nine at night; the lift asks where to. On the diving board, press Space as the board dips, three times, to go up high; hold Space to somersault; let go in time to go in straight, or it is a belly flop. Three judges mark the bounce, the somersaults and the splash, and the mark out of 10 is their average. Three dives a day, ten minutes and a bit of tummy each. A perfect 10 makes that night free, once a day: off the bill, or money back if you have paid. Prices, booking, the cards, the fridge, room service, the TV, the garden and sleeping are as they were | "Yes, plan hotels", "A swimming pool", "Diving board", "A free night", "Yes, build it" |
 | D42 | The game is called **Life**, and it is one game, not two: you go to the shops in real life, where you both work a list and spot a bargain | The designer's correction to an earlier framing of mine |
 | D43 | **Every shopper has their own shopping list.** The crowd is the market, and the crowd is the clock — dawdle and they take your items | Demand has to come from somewhere real |
 | D44 | **You see what people take, never how much money they have** | "If you saw how much money they had you wouldn't sell to the rich people — they just want it cheaper" |
@@ -781,6 +782,7 @@ is saved, and one with nothing owed and no reputation, or bad numbers, is droppe
 | **The airport** | By train from the High Street (the station asks: Enter the seaside, A the airport, both £3) or by Uber (£4). A glass terminal with a departures board, the control tower and planes on the runway, the station back, an Uber pick-up and a footpath home (45 seconds, an hour and a half) |
 | **The plane** | To Italy from Gate 1, every one to two hours, about a fifth late from bad weather. £30 return: paid as you board going out, free coming home; the ticket is saved. With the golden ticket (all 12 postcards, D152) every flight is free. About twelve seconds: take-off, above the clouds, then landing (Enter lands sooner) |
 | **Spotting things** | On some rides something special goes past. Press Space while it is there and it goes in the Spotting book on your phone; miss it, and it comes back another day (D153) |
+| **The hotel pool** | Every hotel has one (D154). With your key, the lift asks: your room or the pool. Open until 9:00 pm, free for guests. Enter at the diving board climbs up. Space as the board dips, three times, bounces you high; hold Space to somersault, and let go to straighten out before the water. Three judges mark you out of 10. Three dives a day, ten minutes each, and each makes you a bit hungrier. A perfect 10 makes that night free, once a day |
 | **Spain** | From Gate 3 at the airport, on the same £30 return. A long road, beach then town. The beach: the little aeropuerto (Gate 1 home), palm trees, a lifeguard tower, a churros stall (€2, a quarter of your tummy), three spots to build a sandcastle (one each a day; it stays all day), and the sea to swim in (20 minutes, your Awake bar up a little, your tummy down). Under the PLAZA arch, the town: white houses, five orange trees (a free orange each a day), a café (paella €4, three quarters of your tummy), a stand with a postcard for the season (€1, D151), flamenco dancers and a guitarist (Enter to dance with them), and Hotel Sol, a Stay Away hotel (D130). The stall and café close at night. The seasons change how it all looks |
 | **France** | From Gate 2 at the airport, on the same £30 return. A long road into Paris, always at sunset whatever the clock says. The little airport (Gate 1 home); grassy plains with a bench to watch the sun from (30 minutes go by and your Awake bar fills a little; Esc stands you up) and a picnic stall (croissant €2, a quarter; baguette €3, half); a lavender field (pick up to five bunches, sell one to each person walking by for €1, once each a day); a river under a stone bridge, where a boat takes you home to the seaside in England for €7 (it drifts, or press ← and → in turn to paddle faster); then Paris: a merry-go-round (€1), the Café de Paris (hot chocolate €2, a quarter of your tummy and a little more awake), a boulangerie (pain au chocolat €2), and the Eiffel Tower (€2 for the lift to see all of Paris). Nothing here shuts. At midnight you still fall asleep and wake at home |
 | **Italy** | A square of painted houses with shutters and balconies, in four seasons (D150): the little airport (Gate 2 home), a gelato cart (€2, a quarter of your tummy), the postcard stand (€1, this season's card, never closed), a pizzeria (€3 a slice, half), a fountain to make a wish at, a church bell, and people who say "Ciao!". Uber cannot drive over the sea. Food closes at night; at midnight you fall asleep and wake at home |
@@ -848,13 +850,21 @@ nothing more at check-out; one stay at a time; the card works up to £20 owed, a
 takes what you can from your purse; room service goes on the card if it works, else the purse;
 every hotel fridge has its own food, and the suite fridge has more; what you owe survives a
 refresh.
+The pool (D154): only with your key, and until nine at night; at nine the lift takes you down, but a
+dive you have begun is finished first. A dive counts as soon as you start up the ladder, so a refresh
+does not give it back; the ten minutes, the tummy and any prize come as you land. Each judge marks one
+part: how close the three presses were to the dip, how many somersaults (two or more is a 10), and
+how straight you went in. The mark is their average, rounded down, so a 10 needs all three. Letting go
+straightens you slowly to the nearest way in, head or feet first; too late and it is a belly flop, and
+never letting go is a cannonball. A free night comes off the bill, or back into your money if you have
+paid, and only one can be won a day. The dives and the free nights are kept through a refresh.
 **Where** — `game/src/engine/hotels.js` (`HOTELS`, `ROOMS`, `guestsAt`, `isBusy`, `roomPrice`,
 `bookRoom`, `bookedHere`, `stayOver`, `checkOut`, `bill`, `cardWorks`, `payBack`, `payCardOrPurse`, `FRIDGE`,
 `fridgeFor`, `ROOM_SERVICE`, `TV_CALM_PER_SECOND`), `game/src/engine/scenes/hotel.js` (`installHotelScene`, `enterHotel`, `settleStay`),
-`game/src/art/hotel.js` (`hotelFront`, `drawLobby`, `drawLiftRide`, `drawRoom`, `LOBBY`,
-`ROOM_LAYOUT`, `seatedPerson`, `drawPlate`, `drawWaiter`), `game/src/engine/scenes/home.js` (`stayAway`, `loyds`), `game/src/ui/home.js` (`PHONE_APPS`),
+`game/src/art/hotel.js` (`hotelFront`, `hotelWindows`, `LOBBY`, `ROOM_LAYOUT`), `game/src/engine/diving.js`
+(`diveStep`, `judge`, `poolOpen`, `divesLeft`, `countDive`, `winNight`), `game/src/ui/diving.js` (`drawDiveCard`, `drawDiveMark`), `game/src/engine/scenes/home.js` (`stayAway`, `loyds`), `game/src/ui/home.js` (`PHONE_APPS`),
 `game/src/ui/travel.js` (`drawListMenu`, `drawCardTap`), `game/src/engine/game.js` (`update`), `game/src/engine/save.js` (`snapshot`, `restore`).
-**Proven by** — `game/tests/hotels.test.mjs` (all nine), the two hotel tests in
+**Proven by** — `game/tests/hotels.test.mjs` (all nine), `game/tests/diving.test.mjs` (all ten), the two hotel tests in
 `game/tests/save.test.mjs` above, and `what you owe on your Loyds card survives a refresh`.
 
 ### Your own car (D141, D142, D143, D147)
@@ -998,8 +1008,8 @@ again; showers fall only in spring, and only for part of a day. The season and t
 change how the street looks and nothing about how you play. Through the day the light goes from
 clear to golden to a pink sunset, and then to a blue night with the moon, the lamps and the
 windows lit. People stand in front of the lit windows, never see-through. The two
-streets, the shops, the seaside, the airport, the park, the inside of your home, Italy, Spain, France and the
-rides follow the seasons; the inside of the hotels and the rooms you work in do not yet.
+streets, the shops, the seaside, the airport, the park, the inside of your home, Italy, Spain, France, the
+rides and the hotels follow the seasons; the rooms you work in do not yet.
 **Where** — `game/src/engine/seasons.js` (`seasonOn`, `showerAt`), `game/src/art/paint.js`
 (`sprite`, `strip`, `scatter`: the shared brushes), `game/src/art/scenery.js` (`LOOK`, `drawSky`,
 `drawTree`, `drawWeather`, `lightStreet`, `drawLayer`, `lightLamps`), `game/src/art/street.js`
@@ -1081,6 +1091,16 @@ sea at the seaside end.
 `game/src/ui/boats.js` (`drawBoatRide`, `drawRiverRide`), `game/src/art/ridescape.js` (`rideJourney`,
 `walkJourney`, `drawLand`, `wayside`, `verge`), `game/src/art/vehicles.js` (`bus`, `train`, `taxi`),
 `game/src/art/scenery.js` (`drawFaded`).
+**The hotels** — each has its own walls, floor, colours and touches, in the lobby, the bedrooms and at the pool
+(D154). What is outside is really there: the windows, the suite's garden and the pool look out on that place
+in its season and light, so France is always at sunset. The lamps, the chandelier and the fire glow in the
+evening. The corner of the lobby has a Christmas tree in winter and flowers in spring. The pools: under a glass roof by the sea at
+Seaview, on the roof over the chimneys at the Town Hotel, between stone arches at Roma, by the Eiffel Tower at
+Lumière, and under the palm trees at Sol.
+**Where** — `game/src/art/hotelstyle.js` (`STYLE`, `airOf`, `eveningOf`, `walls`, `seasonCorner`), `game/src/art/lobby.js`
+(`drawLobby`, `drawLiftRide`, `sitter`), `game/src/art/hotelroom.js` (`drawRoom`, `drawPlate`, `drawWaiter`),
+`game/src/art/outlook.js` (`drawOutlook`, `outlookLight`), `game/src/art/pool.js` (`drawPool`, `swimLook`),
+`game/src/art/interior.js` (`drawHotelWindow`).
 **The park** — a lawn with two ponds, a bandstand and trees behind, and a playground beside the path.
 The caravan has curtains, flower boxes and fairy lights; its windows and fairy lights glow in the
 evening while you live there, and its chimney smokes in autumn and winter. By the playground there is
@@ -1365,3 +1385,4 @@ Raised in playtesting and not yet built:
 | 2026-12-23 | 1.63 | Spain is soft, in four seasons of its own, with four more postcards to collect (D151) |
 | 2026-12-23 | 1.64 | France is soft, with a different sunset each season and four postcards; all 12 postcards win a golden ticket to fly free (D152) |
 | 2026-12-24 | 1.65 | The rides are soft, in every season and at night, with 12 special things to spot; all 12 win a fox cub that lives in your home (D153) |
+| 2026-12-24 | 1.66 | The hotels are soft, each in its own style, with a pool and a diving board; a perfect 10 wins a free night (D154) |

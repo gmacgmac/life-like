@@ -15,12 +15,18 @@ const GAITS = {
   gentle: { hop: 1.2, leg: 0.25, arm: 0.17, knee: 0.6, nod: 0.02, hair: 0.04, squash: 0 },
 };
 export const gaitOf = (mood) => (mood === 'happy' || mood === 'glad' ? 'bouncy' : 'gentle');
+// Diving (D154): curled up small with your arms round your knees, or stretched out long with your arms
+// over your head. `pose.tuck` and `pose.stretch` run from 0 to 1.
+const TUCK = { legFront: -1.95, legBack: -1.8, kneeFront: 2.35, kneeBack: 2.2, armFront: -0.75, armBack: -0.95, elbow: -0.55, bob: 0, squash: 0, head: 0.42, hair: -0.1 };
+const STRETCH = { legFront: 0.04, legBack: -0.04, kneeFront: 0, kneeBack: 0, armFront: -2.95, armBack: -3.1, elbow: 0, bob: 0, squash: 0, head: -0.05, hair: 0.05 };
 // Heads hang a little when you are tired, hungry or cross.
 const DROOP = { sleepy: 0.1, hungry: 0.07, cross: 0.05 };
 
 // Turns for each joint. `bob` is how far the whole body is off its resting height; up is less.
 export function poseAngles(pose, mood = 'happy') {
-  const { phase = 0, walk = 0, breath = 0, dance = 0 } = pose ?? {};
+  const { phase = 0, walk = 0, breath = 0, dance = 0, tuck = 0, stretch = 0, crouch = 0 } = pose ?? {};
+  if (crouch) return crouched(poseAngles({ phase, walk, breath, dance }, mood), crouch);
+  if (tuck || stretch) return dived(poseAngles({ phase, walk, breath, dance }, mood), stretch, tuck);
   const gait = GAITS[gaitOf(mood)], step = Math.sin(phase), rise = Math.abs(Math.cos(phase));
   const sway = step * 0.35 * dance;
   return {
@@ -38,6 +44,10 @@ export function poseAngles(pose, mood = 'happy') {
     hair: Math.sin(phase * 2 - 1.4) * gait.hair * walk + Math.sin(breath * 0.7) * 0.012,
   };
 }
+
+// Knees bent on the board, about to spring.
+const crouched = (a, f) => { const bend = 0.62 * f; return { ...a, legFront: -bend, legBack: -bend * 0.9, kneeFront: bend * 2, kneeBack: bend * 1.8, armFront: 0.5 * f, armBack: 0.35 * f, bob: (THIGH + SHIN) * (1 - Math.cos(bend)), head: a.head }; };
+const dived = (a, stretch, tuck) => Object.fromEntries(Object.entries(a).map(([k, v]) => { const long = v + (STRETCH[k] - v) * stretch; return [k, long + (TUCK[k] - long) * tuck]; }));
 
 const along = ([x, y], turn, long) => [x - Math.sin(turn) * long, y + Math.cos(turn) * long];
 const between = (a, b, f) => [a[0] + (b[0] - a[0]) * f, a[1] + (b[1] - a[1]) * f];

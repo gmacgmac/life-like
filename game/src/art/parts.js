@@ -50,6 +50,7 @@ export const SHOE_PART = {
   trainer: { upper: 'M-8 -2Q-8 -6 -3 -6H4Q7 -6 9 -2Q17 -1 17 5V7H-8Z', sole: 'M-8 5H17V6.5Q17 10 13.5 10H-5Q-8.5 10 -8.5 6.5Z', laces: true },
   boot: { upper: 'M-8 -17Q-8 -20 -5 -20H5Q8 -20 8 -17V-3Q17 -1 17 6V8H-8Z', sole: 'M-8.5 6H17.5V7.5Q17.5 10 14.5 10H-5.5Q-8.5 10 -8.5 7Z' },
   flat: { upper: 'M-8 2Q-6 4 2 3Q9 1 14 5Q16 7 16 8.5Q16 10 14 10H-6Q-8 10 -8 8Z' },
+  bare: { upper: 'M-4.6 -6H4.6Q6 1 12 4Q16 6 15.5 8.5Q15 10 13 10H-4Q-7 10 -7 6Z' },
   heel: { upper: 'M-7 -1Q-4 3 4 3Q12 3 16 8.5Q16 10 14 10H6Q2 5 -3 5V10H-7Z' },
 };
 

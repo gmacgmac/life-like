@@ -53,7 +53,8 @@ export function bookRoom({ purse, booking, card, limit = CARD_LIMIT }, hotelId, 
 export const stayEnd = (b) => b.day + (b.nights ?? 1);
 export const bookedHere = (booking, hotelId, day) => booking?.hotel === hotelId && day >= booking.day && day < stayEnd(booking);
 export const stayOver = (booking, day) => !!booking && day >= stayEnd(booking);
-export const bill = (b) => (b.paid || !Number.isFinite(b.price) ? 0 : b.price * (b.nights ?? 1));
+// `free` is how many nights a perfect dive has won (D154).
+export const bill = (b) => (b.paid || !Number.isFinite(b.price) ? 0 : b.price * Math.max(0, (b.nights ?? 1) - (b.free ?? 0)));
 export function checkOut({ booking, card }) {
   const due = bill(booking);
   return { booking: null, card: { owed: round2((card?.owed ?? 0) + due) }, due };

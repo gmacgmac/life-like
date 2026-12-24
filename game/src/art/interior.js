@@ -22,6 +22,12 @@ const THEMES = {
   'mobile-france': { wall: '#F8F3FC', accent: '#BDA9E8', door: '#F5CB7A' },
   'mobile-spain': { wall: '#FFF8E4', accent: '#F5CB6E', door: '#86C4DC' },
 };
+// The windows of the hotels (D154) hang their own curtains over the view of the same place.
+const HOTEL_WINDOWS = {
+  seaside: { accent: '#8DB9E8', view: 'mobile-sea' }, high: { accent: '#D98A7E', view: 'mobile-street' }, italy: { accent: '#E3A27E', view: 'mobile-italy' },
+  france: { accent: '#F0A9C0', view: 'mobile-france' }, spain: { accent: '#F2BE66', view: 'mobile-spain' },
+};
+for (const [at, { accent }] of Object.entries(HOTEL_WINDOWS)) THEMES[`hotel-${at}`] = { accent };
 const themeOf = (home) => THEMES[home] ?? THEMES.caravan;
 
 // The windows. `down` slides the view behind the glass, so each shows a good piece of it.
@@ -119,6 +125,13 @@ function windows(ctx, room, home, air, dark = 0) {
     if (dark < 1) windowFrame(ctx, win, home, season, false);
     if (dark > 0) { ctx.save(); ctx.globalAlpha = dark; windowFrame(ctx, win, home, season, true); ctx.restore(); }
   }
+}
+
+// A window in a hotel, looking out on the same piece of the view wherever it hangs.
+export function drawHotelWindow(ctx, at, { x, y, w, h }, air) {
+  const win = { id: `${w}x${h}`, x, y, w, h, r: 24, down: y + h - 164, slide: x - 148 };
+  outside(ctx, win, HOTEL_WINDOWS[at].view, air);
+  windowFrame(ctx, win, `hotel-${at}`, WARM.includes(HOTEL_WINDOWS[at].view) ? mildSeason(air.season) : air.season, false);
 }
 
 // The whole room, before anyone is in it. `lamp` is how bright its lamp is: it goes out as you

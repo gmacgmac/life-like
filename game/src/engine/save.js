@@ -42,7 +42,7 @@ export function snapshot(g) {
   // On the river boat (D132), you are saved back at the dock you left, with the fare back.
   // In a mobile home (D133), you are saved outside its door, like the caravan.
   // In the Big Home Shop (D146), you are saved outside its door too.
-  const inHotel = ['lobby', 'lift', 'room'].includes(g.state) && g.hotel;
+  const inHotel = ['lobby', 'lift', 'room', 'pool'].includes(g.state) && g.hotel;
   // A shift or an interview abroad (D136) is saved outside the place you came from.
   // In your car (D141), you are saved where you set off from: the drive starts again.
   const at = inHotel ? g.hotel.outside.state : { confirm: g.confirm?.back, phone: g.phone?.back, taxi: g.taxi?.to, drive: g.drive?.back,
@@ -99,7 +99,8 @@ export function snapshot(g) {
     outsideHome,
     player: { x: inHotel ? hotelDoorX(g) : outsideHome && outsideHome !== 'street' ? homeOf(g.home).x : at === 'homeshop' ? g.homeShop.doorX : g.player.x, side: g.player.side, level: g.player.level, facing: g.player.facing },
     booking: g.booking ? { hotel: g.booking.hotel, room: g.booking.room, day: g.booking.day, nights: g.booking.nights ?? 1,
-      price: g.booking.price ?? 0, paid: g.booking.paid !== false, key: !!g.booking.key, flowers: g.booking.flowers ?? 0, flowerDay: g.booking.flowerDay ?? null } : null,
+      price: g.booking.price ?? 0, paid: g.booking.paid !== false, key: !!g.booking.key, flowers: g.booking.flowers ?? 0, flowerDay: g.booking.flowerDay ?? null,
+      ate: g.booking.ate ?? null, dives: g.booking.dives ?? null, free: g.booking.free ?? 0, freeDay: g.booking.freeDay ?? null } : null,
     card: { owed: g.card?.owed ?? 0 },
     streetSeed: g.streetSeed ?? null,
     // Walking home, you are saved home: on your own street.
@@ -216,7 +217,10 @@ export function restore(saved, deps) {
         price: Number.isFinite(saved.booking.price) ? saved.booking.price : 0,
         // A stay from before the card was paid when it was booked.
         paid: saved.booking.paid !== false, key: saved.booking.key === true,
-        flowers: Number.isInteger(saved.booking.flowers) ? saved.booking.flowers : 0, flowerDay: saved.booking.flowerDay ?? null } : null,
+        flowers: Number.isInteger(saved.booking.flowers) ? saved.booking.flowers : 0, flowerDay: saved.booking.flowerDay ?? null,
+        ate: Array.isArray(saved.booking.ate?.ids) ? saved.booking.ate : null,
+        dives: Number.isInteger(saved.booking.dives?.count) ? saved.booking.dives : null,
+        free: Number.isInteger(saved.booking.free) ? saved.booking.free : 0, freeDay: saved.booking.freeDay ?? null } : null,
     card: { owed: Number.isFinite(saved.card?.owed) && saved.card.owed > 0 ? saved.card.owed : 0 },
     player: homeDoor ? { ...saved.player, x: homeDoor + 60 } : saved.player,
     home: HOMES[saved.home] ? saved.home : 'caravan',

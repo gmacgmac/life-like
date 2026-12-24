@@ -157,7 +157,7 @@ export function createGame(canvas) {
     }
     if (input.tapped('KeyP') && (['street', 'park', 'garage', ...PLACE_IDS].includes(g.state)
       || (g.state === 'home' && g.homeUi?.mode === 'walk')
-      || (['lobby', 'room'].includes(g.state) && core.phoneFree()))) {
+      || (['lobby', 'room', 'pool'].includes(g.state) && core.phoneFree()))) {
       g.phone = { back: g.state, app: null, index: 0, message: null };
       g.state = 'phone';
       input.endFrame();
@@ -183,7 +183,7 @@ export function createGame(canvas) {
     }
     // A hotel stay that ended while you were away from that hotel goes on your card (D131).
     const where = g.state === 'phone' ? g.phone.back : g.state;
-    const atHotel = ['lobby', 'lift', 'room'].includes(where) && g.hotel?.at === g.booking?.hotel;
+    const atHotel = ['lobby', 'lift', 'room', 'pool'].includes(where) && g.hotel?.at === g.booking?.hotel;
     if (g.booking && stayOver(g.booking, g.day) && !atHotel) core.settleStay();
     if (g.state === 'confirm') updateConfirm();
     else UPDATE[g.state]?.(dt);

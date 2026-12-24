@@ -489,9 +489,16 @@ const HELP = {
   hotel: [
     ['\u2190 \u2192', 'walk; nights at the desk; TV channels'],
     ['Enter', 'book, check in or out, lift, sleep, eat, TV, sit'],
-    ['\u2191 \u2193', 'choose a room, or kitchen food'],
+    ['\u2191 \u2193', 'choose a room, a lift stop, or kitchen food'],
     ['R', 'room service, at the suite\'s posh table'],
     ['Esc', 'leave the desk or kitchen, or get up'],
+    ['P', 'your phone'],
+  ],
+  pool: [
+    ['\u2190 \u2192', 'walk to the diving board or the lift'],
+    ['Enter', 'climb up to dive, or call the lift'],
+    ['Space', 'on the board: press just as it dips, three times'],
+    ['Space', 'in the air: hold to spin, let go to go in straight'],
     ['P', 'your phone'],
   ],
   home: [
@@ -547,7 +554,7 @@ const HELP_FOR = {
   homeshop: 'homeshop',
   shop: 'shop', info: 'shop', putback: 'till', scan: 'till', receipt: 'till',
   street: 'street', confirm: 'street', trade: 'trade', secondhand: 'secondhand',
-  office: 'office', work: 'work', post: 'post', park: 'park', home: 'home', phone: 'phone', taxi: 'ride', bus: 'ride', seaside: 'seaside', walk: 'ride', airport: 'places', italy: 'places', france: 'places', spain: 'places', lobby: 'hotel', lift: 'hotel', room: 'hotel', boat: 'boat', foxwon: 'foxwon', river: 'river', dock: 'dock', estate: 'estate', stampsell: 'stampsell', moneyshop: 'moneyshop', cardstand: 'cardstand', drive: 'drive', garage: 'garage',
+  office: 'office', work: 'work', post: 'post', park: 'park', home: 'home', phone: 'phone', taxi: 'ride', bus: 'ride', seaside: 'seaside', walk: 'ride', airport: 'places', italy: 'places', france: 'places', spain: 'places', lobby: 'hotel', lift: 'hotel', room: 'hotel', pool: 'pool', boat: 'boat', foxwon: 'foxwon', river: 'river', dock: 'dock', estate: 'estate', stampsell: 'stampsell', moneyshop: 'moneyshop', cardstand: 'cardstand', drive: 'drive', garage: 'garage',
 };
 
 export const HELP_BUTTON = { x: 30, y: -30, r: 15 };   // y is measured from the bottom

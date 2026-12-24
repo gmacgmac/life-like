@@ -1,7 +1,8 @@
 // Being out and about: you with your shopping, waiting at a stop, swimming, a night in a hotel, and
 // the lists you choose from. Drawing only; the rides themselves are in rides.js and boats.js.
 
-import { rr, fade } from '../art/paint.js';
+import { ROUNDED, dot, fade, rr, scatter } from '../art/paint.js';
+import { halo } from '../art/scenery.js';
 import { drawCharacter, handPoints } from '../art/character.js';
 import { drawShoppingBag, drawGroundShadow } from '../art/effects.js';
 import { shoppingBags } from '../engine/street.js';
@@ -65,26 +66,22 @@ export function drawSwimmer(ctx, look, x, ground, t) {
 // sun comes up.
 export const HOTEL_NIGHT = { dark: 1, night: 4, morning: 5.5 };
 export function drawHotelNight(ctx, view, t, name) {
-  const { dark, night, morning } = HOTEL_NIGHT;
-  const alpha = t < dark ? t / dark : t < night ? 1 : Math.max(0, 1 - (t - night) / (morning - night));
-  ctx.fillStyle = `rgba(16, 20, 44, ${alpha * 0.96})`;
-  ctx.fillRect(0, 0, view.width, view.height);
-  if (t > night) {
-    ctx.fillStyle = `rgba(255, 190, 110, ${0.35 * (1 - alpha)})`;
-    ctx.fillRect(0, 0, view.width, view.height);
-  }
-  if (alpha < 0.5) return;
-  ctx.globalAlpha = (alpha - 0.5) * 2;
-  ctx.fillStyle = '#FFF4C8';
-  for (let k = 0; k < 40; k++) ctx.fillRect((k * 173) % view.width, (k * 97) % (view.height * 0.6), 2, 2);
-  ctx.beginPath(); ctx.arc(view.width * 0.75, 110, 34, 0, Math.PI * 2); ctx.fill();
-  ctx.fillStyle = 'rgba(16, 20, 44, 1)';
-  ctx.beginPath(); ctx.arc(view.width * 0.75 + 14, 100, 30, 0, Math.PI * 2); ctx.fill();
-  text(ctx, `Sleeping at ${name}...`, view.width / 2, view.height / 2 - 10, { size: 22, weight: 700, align: 'center', colour: '#FFF4C8' });
-  const z = 'Z z z'.slice(0, 1 + (Math.floor(t * 3) % 5));
-  text(ctx, z, view.width / 2, view.height / 2 + 30, { size: 26, weight: 800, align: 'center', colour: '#BFD4FF' });
-  text(ctx, 'Enter to wake up', view.width / 2, view.height - 40, { size: 12, align: 'center', colour: '#8A94B8' });
-  ctx.globalAlpha = 1;
+  const { dark, night, morning } = HOTEL_NIGHT, w = view.width, h = view.height;
+  const much = t < dark ? t / dark : t < night ? 1 : Math.max(0, 1 - (t - night) / (morning - night));
+  ctx.save();
+  ctx.globalAlpha = much * 0.97; ctx.fillStyle = fade(ctx, 0, 0, 0, h, '#474A94', '#6A66B4', '#9A86C4'); ctx.fillRect(0, 0, w, h);
+  if (t > night) { ctx.globalAlpha = 0.35 * (1 - much); ctx.fillStyle = '#FFC896'; ctx.fillRect(0, 0, w, h); }
+  if (much < 0.5) { ctx.restore(); return; }
+  ctx.globalAlpha = (much - 0.5) * 2;
+  const next = scatter(31);
+  for (let k = 0; k < 46; k++) dot(ctx, next() * w, next() * h * 0.62, (0.9 + next() * 1.6) * (0.75 + 0.25 * Math.sin(t * 2 + k)), '#FFF6D8');
+  halo(ctx, w * 0.75, 112, 130, '#FFF0C0', 0.6); dot(ctx, w * 0.75, 112, 40, '#FFF4CC'); for (const [dx, dy, r] of [[-14, -8, 7], [10, 10, 9], [14, -16, 5]]) dot(ctx, w * 0.75 + dx, 112 + dy, r, '#F6E4B0');
+  for (const [x, y, size] of [[180, 470, 1.5], [430, 500, 1.9], [700, 478, 1.6], [930, 500, 1.7]]) for (const [dx, dy, r] of [[-70, 12, 46], [0, 0, 60], [66, 14, 44]]) dot(ctx, x + dx * size + Math.sin(t * 0.4 + x) * 6, y + dy * size, r * size, 'rgba(202,190,236,0.42)', r * size * 0.62);
+  const words = (what, x, y, size, colour) => { ctx.font = `700 ${size}px ${ROUNDED}`; ctx.fillStyle = colour; ctx.textAlign = 'center'; ctx.fillText(what, x, y); ctx.textAlign = 'left'; };
+  words(`Sleeping at ${name}...`, w / 2, h / 2 - 6, 24, '#FFF6DC');
+  for (let i = 0; i < 3; i++) { const p = (t * 0.45 + i / 3) % 1; words('z', w / 2 - 18 + i * 20 + Math.sin(p * 6) * 5, h / 2 + 62 - p * 34, 18 + i * 6, `rgba(230,236,255,${Math.sin(p * Math.PI)})`); }
+  words('Enter to wake up', w / 2, h - 30, 13, '#4F4A86');
+  ctx.restore();
 }
 
 // How many nights to stay (D131): a big ◀ n nights ▶ chooser, so it is plain that ← → change it.
@@ -133,19 +130,17 @@ export function drawCardTap(ctx, view, { f, amount, name }) {
   panel(ctx, cx - 230, cy - 150, 460, 300, 0.98);
   text(ctx, `Checking out of ${name}`, cx, cy - 116, { size: 17, weight: 700, align: 'center' });
   // The machine.
-  ctx.fillStyle = '#2B2B2E'; roundRect(ctx, cx + 40, cy - 80, 120, 180, 14); ctx.fill();
   const paid = f >= 0.6;
-  ctx.fillStyle = paid ? '#7FD08A' : '#9FB8C8'; ctx.fillRect(cx + 54, cy - 66, 92, 52);
-  text(ctx, paid ? '✔ PAID' : amount, cx + 100, cy - 34, { size: 16, weight: 800, align: 'center', colour: '#1E1E22' });
-  ctx.fillStyle = '#44464B';
-  for (let r = 0; r < 3; r++) for (let c = 0; c < 3; c++) { roundRect(ctx, cx + 56 + c * 30, cy + 4 + r * 26, 24, 18, 4); ctx.fill(); }
+  rr(ctx, cx + 40, cy - 76, 120, 184, 24, 'rgba(110,95,158,0.24)'); rr(ctx, cx + 40, cy - 80, 120, 184, 24, fade(ctx, 0, cy - 80, 0, cy + 104, '#8C82B4', '#6A6096'));
+  rr(ctx, cx + 52, cy - 68, 96, 56, 14, paid ? '#B4EBC4' : '#DDEBF6');
+  text(ctx, paid ? '✔ PAID' : amount, cx + 100, cy - 34, { size: 16, weight: 800, align: 'center', colour: '#4A3F5C' });
+  for (let r = 0; r < 3; r++) for (let c = 0; c < 3; c++) rr(ctx, cx + 54 + c * 32, cy + 2 + r * 28, 27, 21, 8, ['#F6EFFA', '#FFE3A6', '#F9C6D4'][(r + c) % 3]);
   // The purse, open, and the card sliding out of it and onto the machine.
-  ctx.fillStyle = '#C0392B'; roundRect(ctx, cx - 200, cy + 20, 130, 80, 16); ctx.fill();
-  ctx.fillStyle = '#8E2A20'; ctx.fillRect(cx - 200, cy + 20, 130, 12);
+  rr(ctx, cx - 204, cy + 16, 138, 90, 28, fade(ctx, 0, cy + 16, 0, cy + 106, '#F59DB0', '#D9748E')); rr(ctx, cx - 204, cy + 14, 138, 17, 8.5, '#F6CF7A'); dot(ctx, cx - 143, cy + 12, 7, '#FFE3A6'); dot(ctx, cx - 127, cy + 12, 7, '#FFE3A6');
   const k = Math.min(1, f / 0.5), ease = k * k * (3 - 2 * k);
   const cardX = cx - 180 + ease * 232, cardY = cy + 30 - Math.sin(k * Math.PI) * 60;
-  ctx.fillStyle = '#1F6B4A'; roundRect(ctx, cardX, cardY, 96, 60, 8); ctx.fill();
-  text(ctx, 'LOYDS', cardX + 10, cardY + 20, { size: 12, weight: 800, colour: '#FFFFFF' });
-  ctx.fillStyle = '#E8C46A'; ctx.fillRect(cardX + 10, cardY + 30, 20, 14);
+  rr(ctx, cardX, cardY + 4, 96, 60, 13, 'rgba(110,95,158,0.3)'); rr(ctx, cardX, cardY, 96, 60, 13, fade(ctx, cardX, cardY, cardX + 96, cardY + 60, '#6FC0A0', '#3F946E'));
+  text(ctx, 'LOYDS', cardX + 12, cardY + 22, { size: 12, weight: 800, colour: '#FFFFFF' });
+  rr(ctx, cardX + 12, cardY + 32, 21, 15, 5, '#FFE09A');
   if (paid) text(ctx, 'Beep! 🔊', cx + 100, cy + 130, { size: 16, weight: 800, align: 'center', colour: '#1F7A5A' });
 }

@@ -292,7 +292,7 @@ export function installHomeScene(core) {
   // Where the phone was taken out, as Uber's stops name it: the caravan counts as the park.
   const phoneHere = () => {
     if (g.phone.back === 'street') return g.street?.id === 'high' ? 'high' : 'street';
-    if (['lobby', 'room'].includes(g.phone.back)) return g.hotel.at;
+    if (['lobby', 'room', 'pool'].includes(g.phone.back)) return g.hotel.at;
     return g.phone.back === 'home' ? 'park' : g.phone.back;
   };
   // Uber's Home stop is wherever you live (D133): once you have moved, the park is not home.
@@ -314,7 +314,7 @@ export function installHomeScene(core) {
     if (!enter) return;
     const stop = stops[ph.index], from = carHere();
     if (!g.car) ph.message = `Do ${VAN_ROUNDS_FOR_CAR} van rounds at the post office to get a car.`;
-    else if (['lobby', 'room'].includes(ph.back)) ph.message = 'Walk outside the hotel to your car.';
+    else if (['lobby', 'room', 'pool'].includes(ph.back)) ph.message = 'Walk outside the hotel to your car.';
     else if (ABROAD.includes(phoneHere())) ph.message = "Your car is at home: it can't cross the sea!";
     else if (!from) ph.message = 'Get back to a street to drive.';
     else if (stop.id === from) ph.message = "You're already here!";
@@ -357,7 +357,7 @@ export function installHomeScene(core) {
     if (!enter && !skip) return;
     const stop = TAXI_STOPS[ph.index];
     // An Uber comes to the street, not into a hotel.
-    if (['lobby', 'room'].includes(ph.back)) ph.message = 'Walk outside the hotel to get an Uber.';
+    if (['lobby', 'room', 'pool'].includes(ph.back)) ph.message = 'Walk outside the hotel to get an Uber.';
     else if (ABROAD.includes(phoneHere())) ph.message = "Uber can't drive over the sea! Fly home from the airport.";
     else if (stop.id === uberHere()) ph.message = "You're already here!";
     else if (stop.id === 'park' && isAbroad(g.home)) ph.message = `Your home is in ${STREET_NAMES[homeOf(g.home).place]}! Fly there from the airport.`;
@@ -451,7 +451,7 @@ export function installHomeScene(core) {
   const loydsView = () => ({
     cards: CARDS.map((c) => ({ name: `💳 ${c.name}`, owed: c.cash(g[c.card]?.owed ?? 0),
       works: cardWorks(g[c.card], c.limit), limit: c.cash(c.limit) })),
-    stay: g.booking && bill(g.booking) ? `${HOTELS[g.booking.hotel].name}: ${hotelMoney(g.booking.hotel, bill(g.booking))} at check-out` : null,
+    stay: g.booking && bill(g.booking) ? `${HOTELS[g.booking.hotel].name}: ${hotelMoney(g.booking.hotel, bill(g.booking))} at check-out${g.booking.free ? ` (${g.booking.free} free 🌟)` : ''}` : null,
     rows: LOYDS_ROWS.map((r) => r.name),
   });
 
@@ -558,7 +558,7 @@ export function installHomeScene(core) {
     else if (back === 'garage') core.drawGarage();
     else if (PLACE_IDS.includes(back)) core.drawPlace();
     else if (back === 'park') drawParkScene();
-    else if (back === 'lobby' || back === 'room') core.drawHotel(back);
+    else if (['lobby', 'room', 'pool'].includes(back)) core.drawHotel(back);
     else drawHomeScene();
     drawPhone(ctx, {
       phone: g.phone, here: uberHere(), purse: g.purse, reputation: g.reputation, day: g.day,
