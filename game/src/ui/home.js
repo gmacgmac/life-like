@@ -75,7 +75,7 @@ export function drawHome(ctx, { ui, player, look, stock, store, hunger, day, ene
   ctx.save();
   ctx.translate(-camera, 0);
   // Your own things (D146): further back than you, or nearer.
-  const things = (which, paint = drawThing) => decor.things.filter(which).forEach((o) => paint(ctx, o.id, o.x, o.y, { t, gold: o.gold, on: !!decor.on[o.id] && !night, evening: decor.evening * (night ? 1 - night.dark : 1) }));
+  const things = (which, paint = drawThing) => decor.things.filter(which).forEach((o) => paint(ctx, o.id, o.x, o.y, { t, look, gold: o.gold, on: !!decor.on[o.id] && !night, evening: decor.evening * (night ? 1 - night.dark : 1) }));
   const behind = (o) => o.id !== 'rug' && o.y <= FLOOR + 6;
   drawInterior(ctx, room, { ...air, time: night ? ui.from ?? time : time, t, spots: HOME_SPOTS, cooking: ui.mode === 'cook',
     lamp: !night ? 1 : night.dawn > 0 ? 0 : 1 - night.dark, lying: night?.lying, starry: decor.starry,
@@ -111,7 +111,7 @@ export function drawHome(ctx, { ui, player, look, stock, store, hunger, day, ene
   else if (ui.mode === 'table' && table) drawTablePanel(ctx, view, table);
   else if (ui.mode === 'cook') cookPanel(ctx, ui, stock, store, kitchen, nounOf, view);
   else if (ui.mode === 'morning') morning(ctx, view, day, ui.fellAsleep, ui.arrived);
-  else if (decor.panel) drawDecorPanel(ctx, view, decor.panel);
+  else if (decor.panel) drawDecorPanel(ctx, view, { ...decor.panel, look });
   else if (ui.mode === 'desk') drawDesk(ctx, { ui, hands, shown, chosen, view });
 }
 

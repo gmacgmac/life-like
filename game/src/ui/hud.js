@@ -438,6 +438,7 @@ const HELP = {
     ['1 2 3 4', 'sorting letters: drop it in that sack'],
     ['1 2 3 4', 'stacking shelves: put it on that shelf'],
     ['1 2 3 4', 'deliveries: the short line, or 4 if all there'],
+    ['Space', 'stacking or deliveries: open a wobbly box'],
     ['Space', 'training: stop the new worker going wrong'],
     ['1 2 3', 'training: pick the right way to teach them'],
     ['\u2190 \u2192', 'post van: drive along the street'],

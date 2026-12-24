@@ -1,5 +1,5 @@
-// The office (job screen and interview) and a shift at the till. Drawing only: the rules are
-// in engine/office.js and engine/calculator.js.
+// A shift at the till, the bell and the lunch room. Drawing only: the rules are in engine/office.js
+// and engine/calculator.js.
 
 import { drawCharacter } from '../art/character.js';
 import { drawProduct } from '../art/product.js';
@@ -7,15 +7,17 @@ import { lookFromSeed } from '../art/looks.js';
 import { drawSpeech, drawGroundShadow } from '../art/effects.js';
 import { money } from '../engine/catalogue.js';
 import { MAX_MISTAKES, SHIFT_CUSTOMERS, LUNCH_SECONDS, lunchMinutesLeft } from '../engine/office.js';
-import { JOBS, BOSS_LOOK, BODYGUARD_LOOK, INTERVIEWER_LOOK, LUNCH_MENU } from '../../data/jobs.js';
+import { BOSS_LOOK, BODYGUARD_LOOK, LUNCH_MENU } from '../../data/jobs.js';
 import { panel } from './hud.js';
-import { tummy, paper } from './card.js';
+import { tummy } from './card.js';
 import { drawSorting } from './sorting.js';
 import { drawStacking } from './stacking.js';
 import { drawDeliveries } from './deliveries.js';
 import { drawTraining } from './training.js';
+import { drawBoxAtWork, drawSurpriseCard } from './surprises.js';
 import { drawBaking } from './bakery.js';
 import { drawVanRound } from './van.js';
+export { drawOffice } from './joboffice.js';
 
 const INK = '#2B2620';
 const MUTED = '#6B6257';
@@ -55,116 +57,9 @@ export function choices(ctx, items, index, x, y, w, { row = 34, label = (c) => c
   });
 }
 
-// Inside the tower: a lift on one wall, and interviewers at their tables.
-function officeRoom(ctx, view, t) {
-  ctx.fillStyle = '#E9EEF2';
-  ctx.fillRect(0, 0, view.width, FLOOR);
-  ctx.fillStyle = '#C9D3DB';
-  ctx.fillRect(0, FLOOR, view.width, view.height - FLOOR);
-  ctx.fillStyle = '#B4C0CA';
-  ctx.fillRect(0, FLOOR - 6, view.width, 6);
-  // Big windows looking out over the town, far below.
-  for (let i = 0; i < 4; i++) {
-    const wx = 230 + i * 180;
-    ctx.fillStyle = '#BFD8EA';
-    ctx.fillRect(wx, 60, 150, 170);
-    ctx.fillStyle = '#9FB8CC';
-    for (let b = 0; b < 5; b++) ctx.fillRect(wx + 8 + b * 28, 180 - ((b * 37 + i * 11) % 60), 20, 50 + ((b * 37 + i * 11) % 60));
-    ctx.strokeStyle = '#8A99A6'; ctx.lineWidth = 4;
-    ctx.strokeRect(wx, 60, 150, 170);
-  }
-  // The lift, with its floor number counting.
-  ctx.fillStyle = '#A8B2BA';
-  ctx.fillRect(40, FLOOR - 250, 130, 250);
-  ctx.fillStyle = '#C8D0D6';
-  ctx.fillRect(50, FLOOR - 230, 54, 230);
-  ctx.fillRect(108, FLOOR - 230, 54, 230);
-  ctx.fillStyle = '#2B2B2E';
-  ctx.fillRect(80, FLOOR - 270, 50, 18);
-  text(ctx, `${1 + Math.floor(t / 2) % 12}  ▲`, 105, FLOOR - 256, { size: 12, weight: 700, colour: '#FFB54A', align: 'center' });
-  text(ctx, 'LIFT', 105, FLOOR - 236, { size: 10, weight: 700, colour: '#5E6A74', align: 'center' });
-}
-
-// A desk with a front panel, so whoever sits behind it shows from the waist up.
-function desk(ctx, x, w = 220) {
-  ctx.fillStyle = '#6E523A';
-  ctx.fillRect(x + 6, FLOOR - 80, w - 12, 80);
-  ctx.fillStyle = '#8C6A4A';
-  ctx.fillRect(x, FLOOR - 92, w, 14);
-  ctx.fillStyle = '#2B2B2E';
-  ctx.fillRect(x + 14, FLOOR - 128, 46, 32);
-  ctx.fillRect(x + 34, FLOOR - 96, 6, 6);
-}
-
-// Sitting is drawn as standing lower down, behind the desk, cut off at the floor.
-function seated(ctx, look, x, t) {
-  ctx.save();
-  ctx.beginPath(); ctx.rect(0, 0, 2000, FLOOR); ctx.clip();
-  drawCharacter(ctx, look, { x, y: FLOOR + 22, height: 190, facing: -1, pose: { breath: t * 2 + x } });
-  ctx.restore();
-}
-
 // Interview questions and the boss telling you off: the shared speech bubble, a size up.
 export const bubble = (ctx, x, y, words, { max = 300, cross = false } = {}) =>
   drawSpeech(ctx, x, y, words, { max, cross, size: 14, weight: 600 });
-
-export function drawOffice(ctx, { office, look: mine, job, view, t, uniformLook }) {
-  officeRoom(ctx, view, t);
-  const interviewerX = 660;
-  const playerX = office.mode === 'jobs' ? 300 : 450;
-  seated(ctx, INTERVIEWER_LOOK, interviewerX, t);
-  desk(ctx, 560, 200);
-  // A second table further along, with someone else being interviewed.
-  seated(ctx, lookFromSeed(4242), 900, t);
-  desk(ctx, 830, 120);
-  drawCharacter(ctx, lookFromSeed(777), { x: 790, y: FLOOR + 4, height: 186, facing: 1, pose: { breath: t * 2 + 3 } });
-
-  const look = office.mode === 'result' && office.passed ? uniformLook : mine;
-  drawGroundShadow(ctx, playerX, FLOOR + 4, 27, 0.22);
-  drawCharacter(ctx, look, { x: playerX, y: FLOOR + 4, height: 196, facing: 1, pose: { breath: t * 2 } });
-
-  if (office.mode === 'jobs') jobScreen(ctx, office, job, view);
-  else if (office.mode === 'interview') {
-    const q = office.questions[office.q];
-    bubble(ctx, interviewerX + 40, FLOOR - 186, q.ask, { max: 340 });
-    // Your answers, up in the corner clear of everybody.
-    panel(ctx, 140, 24, 390, 64 + q.answers.length * 34);
-    text(ctx, `Question ${office.q + 1} of ${office.questions.length}: your answer`, 156, 48, { size: 13, weight: 600, colour: MUTED });
-    choices(ctx, q.answers, office.index, 152, 60, 366);
-    text(ctx, '↑ ↓ or a number to choose  ·  Enter to answer', 335, 76 + q.answers.length * 34, { size: 11, colour: MUTED, align: 'center' });
-  } else if (office.mode === 'result') {
-    const { name, counter, place } = office.job;
-    // A counter or a job abroad has nothing on shelves, so there is no staff discount to mention.
-    const perk = counter || place ? 'Wear your uniform at work.' : 'Wear your uniform at work, and you pay half price there.';
-    bubble(ctx, interviewerX + 40, FLOOR - 186, office.passed
-      ? `You're hired! Welcome to ${name}. ${perk}`
-      : 'Sorry, not this time. You can try again!', { max: 360 });
-    paper(ctx, view, view.height - 68, office.passed ? (place ? `Enter: back outside  ·  press Enter at ${name} to work a shift`
-      : `Enter: back to the street  ·  go to work at the ${counter ? 'post office' : 'shop'} door`)
-      : 'Enter: try again  ·  Esc: leave', { least: 440 });
-  }
-}
-
-// The computer screen where you choose which job to apply for.
-function jobScreen(ctx, office, job, view) {
-  const w = 460;
-  const h = 64 + JOBS.length * 38;
-  const x = view.width - w - 40;
-  const y = 40;
-  ctx.fillStyle = '#2B2B2E';
-  roundRect(ctx, x - 12, y - 12, w + 24, h + 24, 14); ctx.fill();
-  ctx.fillStyle = '#F4F8FB';
-  roundRect(ctx, x, y, w, h, 8); ctx.fill();
-  text(ctx, 'Which job would you like?', x + 20, y + 32, { size: 18, weight: 600 });
-  choices(ctx, JOBS, office.index, x + 14, y + 48, w - 28, {
-    row: 38,
-    label: (j) => j.open
-      ? `${j.name}${job?.id === j.id ? '   (your job)' : `   ·  ${j.questions} questions`}`
-      : `${j.name}   ·  coming soon`,
-    muted: (j) => !j.open,
-  });
-  text(ctx, '↑ ↓ to choose  ·  Enter to apply  ·  Esc to leave', view.width / 2, view.height - 18, { size: 12, colour: MUTED, align: 'center' });
-}
 
 // The calculator's buttons, shared by the drawing and by clicks so they always line up.
 const CALC = { x: 304, y: 12, w: 214 };
@@ -228,11 +123,12 @@ const BELT = 366;
 // How a thank-you sounds in each customer's language (D136).
 const THANKS = { france: 'Merci!', spain: '¡Gracias!', italy: 'Grazie!', england: 'Thank you!' };
 
-export function drawWork(ctx, { work, job, look, view, t, hunger, day, energy, time, cash = money }) {
+export function drawWork(ctx, { work, job, look, view, t, hunger, day, energy, time, air, cash = money }) {
   if (work.lunch) { drawLunch(ctx, { lunch: work.lunch, look, view, t, hunger, day, energy, time }); return; }
   const screen = { sort: drawSorting, van: drawVanRound, bake: drawBaking, stack: drawStacking, deliveries: drawDeliveries, train: drawTraining }[work.kind];
   if (screen) {
-    screen(ctx, { work, job, look, view, t });
+    screen(ctx, { work, job, look, view, t, air });
+    if (work.kind === 'stack' || work.kind === 'deliveries') { drawBoxAtWork(ctx, view, { work, t }); drawSurpriseCard(ctx, view, { work, look, t }); }
     if (work.bell) bellPanel(ctx, work.bell, view, cash);
     return;
   }

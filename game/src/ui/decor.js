@@ -24,20 +24,27 @@ function moons(ctx, x, y, r, n, colour = '#7E8CCB') {
   for (let k = 0; k < n; k++) { const cx = x + k * r * 2.7; ctx.beginPath(); ctx.arc(cx, y, r, 0.75, Math.PI * 1.75); ctx.arc(cx + r * 0.42, y - r * 0.24, r * 0.86, Math.PI * 1.62, 0.95, true); ctx.closePath(); ctx.fill(); }
 }
 
+// A long name goes on two lines, so it stays on its card.
+function twoLines(ctx, name, most) {
+  ctx.font = `700 12.5px ${ROUNDED}`;
+  const cut = name.lastIndexOf(' ');
+  return cut < 0 || ctx.measureText(name).width <= most ? [name] : [name.slice(0, cut), name.slice(cut + 1)];
+}
+
 const COLS = 4, CARD = { w: 172, h: 104, gap: 10 }, PAGE = 12;
 export const DECOR_COLS = COLS;
 const LANDS = Object.values(COUNTRIES).map((c) => c.name).join(', ').replace(/, ([^,]*)$/, ' and $1');
 const LABEL = { out: ['In your room', '#2B7F5F'], box: ['In the box', '#B0693A'], coming: ['Coming tomorrow', '#4672AE'] };
 
 // Every thing the shop sells, then a page of postcards (D150): yours in colour, the ones you have
-// not got yet pale, so you can see what is left to collect.
-export function drawDecorPanel(ctx, view, { cards, index, stars, most, next, t }) {
+// not got yet pale, so you can see what is left to collect, then the treasures from work (D155).
+export function drawDecorPanel(ctx, view, { cards, index, stars, most, next, t, look = null }) {
   ctx.fillStyle = alpha(SHADOW, 0.35); ctx.fillRect(0, 0, view.width, view.height);
   const w = COLS * (CARD.w + CARD.gap) + 38, x = (view.width - w) / 2, y = 24, h = 480;
   rr(ctx, x + 3, y + 5, w, h, 26, alpha(SHADOW, 0.35));
   rr(ctx, x, y, w, h, 26, fade(ctx, x, y, x + w, y + h, '#FFEAF0', '#FFFBF4', '#E4F5EA'));
   const page = Math.floor(index / PAGE);
-  ['Your things', 'Postcards'].forEach((words, k) => {
+  ['Your things', 'Postcards', 'Treasures'].forEach((words, k) => {
     const tx = x + 26 + k * 138;
     rr(ctx, tx, y + 16, 130, 32, 16, k === page ? '#FFF1C4' : 'rgba(255,255,255,0.55)');
     if (k === page) { ctx.strokeStyle = '#F2B84B'; ctx.lineWidth = 2; ctx.stroke(); }
@@ -50,15 +57,18 @@ export function drawDecorPanel(ctx, view, { cards, index, stars, most, next, t }
     const cx = x + 24 + (i % COLS) * (CARD.w + CARD.gap), cy = y + 80 + Math.floor(i / COLS) * (CARD.h + CARD.gap), on = i === index % PAGE, mine = status !== 'none';
     rr(ctx, cx, cy, CARD.w, CARD.h, 16, on ? '#FFF1C4' : mine ? '#FFFFFF' : 'rgba(255,255,255,0.45)');
     if (on) { ctx.strokeStyle = '#F2B84B'; ctx.lineWidth = 3; ctx.stroke(); }
-    ctx.save(); if (!mine) ctx.globalAlpha = 0.28; drawThingIcon(ctx, item.id, cx + 46, cy + 48, item.season ? 78 : 66, t, gold); ctx.restore();
-    write(ctx, item.season ? `${{ winter: 'Winter', spring: 'Spring', summer: 'Summer', autumn: 'Autumn' }[item.season]} ${COUNTRIES[item.country].flag}` : item.name, cx + (item.season ? 92 : 88), cy + 32, 12.5, { align: 'left', colour: mine ? PLUM : '#9A8DAA' });
-    moons(ctx, cx + 95, cy + 47, 6.4, item.cosy, mine ? undefined : '#CFC6DC');
-    const [words, colour] = LABEL[status] ?? [item.season ? `${COUNTRIES[item.country].name}, in ${item.season}` : `£${item.price} in the shop`, '#9A8DAA'];
+    ctx.save(); if (!mine) ctx.globalAlpha = 0.28; drawThingIcon(ctx, item.id, cx + 46, cy + 48, item.season ? 78 : 66, t, gold, look); ctx.restore();
+    const name = item.season ? `${{ winter: 'Winter', spring: 'Spring', summer: 'Summer', autumn: 'Autumn' }[item.season]} ${COUNTRIES[item.country].flag}` : item.name, left = cx + (item.season ? 92 : 88);
+    const rows = twoLines(ctx, name, CARD.w - 94);
+    rows.forEach((words, k) => write(ctx, words, left, cy + 32 - (rows.length - 1) * 9 + k * 15, 12.5, { align: 'left', colour: mine ? PLUM : '#9A8DAA' }));
+    moons(ctx, cx + 95, cy + 47 + (rows.length - 1) * 5, 6.4, item.cosy, mine ? undefined : '#CFC6DC');
+    const [words, colour] = LABEL[status] ?? [item.season ? `${COUNTRIES[item.country].name}, in ${item.season}` : item.treasure ? 'In a wobbly box at work' : `£${item.price} in the shop`, '#9A8DAA'];
     write(ctx, words, cx + CARD.w / 2, cy + 94, 11, { colour });
   });
-  if (page) write(ctx, `Each season the stands in ${LANDS} have a new postcard. All 4 from one country turn gold!`, view.width / 2, y + h - 48, 13);
+  if (page === 2) write(ctx, 'Sometimes a box wobbles when you stack shelves or check deliveries. Open it and be kind!', view.width / 2, y + h - 48, 13);
+  if (page === 1) write(ctx, `Each season the stands in ${LANDS} have a new postcard. All 4 from one country turn gold!`, view.width / 2, y + h - 48, 13);
   const pick = cards[index].status;
-  write(ctx, `Arrows choose  ·  ${{ out: 'Enter to move it  ·  X to put it in the box', box: 'Enter to put it in your room', coming: 'The van brings it tomorrow morning', none: page ? `Get it at the postcard stand in ${COUNTRIES[cards[index].item.country].name}` : 'Get it at the Big Home Shop, or on your phone' }[pick]}  ·  Esc to close`, view.width / 2, y + h - 18, 12.5, { colour: '#75668A' });
+  write(ctx, `Arrows choose  ·  ${{ out: 'Enter to move it  ·  X to put it in the box', box: 'Enter to put it in your room', coming: 'The van brings it tomorrow morning', none: cards[index].item.treasure ? 'Find it in a surprise box at work' : page ? `Get it at the postcard stand in ${COUNTRIES[cards[index].item.country].name}` : 'Get it at the Big Home Shop, or on your phone' }[pick]}  ·  Esc to close`, view.width / 2, y + h - 18, 12.5, { colour: '#75668A' });
 }
 
 // Round the thing you are holding, so you can see it is still moving.

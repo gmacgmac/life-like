@@ -3,6 +3,7 @@
 // The rules are in engine/decor.js.
 
 import { FURNITURE, furnitureOf } from '../../../data/furniture.js';
+import { TREASURES } from '../../../data/surprises.js';
 import { POSTCARDS, COUNTRIES } from '../../../data/postcards.js';
 import { collection, isGold } from '../postcards.js';
 import { buyFurniture, deliver, statusOf, startSpot, keepInRoom, putOut, putAway, thingsOut, thingOf, funNear, cosyStars, toNextStar, restFactor } from '../decor.js';
@@ -31,8 +32,9 @@ export function installHomeShopScene(core) {
   const backKey = () => input.tapped('Escape') || input.tapped('Backspace');
   const stars = () => cosyStars(g.home, g.decor);
   const cards = () => FURNITURE.map((item) => ({ item, status: statusOf(g.decor, item.id) }));
-  // Everything you can put up at home: the shop's things, then the postcards (D150).
-  const COLLECTION = [...FURNITURE, ...POSTCARDS];
+  // Everything you can put up at home: the shop's things, the postcards (D150), then the
+  // treasures from work (D155).
+  const COLLECTION = [...FURNITURE, ...POSTCARDS, ...TREASURES];
   const mine = () => COLLECTION.map((item) => ({ item, status: statusOf(g.decor, item.id), gold: isGold(g.decor, item.id) }));
   const postcardView = () => ({ sets: Object.keys(COUNTRIES).map((country) => ({ country, cards: collection(g.decor, country) })), index: g.phone.index, season: seasonOn(g.day), t: g.clock });
 
@@ -152,6 +154,7 @@ export function installHomeShopScene(core) {
     if (!enterKey()) return;
     if (status === 'coming') { say(`The van brings the ${called(item)} tomorrow morning.`, 3); return; }
     if (status === 'none' && item.country) { say(`${item.name}: get it at the postcard stand in ${COUNTRIES[item.country].name}, in ${item.season}.`, 3.5); return; }
+    if (status === 'none' && item.treasure) { say('Look for a wobbly box when you stack shelves or check deliveries at work, and be kind!', 3.5); return; }
     if (status === 'none') { say(`The ${called(item)} is £${item.price} at the Big Home Shop on the High Street, or on your phone.`, 3.5); return; }
     if (item.place === 'bed') {
       // The quilt only goes on the bed, so there is nothing to move.

@@ -7,10 +7,12 @@
 
 import { furnitureOf } from '../../data/furniture.js';
 import { postcardOf } from '../../data/postcards.js';
+import { treasureOf } from '../../data/surprises.js';
 import { homeOf, roomWidth } from './homes.js';
 
-// Anything that can stand or hang in your home: from the shop, or a postcard (D150).
-export const thingOf = (id) => furnitureOf(id) ?? postcardOf(id);
+// Anything that can stand or hang in your home: from the shop, a postcard (D150) or a treasure from
+// a surprise box (D155).
+export const thingOf = (id) => furnitureOf(id) ?? postcardOf(id) ?? treasureOf(id);
 
 export const noDecor = () => ({ owned: [], coming: [] });
 

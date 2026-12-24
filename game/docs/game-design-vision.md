@@ -164,6 +164,7 @@ mechanic works.
 | D152 | **Soft France, always at sunset, and the golden plane ticket.** Everywhere in France is redrawn soft, and the sunset that never ends (D127) is a different one each season: pink and purple with snow, a Christmas market and lights on the Eiffel Tower in winter; peach with pink blossom along the river in spring; big and golden with bright lavender and hot air balloons in summer; deep orange and red with leaves drifting past the tower in autumn. The windows of the mobile home there show the same sunsets. The postcard stand is near the tower and works as in Italy (D150). All 12 postcards, in any order, win the golden plane ticket: every flight is free for ever. The van still costs money and planes can still be late. The rooms you work and ride in come next | "Yes, plan France", "Golden plane ticket" (what to win for all 12), "Yes, build it" |
 | D153 | **Soft rides, the spotting book, and a fox cub.** The bus, the train, the plane, the Uber, the long walk home, the river boat and the boat from France are redrawn soft: they follow the season and the time of day, and what goes by fits where you are going. The bus and the Uber ride for about 8 seconds, the train 11 and the plane 12; Enter still gets you there sooner. Special things go past on some rides, and Space while one is there puts it in the spotting book, a new app on the phone. A miss comes back another day, and a wrong press costs nothing. All 12 win a fox cub that lives in your home, wherever home is, and you can stroke it. Prices, timetables, late buses, paddling, racing and driving your own car are as they were. The hotels and then the work rooms come next | "Rides first", "Spot things", "A pet at home", "Yes, build it" |
 | D154 | **Soft hotels, with a pool and a diving board.** The lobby, the lift and the bedrooms of all five hotels are redrawn soft, each in its own style: Seaview blue and white with shells, the Town Hotel cosy with a fireplace, Hotel Roma warm stone and arches, Hôtel Lumière pink and gold, Hotel Sol white with bright tiles. The windows show the season and the time of day, and the lobbies change with the season. Every hotel has a pool, free for guests with their key and open until nine at night; the lift asks where to. On the diving board, press Space as the board dips, three times, to go up high; hold Space to somersault; let go in time to go in straight, or it is a belly flop. Three judges mark the bounce, the somersaults and the splash, and the mark out of 10 is their average. Three dives a day, ten minutes and a bit of tummy each. A perfect 10 makes that night free, once a day: off the bill, or money back if you have paid. Prices, booking, the cards, the fridge, room service, the TV, the garden and sleeping are as they were | "Yes, plan hotels", "A swimming pool", "Diving board", "A free night", "Yes, build it" |
+| D155 | **The boss's jobs go soft, with surprise boxes.** Stacking shelves, checking deliveries, training new staff and the job office are redrawn soft: a bright shop aisle in the shop's own colour, a yard with a big lorry and the real season and light, a cosy till with a new worker who starts nervous and ends proud, and a waiting room with a sofa, plants and a big desk. On some shifts of shelves or deliveries (never more than one a shift) a box wobbles; Space opens it. Inside is a lost animal (a kitten, a duckling), a silly mix-up (100 rubber ducks, a teddy as big as you) or a thank you present (chocolates, flowers). The kind choice wins a treasure for your home; the cheeky one gives £5 or £10, a full tummy, or an animal that knocks things over for you to tidy, and that surprise can come again. Pay, mistakes, promotions, helpers, lunch and the interview questions are as they were | "Yes, plan work rooms", "The boss's jobs", "Surprise boxes", "A lost animal", "Silly mix-ups", "A thank you present", "Treasures for home", "Yes, build it" |
 | D42 | The game is called **Life**, and it is one game, not two: you go to the shops in real life, where you both work a list and spot a bargain | The designer's correction to an earlier framing of mine |
 | D43 | **Every shopper has their own shopping list.** The crowd is the market, and the crowd is the clock — dawdle and they take your items | Demand has to come from somewhere real |
 | D44 | **You see what people take, never how much money they have** | "If you saw how much money they had you wouldn't sell to the rich people — they just want it cheaper" |
@@ -619,6 +620,25 @@ worker is never you, and each is someone new (D140).
 **Proven by** — `game/tests/promotion.test.mjs` (all nine), `game/tests/training.test.mjs` (all five), and `your job, its mistakes, your step up
 the ladder and your training are saved, and a shift is never resumed half way` in `game/tests/save.test.mjs`.
 
+### Surprise boxes at work (D155)
+
+**Rule** — a shift of stacking shelves or checking deliveries has a surprise about six times in ten, one at
+most, after the first thing and before the last. Only surprises whose treasure you do not have yet come, each as
+likely as the others; once you have all six treasures there are no more. Space opens the box; leave it and it is
+gone at the end of the shift. The kind choice wins its treasure, which is yours at once, in the box at home. The
+cheeky choice says what you get before you choose: £10, £10 or £5, a full tummy, or an animal that makes a mess of
+3 more things to stack or 1 more delivery to check. The shift's clock stops while the box is open and while you
+tidy, so a surprise never lowers your pay; a wrong shelf while tidying is still a mistake. A refresh during a
+shift loses the box but never a treasure.
+**Where** — `game/data/surprises.js` (`SURPRISES`, `TREASURES`), `game/src/engine/surprises.js` (`planSurprise`,
+`choose`, `SURPRISE_CHANCE`, `MESS`), `game/src/engine/scenes/surprises.js` (`installSurprises`),
+`game/src/engine/decor.js` (`thingOf`), `game/src/ui/surprises.js` (`drawBoxAtWork`, `drawSurpriseCard`),
+`game/src/art/surprises.js` (`drawSurprise`, `wobblyBox`, `drawPet`), `game/src/art/treasures.js` (`TREASURE_PAINT`).
+**Proven by** — `game/tests/surprises.test.mjs` (all six).
+
+Choices I made where the designer did not say, to check with them: how often a box comes; that you are told what
+each choice gets you; and that the boxes stop once every treasure is won.
+
 ### A job abroad (D136)
 
 **Property** — a job in each country, the café in Paris, the churros stall in Spain and the
@@ -932,7 +952,7 @@ mobile home a refresh puts you outside its door, and bad stamps are dropped` in 
 from your purse; an order comes the next new day, wherever you slept, and goes in the box; a thing
 stays on the wall or the floor it belongs to, clear of the card in the top left corner, and the quilt
 only goes on the bed; the room is `HOMES[id].room` wide, longer in a home you save up for, and past the
-door it is empty, with space for every floor thing side by side (D148); only things you have put out count; three cosy points (shown as moons) make a
+door it is empty, with space for every floor thing side by side (D148); only things you have put out count, and postcards (D150) and treasures from work (D155) count too, each on a page of its own in your collection; three cosy points (shown as moons) make a
 star, up to `HOMES[id].stars`; each star takes 5% off how fast you tire, on top of what the home does.
 On the phone Enter twice buys, and in the shop a question comes first, so nothing is bought by
 accident. Whether the TV, the music or the train is on is not saved. In the shop, a refresh puts you
@@ -1009,7 +1029,8 @@ change how the street looks and nothing about how you play. Through the day the 
 clear to golden to a pink sunset, and then to a blue night with the moon, the lamps and the
 windows lit. People stand in front of the lit windows, never see-through. The two
 streets, the shops, the seaside, the airport, the park, the inside of your home, Italy, Spain, France, the
-rides and the hotels follow the seasons; the rooms you work in do not yet.
+rides and the hotels follow the seasons; so do the shelves, the delivery yard, the training
+till and the job office (D155). The other rooms you work in do not yet.
 **Where** — `game/src/engine/seasons.js` (`seasonOn`, `showerAt`), `game/src/art/paint.js`
 (`sprite`, `strip`, `scatter`: the shared brushes), `game/src/art/scenery.js` (`LOOK`, `drawSky`,
 `drawTree`, `drawWeather`, `lightStreet`, `drawLayer`, `lightLamps`), `game/src/art/street.js`
@@ -1118,6 +1139,15 @@ and goes out as you fall asleep, the empty part of the room has windows and lamp
 **Where** — `game/src/art/interior.js` (`drawInterior`, `drawNightRoom`), `game/src/ui/home.js` (`drawHome`).
 **Proven by** — `game/tests/seasons.test.mjs` for the calendar and the showers; the look is
 checked by eye.
+
+**The rooms you work in** (D155) — each shop's walls, valance and lorry are its own sign colour, so you know where
+you work. A window shows the town in its season and light, and the lamps come on in the evening. Deliveries are
+outside: the sky, the weather and the paving are the season's own, and the people and boxes keep more of their own
+colour at night so they can still be counted. The tills, the lunch room, the bakery kitchen, sorting and the post
+van still have the old look.
+**Where** — `game/src/art/workroom.js` (`workWalls`, `workWindow`, `hangingLamps`, `person`, `bosses`, `shiftSlip`,
+`options`), `game/src/ui/stacking.js` (`drawStacking`), `game/src/ui/deliveries.js` (`drawDeliveries`),
+`game/src/ui/training.js` (`drawTraining`), `game/src/ui/joboffice.js` (`drawOffice`).
 
 ## Home
 
@@ -1386,3 +1416,4 @@ Raised in playtesting and not yet built:
 | 2026-12-23 | 1.64 | France is soft, with a different sunset each season and four postcards; all 12 postcards win a golden ticket to fly free (D152) |
 | 2026-12-24 | 1.65 | The rides are soft, in every season and at night, with 12 special things to spot; all 12 win a fox cub that lives in your home (D153) |
 | 2026-12-24 | 1.66 | The hotels are soft, each in its own style, with a pool and a diving board; a perfect 10 wins a free night (D154) |
+| 2026-12-24 | 1.67 | The boss's jobs and the job office are soft; surprise boxes at work, with six treasures to win for home (D155) |

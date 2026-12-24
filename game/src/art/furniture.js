@@ -7,6 +7,7 @@ import { SHADOW, alpha, lighter, darker, rr, dot, ball, fade, sprite, scatter, g
 import { halo } from './scenery.js';
 import { star } from './decorations.js';
 import { drawPostcard } from './postcards.js';
+import { TREASURE_PAINT, TREASURE_BOX, TREASURE_EXTENT, kittenPhoto } from './treasures.js';
 import { postcardOf } from '../../data/postcards.js';
 
 const NIGHTBLUE = '#7E8CCB', WOOD = '#D9A982', PLUM = '#5A4B6C', PINK = '#F4A7B8', SKY = '#8FD0E8';
@@ -19,6 +20,7 @@ const face = (c, x, y, s = 1) => {
 };
 
 const PAINT = {
+  ...TREASURE_PAINT,
   // Long soft tufts all round, in rings of cream and pink.
   rug(c) {
     const next = scatter(201);
@@ -153,7 +155,7 @@ const PAINT = {
 };
 // The room each painting needs round its anchor: left and right, up, and down.
 const BOX = { rug: [100, 30, 30], armchair: [66, 124, 10], beanbag: [58, 84, 10], quilt: [52, 64, 8], tv: [68, 148, 10], music: [50, 108, 8],
-  dollshouse: [62, 134, 8], train: [102, 48, 16], picture: [52, 44, 44], poster: [42, 52, 52], lamp: [42, 132, 8] };
+  dollshouse: [62, 134, 8], train: [102, 48, 16], picture: [52, 44, 44], poster: [42, 52, 52], lamp: [42, 132, 8], ...TREASURE_BOX };
 
 const still = (ctx, id, x, y) => {
   const [side, up, down] = BOX[id];
@@ -233,11 +235,12 @@ function twinkle(ctx, x, y, t, evening) {
 }
 
 const glow = (ctx, x, y, r, colour, strength) => { ctx.save(); ctx.globalCompositeOperation = 'screen'; halo(ctx, x, y, r, colour, strength); ctx.restore(); };
-export function drawThing(ctx, id, x, y, { t = 0, on = false, evening = 0, gold = false } = {}) {
+export function drawThing(ctx, id, x, y, { t = 0, on = false, evening = 0, gold = false, look = null } = {}) {
   const card = postcardOf(id);
   if (card) { drawPostcard(ctx, card, x, y, card.w, { gold, t }); return; }
   if (id !== 'lights') still(ctx, id, x, y);
   if (id === 'music') record(ctx, x, y, t, on);
+  if (id === 'treasure-kitten') kittenPhoto(ctx, x, y, look);
   if (id === 'train') drawTrain(ctx, x, y, t, on);
   drawThingLight(ctx, id, x, y, { t, on, evening });
 }
@@ -247,17 +250,18 @@ export function drawThingLight(ctx, id, x, y, { t = 0, on = false, evening = 0 }
   if (id === 'lights') twinkle(ctx, x, y, t, evening);
   if (id === 'tv' && on) { cartoon(ctx, x, y, t); glow(ctx, x - 10, y - 86, 90 + 40 * evening, '#A8D8F4', 0.14 + 0.3 * evening + 0.03 * Math.sin(t * 9)); }
   if (id === 'lamp' && evening > 0) { glow(ctx, x + 5, y - 88, 140, '#FFC070', 0.62 * evening); glow(ctx, x + 5, y - 98, 46, '#FFE9B0', 0.85 * evening); }
+  if (id === 'treasure-duckling' && evening > 0) { glow(ctx, x, y - 84, 110, '#FFC95E', 0.6 * evening); glow(ctx, x, y - 84, 40, '#FFF0B8', 0.75 * evening); }
 }
 
 // Any of them small, in the middle of a box `size` across: for the lists and the phone.
 const EXTENT = { rug: [184, -20, 22], armchair: [118, -117, 2], beanbag: [98, -76, 4], quilt: [90, -58, 2], tv: [124, -144, 2], music: [88, -100, 2],
-  dollshouse: [114, -127, 2], train: [194, -46, 10], picture: [94, -37, 38], poster: [66, -45, 45], lights: [192, -20, 22], lamp: [66, -127, 2] };
-export function drawThingIcon(ctx, id, x, y, size, t = 0, gold = false) {
+  dollshouse: [114, -127, 2], train: [194, -46, 10], picture: [94, -37, 38], poster: [66, -45, 45], lights: [192, -20, 22], lamp: [66, -127, 2], ...TREASURE_EXTENT };
+export function drawThingIcon(ctx, id, x, y, size, t = 0, gold = false, look = null) {
   const card = postcardOf(id);
   if (card) { drawPostcard(ctx, card, x, y, size, { gold, t }); return; }
   const [w, top, bottom] = EXTENT[id], s = Math.min(size / w, size / (bottom - top));
   ctx.save();
   ctx.translate(x, y); ctx.scale(s, s);
-  drawThing(ctx, id, id === 'lamp' ? -4 : 0, -(top + bottom) / 2, { t });
+  drawThing(ctx, id, id === 'lamp' ? -4 : 0, -(top + bottom) / 2, { t, look });
   ctx.restore();
 }
