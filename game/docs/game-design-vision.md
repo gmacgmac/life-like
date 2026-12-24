@@ -162,6 +162,7 @@ mechanic works.
 | D150 | **Soft Italy, with season postcards to collect.** The first place abroad to go soft, and it follows the seasons in its own way: twinkly lights and a Christmas tree by the fountain in winter, with a dusting of snow only on the far mountains; blossom and full balconies in spring; sunflowers and washing on the lines in summer; golden hills, grapes and pumpkins in autumn. The square is longer, so the mobile home no longer stands over the gelato cart. A stand sells one postcard, €1, only the one for the season it is; miss it and you wait for that season to come round. They hang on your wall anywhere, each makes home a bit cosier, and all four turn to shiny gold frames. The phone shows the ones you have and the ones still to find. Spain and then France come next, each with four of its own | "Yes, their own way" (the seasons abroad), "Yes, postcards", "Yes, build it" |
 | D151 | **Soft Spain, with four postcards of its own.** Spain follows the seasons in its own way: a cosy beach in winter with no snow, fairy lights wound round the palm trees and a campfire on the sand; kites, a picnic and white blossom on the orange trees in spring; umbrellas, beach balls and a sparkly sea in summer; big waves with surfers, golden light and paper lanterns in the square in autumn. The mobile home has a space of its own, away from the palm trees and the lifeguard tower. The postcard stand is in the square by the café and works as in Italy (D150): €1, one for the season it is, four to collect for gold frames. The phone has a page for each country. France comes next | "Yes, plan Spain", "Buy them" (rather than win them in a flamenco dancing game), "Yes, build it" |
 | D152 | **Soft France, always at sunset, and the golden plane ticket.** Everywhere in France is redrawn soft, and the sunset that never ends (D127) is a different one each season: pink and purple with snow, a Christmas market and lights on the Eiffel Tower in winter; peach with pink blossom along the river in spring; big and golden with bright lavender and hot air balloons in summer; deep orange and red with leaves drifting past the tower in autumn. The windows of the mobile home there show the same sunsets. The postcard stand is near the tower and works as in Italy (D150). All 12 postcards, in any order, win the golden plane ticket: every flight is free for ever. The van still costs money and planes can still be late. The rooms you work and ride in come next | "Yes, plan France", "Golden plane ticket" (what to win for all 12), "Yes, build it" |
+| D153 | **Soft rides, the spotting book, and a fox cub.** The bus, the train, the plane, the Uber, the long walk home, the river boat and the boat from France are redrawn soft: they follow the season and the time of day, and what goes by fits where you are going. The bus and the Uber ride for about 8 seconds, the train 11 and the plane 12; Enter still gets you there sooner. Special things go past on some rides, and Space while one is there puts it in the spotting book, a new app on the phone. A miss comes back another day, and a wrong press costs nothing. All 12 win a fox cub that lives in your home, wherever home is, and you can stroke it. Prices, timetables, late buses, paddling, racing and driving your own car are as they were. The hotels and then the work rooms come next | "Rides first", "Spot things", "A pet at home", "Yes, build it" |
 | D42 | The game is called **Life**, and it is one game, not two: you go to the shops in real life, where you both work a list and spot a bargain | The designer's correction to an earlier framing of mine |
 | D43 | **Every shopper has their own shopping list.** The crowd is the market, and the crowd is the clock — dawdle and they take your items | Demand has to come from somewhere real |
 | D44 | **You see what people take, never how much money they have** | "If you saw how much money they had you wouldn't sell to the rich people — they just want it cheaper" |
@@ -770,15 +771,16 @@ is saved, and one with nothing owed and no reputation, or bad numbers, is droppe
 
 | | |
 |---|---|
-| **The bus** | A bus stop at the end of your street, by the park gate. Press Enter there to sit on the bench; the clock runs until the next bus pulls in, and you pay £1 as you get on. A short ride across town (Enter gets off sooner), and you step off beside the High Street's stop. The same back. Esc stands up again. Buses run until nearly midnight, so you can always get home |
+| **The bus** | A bus stop at the end of your street, by the park gate. Press Enter there to sit on the bench; the clock runs until the next bus pulls in, and you pay £1 as you get on. About eight seconds across town, looking out for things to spot (D153; Enter gets off sooner), and you step off beside the High Street's stop. The same back. Esc stands up again. Buses run until nearly midnight, so you can always get home |
 | **Bus times** | Every 5 to 15 game minutes, never one pattern, now and then two together. About a third are stuck in traffic, 3 to 12 minutes late. Each stop has its own times for the day |
 | **Bustum** | An app on the phone (P): the next three buses from each stop, on time or "Late: stuck in traffic", in the order they will really come. ← → switches to trains, which can be "Late: signal problems" |
-| **The train** | A station on the High Street, next to the bus stop. Trains every 20 to 40 game minutes, about a quarter held up by signal problems, 4 to 15 minutes late. Sit on the platform bench, pay £3 as you get on, and ride out through fields to the sea. Trains back from the seaside station the same way, and you step off beside the High Street station |
+| **The train** | A station on the High Street, next to the bus stop. Trains every 20 to 40 game minutes, about a quarter held up by signal problems, 4 to 15 minutes late. Sit on the platform bench, pay £3 as you get on, and ride out for about eleven seconds, from the town through the fields to the sea. Trains back from the seaside station the same way, and you step off beside the High Street station |
 | **The seaside** | A promenade along the sand and the sea, with beach huts, seagulls and things that change with the season. The ice cream van: £1.50, fills a quarter of your tummy, gone home at night. The pier, with an arch, a big wheel and a pavilion at the end: Enter to look out to sea. A little jetty by the pier, where the river boat goes up to the High Street (£2). People out for the day stroll along; nobody asks for things. Uber home works from here, and midnight sends you to sleep as anywhere |
 | **The High Street** | Sainsbury's ("Opening soon"), the Big Home Shop, which sells things to decorate your home (D146), a toy shop, a shoe shop, a pet shop and a library (scenery for now), the river under its stone bridge with the boat to the seaside (£2), passers-by, and two people of its own asking for things. No park gate: home is by bus or the taxi. Letters to post are only brought to you on your own street |
 | **Walking home** | A footpath sign at the far end of the seaside and of the High Street, for when you cannot pay the fare. Free, and slow: from the seaside a minute of walking while 2½ hours go by, past the coast, fields and town; from the High Street 20 seconds and half an hour. You get hungrier and sleepier as the clock runs, and arrive by your street's bus stop |
 | **The airport** | By train from the High Street (the station asks: Enter the seaside, A the airport, both £3) or by Uber (£4). A glass terminal with a departures board, the control tower and planes on the runway, the station back, an Uber pick-up and a footpath home (45 seconds, an hour and a half) |
-| **The plane** | To Italy from Gate 1, every one to two hours, about a fifth late from bad weather. £30 return: paid as you board going out, free coming home; the ticket is saved. With the golden ticket (all 12 postcards, D152) every flight is free. Take-off, above the clouds over the sea, then landing (Enter lands sooner) |
+| **The plane** | To Italy from Gate 1, every one to two hours, about a fifth late from bad weather. £30 return: paid as you board going out, free coming home; the ticket is saved. With the golden ticket (all 12 postcards, D152) every flight is free. About twelve seconds: take-off, above the clouds, then landing (Enter lands sooner) |
+| **Spotting things** | On some rides something special goes past. Press Space while it is there and it goes in the Spotting book on your phone; miss it, and it comes back another day (D153) |
 | **Spain** | From Gate 3 at the airport, on the same £30 return. A long road, beach then town. The beach: the little aeropuerto (Gate 1 home), palm trees, a lifeguard tower, a churros stall (€2, a quarter of your tummy), three spots to build a sandcastle (one each a day; it stays all day), and the sea to swim in (20 minutes, your Awake bar up a little, your tummy down). Under the PLAZA arch, the town: white houses, five orange trees (a free orange each a day), a café (paella €4, three quarters of your tummy), a stand with a postcard for the season (€1, D151), flamenco dancers and a guitarist (Enter to dance with them), and Hotel Sol, a Stay Away hotel (D130). The stall and café close at night. The seasons change how it all looks |
 | **France** | From Gate 2 at the airport, on the same £30 return. A long road into Paris, always at sunset whatever the clock says. The little airport (Gate 1 home); grassy plains with a bench to watch the sun from (30 minutes go by and your Awake bar fills a little; Esc stands you up) and a picnic stall (croissant €2, a quarter; baguette €3, half); a lavender field (pick up to five bunches, sell one to each person walking by for €1, once each a day); a river under a stone bridge, where a boat takes you home to the seaside in England for €7 (it drifts, or press ← and → in turn to paddle faster); then Paris: a merry-go-round (€1), the Café de Paris (hot chocolate €2, a quarter of your tummy and a little more awake), a boulangerie (pain au chocolat €2), and the Eiffel Tower (€2 for the lift to see all of Paris). Nothing here shuts. At midnight you still fall asleep and wake at home |
 | **Italy** | A square of painted houses with shutters and balconies, in four seasons (D150): the little airport (Gate 2 home), a gelato cart (€2, a quarter of your tummy), the postcard stand (€1, this season's card, never closed), a pizzeria (€3 a slice, half), a fountain to make a wish at, a church bell, and people who say "Ciao!". Uber cannot drive over the sea. Food closes at night; at midnight you fall asleep and wake at home |
@@ -825,7 +827,7 @@ are paid for if you can.
 `game/src/engine/scenes/home.js` (`bustum`),
 `game/src/engine/street.js` (`STREETS`, `buildStreet`, `onStreet`, `placeLetterPeople`),
 `game/src/engine/requests.js` (`topUpRequests`), `game/src/engine/scenes/street.js`
-(`waitFor`, `chooseTrain`, `updateBus`, `walkHome`, `updateWalk`, `arriveOn`, `arriveStreet`), `game/src/engine/save.js` (`snapshot`,
+(`waitFor`, `chooseTrain`, `updateBus`, `walkHome`, `updateWalk`, `arriveOn`, `arriveStreet`), `game/src/ui/rides.js` and `game/src/ui/boats.js` (the rides), `game/src/engine/save.js` (`snapshot`,
 `restore`).
 **Proven by** — `game/tests/travel.test.mjs` (all twenty-nine), `game/tests/save.test.mjs` (`a refresh
 on the High Street keeps you there with its own people asking; on the bus, you land where it
@@ -893,7 +895,7 @@ back (a dead heat goes to you); a refresh mid-ride puts you back at the dock you
 fare back.
 **Where** — `game/src/engine/travel.js` (`RIVER`, `riverRide`, `riverStep`, `laneOf`, `boatStep`),
 `game/src/engine/scenes/river.js` (`installRiverScene`, `openDock`), `game/src/art/river.js` (`riverFront`,
-`seaJetty`, `boatSign`), `game/src/ui/travel.js` (`drawRiverRide`), `game/src/engine/street.js` (`HIGH_FRONTS`),
+`seaJetty`, `boatSign`), `game/src/ui/boats.js` (`drawRiverRide`), `game/src/engine/street.js` (`HIGH_FRONTS`),
 `game/src/engine/save.js` (`snapshot`).
 **Proven by** — `game/tests/river.test.mjs` (all seven), and `on the river boat, a refresh puts you
 back at the dock you left, with the fare back` in `game/tests/save.test.mjs`.
@@ -950,6 +952,27 @@ by itself and cannot be lost while you have them. The app counts the cards up to
 (`drawCardStand`, `drawPostcardApp`, `drawTicketWon`), `game/src/art/goldenticket.js` (`goldenTicket`).
 **Proven by** — `game/tests/postcards.test.mjs`, and the stand and the hung card in `game/tests/save.test.mjs`.
 
+### The spotting book and the fox cub (D153)
+
+**Rule** — there are twelve things to spot: a cat on a roof and a marching band (summer) from the bus, a
+runaway balloon and a house covered in lights (winter) from an Uber, lambs (spring) and a rare steam train
+from the train, a heart-shaped cloud and a shooting star (after eight at night) from the plane, an otter from
+the river boat, a rare whale from the boat home from France, and a hedgehog (autumn) and a fox cub (after five) on
+the walk home. At most one goes past on a ride, and many rides have none. Things you have not seen come first;
+one you have seen still turns up now and then. Whatever comes has gone by before the shortest ride is over.
+Space while it is there puts it in the book, once; at any other time it costs nothing. The Spotting book app
+shows what you have found, and a grey shape with a clue for the rest. All twelve, in any order, win the fox
+cub: it trots about your home, comes over to see you, sleeps by the bed from seven in the evening until
+eight, and S by it strokes it. It is worked out from the book, so it is never saved by itself, and it is in
+whichever home you live in.
+**Where** — `game/data/sightings.js` (`SIGHTINGS`, `PASS_SECS`), `game/src/engine/spotting.js` (`pickSighting`,
+`newLookout`, `lookOut`, `bookFull`, `bookFrom`), `game/src/engine/fox.js` (`stepFox`, `strokeFox`),
+`game/src/engine/scenes/spotting.js` (`installSpottingScene`), `game/src/engine/travel.js` (`RIDE_SECS`),
+`game/src/art/sightings.js` (`drawSighting`, `sightingIcon`), `game/src/art/fox.js` (`drawFox`),
+`game/src/ui/spotting.js` (`drawLookout`, `drawSpottingApp`, `drawFoxWon`).
+**Proven by** — `game/tests/spotting.test.mjs`, and `the spotting book survives a refresh, and one made as the fox
+cub follows you home is where you were (D153)` in `game/tests/save.test.mjs`.
+
 ### Homes abroad and euros (D134)
 
 **Rule** — the van is £10 within England and £40 if the old or new home is abroad; a home of the
@@ -974,9 +997,9 @@ is booked and checked out on E-Loyds in euros; at home on Loyds in pounds` in `g
 again; showers fall only in spring, and only for part of a day. The season and the time of day
 change how the street looks and nothing about how you play. Through the day the light goes from
 clear to golden to a pink sunset, and then to a blue night with the moon, the lamps and the
-windows lit. People stand in front of the lit windows, never see-through. Only the two
-streets, the shops, the seaside, the airport, the park, Italy and Spain follow the seasons so far; the train station, the hotels and the
-mobile homes have the soft look everywhere.
+windows lit. People stand in front of the lit windows, never see-through. The two
+streets, the shops, the seaside, the airport, the park, the inside of your home, Italy, Spain, France and the
+rides follow the seasons; the inside of the hotels and the rooms you work in do not yet.
 **Where** — `game/src/engine/seasons.js` (`seasonOn`, `showerAt`), `game/src/art/paint.js`
 (`sprite`, `strip`, `scatter`: the shared brushes), `game/src/art/scenery.js` (`LOOK`, `drawSky`,
 `drawTree`, `drawWeather`, `lightStreet`, `drawLayer`, `lightLamps`), `game/src/art/street.js`
@@ -1047,6 +1070,17 @@ river lie under the same sunset. The boat at the dock and in the ride is the sam
 `game/src/art/sunset.js` (`SUNSET`, `SUNSET_TIME`, `drawSunset`), `game/src/art/franceland.js` (`lavender`,
 `river`, `bridge`, `boat`), `game/src/art/parishouses.js` (`paintMaison`, `parisShop`, `paintEiffel`),
 `game/src/art/carousel.js` (`carousel`), `game/src/art/parisview.js` (`drawParisView`).
+**The rides** — each is painted for the season and the time of day, with lit windows and headlights at night
+(D153). The bus and the Uber go through town. The train goes from the town to the fields, and the sea comes into
+view on the way to the seaside; coming back, it is the other way round. The walk home goes by the places it
+passes. The plane takes off over the land it leaves and lands over the land it comes to: the sky turns to that
+season's sunset on the way to France, and out of it on the way back. The boat home leaves the French sunset and comes
+into English weather, with the cliffs ahead. The river has snow on its banks in winter, and opens out into the
+sea at the seaside end.
+**Where** — `game/src/ui/rides.js` (`drawBusRide`, `drawTaxiRide`, `drawTrainRide`, `drawWalkHome`, `drawFlight`),
+`game/src/ui/boats.js` (`drawBoatRide`, `drawRiverRide`), `game/src/art/ridescape.js` (`rideJourney`,
+`walkJourney`, `drawLand`, `wayside`, `verge`), `game/src/art/vehicles.js` (`bus`, `train`, `taxi`),
+`game/src/art/scenery.js` (`drawFaded`).
 **The park** — a lawn with two ponds, a bandstand and trees behind, and a playground beside the path.
 The caravan has curtains, flower boxes and fairy lights; its windows and fairy lights glow in the
 evening while you live there, and its chimney smokes in autumn and winter. By the playground there is
@@ -1076,6 +1110,7 @@ checked by eye.
 | **Your room** | It goes on past the front door, twice as long as the screen in the caravan and three times in a mobile home, and that part is empty for you to fill (D148). The screen follows you |
 | **Decorating** | D at home opens your things: twelve cards, yours in colour, with your cosy stars. Enter picks one, the arrow keys move it anywhere (wall things on the wall, floor things on the floor), Enter puts it down; X puts it in the box under your bed. Enter or E by the TV, the music player or the train set turns it on. Everything comes with you when you move |
 | **Postcards** | The second page of your things (keep going down past the last row, D150). Hang them like any wall thing. The Postcards app on the phone has a page for each country (← →), and shows which you have, which are missing, which is on sale now, and how close you are to the golden ticket (D152) |
+| **The fox cub** | Spot all twelve things on your rides and a fox cub lives with you (D153). It trots about by day, comes to see you, and curls up by the bed from 7:00 pm. S beside it strokes it. It is there in every home, abroad too |
 | **Cosy stars** | Each thing you put out gives one, two or three moons, and three moons make a star: up to three stars in the caravan and five in a mobile home. Each star makes you tire 5% more slowly all day |
 | **The caravan** | Walk to the bed (sleep, new day: only from 7:00 pm, or when you are tired), the cupboard (put things away or take them out) the kitchen (eat a snack or make a meal), or the desk (write a shopping list) |
 | **Hunger** | The tummy bar shows on the street and in the park. Below 30% you walk at two thirds of your speed; at empty, under half |
@@ -1210,9 +1245,11 @@ in the game, for wherever the player is (`game/src/ui/hud.js` (`HELP`)).
 | Space | At work: scan the next thing, then give the change |
 | S | At your workplace door: go shopping instead of working |
 | a–z 0–9 | At the post office: type the address from the sticker |
-| P | Your phone: taxi, wallet, your things (on the street, in the park, at home) |
+| P | Your phone: taxi, wallet, your things, your spotting book and more (on the street, in the park, at home) |
 | D | At home: decorate, and see your cosy stars |
 | E | At home: turn on the TV, the music player or the train set |
+| S | At home: stroke your fox cub, once it lives with you |
+| Space | On a ride: put the special thing going past in your spotting book |
 | Click a product | Take it if in reach, otherwise read about it |
 | Click a shopper | Nudge them aside |
 
@@ -1327,3 +1364,4 @@ Raised in playtesting and not yet built:
 | 2026-12-22 | 1.62 | Italy is soft, in four seasons of its own, with a postcard to collect in each (D150) |
 | 2026-12-23 | 1.63 | Spain is soft, in four seasons of its own, with four more postcards to collect (D151) |
 | 2026-12-23 | 1.64 | France is soft, with a different sunset each season and four postcards; all 12 postcards win a golden ticket to fly free (D152) |
+| 2026-12-24 | 1.65 | The rides are soft, in every season and at night, with 12 special things to spot; all 12 win a fox cub that lives in your home (D153) |

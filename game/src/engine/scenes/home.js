@@ -2,7 +2,7 @@
 // Installed by game.js, which owns the shared state and the frame loop.
 
 import { rankOf, toNext, isBoss } from '../promotion.js';
-import { timetable, nextBuses, arrivesAt, STREET_NAMES, RIDES, PLACE_IDS, ABROAD } from '../travel.js';
+import { timetable, nextBuses, arrivesAt, STREET_NAMES, RIDES, PLACE_IDS, ABROAD, TAXI_SECS } from '../travel.js';
 import { rng } from '../list.js';
 import { HOTELS, HOTEL_IDS, ROOMS, guestsAt, isBusy, guestsText, roomPrice, bookRoom, MAX_NIGHTS, cardWorks, payBack, bill, CARD_LIMIT,
   walletFor, fromWallet, cardName, hotelMoney } from '../hotels.js';
@@ -30,7 +30,8 @@ import { homeOf, roomWidth, cupboardFull, isAbroad } from '../homes.js';
 import { CAR_STOPS, VAN_ROUNDS_FOR_CAR } from '../driving.js';
 import { SWAPS, SWAP_FEE, swapMoney, euro, E_CARD_LIMIT } from '../currency.js';
 import { COUNTRIES } from '../../../data/postcards.js';
-import { drawHome, drawPhone, drawTaxiRide, PHONE_APPS, TAXI_STOPS } from '../../ui/home.js';
+import { drawTaxiRide } from '../../ui/rides.js';
+import { drawHome, drawPhone, PHONE_APPS, TAXI_STOPS } from '../../ui/home.js';
 
 export function installHomeScene(core) {
   const { g, ctx, input, VIEW, say, newPlayer, clamp, round2, walkSpeed, carriedLetters, ALL_PRODUCTS, makeRequestId, makeLetterId } = core;
@@ -89,7 +90,9 @@ export function installHomeScene(core) {
   // The screen follows you along the room (D148), or the thing you are moving. It glides, so
   // putting a thing down far from you is not a sudden jump back.
   function updateHome(dt) {
+    const free = g.homeUi.mode === 'walk';
     stepHome(dt);
+    if (g.state === 'home') core.updateFox(dt, free);
     const ui = g.homeUi;
     if (!ui) return;
     const to = clamp((ui.mode === 'place' ? ui.hold.x : g.player.x) - VIEW.width / 2, 0, roomWidth(g.home) - VIEW.width);
@@ -344,6 +347,7 @@ export function installHomeScene(core) {
       const n = Object.keys(COUNTRIES).length, turn = (input.tapped('ArrowRight') || input.tapped('ArrowDown')) - (input.tapped('ArrowLeft') || input.tapped('ArrowUp'));
       ph.index = (ph.index + n + turn) % n;
     }
+    if (ph.app === 'spotting') core.spottingApp(ph);
     if (ph.app === 'bustum' && input.tapped('ArrowLeft')) ph.index = (ph.index + KINDS.length - 1) % KINDS.length;
     if (ph.app === 'bustum' && input.tapped('ArrowRight')) ph.index = (ph.index + 1) % KINDS.length;
     if (ph.app !== 'taxi') { if (enter) Object.assign(ph, { app: null, index: 0 }); return; }
@@ -363,6 +367,7 @@ export function installHomeScene(core) {
       g.tab = addToTab(g.tab, TAXI_FARE);
       g.taxi = { to: stop.id, t: 0 };
       g.phone = null;
+      core.startLookout('taxi');
       g.state = 'taxi';
       say(`You jumped out without paying the driver. Another ${money(TAXI_FARE)} owed. \u2212${REPUTATION_FOR_HABIT} reputation`, 3.5);
     }
@@ -371,6 +376,7 @@ export function installHomeScene(core) {
       g.purse = round2(g.purse - TAXI_FARE);
       g.taxi = { to: stop.id, t: 0 };
       g.phone = null;
+      core.startLookout('taxi');
       g.state = 'taxi';
       beep({ freq: 520, length: 0.12, type: 'square', gain: 0.03 });
     }
@@ -489,12 +495,14 @@ export function installHomeScene(core) {
 
   function updateTaxi(dt) {
     g.taxi.t += dt;
-    if (g.taxi.t < 2.2 && !input.tapped('Enter')) return;
+    core.lookOutside(dt);
+    if (g.taxi.t < TAXI_SECS && !input.tapped('Enter')) return;
     const to = g.taxi.to;
     g.taxi = null;
     if (to === 'street') arriveStreet(null);
     else if (to === 'airport') core.arrivePlace('airport', 'uber');
     else core.goHomeOutside();
+    core.endLookout();
   }
 
   function drawHomeScene() {
@@ -507,13 +515,14 @@ export function installHomeScene(core) {
       shown: g.homeUi.step === 'pick' ? deskShown(g.homeUi) : [],
       chosen: new Set(g.homeUi.step === 'pick' ? hands()[g.homeUi.hand]?.ids ?? [] : []),
       home: g.home ?? 'caravan', season: seasonOn(g.day), shower: showerAt(g.day, g.time), cupboardSize: homeOf(g.home).cupboard,
-      table: g.homeUi.mode === 'table' ? core.tableView(g.homeUi) : null, decor: core.decorView(), room: roomWidth(g.home), camera: g.homeUi.camera ?? 0,
+      table: g.homeUi.mode === 'table' ? core.tableView(g.homeUi) : null, decor: core.decorView(), fox: g.fox, room: roomWidth(g.home), camera: g.homeUi.camera ?? 0,
     });
     if (g.homeUi.mode === 'place') core.placePrompt();
     if (g.homeUi.mode !== 'walk') return;
     const table = homeOf(g.home).table;
     const spot = spotAt(g.player.x, table);
-    const fun = core.funWords();
+    const fun = core.funWords(), fox = core.foxWords();
+    if (fox) paper(ctx, VIEW, VIEW.height - 108, `Press ${fox}`, { tone: 'peach', h: 34, size: 13 });
     paper(ctx, VIEW, VIEW.height - 62, spot ? `${spot.label}${fun ? `  \u00B7  E to ${fun}` : ''}` : fun ? `Press Enter to ${fun}  \u00B7  D to decorate`
       : g.player.x > VIEW.width ? 'Lots of space to fill!  \u00B7  D to decorate  \u00B7  P for your phone'
       : `Walk to the bed, cupboard, cooker${table ? ', table' : ''} or desk  \u00B7  D to decorate  \u00B7  P for your phone`);
@@ -554,7 +563,7 @@ export function installHomeScene(core) {
     drawPhone(ctx, {
       phone: g.phone, here: uberHere(), purse: g.purse, reputation: g.reputation, day: g.day,
       hunger: g.hunger, job: g.job ? `${getJob(g.job.id)?.name} · ${rankOf(g.job).name}${toNext(g.job) === null ? '' : ` (${toNext(g.job)} to go)`}${isBoss(g.job) ? ` · Training ${g.job.trainShifts ?? 0}/3${g.job.helpers ? ` · Helpers ${g.job.helpers}` : ''}` : ''}` : null, stock: g.stock,
-      letters: carriedLetters(), view: VIEW, buses: bustum(), hotels: stayAwayView(), bank: loydsView(), home: g.home ?? 'caravan', euros: g.euros ?? 0, car: carView(), homeShop: g.phone.app === 'homeshop' ? core.homeShopView() : null, postcards: g.phone.app === 'postcards' ? core.postcardView() : null,
+      letters: carriedLetters(), view: VIEW, buses: bustum(), hotels: stayAwayView(), bank: loydsView(), home: g.home ?? 'caravan', euros: g.euros ?? 0, car: carView(), homeShop: g.phone.app === 'homeshop' ? core.homeShopView() : null, postcards: g.phone.app === 'postcards' ? core.postcardView() : null, spotting: g.phone.app === 'spotting' ? core.spottingView() : null,
     });
   }
 
@@ -563,7 +572,10 @@ export function installHomeScene(core) {
     draw: {
       park: drawParkScene,
       home: drawHomeScene,
-      taxi: () => drawTaxiRide(ctx, { view: VIEW, t: g.clock, to: g.taxi.to }),
+      taxi: () => {
+        drawTaxiRide(ctx, { view: VIEW, s: g.taxi.t, t: g.clock, to: g.taxi.to, look: core.myLook(), spot: core.spot(), air: { season: seasonOn(g.day), time: g.time, shower: showerAt(g.day, g.time) } });
+        core.drawLooking('Enter to get there sooner');
+      },
       phone: drawPhoneScene,
     },
     click: {},

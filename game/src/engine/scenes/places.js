@@ -31,7 +31,8 @@ import { SUNSET_TIME, sunsetLight } from '../../art/sunset.js';
 import { drawSpain, drawSpainPeople, spainWindows, spainLamps, spainGlow, SPAIN } from '../../art/spain.js';
 import { drawStreetHud } from '../../ui/card.js';
 import { HOTELS } from '../hotels.js';
-import { drawWalker, drawSeated, drawSwimmer, drawBoatRide, drawListMenu } from '../../ui/travel.js';
+import { drawWalker, drawSeated, drawSwimmer, drawListMenu } from '../../ui/travel.js';
+import { drawBoatRide } from '../../ui/boats.js';
 
 const NEAR = 80;
 
@@ -157,6 +158,7 @@ export function installPlacesScene(core) {
     // Going home by sea: the plane ticket back is no longer needed.
     g.planeTicket = false;
     g.boat = { progress: 0, push: 0, last: null };
+    core.startLookout('boat');
     g.state = 'boat';
   }
   function updateBoat(dt) {
@@ -165,12 +167,17 @@ export function installPlacesScene(core) {
     const stroke = side && side !== b.last;
     if (stroke) b.last = side;
     Object.assign(b, boatStep(b, dt, stroke));
+    core.lookOutside(dt);
     if (b.progress < 1) return;
     g.boat = null;
     core.arrivePlace('seaside', 'boat');
     say('You made it all the way to England by boat! \u{1F1EC}\u{1F1E7}', 3.5);
+    core.endLookout();
   }
-  const drawBoat = () => drawBoatRide(ctx, { view: VIEW, t: g.clock, look: core.myLook(), ...g.boat });
+  const drawBoat = () => {
+    drawBoatRide(ctx, { view: VIEW, t: g.clock, look: core.myLook(), spot: core.spot(), air: { season: seasonOn(g.day), time: g.time, shower: showerAt(g.day, g.time) }, ...g.boat });
+    core.drawLooking();
+  };
   const start = (what, id = null) => () => { g.player.doing = { what, t: ACTIVITIES[what].secs, id }; g.player.walk = 0; };
   const castleSpot = (c) => ({ x: c.x, act: () => (doneToday(g.castles, g.day).includes(c.id)
     ? say('You built that one already. Try another spot!', 2.5) : start('build', c.id)()),

@@ -13,11 +13,13 @@ const wrap = (v, span) => ((v % span) + span) % span;
 const line = (c, colour, width, ...p) => { c.strokeStyle = colour; c.lineWidth = width; c.lineCap = 'round'; c.beginPath(); c.moveTo(p[0], p[1]); for (let i = 2; i < p.length; i += 2) c.lineTo(p[i], p[i + 1]); c.stroke(); };
 
 // `land` paints what stands across the water: white cliffs here, or another country's hills.
-export function drawSea(ctx, view, { season, time, t }, land = headland) {
+// `low` is how far down the water comes: out in a boat, there is no shore (D153).
+export function drawSea(ctx, view, { season, time, t, low = SHORE + 8 }, land = headland) {
   const day = lightAtTime(time), cam = view.camera, sea = SEA[season].map((c, i) => mix(c, day.sky[i ? 1 : 2], day.much * [0.62, 0.36, 0.3][i]));
   land(ctx, view, season);
-  ctx.fillStyle = fade(ctx, 0, HORIZON, 0, SHORE + 8, ...sea);
-  ctx.fillRect(0, HORIZON, view.width, SHORE + 8 - HORIZON);
+  const open = low > SHORE + 8;
+  ctx.fillStyle = fade(ctx, 0, HORIZON, 0, low, ...(open ? [sea[0], mix(sea[0], sea[1], 0.6), sea[1], darker(sea[1], 0.16)] : sea));
+  ctx.fillRect(0, HORIZON, view.width, low - HORIZON);
   // Haze where the sea meets the sky, so there is no hard line.
   ctx.fillStyle = fade(ctx, 0, HORIZON - 12, 0, HORIZON + 16, alpha(LOOK[season].sky[2], 0), alpha(mix(LOOK[season].sky[2], day.sky[2], day.much), 0.7), alpha(LOOK[season].sky[2], 0));
   ctx.fillRect(0, HORIZON - 12, view.width, 28);
@@ -29,7 +31,7 @@ export function drawSea(ctx, view, { season, time, t }, land = headland) {
   shimmer(ctx, sun.x, t, shine * 0.72, '255,232,184');
   for (const i of [0, 1]) sail(ctx, wrap(i * 560 + 170 + t * (4 + i * 2) - cam * 0.16, view.width + 160) - 80, HORIZON + 13 + i * 12, 0.62 + i * 0.3, i, t);
   // Row after row of little waves, bigger and closer together as they come in.
-  for (let row = 0; row < 7; row++) {
+  for (let row = 0; row < (open ? 12 : 7); row++) {
     const y = HORIZON + 13 + row * row * 1.7 + row * 4.6, long = 12 + row * 9, gap = 74 + row * 15, span = Math.ceil((view.width + 180) / gap) * gap;
     ctx.strokeStyle = `rgba(255,255,255,${0.34 + row * 0.055})`; ctx.lineWidth = 1.3 + row * 0.26;
     ctx.beginPath();

@@ -6,11 +6,13 @@ import { getHungrier } from './home.js';
 
 export const BUS_FARE = 1;
 // Seconds: the bus drives in to the stop, then the ride, then you are there.
-export const BUS = { arrives: 2.6, there: 5.2 };
+// Long enough to look out of the window and spot something (D153).
+export const BUS = { arrives: 2.6, there: 10.6 };
 // The train is a longer ride, long enough to watch the town turn into fields and then the sea.
-export const TRAIN = { arrives: 3.2, there: 10 };
+export const TRAIN = { arrives: 3.2, there: 14.2 };
 // The flight: the plane rolls up to the gate, then take-off, over the sea, and landing.
-export const PLANE = { arrives: 3.5, there: 13 };
+export const PLANE = { arrives: 3.5, there: 15.5 };
+export const TAXI_SECS = 8;
 
 // You step off this far past the stop. Not the usual gap from a door: on your street that
 // lands on the park gate, next to the stop.
@@ -206,3 +208,9 @@ export const WALKS = { sea: { seconds: 60, minutes: 150 }, high: { seconds: 20, 
 export const walkDone = (walk, t) => t >= walk.seconds;
 // Where the clock should be `t` seconds into a walk that set off at `start`.
 export const walkClock = (start, walk, t) => Math.min(MIDNIGHT, start + walk.minutes * Math.min(1, t / walk.seconds));
+
+// The shortest each ride can be without Enter, paddling as fast as you can (D153).
+export const RIDE_SECS = {
+  bus: BUS.there - BUS.arrives, taxi: TAXI_SECS, train: TRAIN.there - TRAIN.arrives, plane: PLANE.there - PLANE.arrives,
+  river: RIVER.paddled, boat: BOAT.paddled, walk: Math.min(...Object.values(WALKS).map((w) => w.seconds)),
+};

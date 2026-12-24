@@ -14,6 +14,7 @@ import { HOTELS, roomOf } from './hotels.js';
 import { HOMES, homeOf } from './homes.js';
 import { abroadJob } from './workabroad.js';
 import { decorFrom, noDecor } from './decor.js';
+import { bookFrom } from './spotting.js';
 import { isStamp, MAX_STAMPS } from './stamps.js';
 
 export const SAVE_KEY = 'life.save.v1';
@@ -46,7 +47,7 @@ export function snapshot(g) {
   // In your car (D141), you are saved where you set off from: the drive starts again.
   const at = inHotel ? g.hotel.outside.state : { confirm: g.confirm?.back, phone: g.phone?.back, taxi: g.taxi?.to, drive: g.drive?.back,
     work: g.work?.back, office: g.office?.back,
-    dock: g.dock?.back, river: g.river?.back, cardstand: g.cardStand?.back,
+    dock: g.dock?.back, river: g.river?.back, cardstand: g.cardStand?.back, foxwon: g.foxWon?.back,
     bus: PLACE_OF_STOP[g.bus?.to] ?? 'bus' }[g.state] ?? g.state;
   const outsideHome = at === 'home' ? homeOf(g.home).place ?? null : null;
   const place = g.state === 'select' ? null : outsideHome ?? PLACE[at] ?? 'street';
@@ -88,6 +89,7 @@ export function snapshot(g) {
     place,
     home: g.home ?? 'caravan',
     decor: g.decor ?? noDecor(),
+    sightings: g.sightings ?? [],
     stamps: g.stamps ?? [],
     stampSales: g.stampSales ?? null,
     euros: g.euros ?? 0,
@@ -219,6 +221,7 @@ export function restore(saved, deps) {
     player: homeDoor ? { ...saved.player, x: homeDoor + 60 } : saved.player,
     home: HOMES[saved.home] ? saved.home : 'caravan',
     decor: decorFrom(saved.decor, saved.home),
+    sightings: bookFrom(saved.sightings),
     // A stamp that is not one the table can make is dropped.
     stamps: (saved.stamps ?? []).filter(isStamp).slice(0, MAX_STAMPS),
     stampSales: Number.isInteger(saved.stampSales?.day) ? saved.stampSales : null,

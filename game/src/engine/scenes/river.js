@@ -8,7 +8,9 @@ import { RIVER, riverRide, riverStep, pay } from '../travel.js';
 import { rng } from '../list.js';
 import { money } from '../catalogue.js';
 import { beep } from '../audio.js';
-import { drawListMenu, drawRiverRide } from '../../ui/travel.js';
+import { seasonOn, showerAt } from '../seasons.js';
+import { drawListMenu } from '../../ui/travel.js';
+import { drawRiverRide } from '../../ui/boats.js';
 
 const CHOICES = [
   { mode: 'calm', icon: '🌊', name: 'Calm ride', note: 'Just you and the river' },
@@ -35,6 +37,7 @@ export function installRiverScene(core) {
     g.purse = left;
     g.river = { ...riverRide(d.from, CHOICES[d.index].mode, rng(Date.now() & 0xffff)), back: d.back };
     g.dock = null;
+    core.startLookout('river');
     g.state = 'river';
     beep({ freq: 660, length: 0.15, type: 'sine', gain: 0.04 });
   }
@@ -45,6 +48,7 @@ export function installRiverScene(core) {
     const stroke = !!side && side !== r.last;
     const steer = (input.down('ArrowDown') ? 1 : 0) - (input.down('ArrowUp') ? 1 : 0);
     g.river = { ...riverStep(r, dt, { stroke, steer }), last: stroke ? side : r.last };
+    core.lookOutside(dt);
     if (g.river.hit === 'duck') beep({ freq: 520, length: 0.12, type: 'square', gain: 0.04 });
     else if (g.river.hit) beep({ freq: 140, length: 0.2, type: 'triangle', gain: 0.06 });
     if (!g.river.done) return;
@@ -60,6 +64,7 @@ export function installRiverScene(core) {
     } else {
       say(`You rowed all the way to ${WHERE[to]}! ⛵`, 3);
     }
+    core.endLookout();
   }
 
   // The dock's menu is drawn over wherever the dock is.
@@ -82,7 +87,10 @@ export function installRiverScene(core) {
     update: { dock: updateDock, river: updateRiver },
     draw: {
       dock: drawDock,
-      river: () => drawRiverRide(ctx, { view: VIEW, t: g.clock, look: core.myLook(), ride: g.river }),
+      river: () => {
+        drawRiverRide(ctx, { view: VIEW, t: g.clock, look: core.myLook(), ride: g.river, spot: core.spot(), air: { season: seasonOn(g.day), time: g.time, shower: showerAt(g.day, g.time) } });
+        core.drawLooking();
+      },
     },
     click: {},
   };

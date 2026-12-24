@@ -33,6 +33,7 @@ import { installRiverScene } from './scenes/river.js';
 import { installHomesScene } from './scenes/homes.js';
 import { installDriveScene } from './scenes/drive.js';
 import { installHomeShopScene } from './scenes/homeshop.js';
+import { installSpottingScene } from './scenes/spotting.js';
 import { noDecor } from './decor.js';
 import { moodOf, stepFeelings } from './mood.js';
 import { stayOver } from './hotels.js';
@@ -68,6 +69,8 @@ export function createGame(canvas) {
     time: WAKE, energy: FULL_ENERGY, lists: [null, null], ownList: null, planeTicket: false,
     home: 'caravan', stamps: [], stampSales: null, euros: 0, ecard: { owed: 0 }, abroadJobs: {}, moneyShop: null, cardStand: null,
     vanRounds: 0, car: false, fines: [], drive: null, decor: noDecor(), homeShop: null,
+    // The spotting book, what this ride has to spot, and the fox cub it wins (D153).
+    sightings: [], lookout: null, fox: null, foxWon: null,
     clock: 0,
     view: { ...VIEW, camera: 0 },
   };
@@ -113,7 +116,7 @@ export function createGame(canvas) {
   core.catalogue = catalogueFor(core.shop);
 
   // Each scene installs its actions on `core` and returns what it does in each state.
-  const scenes = [installShopScene, installStreetScene, installWorkScene, installPostScene, installHomeScene, installPlacesScene, installHotelScene, installRiverScene, installHomesScene, installDriveScene, installHomeShopScene]
+  const scenes = [installShopScene, installStreetScene, installWorkScene, installPostScene, installHomeScene, installPlacesScene, installHotelScene, installRiverScene, installHomesScene, installDriveScene, installHomeShopScene, installSpottingScene]
     .map((install) => install(core));
   const handlers = (kind) => Object.assign({}, ...scenes.map((s) => s[kind]));
   const UPDATE = handlers('update');
@@ -242,7 +245,8 @@ export function createGame(canvas) {
   const OOPS = { title: 'Oops! Something went wrong 🙈', body: 'Your game was saved a moment ago.', keys: 'Enter  carry on from your save' };
   let last = performance.now();
   function frame(now) {
-    const dt = Math.min(0.05, (now - last) / 1000);
+    // A frame's own time can be a hair before the page's clock was read, and time never runs backwards.
+    const dt = Math.max(0, Math.min(0.05, (now - last) / 1000));
     last = now;
     try {
       if (stuck) {
@@ -297,7 +301,7 @@ export function createGame(canvas) {
       player: { ...newPlayer(), ...r.player },
       state: r.place, camera: 0,
       day: r.day, hunger: r.hunger, store: r.store, graffiti: r.graffiti, tab: r.tab, time: r.time, energy: r.energy, lists: r.lists, ownList: r.ownList, planeTicket: r.planeTicket, booking: r.booking, card: r.card,
-      home: r.home, decor: r.decor, stamps: r.stamps, stampSales: r.stampSales, euros: r.euros, ecard: r.ecard, abroadJobs: r.abroadJobs,
+      home: r.home, decor: r.decor, sightings: r.sightings, stamps: r.stamps, stampSales: r.stampSales, euros: r.euros, ecard: r.ecard, abroadJobs: r.abroadJobs,
       vanRounds: r.vanRounds, car: r.car, fines: r.fines,
     });
     if (g.state === 'park' || PLACE_IDS.includes(g.state)) g.street = null;

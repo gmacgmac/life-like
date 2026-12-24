@@ -36,7 +36,8 @@ import { isNight, tooSleepy, clockText, getTireder, MINUTES_PER_SECOND } from '.
 import { getHungrier } from '../home.js';
 import { topUpRequests } from '../requests.js';
 import { RIVER, BUS_FARE, TRAIN_FARE, busAt, canPayFare, STREET_NAMES, timetable, nextBuses, arrivesAt, OFF_THE_BUS, RIDES, WALKS, walkClock, walkDone, PLACE_OF_STOP } from '../travel.js';
-import { drawBusComing, drawBusRide, drawWaiting, drawSeated, drawTrainComing, drawTrainRide, drawWalker, drawWalkHome, drawPlaneComing, drawFlight } from '../../ui/travel.js';
+import { drawWaiting, drawSeated, drawWalker } from '../../ui/travel.js';
+import { drawBusComing, drawBusRide, drawTrainComing, drawTrainRide, drawWalkHome, drawPlaneComing, drawFlight } from '../../ui/rides.js';
 
 // The park gate and the bus never shut, so you can always get home at night.
 const OPEN_LATE = ['park', 'bus', 'train', 'walk', 'hotel', 'river', 'mobile'];
@@ -341,7 +342,7 @@ export function installStreetScene(core) {
     for (const f of street.fronts) {
       if (f.kind === 'mobile') Object.assign(f, { forSale: (g.home ?? 'caravan') === 'caravan', lit: g.home === f.home && lampsLit(g.time) > 0.6 });
     }
-    const air = { season: seasonOn(g.day), time: g.time, shower: showerAt(g.day, g.time) };
+    const air = airNow();
     drawStreet(ctx, street, view, g.clock, g.graffiti ?? [], air);
     const mine = street.fronts.find((f) => f.kind === 'mobile' && f.home === g.home);
     if (mine) core.drawCarAtHome(mine.doorX + 210 - view.camera, STREET.groundY, -1);
@@ -564,14 +565,18 @@ export function installStreetScene(core) {
       // Here it is: pay as you get on.
       g.purse = round2(g.purse - (g.bus.fare ?? RIDES[g.bus.kind ?? 'bus'].fare));
       g.bus.waiting = false;
+      g.lookout = null;
       return;
     }
     g.bus.t += dt;
-    if (busAt(g.bus.t, RIDES[g.bus.kind ?? 'bus'].timing).phase !== 'there' && !input.tapped('Enter')) return;
+    const { phase } = busAt(g.bus.t, RIDES[g.bus.kind ?? 'bus'].timing);
+    if (phase === 'riding') { if (!g.lookout) core.startLookout(g.bus.kind ?? 'bus'); core.lookOutside(dt); }
+    if (phase !== 'there' && !input.tapped('Enter')) return;
     const { to, kind } = g.bus;
     g.bus = null;
     if (PLACE_OF_STOP[to]) core.arrivePlace(PLACE_OF_STOP[to], kind);
     else arriveOn(to, kind);
+    core.endLookout();
   }
 
   // Walking home (D125): free, and slow. The clock runs on faster than usual, so a long walk
@@ -579,12 +584,14 @@ export function installStreetScene(core) {
   function walkHome(from) {
     g.walkHome = { from, t: 0, start: g.time };
     g.player.walk = 1;
+    core.startLookout('walk');
     g.state = 'walk';
   }
 
   function updateWalk(dt) {
     const w = g.walkHome, walk = WALKS[w.from];
     w.t += dt;
+    core.lookOutside(dt);
     Object.assign(g.player, { walk: 1, facing: 1 });
     g.player.phase += dt * 8.4;
     g.player.breath += dt * 2.1;
@@ -598,6 +605,7 @@ export function installStreetScene(core) {
     g.walkHome = null;
     arriveOn('home', 'bus');
     say('Home at last! What a long walk.', 3);
+    core.endLookout();
   }
 
   // Off the bus on the other street. Each street has its own people asking for things.
@@ -615,6 +623,10 @@ export function installStreetScene(core) {
     say(`Welcome to ${STREET_NAMES[id]}!`, 2.5);
   }
 
+  const airNow = () => ({ season: seasonOn(g.day), time: g.time, shower: showerAt(g.day, g.time) });
+  // What a ride is drawn from. `s` is how long you have been moving, once it has picked you up.
+  const onBoard = () => ({ view: VIEW, s: g.bus.t - RIDES[g.bus.kind ?? 'bus'].timing.arrives, t: g.clock, air: airNow(), look: core.myLook(), spot: core.spot(), from: g.bus.from, to: g.bus.to, name: STREET_NAMES[g.bus.to] });
+
   function drawBusScene() {
     const kind = g.bus.kind ?? 'bus', ride = RIDES[kind];
     const here = () => (PLACE_OF_STOP[g.bus.from] ? core.drawPlace() : drawStreetScene());
@@ -630,17 +642,18 @@ export function installStreetScene(core) {
     const at = busAt(g.bus.t, RIDES[g.bus.kind ?? 'bus'].timing);
     if (at.phase === 'coming') {
       here();
-      const coming = { view: g.view, stopX: stopX(kind, g.bus.from, g.bus.to), come: at.come, t: g.clock };
+      const coming = { view: g.view, stopX: stopX(kind, g.bus.from, g.bus.to), come: at.come, t: g.clock, ...airNow() };
       if (kind === 'train') drawTrainComing(ctx, coming);
       else if (kind === 'plane') drawPlaneComing(ctx, { ...coming, time: g.bus.from === 'airport' ? g.time : 12 * 60 });
       else drawBusComing(ctx, coming);
     } else if (kind === 'plane') {
-      drawFlight(ctx, { view: VIEW, t: g.clock, ride: at.ride, to: STREET_NAMES[g.bus.to] });
+      drawFlight(ctx, { ...onBoard(), ride: at.ride });
     } else if (kind === 'train') {
-      drawTrainRide(ctx, { view: VIEW, t: g.clock, ride: at.ride, to: STREET_NAMES[g.bus.to] });
+      drawTrainRide(ctx, onBoard());
     } else {
-      drawBusRide(ctx, { view: VIEW, t: g.clock, to: STREET_NAMES[g.bus.to] });
+      drawBusRide(ctx, onBoard());
     }
+    if (at.phase === 'riding') core.drawLooking(`Enter to ${kind === 'plane' ? 'land' : 'get off'} sooner`);
   }
 
   // Back on your own street. A new day or a reload may have left no street built yet, and
@@ -664,10 +677,13 @@ export function installStreetScene(core) {
     draw: {
       street: drawStreetScene,
       bus: drawBusScene,
-      walk: () => drawWalkHome(ctx, {
-        view: VIEW, t: g.walkHome.t, walk: WALKS[g.walkHome.from], from: g.walkHome.from,
-        look: core.myLook(), player: g.player, stock: g.stock, now: clockText(g.time),
-      }),
+      walk: () => {
+        drawWalkHome(ctx, {
+          view: VIEW, s: g.walkHome.t, t: g.clock, walk: WALKS[g.walkHome.from], from: g.walkHome.from, air: airNow(), spot: core.spot(),
+          look: core.myLook(), player: g.player, stock: g.stock, now: clockText(g.time),
+        });
+        core.drawLooking();
+      },
       trade: () => {
         drawStreetScene();
         drawTradePanel(ctx, {

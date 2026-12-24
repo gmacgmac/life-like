@@ -43,12 +43,12 @@ keywords: [life game, eli, designer, open items]
 
 ---
 
-## Status — 2026-12-20
+## Status — 2026-12-24
 
 Last task audit: none yet
 
 Moving up has begun (D133, D134): mobile homes in England and abroad, stamps and euros are
-built. Promotions have begun (D138). Promotions are built (D138 to D140) and the car drives, with petrol, tyres and an electric engine (D141 to D143). The restyle has begun: the street has its soft look and seasons, and the card, the words, the signs, the shops, the seaside, the airport, the park and the inside of your home are done (D144, D145). You can decorate your home for cosy stars (D146) in really big rooms (D148), and the car is faster and fairer (D147). The people are new: tall, slim and soft, with moods (D149). Italy, Spain and France are soft, in four seasons, with postcards to collect and a golden ticket for all twelve (D150 to D152). Next, in the designer's order: the rooms you work and ride in (N3), then Sainsbury's (N1).
+built. Promotions have begun (D138). Promotions are built (D138 to D140) and the car drives, with petrol, tyres and an electric engine (D141 to D143). The restyle has begun: the street has its soft look and seasons, and the card, the words, the signs, the shops, the seaside, the airport, the park and the inside of your home are done (D144, D145). You can decorate your home for cosy stars (D146) in really big rooms (D148), and the car is faster and fairer (D147). The people are new: tall, slim and soft, with moods (D149). Italy, Spain and France are soft, in four seasons, with postcards to collect and a golden ticket for all twelve (D150 to D152). The rides are soft, with a spotting book to fill and a fox cub to win (D153). Next, in the designer's order: the hotels, then the rooms you work in (N3), then Sainsbury's (N1).
 
 ---
 
@@ -58,7 +58,7 @@ built. Promotions have begun (D138). Promotions are built (D138 to D140) and the
 |---|---|---|---|
 | N1 | Build the rest of the agreed goal | **Problem:** the home ladder's first step is built in England and abroad (D133, D134), with a job in each country abroad (D136, D137), promotions with all three kinds of new work (D138, D139, D140), and your own car with driving, petrol, tyres and an electric engine (D141, D142, D143); the flats and up, and story missions, are not. **Next, agreed:** Sainsbury's: plan it with the designer first. Drawing your own stamps comes later. **To check with the designer:** the interviews abroad happen in the job office room; a room of their own could come later | Old log, 2026-11-15; parent, 2026-12-20; designer, 2026-12-21 (D133, D134, D136, D137, D138, D139, D140, D141, D142), 2026-12-22 (D143) |
 | N2 | Choose the rest of the story missions | **Problem:** only Baz's missions 1 to 3 are agreed; his 4 to 6 and the other six characters' are not. **Solution:** one character at a time with the designer | Old log, 2026-11-15 |
-| N3 | Finish the soft restyle (D144) | **Problem:** only the two streets, the top left card, the words at the bottom, the signs, the shops, the seaside, the airport, the park, the inside of your home, Italy, Spain, France and all the people have the new look, so other places look older beside them. **Next, agreed, with the designer's yes first:** the rooms you work and ride in (the food counters, the hotels, the boat, train and plane rides) | Designer, 2026-12-22 (D144) |
+| N3 | Finish the soft restyle (D144) | **Problem:** only the two streets, the top left card, the words at the bottom, the signs, the shops, the seaside, the airport, the park, the inside of your home, Italy, Spain, France, the rides and all the people have the new look, so other places look older beside them. **Next, agreed, with the designer's yes first:** the hotels, then the rooms you work in (the tills, the food counters, the bakery kitchen, the post van, the job office and the rest) | Designer, 2026-12-22 (D144) |
 
 ## MEDIUM TERM
 

@@ -418,3 +418,9 @@ test('the things in your home are saved where you put them; in the Big Home Shop
   assert.deepEqual([buying.place, buying.player.x], ['street', 1500]);
   assert.deepEqual(roundTrip({ ...midRun('street'), decor: undefined }).decor, { owned: [], coming: [] }, 'an older save has none');
 });
+
+test('the spotting book survives a refresh, and one made as the fox cub follows you home is where you were (D153)', () => {
+  assert.deepEqual(roundTrip({ ...midRun('street'), sightings: ['whale', 'cat'] }).sightings, ['whale', 'cat']);
+  assert.deepEqual(roundTrip({ ...midRun('street'), sightings: undefined }).sightings, [], 'an older save has none');
+  assert.equal(roundTrip({ ...midRun('street'), state: 'foxwon', foxWon: { at: 3, back: 'italy' }, sightings: ['cat'] }).place, 'italy');
+});

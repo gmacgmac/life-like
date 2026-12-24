@@ -352,7 +352,7 @@ export function lightStreet(ctx, view, time, windows, light = lightAtTime(time).
 
 // Draws `paint` on a clear layer, tints it with the light of the day, and lays it on top.
 let layer = null;
-export function drawLayer(ctx, view, time, paint, tint = lightAtTime(time).light) {
+function onLayer(ctx, paint) {
   layer ??= document.createElement('canvas').getContext('2d');
   const { canvas } = ctx, scale = ctx.getTransform().a;
   if (layer.canvas.width !== canvas.width || layer.canvas.height !== canvas.height) Object.assign(layer.canvas, { width: canvas.width, height: canvas.height });
@@ -362,6 +362,9 @@ export function drawLayer(ctx, view, time, paint, tint = lightAtTime(time).light
   layer.save();
   paint(layer);
   layer.restore();
+}
+export function drawLayer(ctx, view, time, paint, tint = lightAtTime(time).light) {
+  onLayer(ctx, paint);
   // Multiplying would paint the empty parts too. This wash turns white into exactly the
   // colour of the light and leaves the darks dark, only where something is drawn.
   const light = tint.match(/\d+/g).map((v) => v / 255), a = (1 - Math.min(...light)) * 0.9;
@@ -373,6 +376,15 @@ export function drawLayer(ctx, view, time, paint, tint = lightAtTime(time).light
     layer.restore();
   }
   ctx.drawImage(layer.canvas, 0, 0, view.width, view.height);
+}
+
+// Lays a whole scene over the one already there, `much` of the way (D153): one sky or one stretch
+// of road melting into the next.
+export function drawFaded(ctx, view, much, paint) {
+  if (much <= 0) return;
+  if (much >= 1) { paint(ctx); return; }
+  onLayer(ctx, paint);
+  ctx.save(); ctx.globalAlpha = much; ctx.drawImage(layer.canvas, 0, 0, view.width, view.height); ctx.restore();
 }
 
 // The street lamps, shining on everything near them.

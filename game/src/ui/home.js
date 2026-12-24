@@ -19,6 +19,8 @@ import { SWAPS, SWAP_FEE } from '../engine/currency.js';
 import { drawTablePanel } from './stamps.js';
 import { drawDecorPanel, drawHolding, drawHomeShopApp } from './decor.js';
 import { drawPostcardApp } from './postcards.js';
+import { drawSpottingApp, heart } from './spotting.js';
+import { drawFox } from '../art/fox.js';
 import { drawThing, drawThingLight } from '../art/furniture.js';
 
 const INK = '#2B2620';
@@ -62,7 +64,7 @@ function nightFalls(ctx, view, room, bedX, night, t, air) {
   text(ctx, 'Enter to skip', view.width / 2, view.height - 24, { size: 12, colour: light ? MUTED : 'rgba(255,255,255,0.8)', align: 'center' });
 }
 
-export function drawHome(ctx, { ui, player, look, stock, store, hunger, day, energy, time, view, t, hands, shown, chosen, kitchen, nounOf, home = 'caravan', season = 'summer', shower = 0, table = null, cupboardSize = null, decor, room: long = view.width, camera = 0 }) {
+export function drawHome(ctx, { ui, player, look, stock, store, hunger, day, energy, time, view, t, hands, shown, chosen, kitchen, nounOf, home = 'caravan', season = 'summer', shower = 0, table = null, cupboardSize = null, decor, fox = null, room: long = view.width, camera = 0 }) {
   const b = HOME_SPOTS.find((s) => s.id === 'bed');
   const night = ui.mode === 'bedtime' ? bedtimeAt(ui.t) : null;
   // Through the night the clock runs from when you went to bed round to morning (D122).
@@ -89,6 +91,12 @@ export function drawHome(ctx, { ui, player, look, stock, store, hunger, day, ene
       x: player.x, y: FLOOR + 6, height: 196, facing: player.facing,
       pose: { phase: player.phase, walk: player.walk, breath: player.breath },
     });
+  }
+  // The fox cub (D153), a little nearer than you, so it can be stroked.
+  if (fox) {
+    const happy = fox.stroked > 0;
+    drawFox(ctx, fox.x, FLOOR + 17, { mode: fox.mode, t, facing: fox.facing, scale: 1.15, happy });
+    if (happy) for (let k = 0; k < 3; k++) { const p = (t * 0.7 + k / 3) % 1; heart(ctx, fox.x - 18 + k * 18, FLOOR - 74 - p * 40, 7 * Math.sin(p * Math.PI)); }
   }
   things((o) => o.id !== 'rug' && o.y > FLOOR + 6);
   if (decor.hold) drawHolding(ctx, decor.hold.item, decor.hold.x, decor.hold.y, t);
@@ -195,6 +203,8 @@ export const PHONE_APPS = [
   { id: 'homeshop', name: 'Big Home Shop', icon: '🛋️', colour: '#C9BDEE' },
   // The season postcards you have and the ones still to find (D150).
   { id: 'postcards', name: 'Postcards', icon: '💌', colour: '#F6C4AE' },
+  // The special things to spot on your rides (D153).
+  { id: 'spotting', name: 'Spotting book', icon: '🔍', colour: '#B9DDE6' },
 ];
 export const TAXI_STOPS = [
   { id: 'street', name: 'The shops' },
@@ -203,7 +213,7 @@ export const TAXI_STOPS = [
 ];
 
 // The phone, held up on the right of the screen (D89).
-export function drawPhone(ctx, { phone, here, purse, reputation, day, hunger, job, stock, letters, view, buses, hotels, bank, home = 'caravan', euros = 0, car = null, homeShop = null, postcards = null }) {
+export function drawPhone(ctx, { phone, here, purse, reputation, day, hunger, job, stock, letters, view, buses, hotels, bank, home = 'caravan', euros = 0, car = null, homeShop = null, postcards = null, spotting = null }) {
   ctx.fillStyle = 'rgba(28, 24, 18, 0.35)';
   ctx.fillRect(0, 0, view.width, view.height);
   const x = view.width - 330, y = 30, w = 270, h = 480;
@@ -366,6 +376,10 @@ export function drawPhone(ctx, { phone, here, purse, reputation, day, hunger, jo
     title('💌  Postcards');
     drawPostcardApp(ctx, { x: ix, y: y + 92, w: iw, ...postcards });
   }
+  if (spotting) {
+    title('🔍  Spotting book');
+    drawSpottingApp(ctx, { x: ix, y: y + 88, w: iw, ...spotting });
+  }
   if (phone.app === 'loyds') {
     // Loyds (D131) and E-Loyds (D135): each card, what you owe on it, and paying it back.
     title('💳  Loyds');
@@ -391,30 +405,4 @@ export function drawPhone(ctx, { phone, here, purse, reputation, day, hunger, jo
   const keys = hotels?.chosen ? '← → nights  ·  ↑ ↓ room  ·  Enter book' : phone.app === 'wallet' ? '↑ ↓  ·  Enter to swap  ·  Esc back'
     : phone.app ? 'Esc: back' : '↑ ↓ Enter  ·  P to put away';
   text(ctx, keys, x + w / 2, y + h - 18, { size: 11, colour: '#C8C8CC', align: 'center' });
-}
-
-// The Uber ride (D121): a black car driving across town.
-export function drawTaxiRide(ctx, { view, t, to }) {
-  ctx.fillStyle = '#9FC4DE';
-  ctx.fillRect(0, 0, view.width, view.height);
-  ctx.fillStyle = '#B4C6D2';
-  for (let i = 0; i < 12; i++) {
-    const bx = ((i * 140 - t * 400) % (view.width + 200) + view.width + 200) % (view.width + 200) - 100;
-    ctx.fillRect(bx, 200 - (i % 3) * 40, 110, 260 + (i % 3) * 40);
-  }
-  ctx.fillStyle = '#9A99A2';
-  ctx.fillRect(0, 430, view.width, view.height - 430);
-  const cx = view.width / 2;
-  ctx.fillStyle = '#1E1E22';
-  roundRect(ctx, cx - 90, 340, 180, 70, 16); ctx.fill();
-  roundRect(ctx, cx - 56, 300, 112, 50, 14); ctx.fill();
-  ctx.fillStyle = '#BFD8EA';
-  ctx.fillRect(cx - 46, 310, 40, 30); ctx.fillRect(cx + 4, 310, 40, 30);
-  ctx.fillStyle = '#F2D04A';
-  roundRect(ctx, cx - 22, 288, 44, 14, 4); ctx.fill();
-  text(ctx, 'UBER', cx, 299, { size: 10, weight: 800, align: 'center' });
-  ctx.fillStyle = '#2B2B2E';
-  ctx.beginPath(); ctx.arc(cx - 52, 412, 20, 0, Math.PI * 2); ctx.arc(cx + 52, 412, 20, 0, Math.PI * 2); ctx.fill();
-  panel(ctx, cx - 180, 80, 360, 60);
-  text(ctx, `🚗  Off we go to ${{ park: 'home', street: 'the shops', airport: 'the airport' }[to]}!`, cx, 118, { size: 18, weight: 700, align: 'center' });
 }

@@ -465,9 +465,21 @@ const HELP = {
     ['Esc', 'stand up from a seat or a bench'],
     ['P', 'your phone: Uber, Bustum, Stay Away, Loyds, Homes, shop, wallet, things'],
   ],
+  ride: [
+    ['Space', 'you spotted something special: put it in your book'],
+    ['Enter', 'get there sooner (not when you walk)'],
+  ],
+  boat: [
+    ['\u2190 \u2192', 'paddle: press them in turn, fast'],
+    ['Space', 'you spotted something special: put it in your book'],
+  ],
+  foxwon: [
+    ['Enter', 'carry on'],
+  ],
   river: [
     ['\u2190 \u2192', 'paddle: press them in turn, fast'],
     ['\u2191 \u2193', 'steer round ducks, rocks and logs'],
+    ['Space', 'you spotted something special: put it in your book'],
   ],
   dock: [
     ['\u2191 \u2193', 'a calm ride or a race'],
@@ -491,6 +503,7 @@ const HELP = {
     ['\u2190 \u2191 \u2192 \u2193', 'move a thing anywhere; Enter puts it down'],
     ['X', 'put a thing back in the box'],
     ['E', 'turn on the TV, the music or the train'],
+    ['S', 'stroke your fox cub, once it lives with you'],
     ['Esc', 'close the cupboard, cooker or table'],
     ['P', 'your phone'],
   ],
@@ -498,6 +511,7 @@ const HELP = {
     ['\u2191 \u2193', 'choose'],
     ['Enter', 'open, ride, drive, book, pay back, swap money'],
     ['\u2190 \u2192', 'nights in Stay Away; bus or train'],
+    ['\u2190 \u2191 \u2192 \u2193', 'move about your spotting book'],
     ['Esc', 'back'],
     ['P', 'put the phone away'],
   ],
@@ -533,7 +547,7 @@ const HELP_FOR = {
   homeshop: 'homeshop',
   shop: 'shop', info: 'shop', putback: 'till', scan: 'till', receipt: 'till',
   street: 'street', confirm: 'street', trade: 'trade', secondhand: 'secondhand',
-  office: 'office', work: 'work', post: 'post', park: 'park', home: 'home', phone: 'phone', taxi: 'park', bus: 'street', seaside: 'seaside', walk: 'street', airport: 'places', italy: 'places', france: 'places', spain: 'places', lobby: 'hotel', lift: 'hotel', room: 'hotel', boat: 'places', river: 'river', dock: 'dock', estate: 'estate', stampsell: 'stampsell', moneyshop: 'moneyshop', cardstand: 'cardstand', drive: 'drive', garage: 'garage',
+  office: 'office', work: 'work', post: 'post', park: 'park', home: 'home', phone: 'phone', taxi: 'ride', bus: 'ride', seaside: 'seaside', walk: 'ride', airport: 'places', italy: 'places', france: 'places', spain: 'places', lobby: 'hotel', lift: 'hotel', room: 'hotel', boat: 'boat', foxwon: 'foxwon', river: 'river', dock: 'dock', estate: 'estate', stampsell: 'stampsell', moneyshop: 'moneyshop', cardstand: 'cardstand', drive: 'drive', garage: 'garage',
 };
 
 export const HELP_BUTTON = { x: 30, y: -30, r: 15 };   // y is measured from the bottom

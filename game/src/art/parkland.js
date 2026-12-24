@@ -70,7 +70,7 @@ function pond(ctx, x, i, { season, time, shower, t }) {
   if (season !== 'spring') { const e = swim(2.6); duck(ctx, e.x, POND_Y - 2 + Math.sin(t * 2.2 + 1) * 0.8, e.dir, 0.86, false, '#FFFFFF'); }
 }
 
-function duck(ctx, x, y, dir, size, baby, coat = '#D9B79C') {
+export function duck(ctx, x, y, dir, size, baby, coat = '#D9B79C') {
   ctx.save(); ctx.translate(x, y); ctx.scale(dir * size, size);
   sprite(ctx, `duck-${baby}-${coat}`, -22, -26, 46, 32, (c) => {
     c.translate(22, 26);
