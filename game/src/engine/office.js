@@ -55,11 +55,11 @@ export function workPlace(job) {
 }
 
 // A customer brings two to four things and pays with a note, sometimes a bigger one than
-// they need so the change is not always small.
-export function makeCustomer(catalogue, shop, random, look) {
+// they need so the change is not always small. `first` is something they always want, abroad.
+export function makeCustomer(catalogue, shop, random, look, first = null) {
   const count = 2 + Math.floor(random() * 3);
-  const items = Array.from({ length: count }, () => {
-    const p = catalogue[Math.floor(random() * catalogue.length)];
+  const items = Array.from({ length: count }, (_, i) => {
+    const p = (i === 0 && first) || catalogue[Math.floor(random() * catalogue.length)];
     return { product: p, price: shelfPrice(p, shop) };
   });
   const total = round2(items.reduce((n, i) => n + i.price, 0));

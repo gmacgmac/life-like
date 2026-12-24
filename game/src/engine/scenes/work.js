@@ -23,11 +23,15 @@ import { gotCar, NEW_CAR } from '../driving.js';
 import { seasonOn, showerAt } from '../seasons.js';
 import { planSurprise } from '../surprises.js';
 import { installSurprises } from './surprises.js';
+import { makeSpecial } from '../specials.js';
+import { installSpecials } from './specials.js';
+import { SPECIALS } from '../../../data/specials.js';
 import { afterShift, payFor, rankOf, isBoss, makeShelves, makeStackItem, rightShelf, makeDelivery, rightDeliveryAnswer, ALL_HERE } from '../promotion.js';
 
 export function installWorkScene(core) {
   const { g, ctx, input, VIEW, say, round2, digitTapped, uniformLook } = core;
   const { updateSurprise, tidied } = installSurprises(core);
+  const { updateMaking, putDown } = installSpecials(core);
 
   // A shift is for your job at home or for a job abroad (D136), kept apart so you can have both.
   // Abroad you are paid in euros, into the E-purse, and go back to the place you came from.
@@ -183,8 +187,12 @@ export function installWorkScene(core) {
 
   function nextCustomer() {
     const w = g.work;
-    w.customer = makeCustomer(w.catalogue, w.workShop, w.random, Math.floor(w.random() * 1e6));
-    if (w.abroad) w.customer.greeting = makeGreeting(w.place, w.random);
+    const special = w.abroad ? w.catalogue.find((p) => p.id === SPECIALS[w.abroad].item) : null;
+    w.customer = makeCustomer(w.catalogue, w.workShop, w.random, Math.floor(w.random() * 1e6), special);
+    if (w.abroad) {
+      w.customer.greeting = makeGreeting(w.place, w.random);
+      w.special = makeSpecial(w.abroad, w.random);
+    }
     w.phase = w.abroad ? 'greet' : 'scan';
     w.scanned = 0;
     w.index = 0;
@@ -490,6 +498,7 @@ export function installWorkScene(core) {
     }
     if (!w.lunch && updateSurprise(dt)) return;
     if (input.tapped('Escape')) {
+      putDown();
       const pay = round2(earlyPay({ mistakes: w.mistakesToday, seconds: w.seconds, served: w.served,
         pace: SHIFTS[w.kind ?? 'counter'], pays: w.abroad ? ABROAD_PAY : payFor(g.job) }) + (w.tips ?? 0));
       g.confirm = {
@@ -507,8 +516,8 @@ export function installWorkScene(core) {
     }
     // The break is not counted in the shift's time, so lunch never lowers the pay.
     if (w.lunch) { updateLunch(dt); return; }
-    // Nor is tidying up after a surprise.
-    if (!w.mess) w.seconds += dt;
+    // Nor is tidying up after a surprise, or making the food abroad.
+    if (!w.mess && w.phase !== 'make') w.seconds += dt;
     if (w.scold) { w.scold.t -= dt; if (w.scold.t <= 0) w.scold = null; }
     if (w.kind === 'sort') { updateSort(dt); return; }
     if (w.kind === 'stack') { updateStack(dt); return; }
@@ -532,8 +541,10 @@ export function installWorkScene(core) {
       const tip = greetBack(gr, gr.choices[w.index]);
       if (tip) { w.tips += tip; w.thanks = 1.6; w.taught = null; beep({ freq: 880, length: 0.1, type: 'sine', gain: 0.04 }); }
       else w.taught = { word: gr.word, english: gr.from === 'england', t: 4 };
-      w.phase = 'scan';
+      w.phase = 'make';
       w.index = 0;
+    } else if (w.phase === 'make') {
+      updateMaking(dt);
     } else if (w.phase === 'scan' && input.tapped('Space')) {
       w.scanned += 1;
       scanBeep();
@@ -585,7 +596,7 @@ export function installWorkScene(core) {
     const job = (g.work?.abroad ? abroadJob(g.work.abroad) : getJob(g.job?.id)) ?? JOBS[0];
     drawWork(ctx, {
       work: g.work, job: { name: job.name, mistakes: jobRec()?.mistakes ?? 0, rank: g.work?.abroad ? null : rankOf(g.job).name,
-        boss: !g.work?.abroad && isBoss(g.job) }, hunger: g.hunger, day: g.day, energy: g.energy, time: g.time,
+        boss: !g.work?.abroad && isBoss(g.job), post: job.counter === 'post' }, hunger: g.hunger, day: g.day, energy: g.energy, time: g.time,
       look: uniformLook(job), view: VIEW, t: g.clock, cash, air: airNow(),
     });
   }

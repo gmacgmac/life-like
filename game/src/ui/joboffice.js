@@ -3,7 +3,6 @@
 // engine/office.js.
 
 import { drawCharacter } from '../art/character.js';
-import { drawGroundShadow } from '../art/effects.js';
 import { lookFromSeed } from '../art/looks.js';
 import { seatBack, seatFront, plant, seasonCorner, FLOOR as LOBBY_FLOOR } from '../art/hotelstyle.js';
 import { sitter } from '../art/lobby.js';
@@ -82,7 +81,7 @@ function seated(ctx, look, x, t) {
 
 function desk(ctx) {
   const { x, w } = DESK, top = FLOOR - 90;
-  drawGroundShadow(ctx, x + w / 2, FLOOR + 5, w / 2, 0.2);
+  dot(ctx, x + w / 2, FLOOR + 5, w / 2 + 6, alpha(SHADOW, 0.3), 10);
   sprite(ctx, 'job-desk', x - 16, top - 54, w + 32, 150, (c) => {
     c.translate(16, 54);
     rr(c, 4, 4, w - 8, 90, [8, 8, 20, 20], fade(c, 0, 0, 0, 94, '#EBCBAA', '#D9B392', '#B98A72'));

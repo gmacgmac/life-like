@@ -430,6 +430,8 @@ const HELP = {
     ['Space', 'scan the next thing'],
     ['1 2 3', 'say something to the customer'],
     ['1 2 3', 'abroad: say hello back in their language (a \u20AC1 tip)'],
+    ['1 2 3 4', 'abroad: pick what goes in the food you make'],
+    ['Space', 'abroad: hold it to pour, dip or scoop, and let go in time'],
     ['0\u20139 .', 'type on the calculator'],
     ['Q W E', 'times, add, take away'],
     ['Enter', 'equals'],

@@ -90,7 +90,7 @@ export const ABROAD_JOBS = [
       { id: 'gelato-lemon', name: 'Lemon gelato', price: 1.8, shape: 'tub', colour: '#F2E27A' },
       { id: 'gelato-pistachio', name: 'Pistachio gelato', price: 2.5, shape: 'tub', colour: '#A8C97A' },
       { id: 'gelato-vanilla', name: 'Vanilla gelato', price: 1.8, shape: 'tub', colour: '#F4EBCF' },
-      { id: 'sprinkle-cone', name: 'Cone with sprinkles', price: 2.3, shape: 'cupcake', colour: '#D9A86A' },
+      { id: 'gelato-cone', name: 'Gelato cone', price: 2.3, shape: 'cupcake', colour: '#D9A86A' },
     ],
   },
 ];

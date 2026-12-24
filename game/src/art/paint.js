@@ -50,8 +50,9 @@ export function sprite(ctx, key, x, y, w, h, paint, sharp = 0) {
   if (c) sprites.delete(id);
   else {
     c = document.createElement('canvas');
-    c.width = Math.ceil(w * scale);
-    c.height = Math.ceil(h * scale);
+    // Not one dot wider for a rounding error, or an empty line shows down its edge.
+    c.width = Math.ceil(w * scale - 0.01);
+    c.height = Math.ceil(h * scale - 0.01);
     const pen = c.getContext('2d');
     pen.scale(scale, scale);
     paint(pen);
@@ -64,8 +65,8 @@ export function sprite(ctx, key, x, y, w, h, paint, sharp = 0) {
 
 // A strip that repeats for ever, sliding past slower the further away it is.
 export function strip(ctx, key, view, { depth, period, top, height }, paint) {
-  // On a whole pixel, or a hairline shows where two copies meet.
-  const from = -Math.round((view.camera * depth) % period);
+  // On a whole pixel of the screen, or a hairline shows where two copies meet.
+  const fine = ctx.getTransform().a || 1, from = -Math.round(((view.camera * depth) % period) * fine) / fine;
   for (let x = from; x < view.width; x += period) sprite(ctx, key, x, top, period, height, paint);
 }
 

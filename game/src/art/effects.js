@@ -1,6 +1,7 @@
 // Things that happen rather than things that are: a reaching arm, an item flying to the
 // trolley, the load in the trolley, and the shove feedback.
 
+import { ROUNDED, SHADOW, alpha } from './paint.js';
 import { SKIN } from './palette.js';
 import { drawProduct } from './product.js';
 
@@ -177,32 +178,23 @@ export function drawGlowRing(ctx, x, y, t = 0) {
 // want" and "I'm looking for" are different customers.
 // Long sentences wrap onto more lines and the bubble grows upwards, so words never spill
 // out of it; it is also kept on screen. `y` is the bottom of the bubble, where the tail starts.
-export function drawSpeech(ctx, x, y, text, { max = 300, cross = false, size = 13, weight = 500 } = {}) {
+export function drawSpeech(ctx, x, y, text, { max = 300, cross = false, size = 13, weight = 600 } = {}) {
   ctx.save();
-  ctx.font = `${weight} ${size}px ui-sans-serif, system-ui, sans-serif`;
-  const lines = wrapWords(ctx, text, max - 28);
-  const w = Math.min(max, Math.max(...lines.map((l) => ctx.measureText(l).width)) + 28);
+  ctx.font = `${weight} ${size}px ${ROUNDED}`;
+  const lines = wrapWords(ctx, text, max - 32);
+  const w = Math.min(max, Math.max(...lines.map((l) => ctx.measureText(l).width)) + 32);
   const step = size + 5;
   const h = 16 + lines.length * step;
   const screen = ctx.canvas.width / (ctx.getTransform().a || 1);
   const left = Math.max(8, Math.min(x - w / 2, screen - 8 - w));
-  const top = y - h;
-  ctx.fillStyle = cross ? '#FFE3DF' : '#FFFFFF';
-  ctx.strokeStyle = cross ? '#B5392F' : '#2B2620';
-  ctx.lineWidth = cross ? 3 : 2;
-  ctx.beginPath();
-  ctx.moveTo(left + 10, top);
-  ctx.arcTo(left + w, top, left + w, top + h, 10);
-  ctx.arcTo(left + w, top + h, left, top + h, 10);
-  ctx.lineTo(x + 8, top + h);
-  ctx.lineTo(x, top + h + 10);
-  ctx.lineTo(x - 6, top + h);
-  ctx.arcTo(left, top + h, left, top, 10);
-  ctx.arcTo(left, top, left + w, top, 10);
-  ctx.closePath();
-  ctx.fill();
-  ctx.stroke();
-  ctx.fillStyle = cross ? '#B5392F' : '#2B2620';
+  const top = y - h, r = Math.min(17, h / 2), tail = Math.max(left + r + 7, Math.min(x, left + w - r - 9));
+  const shape = (dy) => {
+    ctx.beginPath(); ctx.roundRect(left, top + dy, w, h, r);
+    ctx.moveTo(tail - 7, y - 1.5 + dy); ctx.quadraticCurveTo(tail - 3, y + 5 + dy, x - 2, y + 11 + dy); ctx.quadraticCurveTo(tail + 7, y + 6 + dy, tail + 9, y - 1.5 + dy); ctx.closePath();
+  };
+  ctx.fillStyle = alpha(SHADOW, 0.28); shape(3); ctx.fill();
+  ctx.fillStyle = cross ? '#FFDDE0' : '#FFFDF6'; shape(0); ctx.fill();
+  ctx.fillStyle = cross ? '#B8475A' : '#5A4B6C';
   ctx.textAlign = 'center';
   lines.forEach((l, i) => ctx.fillText(l, left + w / 2, top + 8 + step * (i + 1) - 4));
   ctx.restore();

@@ -165,6 +165,7 @@ mechanic works.
 | D153 | **Soft rides, the spotting book, and a fox cub.** The bus, the train, the plane, the Uber, the long walk home, the river boat and the boat from France are redrawn soft: they follow the season and the time of day, and what goes by fits where you are going. The bus and the Uber ride for about 8 seconds, the train 11 and the plane 12; Enter still gets you there sooner. Special things go past on some rides, and Space while one is there puts it in the spotting book, a new app on the phone. A miss comes back another day, and a wrong press costs nothing. All 12 win a fox cub that lives in your home, wherever home is, and you can stroke it. Prices, timetables, late buses, paddling, racing and driving your own car are as they were. The hotels and then the work rooms come next | "Rides first", "Spot things", "A pet at home", "Yes, build it" |
 | D154 | **Soft hotels, with a pool and a diving board.** The lobby, the lift and the bedrooms of all five hotels are redrawn soft, each in its own style: Seaview blue and white with shells, the Town Hotel cosy with a fireplace, Hotel Roma warm stone and arches, Hôtel Lumière pink and gold, Hotel Sol white with bright tiles. The windows show the season and the time of day, and the lobbies change with the season. Every hotel has a pool, free for guests with their key and open until nine at night; the lift asks where to. On the diving board, press Space as the board dips, three times, to go up high; hold Space to somersault; let go in time to go in straight, or it is a belly flop. Three judges mark the bounce, the somersaults and the splash, and the mark out of 10 is their average. Three dives a day, ten minutes and a bit of tummy each. A perfect 10 makes that night free, once a day: off the bill, or money back if you have paid. Prices, booking, the cards, the fridge, room service, the TV, the garden and sleeping are as they were | "Yes, plan hotels", "A swimming pool", "Diving board", "A free night", "Yes, build it" |
 | D155 | **The boss's jobs go soft, with surprise boxes.** Stacking shelves, checking deliveries, training new staff and the job office are redrawn soft: a bright shop aisle in the shop's own colour, a yard with a big lorry and the real season and light, a cosy till with a new worker who starts nervous and ends proud, and a waiting room with a sofa, plants and a big desk. On some shifts of shelves or deliveries (never more than one a shift) a box wobbles; Space opens it. Inside is a lost animal (a kitten, a duckling), a silly mix-up (100 rubber ducks, a teddy as big as you) or a thank you present (chocolates, flowers). The kind choice wins a treasure for your home; the cheeky one gives £5 or £10, a full tummy, or an animal that knocks things over for you to tidy, and that surprise can come again. Pay, mistakes, promotions, helpers, lunch and the interview questions are as they were | "Yes, plan work rooms", "The boss's jobs", "Surprise boxes", "A lost animal", "Silly mix-ups", "A thank you present", "Treasures for home", "Yes, build it" |
+| D156 | **The tills and cafés go soft, and abroad you make the food.** The shop tills, the post office counter, the Café de Paris, the churros stall, the gelato cart and the staff lunch room are redrawn soft, with a round-buttoned calculator and a soft card for the bell. Abroad you look out from under your own awning at the place itself, in its season. Each customer there wants one special thing: pick what goes in it (two fillings for a crêpe, a topping for churros, two flavours and a topping for gelato), then hold Space to pour, dip or scoop and let go at the dotted line. Perfect is a €2 tip, nearly is €1, and messy or the wrong things is no tip, but they still eat it and it is never a mistake. The clock stops while you make it. Hellos, change, pay, mistakes, lunch and interviews are as they were | "Yes, plan them", "Make the food", "A mix of both", "Yes, build it" |
 | D42 | The game is called **Life**, and it is one game, not two: you go to the shops in real life, where you both work a list and spot a bargain | The designer's correction to an earlier framing of mine |
 | D43 | **Every shopper has their own shopping list.** The crowd is the market, and the crowd is the clock — dawdle and they take your items | Demand has to come from somewhere real |
 | D44 | **You see what people take, never how much money they have** | "If you saw how much money they had you wouldn't sell to the rich people — they just want it cheaper" |
@@ -567,14 +568,14 @@ At the post office door you choose to work a shift at the counter or post your l
 | **The post van** | At the post office door, V starts a van round on one street of twelve little houses, each with its number on the door. The clipboard shows six deliveries in order. ← → drive the red van; stop outside the right door (its number lights up) and press Space. The wrong house is a mistake; Space between houses just says to stop at a door. Lunch after three deliveries, home after six. Pay is £30, £20 or £10, where fast is about 12 seconds a delivery and slow over 30 |
 | **Sorting letters** | At the post office door, S starts a sorting shift. Ten letters, one at a time: read the address and press 1 to 4 for its sack, using the guide on the wall (1 round here, no town; 2 Yorkshire: Leeds, York, Hull, Ripon; 3 rest of England: Bath, Derby, Ely, Wells; 4 abroad). A wrong sack is a mistake and the same letter comes back. Lunch after five letters, home after ten. Pay is £30, £20 or £10 as at the till, but fast means about 6 seconds a letter and slow over 15 |
 | **The post office counter** | The same shift as a till, but customers buy stamps, books of stamps, envelopes, padded envelopes, postcards and parcel postage at the counter's own prices. The uniform is red with a letter badge. There is no staff discount, as there is nothing on shelves to buy |
-| **A shift** | Five customers. Each one: scan everything (Space), say something (1, 2 or 3), work out the change on the calculator and give it (Space) |
-| **Lunch** | A gold bell swings and rings ding-ding. In the staff cafeteria, choose a free cheese sandwich, tomato soup, jacket potato or apple to fill your tummy, or go straight back. A wall clock counts down 15 minutes (45 seconds of play), then you are back at the till. Co-workers eat and chat at the tables. The break does not count towards the shift's speed |
+| **A shift** | Five customers. Each one: scan everything (Space), say something (1, 2 or 3), work out the change on the calculator and give it (Space). Abroad, say hello back first, then make the food they ask for (D156) |
+| **Lunch** | A gold bell swings and rings ding-ding. In the staff lunch room, choose a free cheese sandwich, tomato soup, jacket potato or apple to fill your tummy, or go straight back. A wall clock counts down 15 minutes (45 seconds of play), then you are back at the till. Co-workers eat and chat at the tables. The break does not count towards the shift's speed |
 | **Mistakes** | Being rude, or wrong change. Wrong change means you try again with the same customer. Mistakes add up over the whole job, not one day |
 | **Going home early** | Esc, and you get half of what the day so far would pay, judged on the customers served. Nothing if you have not served anyone yet |
 | **Fired** | On the tenth mistake: the shift stops and there is no pay that day |
 | **Not saved part-way** | A refresh during a shift or an interview puts you back on the street (abroad, outside the café); the job and its mistakes are kept |
 | **Promotions** | At your job at home, every shift that is not lazy counts: 5 make you a Supervisor, 10 more a Manager, 15 more the Boss (D138). Each step pays £10 more a shift and shows on your uniform: a silver star, a gold star, then a suit and tie. Supervisors and up can stack shelves (A at the work door): the shelves are four of the shop's aisles (the post office's by kind), and 1 to 4 puts the thing on the trolley on its shelf; a wrong shelf is a mistake. Ten things, lunch after five, the pace of sorting. Four lazy shifts in a row drop a step. The boss tells you on the home-time bell; as Boss, the old boss and the bodyguard are not there. The Wallet app shows your step and the good shifts still to go. Managers and up can check deliveries (D at the work door, D139): the lorry's boxes come in a jumble and the delivery note lists three things and how many were ordered; 1 to 3 says which line is short, 4 that everything is here. A wrong answer is a mistake, and you count the same delivery again. Six deliveries, lunch after three. The Boss can train new staff (N at the work door, D140): the new worker serves at the till in three steps a customer, and you stop a wrong one with Space and pick the right tip from three; a wrong stop, a missed mistake or a wrong tip is your mistake. They make 3, 2, then 1 mistake a shift; after three shifts you get a £50 bonus, they become a helper who works one shift a day for you at half pay (R at the work door), and a new worker arrives. The Wallet app shows training and helpers |
-| **Jobs abroad** | At the Café de Paris, the churros stall in Spain or the gelato cart in Italy (D137): Enter, then J to ask for a job; the stall and the cart only while they are open. The interview is one money question in euros and one language question, and both must be right. Hired, Enter then W works a shift: each customer says hello first (Bonjour, Hola or Ciao, or Hello from an English tourist one time in four); the right word back from three earns a €1 tip, a wrong one is taught to you with no tip and no telling off. No polite-saying step; each menu is five or six things from €1.20 to €4. Pay is €20, €30 or €40 plus tips, into the E-purse; going home early keeps your tips. Mistakes and firing work as at home, counted for that job alone. Your job at home is kept, and you can hold all three jobs abroad |
+| **Jobs abroad** | At the Café de Paris, the churros stall in Spain or the gelato cart in Italy (D137): Enter, then J to ask for a job; the stall and the cart only while they are open. The interview is one money question in euros and one language question, and both must be right. Hired, Enter then W works a shift: each customer says hello first (Bonjour, Hola or Ciao, or Hello from an English tourist one time in four); the right word back from three earns a €1 tip, a wrong one is taught to you with no tip and no telling off. No polite-saying step; each menu is five or six things from €1.20 to €4. Pay is €20, €30 or €40 plus tips, into the E-purse; going home early keeps your tips. Mistakes and firing work as at home, counted for that job alone. Your job at home is kept, and you can hold all three jobs abroad After the hello you make the food they ask for (D156): a tip of €2 for perfect or €1 for nearly |
 
 Choices I made where the designer did not say, to check with them: wrong change is tried again rather
 than the customer leaving; a raw or burnt bake keeps its bowls and only goes back in the oven; being fired loses that day's pay; good work does not change
@@ -654,6 +655,21 @@ your job at home, and a shift abroad is saved outside the café.
 `game/src/engine/scenes/places.js` (`installPlacesScene`), `game/src/engine/save.js` (`snapshot`, `restore`).
 **Proven by** — `game/tests/workabroad.test.mjs` (all six), and `your euros are saved; in a mobile
 home abroad a refresh puts you outside it in that country` in `game/tests/save.test.mjs`.
+
+### Making the food abroad (D156)
+
+**Rule** — every customer abroad has one special thing among their shopping, and pays for it with the rest. You
+make it after the hello and before you scan. Things from one list go in in any order, and the same thing never
+goes in twice. Then it fills while you hold Space, taking about 1.3 to 2 seconds to reach the dotted
+line. Within 0.07 of the line is perfect, within 0.22 is nearly, and further off, spilled over, or made with the
+wrong things is messy. The tips are €2, €1 and nothing, on top of the €1 for the hello. A very short tap is not a
+try, and Esc part way through empties it, to start again if you stay. The shift's clock stops, so it never lowers
+your pay.
+**Where** — `game/data/specials.js` (`SPECIALS`), `game/src/engine/specials.js` (`makeSpecial`, `pick`, `fill`,
+`letGo`, `CLOSE`, `SPECIAL_TIPS`), `game/src/engine/scenes/specials.js` (`installSpecials`),
+`game/src/engine/office.js` (`makeCustomer`), `game/src/ui/making.js` (`drawMaking`, `makingPrompt`),
+`game/src/art/cooking.js` (`drawCooking`), `game/src/art/food.js` (`drawFood`, `drawIngredient`).
+**Proven by** — `game/tests/specials.test.mjs` (all nine).
 
 ### A shift at the till
 
@@ -1030,7 +1046,8 @@ clear to golden to a pink sunset, and then to a blue night with the moon, the la
 windows lit. People stand in front of the lit windows, never see-through. The two
 streets, the shops, the seaside, the airport, the park, the inside of your home, Italy, Spain, France, the
 rides and the hotels follow the seasons; so do the shelves, the delivery yard, the training
-till and the job office (D155). The other rooms you work in do not yet.
+till and the job office (D155), and the tills, the cafés abroad and the staff lunch room (D156). The bakery
+kitchen, sorting letters and the post van do not yet.
 **Where** — `game/src/engine/seasons.js` (`seasonOn`, `showerAt`), `game/src/art/paint.js`
 (`sprite`, `strip`, `scatter`: the shared brushes), `game/src/art/scenery.js` (`LOOK`, `drawSky`,
 `drawTree`, `drawWeather`, `lightStreet`, `drawLayer`, `lightLamps`), `game/src/art/street.js`
@@ -1143,11 +1160,17 @@ checked by eye.
 **The rooms you work in** (D155) — each shop's walls, valance and lorry are its own sign colour, so you know where
 you work. A window shows the town in its season and light, and the lamps come on in the evening. Deliveries are
 outside: the sky, the weather and the paving are the season's own, and the people and boxes keep more of their own
-colour at night so they can still be counted. The tills, the lunch room, the bakery kitchen, sorting and the post
-van still have the old look.
+colour at night so they can still be counted. The bakery kitchen, sorting and the post van still have the old look.
 **Where** — `game/src/art/workroom.js` (`workWalls`, `workWindow`, `hangingLamps`, `person`, `bosses`, `shiftSlip`,
 `options`), `game/src/ui/stacking.js` (`drawStacking`), `game/src/ui/deliveries.js` (`drawDeliveries`),
 `game/src/ui/training.js` (`drawTraining`), `game/src/ui/joboffice.js` (`drawOffice`).
+**The tills and cafés** (D156) — a shop's till has its own things on the shelves behind you, and the post office a
+wall of letters and parcels. Abroad the counter stands in the place itself, drawn a little further off with a light
+mist over it so the people stand out, under an awning in the stall's own stripes; it follows the season and the
+light there, so Paris is always at sunset. The calculator goes away while there is food to make.
+**Where** — `game/src/ui/till.js` (`drawTill`), `game/src/ui/calculator.js` (`drawCalculator`, `calcButtons`),
+`game/src/ui/bell.js` (`drawBell`), `game/src/ui/lunchroom.js` (`drawLunchRoom`), `game/src/art/cafes.js`
+(`drawCafe`, `cafeCounter`).
 
 ## Home
 
@@ -1288,6 +1311,8 @@ in the game, for wherever the player is (`game/src/ui/hud.js` (`HELP`)).
 | N | Start a new game, after asking |
 | H | Keep the key help open |
 | 1 2 3 | Choose an answer in the interview, or what to say at the till |
+| 1 2 3 4 | At work abroad: pick what goes in the food you are making |
+| Space (hold) | At work abroad: pour, dip or scoop, and let go at the dotted line |
 | 0–9 . | Type on the till calculator |
 | Q W E | Times, add, take away on the calculator |
 | Enter | Equals on the calculator |
@@ -1417,3 +1442,4 @@ Raised in playtesting and not yet built:
 | 2026-12-24 | 1.65 | The rides are soft, in every season and at night, with 12 special things to spot; all 12 win a fox cub that lives in your home (D153) |
 | 2026-12-24 | 1.66 | The hotels are soft, each in its own style, with a pool and a diving board; a perfect 10 wins a free night (D154) |
 | 2026-12-24 | 1.67 | The boss's jobs and the job office are soft; surprise boxes at work, with six treasures to win for home (D155) |
+| 2026-12-24 | 1.68 | The tills, the cafés abroad, the lunch room and the bell are soft; you make the food abroad, for a bigger tip (D156) |
