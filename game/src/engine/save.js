@@ -16,6 +16,7 @@ import { abroadJob } from './workabroad.js';
 import { decorFrom, noDecor } from './decor.js';
 import { bookFrom } from './spotting.js';
 import { bookFrom as recipesFrom, newBook } from './recipebook.js';
+import { clothesFrom, newClothes } from './clothes.js';
 import { isStamp, MAX_STAMPS } from './stamps.js';
 
 export const SAVE_KEY = 'life.save.v1';
@@ -43,12 +44,13 @@ export function snapshot(g) {
   // On the river boat (D132), you are saved back at the dock you left, with the fare back.
   // In a mobile home (D133), you are saved outside its door, like the caravan.
   // In the Big Home Shop (D146), you are saved outside its door too.
+  // Trying clothes on (D158), you are saved in the shop, or at home by your wardrobe.
   const inHotel = ['lobby', 'lift', 'room', 'pool'].includes(g.state) && g.hotel;
   // A shift or an interview abroad (D136) is saved outside the place you came from.
   // In your car (D141), you are saved where you set off from: the drive starts again.
   const at = inHotel ? g.hotel.outside.state : { confirm: g.confirm?.back, phone: g.phone?.back, taxi: g.taxi?.to, drive: g.drive?.back,
     work: g.work?.back, office: g.office?.back,
-    dock: g.dock?.back, river: g.river?.back, cardstand: g.cardStand?.back, foxwon: g.foxWon?.back,
+    dock: g.dock?.back, river: g.river?.back, cardstand: g.cardStand?.back, foxwon: g.foxWon?.back, clothes: g.fitting?.back,
     bus: PLACE_OF_STOP[g.bus?.to] ?? 'bus' }[g.state] ?? g.state;
   const outsideHome = at === 'home' ? homeOf(g.home).place ?? null : null;
   const place = g.state === 'select' ? null : outsideHome ?? PLACE[at] ?? 'street';
@@ -92,6 +94,7 @@ export function snapshot(g) {
     decor: g.decor ?? noDecor(),
     sightings: g.sightings ?? [],
     recipes: g.recipes ?? newBook(),
+    clothes: g.clothes ?? newClothes(),
     stamps: g.stamps ?? [],
     stampSales: g.stampSales ?? null,
     euros: g.euros ?? 0,
@@ -229,6 +232,7 @@ export function restore(saved, deps) {
     decor: decorFrom(saved.decor, saved.home),
     sightings: bookFrom(saved.sightings),
     recipes: recipesFrom(saved.recipes),
+    clothes: clothesFrom(saved.clothes),
     // A stamp that is not one the table can make is dropped.
     stamps: (saved.stamps ?? []).filter(isStamp).slice(0, MAX_STAMPS),
     stampSales: Number.isInteger(saved.stampSales?.day) ? saved.stampSales : null,

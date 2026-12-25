@@ -28,13 +28,13 @@ const FRONTS = [
   { name: 'Bus stop', width: 150, height: 150, signColour: '#C0392B', kind: 'bus', to: 'high' },
 ];
 
-// The High Street, across town by bus (D119). You get off at its bus stop. Sainsbury's opens
-// here later; the other fronts are scenery for now. The names differ from your own street's,
+// The High Street, across town by bus (D119). You get off at its bus stop, and
+// Sainsbury's is the shop to come for (D158). The names differ from your own street's,
 // because a tag on a wall is kept by the name of the shop to its left.
 const HIGH_FRONTS = [
   { name: 'High St bus stop', width: 150, height: 150, signColour: '#C0392B', kind: 'bus', to: 'home' },
   { name: 'Station', colour: '#CBB89A', signColour: '#2C5A8C', width: 240, height: 230, kind: 'train', to: 'sea' },
-  { name: "Sainsbury's", colour: '#E2DCCC', signColour: '#E07A2A', width: 300, height: 220, kind: 'soon' },
+  { name: "Sainsbury's", colour: '#E2DCCC', signColour: '#E07A2A', width: 300, height: 220, kind: 'shop', shopId: 'sainsburys' },
   { name: 'Toy shop', colour: '#C98A9A', signColour: '#7F3FA8', width: 180, height: 190 },
   // The Big Home Shop (D146): the biggest shop in town, for things to make your home cosy.
   { name: 'Big Home Shop', colour: '#C9BDEE', signColour: '#7A5FB8', width: 460, height: 260, kind: 'homeshop' },
@@ -48,6 +48,8 @@ const HIGH_FRONTS = [
   { name: 'Footpath', width: 90, height: 150, signColour: '#2F6B2F', kind: 'walk', to: 'home' },
 ];
 export const STREETS = { home: FRONTS, high: HIGH_FRONTS };
+// Which street a shop is on, so you come out of its door onto the right one.
+export const streetOf = (shopId) => Object.keys(STREETS).find((id) => STREETS[id].some((f) => f.shopId === shopId)) ?? 'home';
 
 export function buildStreet(world, random, fromShopId = 'superdrug-easy', id = 'home') {
   const list = STREETS[id] ?? FRONTS;

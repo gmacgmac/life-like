@@ -369,6 +369,7 @@ const HELP = {
     ['X', 'shove the nearest shopper'],
     ['C', 'go straight to the till'],
     ['Enter', 'pay at the till, or leave by the door'],
+    ['Enter', "in Sainsbury's: the clothes corner by the door"],
     ['S', 'at the door: sneak out without paying (bad!)'],
     ['B', 'your bad habit, where you can do it (bad!)'],
     ['N', 'start a new game'],
@@ -512,8 +513,14 @@ const HELP = {
     ['Space', 'in the air: hold to spin, let go to go in straight'],
     ['P', 'your phone'],
   ],
+  clothes: [
+    ['\u2190 \u2191 \u2192 \u2193', 'choose a hat, a top or shoes'],
+    ['Enter', 'try it on; once more to buy it'],
+    ['Enter', 'one you own: put it on, or take it off'],
+    ['Esc', 'go back'],
+  ],
   home: [
-    ['\u2190 \u2192', 'walk to the bed, cupboard, cooker, table or door'],
+    ['\u2190 \u2192', 'walk to the bed, cooker, desk, door or wardrobe'],
     ['Enter', 'use it; at the table, make a stamp'],
     ['\u2191 \u2193', 'choose in the cupboard, a dinner, or the stamp part'],
     ['\u2190 \u2192', 'at the table: change the picture, colour or border'],
@@ -562,7 +569,7 @@ const HELP = {
   ],
 };
 const HELP_FOR = {
-  homeshop: 'homeshop',
+  homeshop: 'homeshop', clothes: 'clothes',
   shop: 'shop', info: 'shop', putback: 'till', scan: 'till', receipt: 'till',
   street: 'street', confirm: 'street', trade: 'trade', secondhand: 'secondhand',
   office: 'office', post: 'post', park: 'park', home: 'home', phone: 'phone', taxi: 'ride', bus: 'ride', seaside: 'seaside', walk: 'ride', airport: 'places', italy: 'places', france: 'places', spain: 'places', lobby: 'hotel', lift: 'hotel', room: 'hotel', pool: 'pool', boat: 'boat', foxwon: 'foxwon', river: 'river', dock: 'dock', estate: 'estate', stampsell: 'stampsell', moneyshop: 'moneyshop', cardstand: 'cardstand', drive: 'drive', garage: 'garage',

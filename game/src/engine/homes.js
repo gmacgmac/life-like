@@ -8,18 +8,18 @@
 import { ABROAD } from './travel.js';
 
 export const HOMES = {
-  caravan: { name: 'Caravan', price: 0, cupboard: 20, tire: 1, table: false, step: 1, stars: 3, room: 1920 },
+  caravan: { name: 'Caravan', price: 0, cupboard: 20, tire: 1, table: false, step: 1, stars: 3, room: 2080 },
   'mobile-street': { name: 'Mobile home on the street', short: 'Mobile home', where: 'On your street', price: 150,
-    cupboard: 40, tire: 0.8, table: true, step: 2, stars: 5, room: 2880, place: 'street', note: 'On your street · walk to work' },
+    cupboard: 40, tire: 0.8, table: true, step: 2, stars: 5, room: 3040, place: 'street', note: 'On your street · walk to work' },
   'mobile-sea': { name: 'Mobile home by the sea', short: 'Mobile home', where: 'By the sea', price: 200, x: 640,
-    cupboard: 40, tire: 0.65, table: true, step: 2, stars: 5, room: 2880, place: 'seaside', note: 'By the sea · sleep even better' },
+    cupboard: 40, tire: 0.65, table: true, step: 2, stars: 5, room: 3040, place: 'seaside', note: 'By the sea · sleep even better' },
   // Abroad (D134): a mobile home in each country, where the money is euros.
   'mobile-italy': { name: 'Mobile home in Italy', short: 'Mobile home', where: 'In Italy 🇮🇹', price: 150, x: 1400,
-    cupboard: 40, tire: 0.8, table: true, step: 2, stars: 5, room: 2880, place: 'italy', note: 'In Italy · pizza and gelato' },
+    cupboard: 40, tire: 0.8, table: true, step: 2, stars: 5, room: 3040, place: 'italy', note: 'In Italy · pizza and gelato' },
   'mobile-france': { name: 'Mobile home in France', short: 'Mobile home', where: 'In France 🇫🇷', price: 150, x: 560,
-    cupboard: 40, tire: 0.8, table: true, step: 2, stars: 5, room: 2880, place: 'france', note: 'In France · by the sunset plains' },
+    cupboard: 40, tire: 0.8, table: true, step: 2, stars: 5, room: 3040, place: 'france', note: 'In France · by the sunset plains' },
   'mobile-spain': { name: 'Mobile home in Spain', short: 'Mobile home', where: 'In Spain 🇪🇸', price: 150, x: 2200,
-    cupboard: 40, tire: 0.8, table: true, step: 2, stars: 5, room: 2880, place: 'spain', note: 'In Spain · on the beach' },
+    cupboard: 40, tire: 0.8, table: true, step: 2, stars: 5, room: 3040, place: 'spain', note: 'In Spain · on the beach' },
 };
 export const HOME_IDS = Object.keys(HOMES);
 export const FOR_SALE = HOME_IDS.filter((id) => HOMES[id].price > 0);
@@ -30,7 +30,8 @@ export const COMING_SOON = [
 
 export const homeOf = (id) => HOMES[id] ?? HOMES.caravan;
 // How far the room goes on, in the same pixels as the screen, which shows 960 of them (D148). The
-// bed, kitchen and door fill the first screen; the rest is empty, for you to fill.
+// bed, kitchen and door fill the first screen and the wardrobe is just past it; the rest is empty,
+// for you to fill.
 export const roomWidth = (id) => homeOf(id).room;
 
 // The moving van brings your things (D134): cheap within England, more to or from abroad.

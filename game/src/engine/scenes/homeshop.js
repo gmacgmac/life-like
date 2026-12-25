@@ -215,8 +215,8 @@ export function installHomeShopScene(core) {
   const placePrompt = () => paper(ctx, VIEW, VIEW.height - 62, 'Arrows move it  ·  Enter to put it here  ·  X for the box  ·  Esc to go back');
 
   Object.assign(core, { openHomeShop, homeShopApp, postcardView, homeShopView: () => ({ rows: cards() }), deliverFurniture, openDecor, updateDecor, updatePlace, useFun, funWords, playMusic, decorView, placePrompt,
-    // How tired a stretch of the day makes you, in this home with its cosy stars.
-    tire: (minutes) => tireMinutes(g.home, minutes, restFactor(stars())) });
+    // How tired a stretch of the day makes you: this home, its cosy stars, and your clothes (D158).
+    tire: (minutes) => tireMinutes(g.home, minutes, restFactor(stars()) * core.weatherTire()) });
 
   return { update: { homeshop: updateShop }, draw: { homeshop: drawShop }, click: {} };
 }

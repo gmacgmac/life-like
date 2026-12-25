@@ -91,6 +91,33 @@ export const SHOPS = [
     season: 'christmas',
     aisles: ['bakery', 'pastries', 'cakes', 'savoury'],
   },
+  {
+    // Sainsbury's (D158): as big as Waitrose and cheaper, but across town, so you pay for the bus
+    // or walk. Its clothes corner is by the door, in data/clothes.js.
+    id: 'sainsburys',
+    name: "Sainsbury's",
+    sign: 'sainsburys',
+    difficulty: 'easy',
+    priceMultiplier: 1.0,
+    slotWidth: 78,
+    slotsPerBay: 6,
+    shelfLevels: 3,
+    labelScale: 1.15,
+    shopperCount: 12,
+    decoyChance: 0.45,
+    listSize: 6,
+    specialCount: 16,
+    maxPerCustomer: 2,
+    staffCount: 3,
+    season: 'christmas',
+    clothes: true,
+    listFrom: ['fruit', 'bakery', 'dairy', 'pasta', 'tins', 'drinks', 'breakfast', 'meat', 'frozen'],
+    aisles: [
+      'bakery', 'fruit', 'dairy', 'breakfast', 'pasta', 'tins', 'meat', 'frozen', 'drinks',
+      'cakes', 'fruit', 'bakery', 'dairy', 'christmas',
+      'hair', 'beauty', 'babycare', 'pharmacy', 'drinks', 'fruit',
+    ],
+  },
 ];
 
 export const getShop = (id) => SHOPS.find((s) => s.id === id) ?? SHOPS[0];

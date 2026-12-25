@@ -4,7 +4,7 @@ import { BUS_FARE, BUS, busAt, canPayFare, busTimes, nextBuses, arrivesAt, GAP, 
   PARIS_PRICES, pay, LAVENDER, pickLavender, sellLavender, BOAT, boatStep, HOT_CHOCOLATE_ENERGY } from '../src/engine/travel.js';
 import { WAKE, MIDNIGHT } from '../src/engine/daytime.js';
 import { poseAngles } from '../src/art/pose.js';
-import { buildStreet, placeRequesters, placeLetterPeople, frontAt } from '../src/engine/street.js';
+import { buildStreet, streetOf, placeRequesters, placeLetterPeople, frontAt } from '../src/engine/street.js';
 import { topUpRequests, REQUEST_SPOTS, MAX_REQUESTS } from '../src/engine/requests.js';
 import { getShop } from '../data/shops.js';
 import { catalogueFor } from '../src/engine/catalogue.js';
@@ -39,9 +39,13 @@ test('your street has a bus stop to the High Street, and the High Street one goe
   assert.equal(high.doorX, stop.doorX, 'you get off at the bus stop');
 });
 
-test("the High Street has Sainsbury's opening soon and no park gate", () => {
+test("the High Street has Sainsbury's and no park gate, and you come out of a shop onto its own street", () => {
   const high = buildStreet(world, rng(4), 'superdrug-easy', 'high');
-  assert.equal(high.fronts.find((f) => f.name === "Sainsbury's").kind, 'soon');
+  assert.equal(high.fronts.find((f) => f.name === "Sainsbury's").shopId, 'sainsburys');
+  const out = buildStreet(world, rng(4), 'sainsburys', streetOf('sainsburys'));
+  assert.equal(out.id, 'high');
+  assert.equal(out.doorX, out.fronts.find((f) => f.shopId === 'sainsburys').doorX);
+  assert.equal(streetOf('waitrose'), 'home');
   assert.equal(high.fronts.some((f) => f.kind === 'park'), false);
   const homeNames = new Set(buildStreet(world, rng(4)).fronts.map((f) => f.name));
   assert.equal(high.fronts.some((f) => homeNames.has(f.name)), false, 'a tag on one street never shows on the other');

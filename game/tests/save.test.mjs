@@ -435,3 +435,12 @@ test('the spotting book survives a refresh, and one made as the fox cub follows 
   assert.deepEqual(roundTrip({ ...midRun('street'), sightings: undefined }).sightings, [], 'an older save has none');
   assert.equal(roundTrip({ ...midRun('street'), state: 'foxwon', foxWon: { at: 3, back: 'italy' }, sightings: ['cat'] }).place, 'italy');
 });
+
+test('a refresh keeps the clothes you own and wear, and trying things on is saved where you stand', () => {
+  const clothes = { owned: ['scarf', 'wellies'], worn: { hat: 'scarf', top: null, shoes: null } };
+  assert.deepEqual(roundTrip({ ...midRun('street'), clothes }).clothes, clothes);
+  assert.deepEqual(roundTrip({ ...midRun('street'), clothes: undefined }).clothes.owned, [], 'an older save has none');
+  const trying = roundTrip({ ...midRun('shop'), state: 'clothes', fitting: { back: 'shop', trial: { hat: 'sun-hat' } }, clothes });
+  assert.deepEqual([trying.place, trying.clothes], ['shop', clothes]);
+  assert.equal(roundTrip({ ...midRun('street'), state: 'clothes', fitting: { back: 'home' }, clothes }).place, 'park', 'outside your caravan');
+});

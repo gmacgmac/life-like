@@ -10,6 +10,7 @@ export const LAYOUT = {
   shelfBottom: 420,   // bottom board, clear of the floor
   bayGap: 96,         // walking room between bays
   entryPad: 580,      // the front of the shop: door, decorations and the tills
+  clothesPad: 330,    // and in a shop that sells them, the clothes corner past the tills (D158)
   tillX: 440,         // tills by the door, as in a real shop, so paying is on the way out
   tillPad: 140,       // a little room after the last bay
   slotPad: 6,
@@ -34,12 +35,13 @@ export const SCARCITY_PREMIUM = 0.6;
 export const SPECIAL_DISCOUNT = 0.7;
 export const SHOPPER_LIST_SIZE = 3;
 
+const entryOf = (shop) => LAYOUT.entryPad + (shop.clothes ? LAYOUT.clothesPad : 0);
 export function buildWorld(shop, catalogue, list, random) {
   const bayWidth = shop.slotsPerBay * shop.slotWidth;
   const bays = shop.aisles.map((aisle, i) => ({
     aisle,
     index: i,
-    x: LAYOUT.entryPad + i * (bayWidth + LAYOUT.bayGap),
+    x: entryOf(shop) + i * (bayWidth + LAYOUT.bayGap),
     width: bayWidth,
   }));
 
@@ -66,10 +68,10 @@ export function buildWorld(shop, catalogue, list, random) {
 
   stockShelves({ shop, slots, catalogue, list, random });
 
-  const width = LAYOUT.entryPad + bays.length * (bayWidth + LAYOUT.bayGap) + LAYOUT.tillPad;
+  const width = entryOf(shop) + bays.length * (bayWidth + LAYOUT.bayGap) + LAYOUT.tillPad;
   const tillX = LAYOUT.tillX;
 
-  const world = { shop, bays, slots, width, tillX, shoppers: placeShoppers(shop, bays, random) };
+  const world = { shop, bays, slots, width, tillX, clothesX: shop.clothes ? LAYOUT.entryPad + LAYOUT.clothesPad / 2 : null, shoppers: placeShoppers(shop, bays, random) };
   world.stockAtOpening = countStock(slots);
   world.specials = pickSpecials(shop, slots, random);
   world.staff = placeStaff(shop, bays, random);

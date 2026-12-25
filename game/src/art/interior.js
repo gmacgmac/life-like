@@ -11,6 +11,7 @@ import { drawSea, drawSand } from './coast.js';
 import { drawSpanishHills } from './spaincoast.js';
 import { SUNSET, drawPlains, drawSunset, sunsetLight } from './sunset.js';
 import { pumpkin, star } from './decorations.js';
+import { drawWardrobe } from './clothes.js';
 
 const FLOOR = 440, WOOD = '#D9A982';
 const NIGHT = '#37326E', DARKEST = 0.76;   // asleep, the room is deep blue, never black
@@ -138,7 +139,7 @@ export function drawHotelWindow(ctx, at, { x, y, w, h }, air) {
 // fall asleep. While you are `lying` in bed, `drawBedtime` draws the bed instead. Your own things
 // (D146) go on in two layers: `onFloor` under the furniture, `inRoom` in front of it but still
 // under the lamp's light. `starry` is whether the starry quilt is on the bed.
-export function drawInterior(ctx, view, { home = 'caravan', season, time, shower = 0, t, spots, cooking = false, lamp = 1, lying = false, starry = false, onFloor, inRoom }) {
+export function drawInterior(ctx, view, { home = 'caravan', season, time, shower = 0, t, spots, clothes = [], cooking = false, lamp = 1, lying = false, starry = false, onFloor, inRoom }) {
   const air = { season, time, shower, t }, at = (id) => spots.find((s) => s.id === id).x;
   walls(ctx, view, home);
   windows(ctx, view, home, air);
@@ -150,6 +151,7 @@ export function drawInterior(ctx, view, { home = 'caravan', season, time, shower
   if (home === 'caravan') plant(ctx, at('table')); else makingTable(ctx, at('table'));
   cooker(ctx, at('cooker'), t, home, cooking);
   desk(ctx, at('desk'));
+  if (near(view, at('wardrobe'), 90)) drawWardrobe(ctx, at('wardrobe'), FLOOR, home, themeOf(home).accent, clothes);
   if (!lying) bed(ctx, at('bed'), home, starry);
   inRoom?.();
   const lamps = lampsOf(view);

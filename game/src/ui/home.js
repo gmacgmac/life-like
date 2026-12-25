@@ -65,7 +65,7 @@ function nightFalls(ctx, view, room, bedX, night, t, air) {
   text(ctx, 'Enter to skip', view.width / 2, view.height - 24, { size: 12, colour: light ? MUTED : 'rgba(255,255,255,0.8)', align: 'center' });
 }
 
-export function drawHome(ctx, { ui, player, look, stock, store, hunger, day, energy, time, view, t, hands, shown, chosen, kitchen, nounOf, home = 'caravan', season = 'summer', shower = 0, table = null, cupboardSize = null, decor, fox = null, room: long = view.width, camera = 0 }) {
+export function drawHome(ctx, { ui, player, look, stock, store, hunger, day, energy, time, view, t, hands, shown, chosen, kitchen, nounOf, home = 'caravan', season = 'summer', shower = 0, table = null, cupboardSize = null, decor, clothes = [], fox = null, room: long = view.width, camera = 0 }) {
   const b = HOME_SPOTS.find((s) => s.id === 'bed');
   const night = ui.mode === 'bedtime' ? bedtimeAt(ui.t) : null;
   // Through the night the clock runs from when you went to bed round to morning (D122).
@@ -78,7 +78,7 @@ export function drawHome(ctx, { ui, player, look, stock, store, hunger, day, ene
   // Your own things (D146): further back than you, or nearer.
   const things = (which, paint = drawThing) => decor.things.filter(which).forEach((o) => paint(ctx, o.id, o.x, o.y, { t, look, gold: o.gold, on: !!decor.on[o.id] && !night, evening: decor.evening * (night ? 1 - night.dark : 1) }));
   const behind = (o) => o.id !== 'rug' && o.y <= FLOOR + 6;
-  drawInterior(ctx, room, { ...air, time: night ? ui.from ?? time : time, t, spots: HOME_SPOTS, cooking: ui.mode === 'cook',
+  drawInterior(ctx, room, { ...air, time: night ? ui.from ?? time : time, t, spots: HOME_SPOTS, clothes, cooking: ui.mode === 'cook',
     lamp: !night ? 1 : night.dawn > 0 ? 0 : 1 - night.dark, lying: night?.lying, starry: decor.starry,
     onFloor: () => things((o) => o.id === 'rug'), inRoom: () => things(behind) });
   if (decor.evening > 0) things(behind, drawThingLight);

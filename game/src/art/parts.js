@@ -34,6 +34,27 @@ export const TOP = {
     lapel: 'M42 63L54 82L63 65L67.5 74L57 94L53.5 94L36.5 73Z', belt: 'M30.6 106Q50 110 69.6 106V113Q50 117 30.4 113Z',
     lines: ['M55 93V147'], buttons: [[60, 99], [60, 122], [60, 135]],
   },
+  // The clothes from Sainsbury's (D158). `marks` are painted in the trim colour, over the seams.
+  puffer: {
+    body: 'M50 61C63 61 70 66 71 78Q74 84 71.5 91Q75 98 72 106Q75 113 72 121Q74 128 71 133Q69 138 63 138H37Q31 138 29 133Q26 128 28 121Q25 113 28 106Q25 98 28.5 91Q26 84 29 78C30 66 37 61 50 61Z', sleeves: 'long', puffy: true,
+    lines: ['M28.6 91Q50 96 71.4 91', 'M28 106Q50 111 72 106', 'M28 121Q50 126 72 121', 'M55 76V137'],
+    marks: [round(35, 68, 5.6), round(42, 72, 6), round(50, 74, 6.2), round(58, 72, 6), round(65, 67.5, 5.6)],
+  },
+  raincoat: {
+    body: 'M50 62C61 62 68 66 69 78L75 144Q75 150 69 150.5Q50 154 31 150.5Q25 150 25 144L31 78C32 66 39 62 50 62Z', sleeves: 'long',
+    hood: 'M32 68C31 57 69 57 69 68C69 78 60 81 51 81C41 81 32 78 32 68Z',
+    lines: ['M55 80V151', 'M34 122L45 124', 'M63 124L71.6 122.5'], buttons: [[60, 91], [60.5, 106], [61, 121], [61.6, 136]],
+  },
+  summer: {
+    body: TRUNK, trim: COLLAR, sleeves: 'short',
+    marks: ['M33 84Q50 88 67.4 84V89.5Q50 93.5 33 89.5Z', 'M33 95.5Q50 99.5 67.3 95.5V101Q50 105 33 101Z', 'M33 107Q50 111 67.2 107V112.5Q50 116.5 33 112.5Z'],
+  },
+  jumper: {
+    body: 'M50 62C61 62 67.5 66 68.5 78L69 121Q69 130 60 130H40Q31 130 31 121L31.5 78C32.5 66 39 62 50 62Z', sleeves: 'long', knit: true,
+    hem: 'M31 119Q50 123 69 119L68.8 124Q68 130 60 130H40Q32 130 31.2 124Z',
+    marks: ['M37.5 66Q51 78 64.5 66L62 61.5Q51 69.5 40 61.5Z'],
+    zigzag: 'M32 92L37.4 85.5L42.8 92L48.2 85.5L53.6 92L59 85.5L64.4 92L68.4 87.4',
+  },
 };
 
 // Legs are drawn along the pose. `cloth` is how far down the leg the cloth reaches, 0 to 1.
@@ -52,6 +73,10 @@ export const SHOE_PART = {
   flat: { upper: 'M-8 2Q-6 4 2 3Q9 1 14 5Q16 7 16 8.5Q16 10 14 10H-6Q-8 10 -8 8Z' },
   bare: { upper: 'M-4.6 -6H4.6Q6 1 12 4Q16 6 15.5 8.5Q15 10 13 10H-4Q-7 10 -7 6Z' },
   heel: { upper: 'M-7 -1Q-4 3 4 3Q12 3 16 8.5Q16 10 14 10H6Q2 5 -3 5V10H-7Z' },
+  // Snow boots with a fluffy top, shiny wellies, and sandals you can see your toes in (D158).
+  snow: { upper: 'M-9 -18H8.5V-4Q18 -2 18.5 6V8H-9Z', sole: 'M-9.5 5.5H19V7.5Q19 10.5 15.5 10.5H-6Q-9.5 10.5 -9.5 7Z', fluff: [[-6, -19, 4.6], [0, -20, 5], [6, -19, 4.6]], laces: true },
+  welly: { upper: 'M-8.5 -24Q-8.5 -26 -6 -26H6Q8.5 -26 8.5 -24V-4Q18 -2.5 18 6V8H-8.5Z', sole: 'M-9 6H18.5V7.5Q18.5 10 15.5 10H-6Q-9 10 -9 7Z', shine: 'M-4 -20V-6' },
+  sandal: { foot: true, upper: 'M-7.5 7H17V8.5Q17 10.5 14 10.5H-5Q-7.5 10.5 -7.5 8.5Z', straps: ['M-5 -4.5Q0 -2 5 -4.5', 'M5.5 5.5Q8.5 -1 11.5 3.5'] },
 };
 
 // Hair. `back` hangs behind the whole body and swings; `front` sits on the head and stays clear of
@@ -88,6 +113,24 @@ export const HAT = {
   chef: [
     [`${round(36, -12, 12)}${round(52, -18, 14)}${round(68, -12, 12)}M32 -14H72V2H32Z`, '#FFFDF8'],
     ['M29 -3Q52 -10 75 -2L75.5 7Q52 -1 28.5 6Z', '#EFE6DA'],
+  ],
+  // Pulled well down, so the hair peeps out below them (D158).
+  bobble: [
+    [round(53, -23, 9.5), '#FFF6E4'], [round(50, -26, 4.5), '#FFFFFF'],
+    ['M24.5 13C20 -10 36 -18 53 -18C71 -18 85 -8 81 11Q53 3 24.5 13Z', '#DB5C52'],
+    ['M26 1L32.5 -5L39 0L45.5 -6L52 -1.5L58.5 -6L65 -1.5L71.5 -6L79.6 0L80.6 4Q53 -4 25 6Z', '#F6C9C0'],
+    ['M22.5 11Q22 5 28 4Q53 -3 78 2.5Q84 4 83.5 10Q83.5 15 78 14Q53 7 28.5 16.5Q23 18 22.5 11Z', '#FFF6E4'],
+  ],
+  rain: [
+    ['M29 9C26 -11 38 -17 53 -17C69 -17 80 -10 78 8Q53 0 29 9Z', '#E9BE52'],
+    ['M34 -2Q37 -12 47 -13.5', '#F6DC8E'],
+    ['M10 22Q9 17 17 13Q51 -3 82 7Q99 12 100 17Q100 21 94 20Q78 14 53 14Q29 15 18 24Q11 27 10 22Z', '#DDAA3E'],
+  ],
+  sun: [
+    ['M31 9C28 -8 38 -15 53 -15C68 -15 78 -8 76.5 7Q53 0 31 9Z', '#F2DBA2'],
+    ['M30.4 6Q53 -4 76.8 4L76.6 -3Q53 -11 30.2 -1Z', '#E57BA0'],
+    ['M2 17Q3 10 24 6Q53 -2 84 4Q104 8 104 14Q103 19 92 17Q53 8 16 20Q3 23 2 17Z', '#EBCE8C'],
+    ['M12 15Q53 3 95 11.5Q53 6 12 15Z', '#FBEBC2'],
   ],
 };
 

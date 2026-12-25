@@ -33,6 +33,8 @@ import { installRiverScene } from './scenes/river.js';
 import { installHomesScene } from './scenes/homes.js';
 import { installDriveScene } from './scenes/drive.js';
 import { installHomeShopScene } from './scenes/homeshop.js';
+import { installClothesScene } from './scenes/clothes.js';
+import { newClothes } from './clothes.js';
 import { installSpottingScene } from './scenes/spotting.js';
 import { noDecor } from './decor.js';
 import { newBook } from './recipebook.js';
@@ -74,6 +76,8 @@ export function createGame(canvas) {
     sightings: [], lookout: null, fox: null, foxWon: null,
     // Your own recipe book, and what the bakery sold from it last night (D157).
     recipes: newBook(), bakeSales: null,
+    // The clothes you own and wear, the changing room you are in, and the last day the weather was too much (D158).
+    clothes: newClothes(), fitting: null, felt: null,
     clock: 0,
     view: { ...VIEW, camera: 0 },
   };
@@ -103,11 +107,11 @@ export function createGame(canvas) {
     npcLook: (i) => lookFromSeed(i),
     // Staff pay half price in the shop they work in (D72).
     shopFor: (id) => (g.job?.shopId === id ? staffShop(getShop(id)) : getShop(id)),
-    // You, with how you feel on your face (D149).
-    myLook: () => ({ ...g.character.look, mood: moodOf(g, g.feelings) }),
-    // You wear the uniform only in the place you work (D73).
+    // You, in your own clothes (D158), with how you feel on your face (D149).
+    myLook: () => ({ ...core.inMyClothes(g.character.look), mood: moodOf(g, g.feelings) }),
+    // You wear the uniform only in the place you work (D73), and not your own coat or hat with it.
     // Your step at your job at home dresses you up (D138); a job abroad keeps its own uniform.
-    uniformLook: (job) => ({ ...core.myLook(), ...(job?.uniform ?? {}), ...(job && g.job?.id === job.id ? rankOf(g.job).look ?? {} : {}) }),
+    uniformLook: (job) => ({ ...g.character.look, mood: moodOf(g, g.feelings), ...(job?.uniform ?? {}), ...(job && g.job?.id === job.id ? rankOf(g.job).look ?? {} : {}) }),
     playerLook: () => (g.state !== 'street' && g.job?.shopId === core.shop.id
       ? core.uniformLook(getJob(g.job.id)) : core.myLook()),
     // Number keys on either the top row or the number pad, as the digit they stand for.
@@ -119,7 +123,7 @@ export function createGame(canvas) {
   core.catalogue = catalogueFor(core.shop);
 
   // Each scene installs its actions on `core` and returns what it does in each state.
-  const scenes = [installShopScene, installStreetScene, installWorkScene, installPostScene, installHomeScene, installPlacesScene, installHotelScene, installRiverScene, installHomesScene, installDriveScene, installHomeShopScene, installSpottingScene]
+  const scenes = [installShopScene, installStreetScene, installWorkScene, installPostScene, installHomeScene, installPlacesScene, installHotelScene, installRiverScene, installHomesScene, installDriveScene, installClothesScene, installHomeShopScene, installSpottingScene]
     .map((install) => install(core));
   const handlers = (kind) => Object.assign({}, ...scenes.map((s) => s[kind]));
   const UPDATE = handlers('update');
@@ -157,6 +161,7 @@ export function createGame(canvas) {
       g.hunger = getHungrier(g.hunger, dt);
       if (justGotHungry(before, g.hunger)) core.say('Your tummy is rumbling! Go home and make dinner', 3.5);
       passTime(dt);
+      core.feelWeather();
     }
     if (input.tapped('KeyP') && (['street', 'park', 'garage', ...PLACE_IDS].includes(g.state)
       || (g.state === 'home' && g.homeUi?.mode === 'walk')
@@ -304,7 +309,7 @@ export function createGame(canvas) {
       player: { ...newPlayer(), ...r.player },
       state: r.place, camera: 0,
       day: r.day, hunger: r.hunger, store: r.store, graffiti: r.graffiti, tab: r.tab, time: r.time, energy: r.energy, lists: r.lists, ownList: r.ownList, planeTicket: r.planeTicket, booking: r.booking, card: r.card,
-      home: r.home, decor: r.decor, sightings: r.sightings, recipes: r.recipes, stamps: r.stamps, stampSales: r.stampSales, euros: r.euros, ecard: r.ecard, abroadJobs: r.abroadJobs,
+      home: r.home, decor: r.decor, sightings: r.sightings, recipes: r.recipes, clothes: r.clothes, stamps: r.stamps, stampSales: r.stampSales, euros: r.euros, ecard: r.ecard, abroadJobs: r.abroadJobs,
       vanRounds: r.vanRounds, car: r.car, fines: r.fines,
     });
     if (g.state === 'park' || PLACE_IDS.includes(g.state)) g.street = null;

@@ -43,10 +43,20 @@ function drawLeg(ctx, j, legs, shoes, { cloth, skin, shoe }) {
   ctx.translate(j.foot[0], j.foot[1]);
   ctx.rotate(j.sole);
   if (legs.cuff) { ctx.fillStyle = lighter(cloth, 0.3); ctx.beginPath(); ctx.roundRect(-legs.wide / 2 - 0.5, -5, legs.wide + 1, 6, 2.5); ctx.fill(); }
+  drawShoe(ctx, shoes, shoe, skin);
+  ctx.restore();
+}
+// About the ankle. With no `skin` there is no foot in it.
+function drawShoe(ctx, shoes, shoe, skin) {
+  if (shoes.foot && skin) fill(ctx, SHOE_PART.bare.upper, skin);
   fill(ctx, shoes.upper, shoe);
   if (shoes.sole) fill(ctx, shoes.sole, lighter(shoe, 0.55));
   if (shoes.laces) seam(ctx, 'M3 -3L6 -1M6.5 -1L9.5 1', alpha(SHADOW, 0.45), 1.3);
-  ctx.restore();
+  if (shoes.shine) seam(ctx, shoes.shine, 'rgba(255,255,255,0.5)', 2.2);
+  // Standing empty on a shelf, a sandal shows its inside.
+  if (shoes.foot && !skin) { fill(ctx, 'M-7 3Q-6 -5 -1 -4V4Q8 1 14 5V7.5H-7Z', darker(shoe, 0.34)); fill(ctx, 'M-7.5 5H16V8H-7.5Z', lighter(shoe, 0.3)); }
+  for (const d of shoes.straps ?? []) seam(ctx, d, darker(shoe, 0.12), 3.2);
+  for (const [fx, fy, r] of shoes.fluff ?? []) dot(ctx, fx, fy, r, '#FFF9EC');
 }
 
 function drawArm(ctx, j, sleeves, cloth, skin) {
@@ -92,10 +102,15 @@ function drawTop(ctx, spec, top, { cloth, trim, extra }) {
   if (top.hood) fill(ctx, top.hood, shade);
   for (const d of top.cords ?? []) seam(ctx, d, trim, 1.9);
   if (top.trim) fill(ctx, top.trim, trim);
+  for (const d of top.marks ?? []) fill(ctx, d, trim);
+  if (top.zigzag) seam(ctx, top.zigzag, trim, 2.8);
   for (const [d, colour] of BADGE[spec.badge] ?? []) fill(ctx, d, colour);
   if (RANK_COLOUR[spec.rank]) fill(ctx, RANK_STAR, RANK_COLOUR[spec.rank]);
-  if (extras.includes('scarf')) { fill(ctx, EXTRA.scarfTail, darker(extra, 0.15)); fill(ctx, EXTRA.scarf, extra); }
+  // A scarf you bought (D158) has a colour of its own, whatever your glasses or your cap are.
+  const wrap = CLOTH[spec.scarfColour] ?? (extras.includes('scarf') ? extra : null);
+  if (wrap) drawScarf(ctx, wrap);
 }
+function drawScarf(ctx, colour) { fill(ctx, EXTRA.scarfTail, darker(colour, 0.15)); fill(ctx, EXTRA.scarf, colour); }
 
 // Everybody blinks, looks about and, when sleepy, yawns, each in their own time: the clock is
 // their breathing, and how tall they are sets the beat.
@@ -130,8 +145,11 @@ export function drawCharacter(ctx, spec, { x, y, height = 160, facing = 1, pose,
   const grip = hold && [50 + hold[0] / wide, RIG_HEIGHT + hold[1] / scale - bob];
   const { near, far, turn } = jointsOf(pose, mood, { hold: grip, busy: busy || eyesClosed, yawn: life.yawn * still });
 
+  // In the wrong clothes for the weather (D158): shivering, or little drops of sweat.
+  const beat = pose?.breath ?? 0, shiver = spec.feel === 'cold' ? Math.sin(beat * 22) * 1.3 * Math.max(0, Math.sin(beat * 1.1) + 0.45) : 0;
+
   ctx.save();
-  ctx.translate(x, y);
+  ctx.translate(x + shiver, y);
   ctx.scale(facing * wide * (1 + turn.squash), scale * (1 - turn.squash));
   ctx.translate(-50, -RIG_HEIGHT + turn.bob);
 
@@ -153,6 +171,29 @@ export function drawCharacter(ctx, spec, { x, y, height = 160, facing = 1, pose,
   });
   if (handUp) drawArm(ctx, far, top.sleeves, nearCloth, skin.base);
   drawArm(ctx, near, top.sleeves, nearCloth, skin.base);
+  if (spec.feel === 'hot') for (const k of [0, 1, 2]) {
+    const f = (beat * 0.35 + k / 3) % 1, s = Math.sin(f * Math.PI) * 4.4;
+    ctx.fillStyle = '#7FC4EC'; ctx.beginPath(); ctx.ellipse(k === 1 ? 86 : 18 - k * 4, 12 + k * 7 + f * 22, s * 0.7, s, 0, 0, Math.PI * 2); ctx.fill();
+  }
+  ctx.restore();
+}
+
+// One piece of clothing with nobody in it (D158), for a rail or a card: `look` is what the piece
+// changes, `x`, `y` its middle, and `size` how many pixels tall it is.
+const LAID = { hat: [53, -2, 62], scarf: [51, 79, 42], top: [50, 104, 98], shoes: [4, -7, 38] };
+export function drawGarment(ctx, look, x, y, size) {
+  const [cx, cy, tall] = LAID[look.hat ? 'hat' : look.scarfColour ? 'scarf' : look.top ? 'top' : 'shoes'];
+  ctx.save();
+  ctx.translate(x, y); ctx.scale(size / tall, size / tall); ctx.translate(-cx, -cy);
+  if (look.hat) for (const [d, colour] of HAT[look.hat]) fill(ctx, d, colour);
+  else if (look.scarfColour) drawScarf(ctx, CLOTH[look.scarfColour]);
+  else if (look.top) {
+    const top = TOP[look.top], cloth = CLOTH[look.topColour], trim = CLOTH[look.trimColour], long = top.sleeves === 'long';
+    for (const s of [-1, 1]) limb(ctx, [50 + s * 14, 74], [50 + s * 24, long ? 94 : 82], [50 + s * (long ? 28 : 27), long ? 116 : 90], long ? 12 : 13, darker(cloth, 0.14));
+    drawTop(ctx, {}, top, { cloth, trim });
+  } else {
+    for (const [dx, dy, dark] of [[12, -4, 0.2], [-4, 0, 0]]) { ctx.save(); ctx.translate(dx, dy); drawShoe(ctx, SHOE_PART[look.shoes], darker(SHOE[look.shoeColour], dark), null); ctx.restore(); }
+  }
   ctx.restore();
 }
 

@@ -19,11 +19,14 @@ import {
   drawReachArm, spawnFlyer, drawFlyer, drawTrolleyLoad, drawShoveMark, drawGroundShadow, drawWantBubble,
 } from '../../art/effects.js';
 import { drawBakeStand } from '../../art/bakestand.js';
+import { drawClothesCorner } from '../../art/clothes.js';
+import { newClothes } from '../clothes.js';
+import { CLOTHES, SLOTS } from '../../../data/clothes.js';
 import { seasonOn } from '../seasons.js';
 import { drawSeasonBackdrop, drawSeasonOverlay } from '../../art/season.js';
 import { drawList, drawPurse, drawFocus, drawTillPrompt } from '../../ui/hud.js';
 import { drawSelect, drawScan, drawReceipt, drawPutBack, drawInfoCard } from '../../ui/screens.js';
-import { buildStreet, placeRequesters, placeLetterPeople } from '../street.js';
+import { buildStreet, streetOf, placeRequesters, placeLetterPeople } from '../street.js';
 import { topUpRequests } from '../requests.js';
 import { doorAction, canLeaveReceipt, streetSpawnX, leaveShop } from '../flow.js';
 import { topUpLetters } from '../post.js';
@@ -78,7 +81,7 @@ export function installShopScene(core) {
       g.requests = [];
       g.letters = [];
       Object.assign(g, {
-        feelings: null, day: 1, hunger: 100, time: WAKE, energy: FULL_ENERGY, store: [], graffiti: [], home: 'caravan', stamps: [], stampSales: null, euros: 0, ecard: { owed: 0 }, abroadJobs: {}, vanRounds: 0, car: false, fines: [], drive: null, decor: noDecor(), homeShop: null, sightings: [], recipes: newBook(), bakeSales: null, lookout: null, fox: null, foxWon: null,
+        feelings: null, day: 1, hunger: 100, time: WAKE, energy: FULL_ENERGY, store: [], graffiti: [], home: 'caravan', stamps: [], stampSales: null, euros: 0, ecard: { owed: 0 }, abroadJobs: {}, vanRounds: 0, car: false, fines: [], drive: null, decor: noDecor(), homeShop: null, sightings: [], recipes: newBook(), bakeSales: null, clothes: newClothes(), fitting: null, felt: null, lookout: null, fox: null, foxWon: null,
         card: { owed: 0 }, booking: null,
         tab: character.owes ? newTab(character.owes) : null, lists: emptyHands(),
       });
@@ -219,6 +222,7 @@ export function installShopScene(core) {
     }
     // The tills are by the door: with a trolley Enter pays, without one it walks you out.
     if (input.tapped('Enter') && atTill() && g.bag.length) goToTill();
+    else if (input.tapped('Enter') && atClothes()) { core.openClothes('shop'); return; }
     else if (input.tapped('Enter') && (atDoor() || atTill())) useDoor();
     if (input.tapped('KeyS') && atDoor() && g.bag.length) sneakOut();
     if (input.tapped('KeyB')) shopHabit();
@@ -236,6 +240,7 @@ export function installShopScene(core) {
   const atTill = () => Math.abs(g.player.x - g.world.tillX) < 150;
 
   const atDoor = () => g.player.x < 150;
+  const atClothes = () => !!g.world.clothesX && Math.abs(g.player.x - g.world.clothesX) < 130;
 
   // Stealing: out of the door without paying (D103). Caught, the staff take it all back and
   // you stay in the shop; not caught, it is all yours. Reputation drops either way.
@@ -419,8 +424,9 @@ export function installShopScene(core) {
     g.bag = [];
     g.streetSeed = Date.now() & 0xffff;
     g.streetFrom = core.shop.id;
-    g.street = buildStreet(g.world, rng(g.streetSeed), core.shop.id);
-    g.requests = topUpRequests(g.requests ?? [], ALL_PRODUCTS, rng(g.streetSeed + 1), makeRequestId);
+    const street = streetOf(core.shop.id);
+    g.street = buildStreet(g.world, rng(g.streetSeed), core.shop.id, street);
+    g.requests = topUpRequests(g.requests ?? [], ALL_PRODUCTS, rng(g.streetSeed + 1), makeRequestId, street);
     placeRequesters(g.street, g.requests, productById);
     g.letters = topUpLetters(g.letters ?? [], rng(g.streetSeed + 2), makeLetterId);
     placeLetterPeople(g.street, g.letters);
@@ -443,6 +449,8 @@ export function installShopScene(core) {
     drawTill(ctx, world, view);
     // The secret bakes you have found are for sale here, under your name (D157).
     if (core.shop.id === 'bakery') drawBakeStand(ctx, BAKE_STAND_X - view.camera, LAYOUT.floorY + 2, g.recipes.found, g.character.name);
+
+    if (world.clothesX) drawClothesCorner(ctx, world.clothesX - view.camera, LAYOUT.floorY + 2, seasonOn(g.day), SLOTS.map((slot) => CLOTHES.find((c) => c.slot === slot && c.season === seasonOn(g.day))));
 
     for (const s of world.shoppers) {
       if (s.side !== player.side) continue;
@@ -555,7 +563,8 @@ export function installShopScene(core) {
         : !g.bag.length ? 'Press Enter to leave the shop'
         : atDoor() ? `Pay at the till first, or S to sneak out without paying (\u2212${REPUTATION_FOR_STEALING} reputation)`
           : 'Pay at the till first');
-    } else if (hint) drawTillPrompt(ctx, view, hint);
+    } else if (atClothes()) drawTillPrompt(ctx, view, 'Clothes corner: press Enter to try things on');
+    else if (hint) drawTillPrompt(ctx, view, hint);
     drawFocus(ctx, { slot, shop: core.shop, world, view, canTake: !!slot && slot.count > 0, side: player.side, turning: player.turn > 0 });
   }
 
@@ -575,7 +584,7 @@ export function installShopScene(core) {
 
   let last = performance.now();
 
-  Object.assign(core, { startRun });
+  Object.assign(core, { startRun, spent });
 
   // Clicking is the second way to reach: point at a product within arm's length and take
   // it, or point at a shopper and nudge them aside.

@@ -216,14 +216,14 @@ function pot(c, x, L, season, seed) {
 // The OPEN sign, swinging on the door.
 export function shopSwing(ctx, front, x, g, t) {
   if (!front.kind) return;
-  const soon = front.kind === 'soon', w = soon ? 62 : 32;
+  const w = 32;
   ctx.save();
   ctx.translate(x + front.width / 2, g - 48);
   ctx.rotate(Math.sin(t * 1.6 + front.x) * 0.06);
   ctx.strokeStyle = METAL; ctx.lineWidth = 1.2;
   ctx.beginPath(); ctx.moveTo(-9, 5); ctx.lineTo(0, -3); ctx.lineTo(9, 5); ctx.stroke();
-  rr(ctx, -w / 2, 4, w, 14, 5, soon ? '#F0925A' : '#4FA67C');
-  label(ctx, soon ? 'OPENING SOON' : 'OPEN', 0, 14, 7.5);
+  rr(ctx, -w / 2, 4, w, 14, 5, '#4FA67C');
+  label(ctx, 'OPEN', 0, 14, 7.5);
   ctx.restore();
 }
 

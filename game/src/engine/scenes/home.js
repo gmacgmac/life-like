@@ -116,6 +116,7 @@ export function installHomeScene(core) {
       else if (spot?.id === 'cooker') Object.assign(ui, { mode: 'cook', index: 0, search: '' });
       else if (spot?.id === 'door') core.goHomeOutside(true);
       else if (spot?.id === 'table') core.openTable(ui);
+      else if (spot?.id === 'wardrobe') core.openClothes('home');
       else if (spot?.id === 'desk') Object.assign(ui, { mode: 'desk', step: 'hand', index: 0 });
     } else if (ui.mode === 'cupboard') {
       if (back) { ui.mode = 'walk'; return; }
@@ -168,7 +169,7 @@ export function installHomeScene(core) {
     const have = { stock: g.stock, store: g.store, hunger: g.hunger };
     if (pick.kind === 'snack') {
       const out = pick.can ? eatSnack(pick.snack, have) : null;
-      if (!out) { say(`You have no ${pick.name}. The bakery or Waitrose sells it!`, 3); return; }
+      if (!out) { say(`You have no ${pick.name}. The bakery, Waitrose or Sainsbury's sells it!`, 3); return; }
       Object.assign(g, out);
       say(`Yum! ${pick.slices ? `A slice of ${pick.name}` : pick.name}. A snack fills a quarter of your tummy.`, 3);
     } else {
@@ -518,7 +519,7 @@ export function installHomeScene(core) {
       shown: g.homeUi.step === 'pick' ? deskShown(g.homeUi) : [],
       chosen: new Set(g.homeUi.step === 'pick' ? hands()[g.homeUi.hand]?.ids ?? [] : []),
       home: g.home ?? 'caravan', season: seasonOn(g.day), shower: showerAt(g.day, g.time), cupboardSize: homeOf(g.home).cupboard,
-      table: g.homeUi.mode === 'table' ? core.tableView(g.homeUi) : null, decor: core.decorView(), fox: g.fox, room: roomWidth(g.home), camera: g.homeUi.camera ?? 0,
+      table: g.homeUi.mode === 'table' ? core.tableView(g.homeUi) : null, decor: core.decorView(), clothes: g.clothes.owned, fox: g.fox, room: roomWidth(g.home), camera: g.homeUi.camera ?? 0,
     });
     if (g.homeUi.mode === 'place') core.placePrompt();
     if (g.homeUi.mode !== 'walk') return;
@@ -528,7 +529,7 @@ export function installHomeScene(core) {
     if (fox) paper(ctx, VIEW, VIEW.height - 108, `Press ${fox}`, { tone: 'peach', h: 34, size: 13 });
     paper(ctx, VIEW, VIEW.height - 62, spot ? `${spot.label}${fun ? `  \u00B7  E to ${fun}` : ''}` : fun ? `Press Enter to ${fun}  \u00B7  D to decorate`
       : g.player.x > VIEW.width ? 'Lots of space to fill!  \u00B7  D to decorate  \u00B7  P for your phone'
-      : `Walk to the bed, cupboard, cooker${table ? ', table' : ''} or desk  \u00B7  D to decorate  \u00B7  P for your phone`);
+      : `Walk to the bed, cupboard, cooker${table ? ', table' : ''}, desk or wardrobe  \u00B7  D to decorate  \u00B7  P for your phone`);
   }
 
   function drawParkScene() {

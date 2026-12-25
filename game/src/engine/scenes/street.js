@@ -42,6 +42,10 @@ import { drawBusComing, drawBusRide, drawTrainComing, drawTrainRide, drawWalkHom
 // The park gate and the bus never shut, so you can always get home at night.
 const OPEN_LATE = ['park', 'bus', 'train', 'walk', 'hotel', 'river', 'mobile'];
 
+// "the Bakery", but just "Waitrose": a shop called by its own name takes no "the".
+const OWN_NAME = ['superdrug-easy', 'waitrose', 'sainsburys'];
+const called = (front, the = 'the') => (OWN_NAME.includes(front.shopId) ? front.name : `${the} ${front.name}`);
+
 export function installStreetScene(core) {
   const { g, ctx, input, VIEW, say, newPlayer, clamp, round2, walkSpeed, carriedLetters, productById, npcLook, ALL_PRODUCTS, makeRequestId } = core;
   // Defined by other scenes, which may be installed after this one.
@@ -111,8 +115,6 @@ export function installStreetScene(core) {
         core.openHomeShop();
       } else if (front?.kind === 'hotel') {
         core.enterHotel(front.hotel, { state: 'street' });
-      } else if (front?.kind === 'soon') {
-        say(`${front.name} is opening soon! Come back later.`, 3);
       } else if (front?.kind === 'post' && g.job?.id === 'postoffice') {
         g.confirm = {
           title: 'Post office: you work here',
@@ -162,7 +164,7 @@ export function installStreetScene(core) {
         shopWith(front);
       } else if (front?.kind === 'shop') {
         g.confirm = {
-          title: `Go into the ${front.name}?`,
+          title: `Go into ${called(front)}?`,
           body: 'A new shopping list. Your money and stock come with you.',
           back: 'street',
           yes: () => startRun(g.character, Date.now(), true, front.shopId),
@@ -199,7 +201,7 @@ export function installStreetScene(core) {
     if (!held.length) { startRun(g.character, Date.now(), true, front.shopId); return; }
     const letter = (i) => 'AB'[i];
     g.confirm = {
-      title: `Go into the ${front.name}: which list?`,
+      title: `Go into ${called(front)}: which list?`,
       body: held.map(({ list, i }) => `${LIST_NAMES[i]}: ${describeList(list)}`).join('   \u00b7   '),
       keys: `Enter  random list     ${held.map(({ i }) => `${letter(i)}  ${LIST_NAMES[i]}`).join('     ')}     Esc  back`,
       back: 'street',
@@ -214,7 +216,7 @@ export function installStreetScene(core) {
     const { list, notSold } = listForShop(own, catalogueFor(core.shopFor(front.shopId)));
     if (!list.length) {
       g.state = 'street';
-      say(own.ids.length ? `The ${front.name} doesn't sell anything on ${LIST_NAMES[hand]}` : `${LIST_NAMES[hand]} is empty. Write on it at your desk`, 3);
+      say(own.ids.length ? `${called(front, 'The')} doesn't sell anything on ${LIST_NAMES[hand]}` : `${LIST_NAMES[hand]} is empty. Write on it at your desk`, 3);
       return;
     }
     startRun(g.character, Date.now(), true, front.shopId, hand);
@@ -225,7 +227,7 @@ export function installStreetScene(core) {
   // out, you are too sleepy to shop or work.
   const peopleOut = () => !isNight(g.time);
   function closedWhy(front) {
-    if (isNight(g.time)) return `The ${front.name} is closed for the night. Go home to bed!`;
+    if (isNight(g.time)) return `${called(front, 'The')} is closed for the night. Go home to bed!`;
     if (tooSleepy(g.energy)) return "You're too sleepy to shop or work. Go home to bed!";
     return null;
   }
@@ -497,7 +499,7 @@ export function installStreetScene(core) {
     const shut = front && !OPEN_LATE.includes(front.kind) && closedWhy(front);
     if (shut) return shut;
     if (front?.kind === 'shop' && g.job?.shopId === front.shopId) return `Your work! Press Enter to work or shop at ${front.name}`;
-    if (front?.kind === 'shop') return `Press Enter to go into the ${front.name}`;
+    if (front?.kind === 'shop') return `Press Enter to go into ${called(front)}`;
     if (front?.kind === 'secondhand') return 'Second-hand shop: they buy anything. Press Enter';
     if (front?.kind === 'office') return 'The office: press Enter to get a job';
     if (front?.kind === 'post' && g.job?.id === 'postoffice') return 'Your work! Press Enter to work or post letters';
@@ -511,7 +513,6 @@ export function installStreetScene(core) {
     if (front?.kind === 'river') return `River boat: press Enter to row to the seaside (${money(RIVER.fare)})`;
     if (front?.kind === 'walk') return 'Footpath: press Enter to walk home (free, but it takes a while)';
     if (front?.kind === 'train') return `Station: press Enter for trains to the seaside or the airport (${money(TRAIN_FARE)})`;
-    if (front?.kind === 'soon') return `${front.name}: opening soon!`;
     if (!target && canSpray(g.street, g.graffiti ?? [], g.player.x)) {
       return `G: spray your name on this wall (\u2212${REPUTATION_FOR_GRAFFITI} reputation)`;
     }
