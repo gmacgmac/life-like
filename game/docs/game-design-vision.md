@@ -167,6 +167,7 @@ mechanic works.
 | D155 | **The boss's jobs go soft, with surprise boxes.** Stacking shelves, checking deliveries, training new staff and the job office are redrawn soft: a bright shop aisle in the shop's own colour, a yard with a big lorry and the real season and light, a cosy till with a new worker who starts nervous and ends proud, and a waiting room with a sofa, plants and a big desk. On some shifts of shelves or deliveries (never more than one a shift) a box wobbles; Space opens it. Inside is a lost animal (a kitten, a duckling), a silly mix-up (100 rubber ducks, a teddy as big as you) or a thank you present (chocolates, flowers). The kind choice wins a treasure for your home; the cheeky one gives £5 or £10, a full tummy, or an animal that knocks things over for you to tidy, and that surprise can come again. Pay, mistakes, promotions, helpers, lunch and the interview questions are as they were | "Yes, plan work rooms", "The boss's jobs", "Surprise boxes", "A lost animal", "Silly mix-ups", "A thank you present", "Treasures for home", "Yes, build it" |
 | D156 | **The tills and cafés go soft, and abroad you make the food.** The shop tills, the post office counter, the Café de Paris, the churros stall, the gelato cart and the staff lunch room are redrawn soft, with a round-buttoned calculator and a soft card for the bell. Abroad you look out from under your own awning at the place itself, in its season. Each customer there wants one special thing: pick what goes in it (two fillings for a crêpe, a topping for churros, two flavours and a topping for gelato), then hold Space to pour, dip or scoop and let go at the dotted line. Perfect is a €2 tip, nearly is €1, and messy or the wrong things is no tip, but they still eat it and it is never a mistake. The clock stops while you make it. Hellos, change, pay, mistakes, lunch and interviews are as they were | "Yes, plan them", "Make the food", "A mix of both", "Yes, build it" |
 | D157 | **Soft baking and post, and your own recipe book.** The bakery kitchen (a warm wall, a glowing oven, four big bowls, shelves that fill up as you bake), letter sorting (soft sacks, a wall of letters, a pretty envelope) and the post van (a round red van on a street of twelve little houses, in the real season and light) are redrawn soft. After each baking shift you get one go at a secret bake: pick one of eight riddles, choose the two things to mix, bake it and take it out golden. Right, and it goes in your recipe book; wrong is a funny flop, and that riddle gets a better clue next time. Raw or burnt just goes back in, a mix you have tried before does not cost your go, and you can skip it. The bakery sells every bake you have found from a stand with your name on it, and each morning you get 50p for each one sold, even if you work somewhere else. The orders, letters, round, pay, mistakes, lunch and earning the car are as they were | "Yes, plan them", "Your own recipes", "The bakery sells it", "Follow clues", "Yes, build it" |
+| D158 | **Sainsbury's, with a clothes corner, clothes for the weather, and a job dressing the customers.** Sainsbury's opens on the High Street: big, soft and orange, cheaper than Waitrose, but you travel to it. Past the tills is a clothes corner with twelve pieces, a hat, a top and shoes for each season, £5 to £18. You try them on in a changing room with a mirror, keep them for good, and change at a wardrobe at home. They show everywhere except at work. Clothes that suit the season keep you awake longer, all three most; the wrong ones make you shiver or too hot, and you tire sooner; your own clothes are just OK. The job is got at the job office like the others, in an orange uniform, with the till, the boss's jobs, and one of its own: ten customers say where they are going, you pick a hat, a top and shoes, and they come out of the changing room in them. A silly outfit is a mistake, and you try again. Trips after lunch mix two seasons | "Yes, plan Sainsbury's", "A clothes corner", "Right for the weather", "Dress the customers", "Yes, build it" |
 | D42 | The game is called **Life**, and it is one game, not two: you go to the shops in real life, where you both work a list and spot a bargain | The designer's correction to an earlier framing of mine |
 | D43 | **Every shopper has their own shopping list.** The crowd is the market, and the crowd is the clock — dawdle and they take your items | Demand has to come from somewhere real |
 | D44 | **You see what people take, never how much money they have** | "If you saw how much money they had you wouldn't sell to the rich people — they just want it cheaper" |
@@ -564,7 +565,8 @@ At the post office door you choose to work a shift at the counter or post your l
 
 | | |
 |---|---|
-| **Open jobs** | Superdrug (2 questions), the corner shop, Waitrose, the bakery and the post office (3 each). Sainsbury's says "coming soon" |
+| **Open jobs** | Superdrug (2 questions), the corner shop, Waitrose, the bakery, Sainsbury's and the post office (3 each) |
+| **Dressing the customers** | At the Sainsbury's work door, C starts a shift in the clothes corner (D158). Ten people, one at a time, say where they are going. 1 to 4 picks a hat or scarf, then a top, then shoes; Backspace puts the last one back. The curtain shuts and they come out in it. Wrong, and they look silly, it is a mistake, and you pick only the silly pieces again. Lunch after five; the trips after it mix two seasons, like a sunny but muddy farm. Pay is £30, £20 or £10, where fast is about 10 seconds a customer and slow over 24. The time in the changing room does not count |
 | **Baking** | At the bakery door, K starts a baking shift. Ten orders: the ticket names one of eight bakes; the recipe board shows each bake's two ingredients. Press 1 to 4 to put them in from four bowls (two are wrong). Then the oven heats over five seconds: Space in the golden zone. Too early is raw, too late or left in is burnt; the bowls stay in and it goes back in the oven. Lunch after five orders, home after ten. Pay is £30, £20 or £10, where fast is about 8 seconds an order and slow over 18. Enter or T at the door works the till instead, selling bakery things |
 | **Your secret bakes** | After the home bell of a baking shift, your recipe book opens for one go (D157). ↑ ↓ chooses a riddle, Enter tries it; arrows and Enter pick two of twelve things from the pantry; Space takes it out of the oven when it is golden. Esc goes home without a go. The Recipe book app on your phone shows what you have found and the clues so far |
 | **The post van** | At the post office door, V starts a van round on one street of twelve little houses, each with its number on the door. The clipboard shows six deliveries in order. ← → drive the red van; stop outside the right door (its number lights up) and press Space. The wrong house is a mistake; Space between houses just says to stop at a door. Lunch after three deliveries, home after six. Pay is £30, £20 or £10, where fast is about 12 seconds a delivery and slow over 30 |
@@ -829,7 +831,7 @@ is saved, and one with nothing owed and no reputation, or bad numbers, is droppe
 | **Bustum** | An app on the phone (P): the next three buses from each stop, on time or "Late: stuck in traffic", in the order they will really come. ← → switches to trains, which can be "Late: signal problems" |
 | **The train** | A station on the High Street, next to the bus stop. Trains every 20 to 40 game minutes, about a quarter held up by signal problems, 4 to 15 minutes late. Sit on the platform bench, pay £3 as you get on, and ride out for about eleven seconds, from the town through the fields to the sea. Trains back from the seaside station the same way, and you step off beside the High Street station |
 | **The seaside** | A promenade along the sand and the sea, with beach huts, seagulls and things that change with the season. The ice cream van: £1.50, fills a quarter of your tummy, gone home at night. The pier, with an arch, a big wheel and a pavilion at the end: Enter to look out to sea. A little jetty by the pier, where the river boat goes up to the High Street (£2). People out for the day stroll along; nobody asks for things. Uber home works from here, and midnight sends you to sleep as anywhere |
-| **The High Street** | Sainsbury's ("Opening soon"), the Big Home Shop, which sells things to decorate your home (D146), a toy shop, a shoe shop, a pet shop and a library (scenery for now), the river under its stone bridge with the boat to the seaside (£2), passers-by, and two people of its own asking for things. No park gate: home is by bus or the taxi. Letters to post are only brought to you on your own street |
+| **The High Street** | Sainsbury's, with its clothes corner and a job (D158), the Big Home Shop, which sells things to decorate your home (D146), a toy shop, a shoe shop, a pet shop and a library (scenery for now), the river under its stone bridge with the boat to the seaside (£2), passers-by, and two people of its own asking for things. No park gate: home is by bus or the taxi. Letters to post are only brought to you on your own street |
 | **Walking home** | A footpath sign at the far end of the seaside and of the High Street, for when you cannot pay the fare. Free, and slow: from the seaside a minute of walking while 2½ hours go by, past the coast, fields and town; from the High Street 20 seconds and half an hour. You get hungrier and sleepier as the clock runs, and arrive by your street's bus stop |
 | **The airport** | By train from the High Street (the station asks: Enter the seaside, A the airport, both £3) or by Uber (£4). A glass terminal with a departures board, the control tower and planes on the runway, the station back, an Uber pick-up and a footpath home (45 seconds, an hour and a half) |
 | **The plane** | To Italy from Gate 1, every one to two hours, about a fifth late from bad weather. £30 return: paid as you board going out, free coming home; the ticket is saved. With the golden ticket (all 12 postcards, D152) every flight is free. About twelve seconds: take-off, above the clouds, then landing (Enter lands sooner) |
@@ -853,7 +855,7 @@ late, all before midnight, the same all day for each stop and different between 
 buses are the ones still to come, soonest first, so a late one can come after the next; stepping
 off beside a stop never lands on a door; the bus is £1 and comes, rides, then arrives; your street's stop goes to the
 High Street and its stop goes home, where you step off; the High Street has Sainsbury's
-opening soon and no park gate, and no front shares a name with your street's; each street has
+and no park gate, and no front shares a name with your street's; each street has
 its own two people asking and only its own stand on it; letters are only on your own street; a
 refresh on the High Street keeps you there, and on the bus you land where it was going;
 trains to the seaside are £3, every 20 to 40 minutes, some held up, all before midnight; the
@@ -984,7 +986,7 @@ mobile home a refresh puts you outside its door, and bad stamps are dropped` in 
 from your purse; an order comes the next new day, wherever you slept, and goes in the box; a thing
 stays on the wall or the floor it belongs to, clear of the card in the top left corner, and the quilt
 only goes on the bed; the room is `HOMES[id].room` wide, longer in a home you save up for, and past the
-door it is empty, with space for every floor thing side by side (D148); only things you have put out count, and postcards (D150) and treasures from work (D155) count too, each on a page of its own in your collection; three cosy points (shown as moons) make a
+door and the wardrobe it is empty, with space for every floor thing side by side (D148); only things you have put out count, and postcards (D150) and treasures from work (D155) count too, each on a page of its own in your collection; three cosy points (shown as moons) make a
 star, up to `HOMES[id].stars`; each star takes 5% off how fast you tire, on top of what the home does.
 On the phone Enter twice buys, and in the shop a question comes first, so nothing is bought by
 accident. Whether the TV, the music or the train is on is not saved. In the shop, a refresh puts you
@@ -996,6 +998,28 @@ outside its door.
 (`drawHomeShop`), `game/src/ui/decor.js` (`drawDecorPanel`, `drawHomeShopApp`), `game/src/ui/home.js` (`drawHome`).
 **Proven by** — `game/tests/decor.test.mjs`, and `the things in your home are saved where you put
 them; in the Big Home Shop you are saved outside its door` in `game/tests/save.test.mjs`.
+
+### Clothes for the weather, and dressing the customers (D158)
+
+**Rule** — there are twelve pieces, a hat, a top and shoes for each season, and a scarf goes where a hat
+goes. You buy a piece once, never with money your trolley needs, and walk out wearing it; staff pay
+half. A piece from this season is right, from the season next door is OK, and from further away is too
+hot or too cold. Each right piece slows how fast you tire by 8%, all three together by 30%, and each
+wrong one speeds it up by 10%; your own clothes change nothing, and nothing counts during a shift, when
+you wear the uniform. A new piece changes only what it covers. Clothes in a save that are not real, or
+are worn without being yours, are dropped. In a dressing shift nobody comes twice, five plain trips come
+before lunch and five that mix two seasons after it, and every trip can be dressed for from the rails. A
+wrong outfit is one mistake however many pieces are wrong; the right pieces stay on. Passers-by never
+wear the clothes from the corner by chance.
+**Where** — `game/data/clothes.js` (`CLOTHES`, `SLOTS`), `game/data/trips.js` (`TRIPS`),
+`game/src/engine/clothes.js` (`buyClothes`, `change`, `pieceSuits`, `weatherFor`, `dressed`, `clothesFrom`),
+`game/src/engine/dressing.js` (`RAILS`, `planCustomers`, `pickPiece`, `unpick`, `fittingStep`, `sillyWords`),
+`game/src/engine/scenes/clothes.js`, `game/src/engine/scenes/work.js` (`updateDress`),
+`game/src/ui/clothes.js` (`drawClothes`), `game/src/ui/dressing.js` (`drawDressing`),
+`game/src/art/clothes.js` (`drawClothesCorner`, `drawWardrobe`, `drawChangingRoom`),
+`game/src/art/character.js` (`drawGarment`), `game/src/art/looks.js` (`lookFromSeed`).
+**Proven by** — `game/tests/clothes.test.mjs` and `game/tests/dressing.test.mjs` (all sixteen). That
+passers-by never wear them is not under test.
 
 ### Season postcards and the golden ticket (D150 to D152)
 
@@ -1082,7 +1106,7 @@ dark screen with a light glowing by each flight in turn, and the shops' Christma
 ribbons. The streets' own shop fronts, station and fingerposts keep the signs painted with them.
 **Where** — `game/src/art/sign.js` (`signBoard`, `noticeBoard`, `departures`, `ribbon`).
 **The shops** — each aisle keeps its own colour, on soft wallpaper with cream pillars between, under
-warm lamps; products are shaded so they look round. All four shops dress for the season: Christmas,
+warm lamps; products are shaded so they look round. All five shops dress for the season: Christmas,
 Easter, a beach party or Halloween, with a friend waving by the door, a big thing beside them,
 garlands, banners, and snow, petals, bubbles or leaves in the air (D145). The glass door shows the
 season outside. The till close up and the receipt match, a long receipt is drawn smaller so it stays
@@ -1202,8 +1226,9 @@ they can always be read.
 | **Moving up** | The Homes app shows what is for sale; the estate agent on the High Street sells it. A mobile home on your street by the park gate (£150), at the seaside (£200), or in Italy, France or Spain (£150 each), each with a FOR SALE board until you buy. The van brings your things: £10 in England, £40 to or from abroad, and you fly yourself. A mobile home can be moved for the van and any difference in price. In a mobile home the Awake bar runs down more slowly (more so by the sea), the cupboard holds 40 things (the caravan 20), and there is a making table for stamps. Once you move, the caravan is not yours |
 | **Euros** | Abroad, things cost euros, paid from the E-purse. The Wallet app on the phone shows both purses and swaps £5, £10 or £20 either way at £1 = €1.20, for a 50p fee; the money shop at the airport swaps for free. Plane tickets are in pounds. When the E-purse runs short, E-Loyds pays, up to €24 owed; hotels abroad go on E-Loyds. The Loyds app shows both cards and pays each back |
 | **Stamps** | At the making table: ↑ ↓ choose the picture, colour or border, ← → change it, Enter makes it. Plain: 20 minutes, £1. Fancy gold: an hour, £2.50. The day's favourite picture sells for double. Carry up to 12; Waitrose and the post office each buy three a day (M at their doors) |
-| **Your room** | It goes on past the front door, twice as long as the screen in the caravan and three times in a mobile home, and that part is empty for you to fill (D148). The screen follows you |
+| **Your room** | It goes on past the front door, more than twice as long as the screen in the caravan and three times in a mobile home. First comes your wardrobe (D158), and the rest is empty for you to fill (D148). The screen follows you |
 | **Decorating** | D at home opens your things: twelve cards, yours in colour, with your cosy stars. Enter picks one, the arrow keys move it anywhere (wall things on the wall, floor things on the floor), Enter puts it down; X puts it in the box under your bed. Enter or E by the TV, the music player or the train set turns it on. Everything comes with you when you move |
+| **Clothes** | Enter at the wardrobe opens your clothes (D158): the arrows choose, Enter puts one on or takes it off, Esc goes back. What you wear is saved |
 | **Postcards** | The second page of your things (keep going down past the last row, D150). Hang them like any wall thing. The Postcards app on the phone has a page for each country (← →), and shows which you have, which are missing, which is on sale now, and how close you are to the golden ticket (D152) |
 | **The fox cub** | Spot all twelve things on your rides and a fox cub lives with you (D153). It trots about by day, comes to see you, and curls up by the bed from 7:00 pm. S beside it strokes it. It is there in every home, abroad too |
 | **Cosy stars** | Each thing you put out gives one, two or three moons, and three moons make a star: up to three stars in the caravan and five in a mobile home. Each star makes you tire 5% more slowly all day |
@@ -1342,6 +1367,9 @@ in the game, for wherever the player is (`game/src/ui/hud.js` (`HELP`)).
 | Space | At work: scan the next thing, then give the change |
 | S | At your workplace door: go shopping instead of working |
 | a–z 0–9 | At the post office: type the address from the sticker |
+| T K C | At your work door: the till; bake at the bakery; dress the customers at Sainsbury's |
+| 1 2 3 4, Backspace | Dressing a customer: pick a hat, a top, then shoes; put the last one back |
+| Arrows, Enter | In the clothes corner or at your wardrobe: choose a piece; buy it, put it on or take it off |
 | Arrows, Enter | After a baking shift: choose a riddle, then the two things for your secret bake |
 | P | Your phone: taxi, wallet, your things, your spotting book, your recipe book and more (on the street, in the park, at home) |
 | D | At home: decorate, and see your cosy stars |
@@ -1370,13 +1398,12 @@ Swapping one item for another, rather than selling for money, is still to come.
 Raised in playtesting and not yet built:
 
 - **More jobs**: stacking shelves, then selling and telling people about products (D71).
-- **Sainsbury's**, with a job there.
 - The car and the car park.
 - A phone that pre-orders medicines from a pharmacy by the till, with a storeroom holding five of every medicine.
 - The **bakery**.
 - The **boss** sometimes giving you a holiday.
 - A **car shop** with fancy cars and very expensive flying cars. Each player buys their own car.
-- **Clothes shops** selling ties, socks and sunglasses.
+- **Clothes shops** selling ties, socks and sunglasses (Sainsbury's has a clothes corner, D158).
 - A **church**.
 - **Reputation doing things**: a cashier who watches you, staff who tell you about specials.
 - **People selling to you** on the street.
@@ -1467,3 +1494,4 @@ Raised in playtesting and not yet built:
 | 2026-12-24 | 1.67 | The boss's jobs and the job office are soft; surprise boxes at work, with six treasures to win for home (D155) |
 | 2026-12-24 | 1.68 | The tills, the cafés abroad, the lunch room and the bell are soft; you make the food abroad, for a bigger tip (D156) |
 | 2026-12-24 | 1.69 | The bakery kitchen, letter sorting and the post van are soft; a recipe book of eight secret bakes that the bakery sells for you (D157) |
+| 2026-12-25 | 1.70 | Sainsbury's opens on the High Street, with a clothes corner, clothes that suit the weather, a wardrobe at home, and a job dressing the customers (D158) |

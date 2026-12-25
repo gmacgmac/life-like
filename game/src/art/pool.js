@@ -23,7 +23,7 @@ export const POOL = { width: 960, deck: 436, water: 440, edge: 424, liftX: 84, l
 const BOARD = POOL.water - DROP, TALL = 158;   // how tall a grown person is here
 
 // What you swim in: a stripy top and shorts, and bare feet.
-export const swimLook = (look) => ({ ...look, top: 'tee', topColour: 'teal', trimColour: 'white', legs: 'shorts', legColour: 'navy', shoes: 'bare', hat: null, scarfColour: null, badge: null, extras: (look.extras ?? []).filter((e) => ['beard', 'hoop'].includes(e)) });
+export const swimLook = (look) => ({ ...look, top: 'tee', topColour: 'teal', trimColour: 'white', legs: 'shorts', legColour: 'navy', shoes: 'bare', hat: null, scarfColour: null, badge: null, feel: null, extras: (look.extras ?? []).filter((e) => ['beard', 'hoop'].includes(e)) });
 
 export function drawPool(ctx, screen, { at, name, season, time, shower = 0, t, guests = 0, you, dive = null, busy = false }) {
   const view = { ...screen, camera: 0 }, S = STYLE[at], air = airOf(at, { season, time, shower, t }), evening = eveningOf(at, time), w = view.width;
