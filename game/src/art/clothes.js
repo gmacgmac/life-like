@@ -1,4 +1,4 @@
-// The furniture that clothes live in (D158): the clothes corner by the door of Sainsbury's, your
+// The furniture that clothes live in (D158): the clothes corner of Sainsbury's, your
 // own wardrobe at home, and the changing room with its mirror. Drawing only.
 
 import { pieceOf } from '../engine/clothes.js';

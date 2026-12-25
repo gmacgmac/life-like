@@ -42,6 +42,11 @@ import { drawBusComing, drawBusRide, drawTrainComing, drawTrainRide, drawWalkHom
 // The park gate and the bus never shut, so you can always get home at night.
 const OPEN_LATE = ['park', 'bus', 'train', 'walk', 'hotel', 'river', 'mobile'];
 
+// The jobs with a shift of their own as well as the till.
+const SPECIAL = {
+  bakery: { kind: 'bake', code: 'KeyK', words: 'K  bake', body: 'Work the till, bake in the kitchen, or go shopping at half price?' },
+  sainsburys: { kind: 'dress', code: 'KeyC', words: 'C  clothes', body: 'Work the till, dress the customers, or go shopping at half price?' },
+};
 // "the Bakery", but just "Waitrose": a shop called by its own name takes no "the".
 const OWN_NAME = ['superdrug-easy', 'waitrose', 'sainsburys'];
 const called = (front, the = 'the') => (OWN_NAME.includes(front.shopId) ? front.name : `${the} ${front.name}`);
@@ -135,16 +140,17 @@ export function installStreetScene(core) {
       } else if (front?.kind === 'office') {
         g.office = { mode: 'jobs', index: 0 };
         g.state = 'office';
-      } else if (front?.kind === 'shop' && g.job?.shopId === front.shopId && g.job.id === 'bakery') {
+      } else if (front?.kind === 'shop' && g.job?.shopId === front.shopId && SPECIAL[g.job.id]) {
+        const { body, code, words, kind } = SPECIAL[g.job.id];
         g.confirm = {
           title: `${front.name}: you work here`,
-          body: 'Work the till, bake in the kitchen, or go shopping at half price?',
-          keys: `Enter / T  till     K  bake     ${stackKey()}S  shop     Esc  back`,
+          body,
+          keys: `Enter / T  till     ${words}     ${stackKey()}S  shop     Esc  back`,
           back: 'street',
           yes: () => startShift('counter'),
           alt: [
             { code: 'KeyT', run: () => startShift('counter') },
-            { code: 'KeyK', run: () => startShift('bake') },
+            { code, run: () => startShift(kind) },
             { code: 'KeyS', run: () => shopWith(front) },
             ...stackAlt(),
           ],

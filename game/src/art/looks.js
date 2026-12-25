@@ -25,12 +25,13 @@ function seeded(n) {
 const pick = (list, r) => list[Math.floor(r() * list.length)];
 const cache = new Map();
 
+const ordinary = (parts) => Object.keys(parts).filter((k) => !parts[k].bought);
 export function lookFromSeed(n) {
   if (cache.has(n)) return cache.get(n);
   const r = seeded(n);
   const older = r() < 0.22;
   // It is winter, so most people outside are in a coat.
-  const top = r() < 0.45 ? 'coat' : pick(Object.keys(TOP), r);
+  const top = r() < 0.45 ? 'coat' : pick(ordinary(TOP), r);
   const legs = top === 'dress' ? 'leggings' : pick(Object.keys(LEG), r);
   const look = {
     skin: pick(Object.keys(SKIN), r),
@@ -41,7 +42,7 @@ export function lookFromSeed(n) {
     trimColour: pick(['white', 'cream', 'grey', 'black'], r),
     legs,
     legColour: pick(['denim', 'charcoal', 'black', 'navy', 'brown', 'olive', 'grey'], r),
-    shoes: pick(Object.keys(SHOE_PART), r),
+    shoes: pick(ordinary(SHOE_PART), r),
     shoeColour: pick(Object.keys(SHOE), r),
     height: 0.9 + r() * 0.16,
     build: 0.94 + r() * 0.18,

@@ -34,23 +34,24 @@ export const TOP = {
     lapel: 'M42 63L54 82L63 65L67.5 74L57 94L53.5 94L36.5 73Z', belt: 'M30.6 106Q50 110 69.6 106V113Q50 117 30.4 113Z',
     lines: ['M55 93V147'], buttons: [[60, 99], [60, 122], [60, 135]],
   },
-  // The clothes from Sainsbury's (D158). `marks` are painted in the trim colour, over the seams.
+  // The clothes from Sainsbury's (D158), `bought` so passers-by never turn up in sandals in the snow.
+  // `marks` are painted in the trim colour, over the seams.
   puffer: {
-    body: 'M50 61C63 61 70 66 71 78Q74 84 71.5 91Q75 98 72 106Q75 113 72 121Q74 128 71 133Q69 138 63 138H37Q31 138 29 133Q26 128 28 121Q25 113 28 106Q25 98 28.5 91Q26 84 29 78C30 66 37 61 50 61Z', sleeves: 'long', puffy: true,
+    bought: true, body: 'M50 61C63 61 70 66 71 78Q74 84 71.5 91Q75 98 72 106Q75 113 72 121Q74 128 71 133Q69 138 63 138H37Q31 138 29 133Q26 128 28 121Q25 113 28 106Q25 98 28.5 91Q26 84 29 78C30 66 37 61 50 61Z', sleeves: 'long', puffy: true,
     lines: ['M28.6 91Q50 96 71.4 91', 'M28 106Q50 111 72 106', 'M28 121Q50 126 72 121', 'M55 76V137'],
     marks: [round(35, 68, 5.6), round(42, 72, 6), round(50, 74, 6.2), round(58, 72, 6), round(65, 67.5, 5.6)],
   },
   raincoat: {
-    body: 'M50 62C61 62 68 66 69 78L75 144Q75 150 69 150.5Q50 154 31 150.5Q25 150 25 144L31 78C32 66 39 62 50 62Z', sleeves: 'long',
+    bought: true, body: 'M50 62C61 62 68 66 69 78L75 144Q75 150 69 150.5Q50 154 31 150.5Q25 150 25 144L31 78C32 66 39 62 50 62Z', sleeves: 'long',
     hood: 'M32 68C31 57 69 57 69 68C69 78 60 81 51 81C41 81 32 78 32 68Z',
     lines: ['M55 80V151', 'M34 122L45 124', 'M63 124L71.6 122.5'], buttons: [[60, 91], [60.5, 106], [61, 121], [61.6, 136]],
   },
   summer: {
-    body: TRUNK, trim: COLLAR, sleeves: 'short',
+    bought: true, body: TRUNK, trim: COLLAR, sleeves: 'short',
     marks: ['M33 84Q50 88 67.4 84V89.5Q50 93.5 33 89.5Z', 'M33 95.5Q50 99.5 67.3 95.5V101Q50 105 33 101Z', 'M33 107Q50 111 67.2 107V112.5Q50 116.5 33 112.5Z'],
   },
   jumper: {
-    body: 'M50 62C61 62 67.5 66 68.5 78L69 121Q69 130 60 130H40Q31 130 31 121L31.5 78C32.5 66 39 62 50 62Z', sleeves: 'long', knit: true,
+    bought: true, body: 'M50 62C61 62 67.5 66 68.5 78L69 121Q69 130 60 130H40Q31 130 31 121L31.5 78C32.5 66 39 62 50 62Z', sleeves: 'long', knit: true,
     hem: 'M31 119Q50 123 69 119L68.8 124Q68 130 60 130H40Q32 130 31.2 124Z',
     marks: ['M37.5 66Q51 78 64.5 66L62 61.5Q51 69.5 40 61.5Z'],
     zigzag: 'M32 92L37.4 85.5L42.8 92L48.2 85.5L53.6 92L59 85.5L64.4 92L68.4 87.4',
@@ -74,9 +75,9 @@ export const SHOE_PART = {
   bare: { upper: 'M-4.6 -6H4.6Q6 1 12 4Q16 6 15.5 8.5Q15 10 13 10H-4Q-7 10 -7 6Z' },
   heel: { upper: 'M-7 -1Q-4 3 4 3Q12 3 16 8.5Q16 10 14 10H6Q2 5 -3 5V10H-7Z' },
   // Snow boots with a fluffy top, shiny wellies, and sandals you can see your toes in (D158).
-  snow: { upper: 'M-9 -18H8.5V-4Q18 -2 18.5 6V8H-9Z', sole: 'M-9.5 5.5H19V7.5Q19 10.5 15.5 10.5H-6Q-9.5 10.5 -9.5 7Z', fluff: [[-6, -19, 4.6], [0, -20, 5], [6, -19, 4.6]], laces: true },
-  welly: { upper: 'M-8.5 -24Q-8.5 -26 -6 -26H6Q8.5 -26 8.5 -24V-4Q18 -2.5 18 6V8H-8.5Z', sole: 'M-9 6H18.5V7.5Q18.5 10 15.5 10H-6Q-9 10 -9 7Z', shine: 'M-4 -20V-6' },
-  sandal: { foot: true, upper: 'M-7.5 7H17V8.5Q17 10.5 14 10.5H-5Q-7.5 10.5 -7.5 8.5Z', straps: ['M-5 -4.5Q0 -2 5 -4.5', 'M5.5 5.5Q8.5 -1 11.5 3.5'] },
+  snow: { bought: true, upper: 'M-9 -18H8.5V-4Q18 -2 18.5 6V8H-9Z', sole: 'M-9.5 5.5H19V7.5Q19 10.5 15.5 10.5H-6Q-9.5 10.5 -9.5 7Z', fluff: [[-6, -19, 4.6], [0, -20, 5], [6, -19, 4.6]], laces: true },
+  welly: { bought: true, upper: 'M-8.5 -24Q-8.5 -26 -6 -26H6Q8.5 -26 8.5 -24V-4Q18 -2.5 18 6V8H-8.5Z', sole: 'M-9 6H18.5V7.5Q18.5 10 15.5 10H-6Q-9 10 -9 7Z', shine: 'M-4 -20V-6' },
+  sandal: { bought: true, foot: true, upper: 'M-7.5 7H17V8.5Q17 10.5 14 10.5H-5Q-7.5 10.5 -7.5 8.5Z', straps: ['M-5 -4.5Q0 -2 5 -4.5', 'M5.5 5.5Q8.5 -1 11.5 3.5'] },
 };
 
 // Hair. `back` hangs behind the whole body and swings; `front` sits on the head and stays clear of
@@ -162,6 +163,8 @@ export const BADGE = {
     ['M48 91Q48 89 50 89H62Q64 89 64 91V93H48Z', '#D9544B'],
   ],
   w: [['M45 87H50L52 97L54 90H57L59 97L61 87H66L61.5 105H57.5L55.5 98L53.5 105H49.5Z', '#5FA046']],
+  // An orange with a leaf on it: the Sainsbury's uniform (D158).
+  orange: [[round(56, 96, 8.6), '#FFFBF2'], [round(56, 97.4, 5.6), '#F08A3C'], ['M56 92.4Q57 87.6 62 88.4Q61 93 56 92.4Z', '#6FAE6B']],
   // An envelope sealed with a rose-coloured blob: the post office uniform.
   letter: [
     ['M47 92Q47 90 49 90H63Q65 90 65 92V101Q65 103 63 103H49Q47 103 47 101Z', '#FFFDF8'],

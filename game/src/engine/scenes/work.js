@@ -21,12 +21,15 @@ import { planMistakes, makeStep, afterTraining, traineeOf, helperPay, TRAIN_STEP
 import { CHARACTERS } from '../../../data/characters.js';
 import { gotCar, NEW_CAR } from '../driving.js';
 import { seasonOn, showerAt } from '../seasons.js';
+import { streetOf } from '../street.js';
+import { STREET_NAMES } from '../travel.js';
 import { planSurprise } from '../surprises.js';
 import { installSurprises } from './surprises.js';
 import { makeSpecial } from '../specials.js';
 import { installSpecials } from './specials.js';
 import { installRecipes } from './recipes.js';
 import { SPECIALS } from '../../../data/specials.js';
+import { RAILS, planCustomers, newFitting, pickPiece, unpick, fittingStep, sillyWords } from '../dressing.js';
 import { afterShift, payFor, rankOf, isBoss, makeShelves, makeStackItem, rightShelf, makeDelivery, rightDeliveryAnswer, ALL_HERE } from '../promotion.js';
 
 export function installWorkScene(core) {
@@ -68,7 +71,7 @@ export function installWorkScene(core) {
       if (!input.tapped('Enter') && !input.tapped('Space')) return;
       const job = JOBS[o.index];
       if (!job.open) say(`${job.name} is coming soon!`);
-      else if (g.job?.id === job.id) say(`You already work at ${job.name}. Go to its door on the street.`);
+      else if (g.job?.id === job.id) say(`You already work at ${job.name}. Go to its door on ${STREET_NAMES[streetOf(job.shopId)]}.`);
       else startInterview(job);
     } else if (o.mode === 'interview') {
       const answers = o.questions[o.q].answers;
@@ -120,6 +123,15 @@ export function installWorkScene(core) {
       g.work = {
         kind, signColour: job.signColour, random, served: 0, round: makeRound(random, SHIFTS.van.size),
         vanX: 160, facing: 1, moving: false, seconds: 0, mistakesToday: 0, scold: null, bell: null, thanks: null,
+      };
+      g.state = 'work';
+      return;
+    }
+    if (kind === 'dress') {
+      const random = rng(Date.now());
+      g.work = {
+        kind, signColour: job.signColour, served: 0, customers: planCustomers(SHIFTS.dress.size, SHIFTS.dress.lunch, random), fit: newFitting(),
+        seconds: 0, mistakesToday: 0, scold: null, bell: null,
       };
       g.state = 'work';
       return;
@@ -472,6 +484,27 @@ export function installWorkScene(core) {
     else { w.order = null; w.phase = 'done'; }
   }
 
+  // Dressing the customers (D158): 1-4 takes a piece off each rail. A silly outfit is a mistake,
+  // and the same customer goes back in for the pieces that were wrong.
+  function updateDress(dt) {
+    const w = g.work, { trip } = w.customers[w.served] ?? {};
+    if (!trip) return;
+    if (w.fit.stage === 'choose') {
+      const d = digitTapped();
+      if (input.tapped('Backspace')) w.fit = unpick(w.fit);
+      else if (d >= 1 && d <= RAILS[0].length) {
+        w.fit = pickPiece(w.fit, d - 1);
+        beep({ freq: w.fit.stage === 'change' ? 420 : 560, length: 0.06, type: 'triangle', gain: 0.04 });
+      }
+      return;
+    }
+    const out = fittingStep(w.fit, trip, dt);
+    w.fit = out.fit;
+    if (out.event === 'wrong') mistake(sillyWords(trip, w.fit.picks));
+    else if (out.event === 'right') { w.scold = null; tillDone(); }
+    else if (out.event === 'next') { w.fit = newFitting(); finishOne(); }
+  }
+
   function updateWork(dt) {
     const w = g.work;
     // Paid and done for the day: your own go at a secret bake (D157), before you go home.
@@ -525,8 +558,8 @@ export function installWorkScene(core) {
     }
     // The break is not counted in the shift's time, so lunch never lowers the pay.
     if (w.lunch) { updateLunch(dt); return; }
-    // Nor is tidying up after a surprise, or making the food abroad.
-    if (!w.mess && w.phase !== 'make') w.seconds += dt;
+    // Nor is tidying up after a surprise, making the food abroad, or the changing room.
+    if (!w.mess && w.phase !== 'make' && (w.fit?.stage ?? 'choose') === 'choose') w.seconds += dt;
     if (w.scold) { w.scold.t -= dt; if (w.scold.t <= 0) w.scold = null; }
     if (w.kind === 'sort') { updateSort(dt); return; }
     if (w.kind === 'stack') { updateStack(dt); return; }
@@ -534,6 +567,7 @@ export function installWorkScene(core) {
     if (w.kind === 'train') { updateTrain(dt); return; }
     if (w.kind === 'van') { updateVan(dt); return; }
     if (w.kind === 'bake') { updateBake(dt); return; }
+    if (w.kind === 'dress') { updateDress(dt); return; }
     w.thanks = Math.max(0, w.thanks - dt);
     if (w.taught) { w.taught.t -= dt; if (w.taught.t <= 0) w.taught = null; }
     const c = w.customer;

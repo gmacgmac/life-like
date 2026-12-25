@@ -93,7 +93,7 @@ export const SHOPS = [
   },
   {
     // Sainsbury's (D158): as big as Waitrose and cheaper, but across town, so you pay for the bus
-    // or walk. Its clothes corner is by the door, in data/clothes.js.
+    // or walk. Its clothes corner is past the tills, in data/clothes.js.
     id: 'sainsburys',
     name: "Sainsbury's",
     sign: 'sainsburys',

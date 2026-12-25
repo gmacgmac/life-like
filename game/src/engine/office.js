@@ -87,6 +87,8 @@ export const SHIFTS = {
   train: { size: SHIFT_CUSTOMERS, lunch: LUNCH_AFTER, fast: 20, slow: 40 },
   // Two bowls and about three seconds in the oven an order, so fast is about 8 seconds.
   bake: { size: 10, lunch: 5, fast: 8, slow: 18 },
+  // Dressing the customers (D158): a sentence to read and three pieces to pick. The curtain is not timed.
+  dress: { size: 10, lunch: 5, fast: 10, slow: 24 },
 };
 
 export function shiftPay({ mistakes, seconds, customers = SHIFT_CUSTOMERS, pace = SHIFTS.counter, pays = PAY }) {

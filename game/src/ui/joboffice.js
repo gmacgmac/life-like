@@ -10,6 +10,7 @@ import { signBoard } from '../art/sign.js';
 import { SHADOW, alpha, lighter, darker, rr, dot, ball, fade, sprite } from '../art/paint.js';
 import { FLOOR, workWalls, workWindow, hangingLamps, evening, person, write, card, options } from '../art/workroom.js';
 import { JOBS, INTERVIEWER_LOOK } from '../../data/jobs.js';
+import { streetOf } from '../engine/street.js';
 import { bubble } from './office.js';
 import { paper } from './card.js';
 
@@ -39,12 +40,12 @@ export function drawOffice(ctx, { office, look: mine, job, view, t, uniformLook,
     options(ctx, q.answers.map((a) => a.text), office.index, 146, 64, 376);
     paper(ctx, view, view.height - 60, 'Up and down arrows or a number to choose  ·  Enter to answer', { least: 440 });
   } else if (office.mode === 'result') {
-    const { name, counter, place } = office.job;
+    const { name, counter, place, shopId } = office.job;
     // A counter or a job abroad has nothing on shelves, so there is no staff discount to mention.
     const perk = counter || place ? 'Wear your uniform at work.' : 'Wear your uniform at work, and you pay half price there.';
     bubble(ctx, asker + 30, FLOOR - 176, office.passed ? `You're hired! Welcome to ${name}. ${perk}` : 'Sorry, not this time. You can try again!', { max: 360 });
     paper(ctx, view, view.height - 60, office.passed ? (place ? `Enter: back outside  ·  press Enter at ${name} to work a shift`
-      : `Enter: back to the street  ·  go to work at the ${counter ? 'post office' : 'shop'} door`)
+      : `Enter: back to the street  ·  go to work at the ${counter ? 'post office' : 'shop'} door${streetOf(shopId) === 'high' ? ' on the High Street' : ''}`)
       : 'Enter: try again  ·  Esc: leave', { least: 440, tone: office.passed ? 'mint' : 'cream' });
   }
 }

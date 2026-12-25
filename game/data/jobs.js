@@ -23,7 +23,13 @@ export const JOBS = [
     uniform: { top: 'tee', topColour: 'cream', trimColour: 'green', badge: 'w' },
     signColour: '#5A8F29',
   },
-  { id: 'sainsburys', name: "Sainsbury's", open: false, signColour: '#E07A2A' },
+  {
+    id: 'sainsburys', name: "Sainsbury's", shopId: 'sainsburys', open: true, dresses: true,
+    questions: 3,
+    // Orange, with a little orange on the chest (D158).
+    uniform: { top: 'tee', topColour: 'orange', trimColour: 'white', badge: 'orange' },
+    signColour: '#E07A2A',
+  },
   {
     id: 'bakery', name: 'Bakery', shopId: 'bakery', open: true, bakes: true,
     questions: 3,
