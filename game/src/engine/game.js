@@ -37,6 +37,8 @@ import { installClothesScene } from './scenes/clothes.js';
 import { newClothes } from './clothes.js';
 import { installSpottingScene } from './scenes/spotting.js';
 import { noDecor } from './decor.js';
+import { installStoryScene } from './scenes/story.js';
+import { newStory } from './story.js';
 import { newBook } from './recipebook.js';
 import { moodOf, stepFeelings } from './mood.js';
 import { stayOver } from './hotels.js';
@@ -78,6 +80,8 @@ export function createGame(canvas) {
     recipes: newBook(), bakeSales: null,
     // The clothes you own and wear, the changing room you are in, and the last day the weather was too much (D158).
     clothes: newClothes(), fitting: null, felt: null,
+    // The missions you have done, the scene being acted out, and the toy shop (D159).
+    story: newStory(), scene: null, toys: null,
     clock: 0,
     view: { ...VIEW, camera: 0 },
   };
@@ -101,7 +105,7 @@ export function createGame(canvas) {
     carriedLetters: () => (g.letters ?? []).filter((l) => l.carried),
     say: (text, seconds = 2.6) => { g.toast = { text, t: seconds }; },
     // Hungry or tired and you walk slowly (D90, D110).
-    walkSpeed: () => WALK_SPEED * Math.min(walkFactor(g.hunger), tiredFactor(g.energy)),
+    walkSpeed: () => WALK_SPEED * Math.min(walkFactor(g.hunger), tiredFactor(g.energy)) * core.storySpeed(),
     // Everyone else gets a look of their own, made from a number they carry, so the crowd is
     // full of different people and nobody is a copy of you.
     npcLook: (i) => lookFromSeed(i),
@@ -123,7 +127,7 @@ export function createGame(canvas) {
   core.catalogue = catalogueFor(core.shop);
 
   // Each scene installs its actions on `core` and returns what it does in each state.
-  const scenes = [installShopScene, installStreetScene, installWorkScene, installPostScene, installHomeScene, installPlacesScene, installHotelScene, installRiverScene, installHomesScene, installDriveScene, installClothesScene, installHomeShopScene, installSpottingScene]
+  const scenes = [installShopScene, installStreetScene, installWorkScene, installPostScene, installHomeScene, installPlacesScene, installHotelScene, installRiverScene, installHomesScene, installDriveScene, installClothesScene, installStoryScene, installHomeShopScene, installSpottingScene]
     .map((install) => install(core));
   const handlers = (kind) => Object.assign({}, ...scenes.map((s) => s[kind]));
   const UPDATE = handlers('update');
@@ -146,7 +150,7 @@ export function createGame(canvas) {
     if (crossed(was.time, g.time, NIGHT)) core.say("It's getting dark! The shops are closing. Go home to bed.", 4);
     else if (crossed(was.time, g.time, VERY_LATE)) core.say("It's very late! Go to bed, or you'll fall asleep where you are.", 4);
     else if (was.energy >= TIRED_BELOW && g.energy < TIRED_BELOW) core.say("You're getting sleepy. Bedtime soon!", 3.5);
-    if (g.time >= MIDNIGHT && ['street', 'park', 'home', 'shop', 'homeshop', 'walk', ...PLACE_IDS].includes(g.state)) core.fallAsleep();
+    if (g.time >= MIDNIGHT && ['street', 'park', 'home', 'shop', 'homeshop', 'toyshop', 'walk', ...PLACE_IDS].includes(g.state)) core.fallAsleep();
   }
 
   function update(dt) {
@@ -309,7 +313,7 @@ export function createGame(canvas) {
       player: { ...newPlayer(), ...r.player },
       state: r.place, camera: 0,
       day: r.day, hunger: r.hunger, store: r.store, graffiti: r.graffiti, tab: r.tab, time: r.time, energy: r.energy, lists: r.lists, ownList: r.ownList, planeTicket: r.planeTicket, booking: r.booking, card: r.card,
-      home: r.home, decor: r.decor, sightings: r.sightings, recipes: r.recipes, clothes: r.clothes, stamps: r.stamps, stampSales: r.stampSales, euros: r.euros, ecard: r.ecard, abroadJobs: r.abroadJobs,
+      home: r.home, decor: r.decor, sightings: r.sightings, story: r.story, recipes: r.recipes, clothes: r.clothes, stamps: r.stamps, stampSales: r.stampSales, euros: r.euros, ecard: r.ecard, abroadJobs: r.abroadJobs,
       vanRounds: r.vanRounds, car: r.car, fines: r.fines,
     });
     if (g.state === 'park' || PLACE_IDS.includes(g.state)) g.street = null;

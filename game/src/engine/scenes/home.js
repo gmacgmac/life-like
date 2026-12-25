@@ -31,7 +31,7 @@ import { CAR_STOPS, VAN_ROUNDS_FOR_CAR } from '../driving.js';
 import { SWAPS, SWAP_FEE, swapMoney, euro, E_CARD_LIMIT } from '../currency.js';
 import { COUNTRIES } from '../../../data/postcards.js';
 import { drawTaxiRide } from '../../ui/rides.js';
-import { drawHome, drawPhone, PHONE_APPS, TAXI_STOPS } from '../../ui/home.js';
+import { drawHome, drawPhone, phoneApps, TAXI_STOPS } from '../../ui/home.js';
 
 export function installHomeScene(core) {
   const { g, ctx, input, VIEW, say, newPlayer, clamp, round2, walkSpeed, carriedLetters, ALL_PRODUCTS, makeRequestId, makeLetterId } = core;
@@ -292,6 +292,7 @@ export function installHomeScene(core) {
     return core.deliverFurniture();
   }
 
+  const apps = () => phoneApps(core.hasStory());
   // Where the phone was taken out, as Uber's stops name it: the caravan counts as the park.
   const phoneHere = () => {
     if (g.phone.back === 'street') return g.street?.id === 'high' ? 'high' : 'street';
@@ -331,9 +332,9 @@ export function installHomeScene(core) {
     const enter = input.tapped('Enter') || input.tapped('Space');
     if (!ph.app) {
       if (input.tapped('Escape') || input.tapped('KeyP') || input.tapped('Backspace')) { close(); return; }
-      if (input.tapped('ArrowUp')) ph.index = (ph.index + PHONE_APPS.length - 1) % PHONE_APPS.length;
-      if (input.tapped('ArrowDown')) ph.index = (ph.index + 1) % PHONE_APPS.length;
-      if (enter) Object.assign(ph, { app: PHONE_APPS[ph.index].id, index: 0, message: null });
+      if (input.tapped('ArrowUp')) ph.index = (ph.index + apps().length - 1) % apps().length;
+      if (input.tapped('ArrowDown')) ph.index = (ph.index + 1) % apps().length;
+      if (enter) Object.assign(ph, { app: apps()[ph.index].id, index: 0, message: null });
       if (enter && ph.app === 'stayaway') Object.assign(ph, { hotel: null, nights: 1, index: Math.max(0, HOTEL_IDS.indexOf(phoneHere())) });
       if (enter && ph.app === 'taxi' && skipsFares()) ph.message = `B: ride without paying (\u2212${REPUTATION_FOR_HABIT} reputation)`;
       return;
@@ -352,6 +353,7 @@ export function installHomeScene(core) {
     }
     if (ph.app === 'spotting') core.spottingApp(ph);
     if (ph.app === 'recipes') core.recipesApp(ph);
+    if (ph.app === 'memories') core.memoryApp(ph);
     if (ph.app === 'bustum' && input.tapped('ArrowLeft')) ph.index = (ph.index + KINDS.length - 1) % KINDS.length;
     if (ph.app === 'bustum' && input.tapped('ArrowRight')) ph.index = (ph.index + 1) % KINDS.length;
     if (ph.app !== 'taxi') { if (enter) Object.assign(ph, { app: null, index: 0 }); return; }
@@ -567,7 +569,7 @@ export function installHomeScene(core) {
     drawPhone(ctx, {
       phone: g.phone, here: uberHere(), purse: g.purse, reputation: g.reputation, day: g.day,
       hunger: g.hunger, job: g.job ? `${getJob(g.job.id)?.name} · ${rankOf(g.job).name}${toNext(g.job) === null ? '' : ` (${toNext(g.job)} to go)`}${isBoss(g.job) ? ` · Training ${g.job.trainShifts ?? 0}/3${g.job.helpers ? ` · Helpers ${g.job.helpers}` : ''}` : ''}` : null, stock: g.stock,
-      letters: carriedLetters(), view: VIEW, buses: bustum(), hotels: stayAwayView(), bank: loydsView(), home: g.home ?? 'caravan', euros: g.euros ?? 0, car: carView(), homeShop: g.phone.app === 'homeshop' ? core.homeShopView() : null, postcards: g.phone.app === 'postcards' ? core.postcardView() : null, spotting: g.phone.app === 'spotting' ? core.spottingView() : null, recipes: g.phone.app === 'recipes' ? core.recipesView(g.phone.index) : null,
+      letters: carriedLetters(), view: VIEW, buses: bustum(), hotels: stayAwayView(), bank: loydsView(), home: g.home ?? 'caravan', euros: g.euros ?? 0, car: carView(), homeShop: g.phone.app === 'homeshop' ? core.homeShopView() : null, postcards: g.phone.app === 'postcards' ? core.postcardView() : null, spotting: g.phone.app === 'spotting' ? core.spottingView() : null, story: core.hasStory(), memories: g.phone.app === 'memories' ? core.memoryView() : null, recipes: g.phone.app === 'recipes' ? core.recipesView(g.phone.index) : null,
     });
   }
 

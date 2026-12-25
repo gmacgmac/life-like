@@ -47,20 +47,22 @@ export function installPostScene(core) {
         const letter = carried[p.index];
         const out = keepLetter({ purse: g.purse, reputation: g.reputation, letters: g.letters }, letter.id, Math.random);
         Object.assign(g, { purse: out.purse, reputation: out.reputation, letters: out.letters });
+        core.keptLetter();
         Object.assign(p, { mode: 'kept', letter, inside: out.inside, t: 0 });
         beep({ freq: 180, length: 0.25, type: 'triangle', gain: 0.05 });
         return;
       }
       if (enter) {
         p.letter = carried[p.index];
+        p.free = core.freePost();
         p.tries = 0;
         p.typed = '';
         p.message = null;
         p.mode = p.letter.stamped ? 'type' : 'stamp';
       }
     } else if (p.mode === 'stamp' && enter) {
-      if (!canBuyStamp(g.purse, p.letter)) { p.message = 'You need 50p for a stamp. A job pays!'; return; }
-      g.purse = round2(g.purse - STAMP_PRICE);
+      if (!p.free && !canBuyStamp(g.purse, p.letter)) { p.message = 'You need 50p for a stamp. A job pays!'; return; }
+      if (!p.free) g.purse = round2(g.purse - STAMP_PRICE);
       p.letter = { ...p.letter, stamped: true };
       g.letters = g.letters.map((l) => (l.id === p.letter.id ? p.letter : l));
       scanBeep();
@@ -75,7 +77,10 @@ export function installPostScene(core) {
       if (!enter || !p.typed.trim()) return;
       const result = attempt(p.letter, p.typed, p.tries);
       if (result === 'sent') {
-        Object.assign(g, sent({ purse: g.purse, reputation: g.reputation, letters: g.letters }, p.letter.id));
+        // Posted for your promise to the postmaster (D159), nobody pays you.
+        const letters = p.free ? g.letters.map((l) => ({ ...l, pay: 0 })) : g.letters, left = g.letters.filter((l) => l.id !== p.letter.id);
+        Object.assign(g, sent({ purse: g.purse, reputation: g.reputation, letters }, p.letter.id), { letters: left });
+        if (p.free) core.postedFree();
         tillDone();
         p.mode = 'done';
       } else if (result === 'retry') {
@@ -102,7 +107,7 @@ export function installPostScene(core) {
     update: { post: updatePost },
     draw: {
       post: () => drawPost(ctx, {
-        post: g.post, carried: carriedLetters(), character: g.character, look: core.myLook(), purse: g.purse, view: VIEW, t: g.clock,
+        post: g.post, carried: carriedLetters(), character: g.character, look: core.myLook(), purse: g.purse, view: VIEW, t: g.clock, free: core.freePost(), posted: core.lettersPosted(),
       }),
     },
     click: {},

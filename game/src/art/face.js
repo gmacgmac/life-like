@@ -1,4 +1,4 @@
-// Faces that show how somebody feels (D149): happy, extra happy, calm, sleepy, hungry or cross. In
+// Faces that show how somebody feels (D149): happy, extra happy, calm, sleepy, hungry, sad or cross. In
 // the head's own space (parts.js), so a face goes wherever its head goes.
 
 import { dot, alpha } from './paint.js';
@@ -12,9 +12,10 @@ const line = (ctx, d, colour, width) => { ctx.strokeStyle = colour; ctx.lineWidt
 
 const BROWS = {
   hungry: 'M47.5 24.5Q52 20.5 57 20M67.5 20Q72 20.5 75.5 24', cross: 'M47 19.5L59 24.5M75.8 20L67 24.5',
+  sad: 'M47.5 25Q53 22.5 58 18M67 18Q71 22.5 75.8 24.5',
   sleepy: 'M47.5 24.5Q52 19.5 58 20.5M67 20.5Q72 19.5 75.5 24', glad: 'M48.5 20Q54 16 59.5 19M67 19Q71.5 16.5 75.5 20',
 };
-const MOUTHS = { calm: 'M56.5 46Q63 51.5 69.5 46', sleepy: 'M59 47.5Q63 49.5 67 47.5', cross: 'M56.5 50Q63 44 69.5 50', hungry: 'M55.5 49Q58.5 45 61.5 48.5Q64.5 52 67 48.5Q69 46 71 48', asleep: 'M58 47Q63 51 68 47' };
+const MOUTHS = { calm: 'M56.5 46Q63 51.5 69.5 46', sleepy: 'M59 47.5Q63 49.5 67 47.5', cross: 'M56.5 50Q63 44 69.5 50', sad: 'M57.5 50.5Q63 45.5 68.5 50.5', hungry: 'M55.5 49Q58.5 45 61.5 48.5Q64.5 52 67 48.5Q69 46 71 48', asleep: 'M58 47Q63 51 68 47' };
 
 // `blink` shuts the eyes for a moment, `glance` is where they look (-1 behind to 1 ahead) and
 // `yawn` runs 0 to 1. A beard hides lips, so its mouth is drawn lighter.
@@ -27,7 +28,7 @@ export function drawFace(ctx, { mood, skin, hair, beard = false, asleep = false,
   if (shut) line(ctx, 'M49 33.5Q54.5 38 60 33.5M66 33.5Q70.5 38 75 33.5', skin.line, 2.3);
   else if (mood === 'glad') line(ctx, 'M48.8 35.5Q54.5 27 60.2 35.5M65.8 35.5Q70.4 27.5 75 35.5', PUPIL, 2.9);
   else {
-    const down = mood === 'hungry' ? 2.4 : mood === 'sleepy' ? 3 : 0.6;
+    const down = mood === 'hungry' || mood === 'sad' ? 2.4 : mood === 'sleepy' ? 3 : 0.6;
     EYES.forEach(([x, y, rx, ry], i) => {
       dot(ctx, x, y, rx, '#FFFDFB', ry);
       const px = x + 1 + glance * 1.7 + (mood === 'cross' ? (i ? -1.6 : 1) : 0), r = i ? 3.7 : 4.1;

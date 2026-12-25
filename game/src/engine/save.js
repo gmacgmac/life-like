@@ -15,6 +15,7 @@ import { HOMES, homeOf } from './homes.js';
 import { abroadJob } from './workabroad.js';
 import { decorFrom, noDecor } from './decor.js';
 import { bookFrom } from './spotting.js';
+import { newStory, storyFrom } from './story.js';
 import { bookFrom as recipesFrom, newBook } from './recipebook.js';
 import { clothesFrom, newClothes } from './clothes.js';
 import { isStamp, MAX_STAMPS } from './stamps.js';
@@ -28,7 +29,7 @@ const ids = (list) => (list ?? []).filter(Boolean).map((p) => p.id);
 const carried = (list) => (list ?? []).filter(Boolean).map((p) => ({ id: p.id, paid: p.paid, slices: p.slices }));
 const PLACE = { shop: 'shop', info: 'shop', putback: 'shop', scan: 'shop', receipt: 'shop',
   street: 'street', bus: 'street', walk: 'street', trade: 'street', secondhand: 'street', office: 'street', work: 'street', post: 'street',
-  park: 'park', home: 'park', boat: 'seaside', estate: 'street', stampsell: 'street', homeshop: 'street', moneyshop: 'airport', ...Object.fromEntries(PLACE_IDS.map((id) => [id, id])) };
+  park: 'park', home: 'park', boat: 'seaside', estate: 'street', stampsell: 'street', homeshop: 'street', toyshop: 'street', moneyshop: 'airport', ...Object.fromEntries(PLACE_IDS.map((id) => [id, id])) };
 
 const hotelDoorX = (g) => g.hotel.outside.x ?? g.street?.fronts.find((f) => f.kind === 'hotel')?.doorX ?? 400;
 
@@ -50,7 +51,7 @@ export function snapshot(g) {
   // In your car (D141), you are saved where you set off from: the drive starts again.
   const at = inHotel ? g.hotel.outside.state : { confirm: g.confirm?.back, phone: g.phone?.back, taxi: g.taxi?.to, drive: g.drive?.back,
     work: g.work?.back, office: g.office?.back,
-    dock: g.dock?.back, river: g.river?.back, cardstand: g.cardStand?.back, foxwon: g.foxWon?.back, clothes: g.fitting?.back,
+    dock: g.dock?.back, river: g.river?.back, cardstand: g.cardStand?.back, foxwon: g.foxWon?.back, clothes: g.fitting?.back, scene: g.scene?.back,
     bus: PLACE_OF_STOP[g.bus?.to] ?? 'bus' }[g.state] ?? g.state;
   const outsideHome = at === 'home' ? homeOf(g.home).place ?? null : null;
   const place = g.state === 'select' ? null : outsideHome ?? PLACE[at] ?? 'street';
@@ -92,6 +93,7 @@ export function snapshot(g) {
     place,
     home: g.home ?? 'caravan',
     decor: g.decor ?? noDecor(),
+    story: g.story ?? newStory(),
     sightings: g.sightings ?? [],
     recipes: g.recipes ?? newBook(),
     clothes: g.clothes ?? newClothes(),
@@ -110,9 +112,9 @@ export function snapshot(g) {
     streetSeed: g.streetSeed ?? null,
     // Walking home, you are saved home: on your own street.
     streetId: g.state === 'bus' ? g.bus.to : g.state === 'walk' || outsideHome === 'street' ? 'home' : inHotel && at === 'street' ? 'high' : g.street?.id ?? 'home',
-    // Requesters are rebuilt from `requests`, so only the ordinary crowd is stored here.
+    // Whoever is waiting with a mission is rebuilt from your story, and requesters from `requests`, so only the ordinary crowd is stored here.
     // Off the bus you meet that street's own crowd, not the one you left.
-    people: place === 'street' && g.street && !['bus', 'walk'].includes(g.state) ? g.street.people.filter((p) => !p.request).map((p) => ({
+    people: place === 'street' && g.street && !['bus', 'walk'].includes(g.state) ? g.street.people.filter((p) => !p.request && !p.story).map((p) => ({
       look: p.look, x: p.x, home: p.home, facing: p.facing, speed: p.speed,
       missing: ids(p.missing), wants: ids(p.wants), bought: ids(p.bought),
       eagerness: p.eagerness, money: p.money, patience: p.patience,
@@ -230,6 +232,7 @@ export function restore(saved, deps) {
     player: homeDoor ? { ...saved.player, x: homeDoor + 60 } : saved.player,
     home: HOMES[saved.home] ? saved.home : 'caravan',
     decor: decorFrom(saved.decor, saved.home),
+    story: storyFrom(saved.story, character.id),
     sightings: bookFrom(saved.sightings),
     recipes: recipesFrom(saved.recipes),
     clothes: clothesFrom(saved.clothes),

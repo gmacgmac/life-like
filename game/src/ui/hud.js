@@ -384,6 +384,7 @@ const HELP = {
     ['N', 'work door, Boss: train new staff'],
     ['R', 'work door: your helper works (half pay)'],
     ['!', 'someone with a request: bring it for a reward'],
+    ['\u2605', 'somebody in your story is waiting: Enter to talk'],
     ['P', 'your phone: Uber, Bustum, Stay Away, Loyds, Homes, shop, wallet, things'],
     ['G', 'by a brick wall: spray your name (bad!)'],
     ['B', 'your bad habit, where you can do it (bad!)'],
@@ -391,6 +392,8 @@ const HELP = {
     ['C', 'at your own door: plug in your electric car'],
     ['N', 'start a new game'],
   ],
+  scene: [['Enter', 'hear what they say next']],
+  toyshop: [['\u2190 \u2191 \u2192 \u2193', 'look at the toys'], ['Enter', 'buy it, or swap yours for it'], ['Esc', 'go back outside']],
   homeshop: [
     ['\u2190 \u2192', 'walk round the shop'],
     ['Enter', 'buy the thing you are next to, or go out of the door'],
@@ -571,7 +574,7 @@ const HELP = {
   ],
 };
 const HELP_FOR = {
-  homeshop: 'homeshop', clothes: 'clothes',
+  homeshop: 'homeshop', clothes: 'clothes', scene: 'scene', toyshop: 'toyshop',
   shop: 'shop', info: 'shop', putback: 'till', scan: 'till', receipt: 'till',
   street: 'street', confirm: 'street', trade: 'trade', secondhand: 'secondhand',
   office: 'office', post: 'post', park: 'park', home: 'home', phone: 'phone', taxi: 'ride', bus: 'ride', seaside: 'seaside', walk: 'ride', airport: 'places', italy: 'places', france: 'places', spain: 'places', lobby: 'hotel', lift: 'hotel', room: 'hotel', pool: 'pool', boat: 'boat', foxwon: 'foxwon', river: 'river', dock: 'dock', estate: 'estate', stampsell: 'stampsell', moneyshop: 'moneyshop', cardstand: 'cardstand', drive: 'drive', garage: 'garage',

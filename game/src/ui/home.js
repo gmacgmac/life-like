@@ -18,6 +18,7 @@ import { HOMES, FOR_SALE, COMING_SOON } from '../engine/homes.js';
 import { SWAPS, SWAP_FEE } from '../engine/currency.js';
 import { drawTablePanel } from './stamps.js';
 import { drawDecorPanel, drawHolding, drawHomeShopApp } from './decor.js';
+import { drawMemoryBook } from './story.js';
 import { drawPostcardApp } from './postcards.js';
 import { drawSpottingApp, heart } from './spotting.js';
 import { drawRecipesApp } from './recipes.js';
@@ -196,7 +197,7 @@ function morning(ctx, view, day, fellAsleep, arrived = [], sold = null) {
   text(ctx, 'Press Enter', view.width / 2, (van ? 302 : 262) + (sold ? 40 : 0), { size: 12, colour: MUTED, align: 'center' });
 }
 
-export const PHONE_APPS = [
+const APPS = [
   // The ride app is called Uber, like the real one (D121); inside the game it is still the taxi.
   { id: 'taxi', name: 'Uber', icon: '🚗', colour: '#F2D04A' },
   // Your own car (D141), from the post office after five van rounds.
@@ -214,7 +215,10 @@ export const PHONE_APPS = [
   { id: 'spotting', name: 'Spotting book', icon: '🔍', colour: '#B9DDE6' },
   // Your secret bakes and the riddles still to solve (D157).
   { id: 'recipes', name: 'Recipe book', icon: '🧁', colour: '#F8D9A8' },
+  // A photo for every mission in your story (D159), for a character who has one.
+  { id: 'memories', name: 'Memory book', icon: '📸', colour: '#D9C7F0', story: true },
 ];
+export const phoneApps = (story) => APPS.filter((a) => !a.story || story);
 export const TAXI_STOPS = [
   { id: 'street', name: 'The shops' },
   { id: 'park', name: 'Home' },
@@ -222,7 +226,7 @@ export const TAXI_STOPS = [
 ];
 
 // The phone, held up on the right of the screen (D89).
-export function drawPhone(ctx, { phone, here, purse, reputation, day, hunger, job, stock, letters, view, buses, hotels, bank, home = 'caravan', euros = 0, car = null, homeShop = null, postcards = null, spotting = null, recipes = null }) {
+export function drawPhone(ctx, { phone, here, purse, reputation, day, hunger, job, stock, letters, view, buses, hotels, bank, home = 'caravan', euros = 0, car = null, homeShop = null, postcards = null, spotting = null, recipes = null, memories = null, story = false }) {
   ctx.fillStyle = 'rgba(28, 24, 18, 0.35)';
   ctx.fillRect(0, 0, view.width, view.height);
   const x = view.width - 330, y = 30, w = 270, h = 480;
@@ -236,6 +240,7 @@ export function drawPhone(ctx, { phone, here, purse, reputation, day, hunger, jo
   const title = (s) => text(ctx, s, x + w / 2, y + 74, { size: 17, weight: 700, align: 'center' });
 
   if (!phone.app) {
+    const PHONE_APPS = phoneApps(story);
     title('My phone');
     // The apps share the screen: more apps, slimmer rows.
     const row = Math.min(48, Math.floor((h - 128) / PHONE_APPS.length)), tall = row - 6;
@@ -245,8 +250,8 @@ export function drawPhone(ctx, { phone, here, purse, reputation, day, hunger, jo
       ctx.fillStyle = a.colour;
       roundRect(ctx, ix, ay, iw, tall, 14); ctx.fill();
       if (on) { ctx.strokeStyle = INK; ctx.lineWidth = 3; ctx.stroke(); }
-      text(ctx, a.icon, ix + 38, ay + tall / 2 + 8, { size: 22, align: 'center' });
-      text(ctx, a.name, ix + 76, ay + tall / 2 + 6, { size: 17, weight: on ? 700 : 500 });
+      text(ctx, a.icon, ix + 38, ay + tall / 2 + 8, { size: Math.min(22, tall), align: 'center' });
+      text(ctx, a.name, ix + 76, ay + tall / 2 + 6, { size: Math.min(17, tall - 5), weight: on ? 700 : 500 });
     });
   } else if (phone.app === 'taxi') {
     title('🚗  Uber');
@@ -388,6 +393,10 @@ export function drawPhone(ctx, { phone, here, purse, reputation, day, hunger, jo
   if (spotting) {
     title('🔍  Spotting book');
     drawSpottingApp(ctx, { x: ix, y: y + 88, w: iw, ...spotting });
+  }
+  if (memories) {
+    title('📸  Memory book');
+    drawMemoryBook(ctx, { x: ix, y: y + 86, w: iw, ...memories });
   }
   if (recipes) {
     title('🧁  Recipe book');

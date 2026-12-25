@@ -21,6 +21,7 @@ import {
 import { drawBakeStand } from '../../art/bakestand.js';
 import { drawClothesCorner } from '../../art/clothes.js';
 import { newClothes } from '../clothes.js';
+import { newStory } from '../story.js';
 import { CLOTHES, SLOTS } from '../../../data/clothes.js';
 import { seasonOn } from '../seasons.js';
 import { drawSeasonBackdrop, drawSeasonOverlay } from '../../art/season.js';
@@ -81,7 +82,7 @@ export function installShopScene(core) {
       g.requests = [];
       g.letters = [];
       Object.assign(g, {
-        feelings: null, day: 1, hunger: 100, time: WAKE, energy: FULL_ENERGY, store: [], graffiti: [], home: 'caravan', stamps: [], stampSales: null, euros: 0, ecard: { owed: 0 }, abroadJobs: {}, vanRounds: 0, car: false, fines: [], drive: null, decor: noDecor(), homeShop: null, sightings: [], recipes: newBook(), bakeSales: null, clothes: newClothes(), fitting: null, felt: null, lookout: null, fox: null, foxWon: null,
+        feelings: null, day: 1, hunger: 100, time: WAKE, energy: FULL_ENERGY, store: [], graffiti: [], home: 'caravan', stamps: [], stampSales: null, euros: 0, ecard: { owed: 0 }, abroadJobs: {}, vanRounds: 0, car: false, fines: [], drive: null, decor: noDecor(), homeShop: null, sightings: [], story: newStory(), scene: null, toys: null, recipes: newBook(), bakeSales: null, clothes: newClothes(), fitting: null, felt: null, lookout: null, fox: null, foxWon: null,
         card: { owed: 0 }, booking: null,
         tab: character.owes ? newTab(character.owes) : null, lists: emptyHands(),
       });

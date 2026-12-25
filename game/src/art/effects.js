@@ -178,7 +178,7 @@ export function drawGlowRing(ctx, x, y, t = 0) {
 // want" and "I'm looking for" are different customers.
 // Long sentences wrap onto more lines and the bubble grows upwards, so words never spill
 // out of it; it is also kept on screen. `y` is the bottom of the bubble, where the tail starts.
-export function drawSpeech(ctx, x, y, text, { max = 300, cross = false, size = 13, weight = 600 } = {}) {
+export function drawSpeech(ctx, x, y, text, { max = 300, cross = false, size = 13, weight = 600, lean = 0 } = {}) {
   ctx.save();
   ctx.font = `${weight} ${size}px ${ROUNDED}`;
   const lines = wrapWords(ctx, text, max - 32);
@@ -186,7 +186,7 @@ export function drawSpeech(ctx, x, y, text, { max = 300, cross = false, size = 1
   const step = size + 5;
   const h = 16 + lines.length * step;
   const screen = ctx.canvas.width / (ctx.getTransform().a || 1);
-  const left = Math.max(8, Math.min(x - w / 2, screen - 8 - w));
+  const left = Math.max(8, Math.min(x - w / 2 + lean * (w / 2 - 34), screen - 8 - w));
   const top = y - h, r = Math.min(17, h / 2), tail = Math.max(left + r + 7, Math.min(x, left + w - r - 9));
   const shape = (dy) => {
     ctx.beginPath(); ctx.roundRect(left, top + dy, w, h, r);

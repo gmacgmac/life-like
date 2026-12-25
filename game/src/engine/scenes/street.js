@@ -14,6 +14,8 @@ import {
 } from '../../art/effects.js';
 import { drawStreetBanner } from '../../ui/hud.js';
 import { drawStreetHud } from '../../ui/card.js';
+import { drawGoalSlip } from '../../ui/story.js';
+import { drawMissionStar } from '../../art/story.js';
 import { drawTradePanel, drawSecondhand } from '../../ui/screens.js';
 import {
   buildStreet, updateStreet, updateCars, nearestPerson, frontAt, placeRequesters, placeLetterPeople,
@@ -55,6 +57,12 @@ export function installStreetScene(core) {
   const { g, ctx, input, VIEW, say, newPlayer, clamp, round2, walkSpeed, carriedLetters, productById, npcLook, ALL_PRODUCTS, makeRequestId } = core;
   // Defined by other scenes, which may be installed after this one.
   const goToPark = (...a) => core.goToPark(...a);
+  // The toy shop only opens for the present in Rae's story (D159); until then its door is a wall.
+  const frontHere = () => { const x = g.player.x, f = frontAt(g.street, x);
+    if (f?.kind === 'toyshop' && !core.toyShopOpen()) return null;
+    // Right beside somebody in your story, Enter is for them and not for the door behind.
+    return f && peopleOut() && g.street.people.some((p) => p.story && Math.abs(p.x - x) < Math.min(90, Math.abs(f.doorX - x))) ? null : f;
+  };
   const startRun = (...a) => core.startRun(...a);
   const startShift = (...a) => core.startShift(...a);
   // Work your step has unlocked (D138), offered at your work door beside the usual.
@@ -87,12 +95,13 @@ export function installStreetScene(core) {
 
     updateStreet(street, dt);
     updateCars(street, dt);
+    core.placeStoryPerson(street);
     for (const p of street.people) if (p.thanked > 0) p.thanked -= dt;
     street.people = street.people.filter((p) => !(p.thanked !== undefined && p.thanked <= 0));
 
     street.bannerT = Math.max(0, (street.bannerT ?? 0) - dt);
     const person = peopleOut() ? nearestPerson(street, player.x) : null;
-    const front = frontAt(street, player.x);
+    const front = frontHere();
     if (input.tapped('KeyG')) sprayHere();
     if (input.tapped('KeyC') && front?.kind === 'mobile' && g.home === front.home) core.plugInCar();
     if (input.tapped('KeyB')) streetHabit(person);
@@ -176,9 +185,15 @@ export function installStreetScene(core) {
           yes: () => startRun(g.character, Date.now(), true, front.shopId),
         };
         g.state = 'confirm';
+      } else if (front?.kind === 'toyshop') {
+        core.openToyShop();
       } else if (front?.kind === 'secondhand') {
-        if (g.stock.length) { g.secondhand = { index: 0 }; g.state = 'secondhand'; }
+        const sell = () => { g.secondhand = { index: 0 }; g.state = 'secondhand'; };
+        if (core.scooterForSale()) core.askScooter(sell);
+        else if (g.stock.length) sell();
         else say('You have nothing to sell them');
+      } else if (person?.story) {
+        core.talkStory(person);
       } else if (person?.letter) {
         takeLetter(person);
       } else if (person?.request) {
@@ -272,7 +287,7 @@ export function installStreetScene(core) {
     person.mood = 'happy';
     person.moodT = 2;
     takeBeep();
-    say(`Letter taken! Post it at the post office for ${money(pay)}`, 3);
+    say(core.freePost() ? 'Letter taken! Post it for free, for your promise.' : `Letter taken! Post it at the post office for ${money(pay)}`, 3);
   }
 
   // The second-hand shop: it takes anything, at half price, no haggling.
@@ -355,16 +370,18 @@ export function installStreetScene(core) {
     const mine = street.fronts.find((f) => f.kind === 'mobile' && f.home === g.home);
     if (mine) core.drawCarAtHome(mine.doorX + 210 - view.camera, STREET.groundY, -1);
     lightStreet(ctx, view, g.time, streetWindows(street, view));
-    const front = frontAt(street, player.x);
-    const target = g.state === 'trade' ? g.trade.person : front || !peopleOut() ? null : nearestPerson(street, player.x);
+    const front = frontHere();
+    const acting = g.state === 'scene';
+    const target = acting ? null : g.state === 'trade' ? g.trade.person : front || !peopleOut() ? null : nearestPerson(street, player.x);
 
     // Everything out on the pavement, on its own layer so it stands in front of the lit windows.
     drawLayer(ctx, view, g.time, (pen) => {
-      drawStreetThings(pen, street, view, g.clock, air);
-      for (const p of peopleOut() ? street.people : []) {
+      drawStreetThings(pen, street, view, g.clock, air, !acting);
+      core.drawScooterForSale(pen);
+      for (const p of peopleOut() && !acting ? street.people : []) {
         const px = p.x - view.camera;
         if (px < -80 || px > view.width + 80) continue;
-        const look = npcLook(p.look);
+        const look = p.story ? core.storyLook(p) : npcLook(p.look);
         if (p === target) drawGlowRing(pen, px, STREET.groundY + 10, g.clock);
         drawGroundShadow(pen, px, STREET.groundY + 10, 24, 0.2);
         drawCharacter(pen, look, {
@@ -376,6 +393,7 @@ export function installStreetScene(core) {
         const want = p.request?.product ?? wantedItem(p);
         if (want && p.patience > 0 && p !== target) drawWantBubble(pen, px, STREET.groundY - 196, want);
         if (p.request && p !== target) drawRequestBadge(pen, px + 16, STREET.groundY - 228);
+        if (p.story) drawMissionStar(pen, px, STREET.groundY - (p === target ? 268 : 186 * (look.height ?? 1) + 22), g.clock);
         if (p.letter && p !== target) drawLetterBadge(pen, px, STREET.groundY - 214);
         if (p.mood) drawShoveMark(pen, px, STREET.groundY - 206, p.mood === 'cross' ? 0.6 : 0.2);
       }
@@ -383,20 +401,23 @@ export function installStreetScene(core) {
       const px = player.x - view.camera;
       if (g.state === 'bus' && g.bus?.waiting) {
         drawSeated(pen, core.myLook(), px, STREET.groundY, player.breath);
-      } else {
-        drawWalker(pen, core.myLook(), player, g.stock, px, STREET.groundY);
-      }
+      } else if (acting) core.drawActors(pen);
+      else if (core.riding()) core.drawRiding(pen, core.myLook(), px);
+      else drawWalker(pen, core.myLook(), player, g.stock, px, STREET.groundY);
       drawStreetFront(pen, view, g.clock, air);
     });
     lightLamps(ctx, g.time, lampXs(view), LAMP_HEAD);
     if (target && g.state !== 'trade') {
-      drawSpeech(ctx, target.x - view.camera, STREET.groundY - 200, speechFor(target));
+      drawSpeech(ctx, target.x - view.camera, STREET.groundY - 200, target.story ? core.storySpeech(target) : speechFor(target));
     }
+    if (acting) return;
 
     drawStreetHud(ctx, {
       stock: g.stock, purse: g.purse, reputation: g.reputation, hunger: g.hunger, day: g.day, energy: g.energy, time: g.time, view, euros: g.euros > 0 ? g.euros : null,
       prompt: ['bus', 'dock', 'estate', 'stampsell'].includes(g.state) ? null : streetPrompt(front, target), letters: carriedLetters().length,
     });
+    const goal = core.goalWords();
+    if (goal && g.state !== 'bus') drawGoalSlip(ctx, goal, carriedLetters().length ? 246 : 220);
     drawStreetBanner(ctx, view, street.bannerT ?? 0);
   }
 
@@ -417,7 +438,7 @@ export function installStreetScene(core) {
 
   function streetHabitHere(person) {
     const habit = g.character.habit;
-    const front = frontAt(g.street, g.player.x);
+    const front = frontHere();
     if (habit === 'tagFronts' && canTagFront(g.street, g.graffiti ?? [], g.player.x)) return 'tag';
     if (front) return null;
     if (habit === 'fakes' && fakeFor(person, wantedItem(person))) return 'fake';
@@ -427,7 +448,7 @@ export function installStreetScene(core) {
 
   function streetHabit(person) {
     const what = streetHabitHere(person);
-    const front = frontAt(g.street, g.player.x);
+    const front = frontHere();
     if (!what) {
       const how = {
         fakes: 'Stand by someone who wants something (not someone with a request) to sell them a fake',
@@ -482,7 +503,7 @@ export function installStreetScene(core) {
     if (person.thanked > 0) return 'Thank you so much!';
     if (person.letter) {
       return trustsYou(g.reputation)
-        ? `Can you post my letter? I'll pay ${money(person.letter.pay)}!`
+        ? core.freePost() ? 'Can you post my letter? Oh, for free? Thank you!' : `Can you post my letter? I'll pay ${money(person.letter.pay)}!`
         : "I need this posted... but not by you.";
     }
     const req = person.request;
@@ -506,6 +527,8 @@ export function installStreetScene(core) {
     if (shut) return shut;
     if (front?.kind === 'shop' && g.job?.shopId === front.shopId) return `Your work! Press Enter to work or shop at ${front.name}`;
     if (front?.kind === 'shop') return `Press Enter to go into ${called(front)}`;
+    if (front?.kind === 'toyshop') return 'The toy shop: press Enter to find her present';
+    if (front?.kind === 'secondhand' && core.scooterForSale()) return 'Your old scooter! Press Enter to buy it back';
     if (front?.kind === 'secondhand') return 'Second-hand shop: they buy anything. Press Enter';
     if (front?.kind === 'office') return 'The office: press Enter to get a job';
     if (front?.kind === 'post' && g.job?.id === 'postoffice') return 'Your work! Press Enter to work or post letters';
@@ -523,6 +546,7 @@ export function installStreetScene(core) {
       return `G: spray your name on this wall (\u2212${REPUTATION_FOR_GRAFFITI} reputation)`;
     }
     if (!target) return null;
+    if (target.story) return core.storyPrompt();
     if (target.letter) return trustsYou(g.reputation) ? 'Press Enter to take their letter' : 'They do not trust you with their letter';
     if (target.request) {
       return deliverableIndex(target.request, g.stock) >= 0
@@ -677,7 +701,7 @@ export function installStreetScene(core) {
     g.state = 'street';
   }
 
-  Object.assign(core, { drawStreetScene, arriveStreet, waitFor, arriveOn, walkHome });
+  Object.assign(core, { peopleOut, drawStreetScene, arriveStreet, waitFor, arriveOn, walkHome });
 
   return {
     update: { street: updateStreetState, secondhand: updateSecondhand, trade: updateTrade, bus: updateBus, walk: updateWalk },

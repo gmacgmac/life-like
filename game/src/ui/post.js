@@ -6,6 +6,7 @@ import { lookFromSeed } from '../art/looks.js';
 import { drawGroundShadow, drawShoveMark } from '../art/effects.js';
 import { money } from '../engine/catalogue.js';
 import { DISTANCES, STAMP_PRICE, REPUTATION_FOR_LETTER, REPUTATION_FOR_KEEPING } from '../engine/post.js';
+import { LETTERS_TO_POST } from '../engine/story.js';
 import { panel } from './hud.js';
 import { roundRect, text, choices, bubble } from './office.js';
 
@@ -23,7 +24,7 @@ const CLERK = {
   height: 1, build: 1, extras: ['glasses'], extraColour: 'black',
 };
 
-const label = (l) => `${l.address}   ·  ${l.distance === 'near' ? 'nearby' : l.distance === 'van' ? 'van' : 'plane'}  ·  ${money(l.pay)}`;
+const label = (l, free) => `${l.address}   ·  ${l.distance === 'near' ? 'nearby' : l.distance === 'van' ? 'van' : 'plane'}  ·  ${free ? 'for free' : money(l.pay)}`;
 
 function room(ctx, view) {
   ctx.fillStyle = '#F3E6D6';
@@ -64,7 +65,7 @@ function counter(ctx, typed, showScreen) {
 }
 
 // The letter, big, so the sticker is easy to read and copy.
-function letterCard(ctx, letter) {
+function letterCard(ctx, letter, free) {
   const x = 30, y = 30, w = 340, h = 200;
   ctx.fillStyle = 'rgba(40, 34, 26, 0.15)';
   roundRect(ctx, x + 4, y + 5, w, h, 8); ctx.fill();
@@ -96,10 +97,10 @@ function letterCard(ctx, letter) {
   ctx.textAlign = 'center';
   ctx.fillText(letter.address, x + w / 2, y + 132);
   ctx.textAlign = 'left';
-  text(ctx, `${DISTANCES[letter.distance].label}  ·  pays ${money(letter.pay)}`, x + w / 2, y + 184, { size: 12, colour: MUTED, align: 'center' });
+  text(ctx, `${DISTANCES[letter.distance].label}  ·  ${free ? 'for free' : `pays ${money(letter.pay)}`}`, x + w / 2, y + 184, { size: 12, colour: MUTED, align: 'center' });
 }
 
-export function drawPost(ctx, { post, carried, character, look, purse, view, t }) {
+export function drawPost(ctx, { post, carried, character, look, purse, view, t, free = false, posted = 0 }) {
   room(ctx, view);
   drawCharacter(ctx, CLERK, { x: CLERK_X, y: FLOOR + 4, height: 192, facing: -1, pose: { breath: t * 2 } });
   counter(ctx, post.typed ?? '', post.mode === 'type');
@@ -122,19 +123,19 @@ export function drawPost(ctx, { post, carried, character, look, purse, view, t }
   }
 
   if (post.mode === 'kept') openedLetter(ctx, post.inside);
-  else if (post.letter && !lost) letterCard(ctx, post.letter);
+  else if (post.letter && !lost) letterCard(ctx, post.letter, post.free);
   const say = (words, cross = false) => bubble(ctx, CLERK_X - 10, FLOOR - 206, words, { max: 300, cross });
 
   if (post.mode === 'pick') {
     panel(ctx, 400, 24, 530, 64 + carried.length * 34);
     text(ctx, 'Which letter are you posting?', 416, 50, { size: 15, weight: 600 });
-    choices(ctx, carried, post.index, 412, 62, 506, { label });
+    choices(ctx, carried, post.index, 412, 62, 506, { label: (l) => label(l, free) });
     hint(ctx, view, character.habit === 'keepLetters'
       ? `↑ ↓ choose  ·  Enter: post it  ·  K: keep it for yourself (−${REPUTATION_FOR_KEEPING} reputation)  ·  Esc: leave`
       : '↑ ↓ to choose  ·  Enter to take it to the counter  ·  Esc to leave');
   } else if (post.mode === 'stamp') {
-    say(`Hello! A stamp is ${money(STAMP_PRICE)}. You have ${money(purse)}.`);
-    hint(ctx, view, post.message ?? 'Enter: buy a stamp  ·  Esc: leave');
+    say(post.free ? 'Hello! This stamp is a present, for your promise.' : `Hello! A stamp is ${money(STAMP_PRICE)}. You have ${money(purse)}.`);
+    hint(ctx, view, post.message ?? (post.free ? 'Enter: take the stamp  ·  Esc: leave' : 'Enter: buy a stamp  ·  Esc: leave'));
   } else if (post.mode === 'stick') {
     say('Here is your stamp. Stick it on!');
     hint(ctx, view, 'Press 1 to stick the stamp on');
@@ -143,7 +144,7 @@ export function drawPost(ctx, { post, carried, character, look, purse, view, t }
     typingBox(ctx, view, post.typed, t);
   } else if (post.mode === 'done') {
     say('Thank you! It is on its way.');
-    hint(ctx, view, `Sent! You earned ${money(post.letter.pay)} and +${REPUTATION_FOR_LETTER} reputation.  Press Enter`);
+    hint(ctx, view, post.free ? `Sent for free! That's ${posted} of ${LETTERS_TO_POST}. +${REPUTATION_FOR_LETTER} reputation.  Press Enter` : `Sent! You earned ${money(post.letter.pay)} and +${REPUTATION_FOR_LETTER} reputation.  Press Enter`);
   } else if (post.mode === 'kept') {
     say('Hmm. Was that letter not for posting?', true);
     hint(ctx, view, `You kept it. −${REPUTATION_FOR_KEEPING} reputation. Its owner will never get it.  Press Enter`);

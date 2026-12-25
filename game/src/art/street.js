@@ -43,9 +43,9 @@ export function drawStreet(ctx, street, view, t = 0, tags = [], air = PLAIN) {
 }
 
 // What stands out on the pavement and the road, nearer than the buildings: drawn with the people.
-export function drawStreetThings(ctx, street, view, t, air) {
+export function drawStreetThings(ctx, street, view, t, air, signs = true) {
   drawCars(ctx, street.cars ?? [], view, air.season);
-  signposts(ctx, street, view, air.season);
+  if (signs) signposts(ctx, street, view, air.season);
   lamps(ctx, view, air.season);
   drawWeather(ctx, view, { ...air, t });
 }

@@ -19,8 +19,8 @@ export const gaitOf = (mood) => (mood === 'happy' || mood === 'glad' ? 'bouncy' 
 // over your head. `pose.tuck` and `pose.stretch` run from 0 to 1.
 const TUCK = { legFront: -1.95, legBack: -1.8, kneeFront: 2.35, kneeBack: 2.2, armFront: -0.75, armBack: -0.95, elbow: -0.55, bob: 0, squash: 0, head: 0.42, hair: -0.1 };
 const STRETCH = { legFront: 0.04, legBack: -0.04, kneeFront: 0, kneeBack: 0, armFront: -2.95, armBack: -3.1, elbow: 0, bob: 0, squash: 0, head: -0.05, hair: 0.05 };
-// Heads hang a little when you are tired, hungry or cross.
-const DROOP = { sleepy: 0.1, hungry: 0.07, cross: 0.05 };
+// Heads hang a little when you are tired, hungry, sad or cross.
+const DROOP = { sleepy: 0.1, hungry: 0.07, cross: 0.05, sad: 0.12 };
 
 // Turns for each joint. `bob` is how far the whole body is off its resting height; up is less.
 export function poseAngles(pose, mood = 'happy') {

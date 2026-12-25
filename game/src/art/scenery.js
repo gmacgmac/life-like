@@ -350,15 +350,18 @@ export function lightStreet(ctx, view, time, windows, light = lightAtTime(time).
   ctx.restore();
 }
 
+// The layer already has the camera's closeness and place in it, so it goes on dot for dot.
+function layOn(ctx) { ctx.save(); ctx.setTransform(1, 0, 0, 1, 0, 0); ctx.drawImage(layer.canvas, 0, 0); ctx.restore(); }
+
 // Draws `paint` on a clear layer, tints it with the light of the day, and lays it on top.
 let layer = null;
 function onLayer(ctx, paint) {
   layer ??= document.createElement('canvas').getContext('2d');
-  const { canvas } = ctx, scale = ctx.getTransform().a;
+  const { canvas } = ctx;
   if (layer.canvas.width !== canvas.width || layer.canvas.height !== canvas.height) Object.assign(layer.canvas, { width: canvas.width, height: canvas.height });
   layer.setTransform(1, 0, 0, 1, 0, 0);
   layer.clearRect(0, 0, canvas.width, canvas.height);
-  layer.setTransform(scale, 0, 0, scale, 0, 0);
+  layer.setTransform(ctx.getTransform());
   layer.save();
   paint(layer);
   layer.restore();
@@ -375,7 +378,7 @@ export function drawLayer(ctx, view, time, paint, tint = lightAtTime(time).light
     layer.fillRect(0, 0, view.width, view.height);
     layer.restore();
   }
-  ctx.drawImage(layer.canvas, 0, 0, view.width, view.height);
+  layOn(ctx);
 }
 
 // Lays a whole scene over the one already there, `much` of the way (D153): one sky or one stretch
@@ -384,7 +387,7 @@ export function drawFaded(ctx, view, much, paint) {
   if (much <= 0) return;
   if (much >= 1) { paint(ctx); return; }
   onLayer(ctx, paint);
-  ctx.save(); ctx.globalAlpha = much; ctx.drawImage(layer.canvas, 0, 0, view.width, view.height); ctx.restore();
+  ctx.save(); ctx.globalAlpha = much; layOn(ctx); ctx.restore();
 }
 
 // The street lamps, shining on everything near them.

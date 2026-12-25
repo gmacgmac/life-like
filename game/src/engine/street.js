@@ -35,7 +35,7 @@ const HIGH_FRONTS = [
   { name: 'High St bus stop', width: 150, height: 150, signColour: '#C0392B', kind: 'bus', to: 'home' },
   { name: 'Station', colour: '#CBB89A', signColour: '#2C5A8C', width: 240, height: 230, kind: 'train', to: 'sea' },
   { name: "Sainsbury's", colour: '#E2DCCC', signColour: '#E07A2A', width: 300, height: 220, kind: 'shop', shopId: 'sainsburys' },
-  { name: 'Toy shop', colour: '#C98A9A', signColour: '#7F3FA8', width: 180, height: 190 },
+  { name: 'Toy shop', colour: '#C98A9A', signColour: '#7F3FA8', width: 180, height: 190, kind: 'toyshop' },
   // The Big Home Shop (D146): the biggest shop in town, for things to make your home cosy.
   { name: 'Big Home Shop', colour: '#C9BDEE', signColour: '#7A5FB8', width: 460, height: 260, kind: 'homeshop' },
   { name: 'Shoe shop', colour: '#8E9AB0', signColour: '#2C3E63', width: 170, height: 186 },
@@ -198,6 +198,8 @@ export function updateStreet(street, dt) {
     p.breath += dt * 2;
     p.moodT = Math.max(0, p.moodT - dt);
     if (p.moodT === 0) p.mood = null;
+    // Somebody waiting for you has no speed, so they stand still instead of marching on the spot.
+    if (!p.speed) { p.walk = 0; continue; }
 
     const delta = p.target === undefined ? 0 : p.target - p.x;
     if (p.target === undefined || Math.abs(delta) < 4) {
@@ -212,10 +214,10 @@ export function updateStreet(street, dt) {
   }
 }
 
-// The person you would talk to. Someone with a request or a letter wins if they are in reach
+// The person you would talk to. Somebody in your story comes first, then someone with a request or a letter wins if they are in reach
 // at all: they stand still and wait for you, and in a crowd they were being lost behind
 // passers-by.
-const waiting = (p) => (p.request || p.letter ? 1 : 0);
+const waiting = (p) => (p.story ? 2 : p.request || p.letter ? 1 : 0);
 export const nearestPerson = (street, x, range = 90) => {
   const near = street.people
     .filter((p) => Math.abs(p.x - x) < range && p.patience > 0)
