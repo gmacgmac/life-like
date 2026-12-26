@@ -576,7 +576,7 @@ const HELP = {
   ],
 };
 const HELP_FOR = {
-  homeshop: 'homeshop', clothes: 'clothes', scene: 'scene', toyshop: 'toyshop',
+  homeshop: 'homeshop', clothes: 'clothes', scene: 'scene', toyshop: 'toyshop', parcels: 'parcels',
   shop: 'shop', info: 'shop', putback: 'till', scan: 'till', receipt: 'till',
   street: 'street', confirm: 'street', trade: 'trade', secondhand: 'secondhand',
   office: 'office', post: 'post', park: 'park', home: 'home', phone: 'phone', taxi: 'ride', bus: 'ride', seaside: 'seaside', walk: 'ride', airport: 'places', italy: 'places', france: 'places', spain: 'places', lobby: 'hotel', lift: 'hotel', room: 'hotel', pool: 'pool', boat: 'boat', foxwon: 'foxwon', river: 'river', dock: 'dock', estate: 'estate', stampsell: 'stampsell', moneyshop: 'moneyshop', cardstand: 'cardstand', drive: 'drive', garage: 'garage',

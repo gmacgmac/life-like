@@ -68,7 +68,8 @@ export function closeUp(ctx, much, x, ground, paint) {
 export function drawLine(ctx, view, { s, ground, camera, at }) {
   if (s.walk) return;
   const mine = s.by === 'me', other = s.others?.find((o) => o.who === s.by), px = mine ? s.meX : other?.x ?? s.themX, x = at.x(px - camera);
-  const high = mine ? 206 : 190 * (CAST[other?.who ?? s.who].look.height ?? 1) + 8, middle = s.others ? s.middle : (s.meX + s.themX) / 2;
+  // In a crowd, above the tallest of them, so that a small one's words hide nobody's face.
+  const high = mine || s.others ? 206 : 190 * (CAST[other?.who ?? s.who].look.height ?? 1) + 8, middle = s.others ? s.middle : (s.meX + s.themX) / 2;
   // The words lean away from the other person's face; over a hug they go up above both heads.
   drawSpeech(ctx, x, at.y(ground - (s.hug ? 214 : high)), s.say, { max: 330, size: 17, weight: 700, lean: Math.sign(px - middle), cross: s[mine ? 'me' : other ? 'all' : 'them'] === 'cross' });
   paper(ctx, view, view.height - 62, 'Press Enter to go on', { least: 200 });
