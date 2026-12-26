@@ -14,11 +14,13 @@ export type Player=ReturnType<typeof profile>
 export const unlock=(i:number)=>[1,10,1,20,1,40,1,70][i]
 export const cost=(tier:number)=>25*(tier+1)
 export const length=600
-const championEdge=.985
+const championEdge=.955
 export const recoverySeconds=1.35
 const airtime=1.25
 // Extreme only: without a pause between jumps, hopping non-stop clears every hazard.
-const landing=.45
+const landing=.25
+// A jump pressed just too early is kept and used as soon as the runner can jump again.
+const jumpMemory=.4
 const skidSeconds=1.2
 const bumpSeconds=.7
 const drops=10
@@ -92,7 +94,7 @@ export function race(players:Player[],level:number,difficulty:number){
       lane:p?i:i%3-1,x:p?i:i%3-1,energy:100,slide:0,phase:0,shield:p?.gear[6]||0,
       lives:3,hitIndex:-1,pit:0,jump:0,slow:0,speed:0,skill:Math.random(),stun:0,rank:0,time:0,prize:0,record:false,
       warning:'GO!',picked:new Set<number>(),last:undefined as typeof items[number]|undefined,boost:0,cool:0,
-      best:0,crown:'' as ''|'won'|'kept'|'lost',landed:0,bumped:0,guard:4,surge:0,surgeCool:3,block:0,target:0,react:0}
+      best:0,crown:'' as ''|'won'|'kept'|'lost',landed:0,wish:0,bumped:0,guard:4,surge:0,surgeCool:3,block:0,target:0,react:0}
   })
   let time=-3,finished=0
   // Rivals drop things ahead of the players, so the hazard list is not always in road order.
@@ -101,12 +103,16 @@ export function race(players:Player[],level:number,difficulty:number){
     for(const o of items)if(!o.value&&o.lane===lane&&o.z>z&&o.z-z<reach&&(!near||o.z<near.z))near=o
     return near
   }
+  // Sabotage invites a jump, and a jump into a gate is a crash.
+  function gateAhead(z:number,reach:number){
+    return items.some(o=>o.kind==='Skid'&&o.z>z&&o.z-z<reach)
+  }
   function sabotage(dt:number){
     const racing=runners.filter(r=>r.p&&r.lives&&!r.rank)
     const rivals=runners.filter(r=>!r.p&&!r.rank&&!r.stun)
     for(const r of racing){
       r.guard-=dt
-      if(r.guard>0||r.slow)continue
+      if(r.guard>0||r.slow||gateAhead(r.z,35))continue
       const blocker=rivals.find(o=>!o.champion&&!o.block&&o.z-r.z>5&&o.z-r.z<12)
       if(!blocker)continue
       blocker.block=3.2;blocker.react=0;blocker.target=runners.indexOf(r)
@@ -118,7 +124,7 @@ export function race(players:Player[],level:number,difficulty:number){
     const spare=items.slice(hazards).find(o=>racing.every(r=>o.z<r.z-12))
     // Leave room to see it, and room to land before the next hazard.
     const dropper=rivals.find(o=>o.z-victim.z>18&&o.z-victim.z<48&&o.z<length-20&&
-      !items.some(h=>!h.value&&Math.abs(h.z-o.z)<7))
+      !items.some(h=>!h.value&&Math.abs(h.z-o.z)<7)&&!gateAhead(o.z,26))
     if(!spare||!dropper)return
     spare.z=dropper.z-.6;spare.lane=Math.round(dropper.x)
     dropIn=3.5+Math.random()*2
@@ -127,7 +133,8 @@ export function race(players:Player[],level:number,difficulty:number){
     const r=runners[i]
     if(!players[i]||!r.lives||r.rank||r.stun>0||time<0)return
     if(dir==='jump'){
-      if(!r.jump&&!r.landed){r.slide=0;r.jump=airtime;return true}
+      if(!r.jump&&!r.landed){r.slide=0;r.jump=airtime;r.wish=0;return true}
+      if(extreme&&r.jump<jumpMemory&&!r.wish){r.wish=jumpMemory+landing;return true}
     }else if(dir===0){if(!r.jump&&r.slide<=0)r.slide=skidSeconds}
     else r.lane=Math.max(-1,Math.min(1,r.lane+dir))
   }
@@ -187,8 +194,11 @@ export function race(players:Player[],level:number,difficulty:number){
       r.landed=Math.max(0,r.landed-dt)
       if(extreme&&r.jump&&r.jump<=dt)r.landed=landing
       r.jump=Math.max(0,r.jump-dt)
+      if(r.wish){r.wish=Math.max(0,r.wish-dt);if(!r.jump&&!r.landed)action(i,'jump')}
       r.bumped=Math.max(0,r.bumped-dt)
-      r.slide=Math.max(0,r.slide-dt)
+      // A skid started early on Extreme lasts until the gate has passed.
+      const under=extreme&&p&&r.slide>0&&ahead(old,r.lane,8)?.kind==='Skid'
+      r.slide=Math.max(under?.2:0,r.slide-dt)
       if(p&&g){
         const own=paces(g)
         const sprint=!r.slow&&held[i]&&r.energy>0&&r.slide<=0
@@ -250,7 +260,7 @@ export function race(players:Player[],level:number,difficulty:number){
         const safe=items.find(o=>o.kind==='Cash'&&o.z===danger?.z)?.lane??0
         r.warning=r.jump?'':r.bumped?'BUMPED!':
           blocker&&!(danger&&danger.z-r.z<r.speed)?'BLOCKED!':
-          danger?(danger.kind==='Pit'||danger.kind==='Drop'?(danger.z-r.z<r.speed*.87?'JUMP!':danger.kind==='Pit'?'HOLE!':'WATCH OUT!'):danger.kind==='Skid'?(danger.z-r.z<=5.6?'SKID!':'DANGER!'):danger.z-r.z<r.speed*.82?'JUMP!':safe<r.lane?'LEFT!':'RIGHT!'):
+          danger?(danger.kind==='Pit'||danger.kind==='Drop'?(danger.z-r.z<r.speed*.87?'JUMP!':danger.kind==='Pit'?'HOLE!':'WATCH OUT!'):danger.kind==='Skid'?(danger.z-r.z<=(extreme?Math.max(5.6,Math.min(7.9,r.speed*.6)):5.6)?'SKID!':extreme?"DON'T JUMP!":'DANGER!'):danger.z-r.z<r.speed*.82?'JUMP!':safe<r.lane?'LEFT!':'RIGHT!'):
           time<1?'GO!':r.energy<18?'JOG!':r.energy>85&&!held[i]?'SPRINT!':''
       }
     })

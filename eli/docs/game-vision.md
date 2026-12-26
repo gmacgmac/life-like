@@ -47,3 +47,7 @@ Agreed with the designer on 2026-12-26. "The hard was way too easy for me. Can y
 - **The crown.** "You win the crown and a huge pile of coins", then "the champion tries to win back the crown but you have to keep upgrading yourself". Coming first wins the crown and 500 coins, and the runner wears it in every race. Each time a runner comes first on Extreme the champion returns faster, up to a top speed. Finishing behind the champion, or running out of hearts, loses the crown.
 
 Choices made while building, to test with the designer: 500 coins each time, not only the first; banana skins as the dropped thing; leaving a race from the pause screen does not lose the crown; in split screen each player has their own crown, and the champion races at the speed set by the stronger player.
+
+### First playtest of Extreme
+
+The designer found it too hard: the champion was too fast, and jumping felt wrong. The champion is now slower. A jump pressed just before landing is remembered and happens as soon as it can, and the pause after landing is shorter. The SKID! cue comes sooner on Extreme, one tap lasts until the gate has passed, and DON'T JUMP! warns of a tall gate ahead. Rivals no longer drop a banana skin or start to block just before a gate, where the jump they invite would be a crash.
