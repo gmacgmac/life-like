@@ -4,7 +4,22 @@ import { CreateBoxVertexData } from '@babylonjs/core/Meshes/Builders/boxBuilder'
 import { CreateSphereVertexData } from '@babylonjs/core/Meshes/Builders/sphereBuilder'
 import { Color3 } from '@babylonjs/core/Maths/math.color'
 
+// One cross-section of a tube: place along the axis, half width, half depth, colour, then offsets.
+export type Ring=[at:number,wide:number,deep:number,color?:string,x?:number,z?:number]
 const cube=CreateBoxVertexData({size:1}),ball=CreateSphereVertexData({segments:6,diameter:1})
+// Which way round Babylon lists a triangle's corners, read from its own ball.
+const winding=(()=>{
+  const p=ball.positions!,n=ball.normals!,at=(i:number)=>[p[i*3],p[i*3+1],p[i*3+2]]
+  for(let i=0;i<ball.indices!.length;i+=3){
+    const [a,b,c]=[0,1,2].map(k=>ball.indices![i+k]),side=facing(at(a),at(b),at(c),[n[a*3],n[a*3+1],n[a*3+2]])
+    if(Math.abs(side)>1e-6)return Math.sign(side)
+  }
+  return 1
+})()
+function facing(a:number[],b:number[],c:number[],n:number[]){
+  const u=b.map((v,i)=>v-a[i]),v=c.map((w,i)=>w-a[i])
+  return (u[1]*v[2]-u[2]*v[1])*n[0]+(u[2]*v[0]-u[0]*v[2])*n[1]+(u[0]*v[1]-u[1]*v[0])*n[2]
+}
 export function shape(){
   const positions:number[]=[],normals:number[]=[],indices:number[]=[],rgba:number[]=[]
   function add(x:number,y:number,z:number,w:number,h:number,d:number,color:string,round=false){
@@ -18,6 +33,67 @@ export function shape(){
     }
     for(const i of v.indices!)indices.push(i+start)
   }
+  // A smooth skin stretched over the rings. A ring's colour runs until the next ring that has one.
+  // An arc (from, to, in radians, 0 is the front) makes a curved patch instead of a full tube.
+  function tube(rings:Ring[],{along='y' as 'y'|'z',sides=16,steps=3,square=2,arc=[0,Math.PI*2]}={}){
+    const whole=arc[1]-arc[0]>6.28,columns=whole?sides:sides+1
+    const rows:{v:number[],c:string}[]=[]
+    let color=rings[0][3]??'#ffffff'
+    rings.forEach((ring,i)=>{
+      color=ring[3]??color
+      const last=i===rings.length-1
+      for(let s=0;s<(last?1:steps);s++){
+        const t=s/steps
+        rows.push({c:color,v:[0,1,2,4,5].map(k=>{
+          const [a,b,c,d]=[-1,0,1,2].map(o=>Number(rings[Math.max(0,Math.min(rings.length-1,i+o))][k]??0))
+          const w=b+.5*t*(c-a+t*(2*a-5*b+4*c-d+t*(3*(b-c)+d-a)))
+          return k===1||k===2?Math.max(0,w):w
+        })})
+      }
+    })
+    const point=(j:number,k:number)=>{
+      const [at,w,d,x,z]=rows[Math.max(0,Math.min(rows.length-1,j))].v,a=arc[0]+(arc[1]-arc[0])*k/sides
+      const bend=(n:number)=>Math.sign(n)*Math.abs(n)**(2/square)
+      const p=x+bend(Math.sin(a))*w,q=z+bend(Math.cos(a))*d
+      return along==='y'?[p,at,q]:[p,q,at]
+    }
+    const normal=(j:number,k:number)=>{
+      const [at,w,d,x,z]=rows[j].v,here=point(j,k)
+      const middle=along==='y'?[x,at,z]:[x,z,at],axis=along==='y'?[0,1,0]:[0,0,1]
+      if(w+d<1e-4){
+        const end=Math.sign(at-rows[j?j-1:1].v[0])
+        return axis.map(n=>n*end)
+      }
+      const a=point(j+1,k),b=point(j-1,k),e=point(j,k+1),f=point(j,k-1)
+      const u=a.map((v,i)=>v-b[i]),v=e.map((v,i)=>v-f[i])
+      let n=[u[1]*v[2]-u[2]*v[1],u[2]*v[0]-u[0]*v[2],u[0]*v[1]-u[1]*v[0]]
+      const size=Math.hypot(...n)||1,out=n.reduce((sum,v,i)=>sum+v*(here[i]-middle[i]),0)<0?-1:1
+      return n.map(v=>v*out/size)
+    }
+    const row=(j:number,hex:string)=>{
+      const first=positions.length/3,c=Color3.FromHexString(hex)
+      for(let k=0;k<columns;k++){
+        positions.push(...point(j,k));normals.push(...normal(j,k));rgba.push(c.r,c.g,c.b,1)
+      }
+      return first
+    }
+    const corner=(i:number)=>positions.slice(i*3,i*3+3)
+    let near=row(0,rows[0].c)
+    for(let j=0;j<rows.length-1;j++){
+      // Repeat the row where the colour changes, so kit edges stay crisp.
+      if(j&&rows[j].c!==rows[j-1].c)near=row(j,rows[j].c)
+      const far=row(j+1,rows[j].c)
+      for(let k=0;k<sides;k++){
+        const n=(k+1)%columns
+        for(const [a,b,c] of [[near+k,near+n,far+k],[far+k,near+n,far+n]]){
+          const side=facing(corner(a),corner(b),corner(c),normals.slice(a*3,a*3+3))+
+            facing(corner(a),corner(b),corner(c),normals.slice(c*3,c*3+3))
+          if(side*winding<0)indices.push(a,c,b);else indices.push(a,b,c)
+        }
+      }
+      near=far
+    }
+  }
   function mesh(){
     const data=new VertexData()
     Object.assign(data,{positions,normals,indices,colors:rgba})
@@ -25,7 +101,21 @@ export function shape(){
     data.applyToMesh(m)
     return m
   }
-  return {add,mesh}
+  return {add,tube,mesh}
+}
+// Race numbers are drawn from seven bars, like a digital clock.
+export function digits(add:ReturnType<typeof shape>['add'],bib:number,y:number,z:number,size:number,ink:string,round=true){
+  const text=String(bib),side=Math.sign(z)
+  const segments=['abcdef','bc','abdeg','abcdg','bcfg','acdfg','acdefg','abc','abcdefg','abcdfg']
+  for(const [k,digit] of [...text].entries()){
+    const x=(k-(text.length-1)/2)*.101
+    for(const bar of segments[Number(digit)]){
+      const flat='agd'.includes(bar)
+      const dx=flat?0:'bc'.includes(bar)?.032:-.032
+      const dy=flat?(1-'agd'.indexOf(bar))*.069:'bf'.includes(bar)?.034:-.034
+      add(-side*(x+dx)*size,y+dy*size,z,(flat?.081:.022)*size,(flat?.021:.081)*size,.012,ink,round)
+    }
+  }
 }
 const dark='#18233b',white='#fffbee',gold='#ffbe19'
 export function object(kind:string){

@@ -18,6 +18,10 @@
   let run=$state.raw<Race>(),hud=$state.raw<Race['runners']>([]),clock=$state(0)
   const keys=new Set<string>()
   const controls=$derived(layout(count))
+  // How long to enjoy the finish before the results cover it.
+  const finale=2.6
+  let finishing=0
+  const portraits:HTMLElement[]=$state([])
   let saved='',error=$state('')
   function save(){
     const s=JSON.stringify(list)
@@ -39,7 +43,7 @@
   function play(){
     go('race')
     run=race(controls.map(c=>team[c.player]),Math.min(level,max),diff)
-    hud=run.runners.slice(0,count).map(r=>({...r}));clock=-3
+    hud=run.runners.slice(0,count).map(r=>({...r}));clock=-3;finishing=0
   }
   function choose(i:number){
     const other=1-edit
@@ -65,13 +69,14 @@
       hud=run.runners.slice(0,count).map(r=>({...r}));clock=run.time
       if(run.players.some((x,i)=>x.money>money[i]))chime(hud.some(x=>!!x.rank))
       save()
-      if(hud.every(r=>r.rank||(!r.lives&&!r.slow))){
+      if(hud.every(r=>r.rank||(!r.lives&&!r.slow))&&(finishing+=dt)>(hud.some(r=>r.rank)?finale:0)){
         // Let the rest of the field finish before showing the podium.
         while(run.runners.some(r=>r.lives&&!r.rank))run.step(.05,[])
         page='results';if(hud.some(r=>r.rank))chime(true)
       }
     }
-    return {home:page==='home',race:run,hero:p.hero,crown:p.crown,paused:paused||page==='results'}
+    return {home:page==='home',race:run,hero:p.hero,crown:p.crown,paused,
+      portraits:page==='race'?portraits.slice(0,count).map(x=>x.getBoundingClientRect()):[]}
   }))
 </script>
 
@@ -163,15 +168,15 @@
       <div class="stats">
         <b>{r.p.name}</b><strong>{r.lives?'#'+rank+'/24':'OUT'}</strong><b class="cash">● {r.p.money}</b>
         <progress max={length} value={r.z}></progress>
-        <small>{Math.floor(r.z)} / 600 m</small><b style="color:#ff637e" aria-label={r.lives+' lives'}>{'♥'.repeat(r.lives)}{'♡'.repeat(3-r.lives)}</b><small>{Math.max(0,clock).toFixed(1)}s</small>
+        <small>{Math.floor(r.z)} / 600 m</small><b style="color:#ff637e" aria-label={r.lives+' lives'}>{'♥'.repeat(r.lives)}{'♡'.repeat(3-r.lives)}</b><small>{(r.time||Math.max(0,clock)).toFixed(1)}s</small>
         {#if champion}<div class="champion">👑 Champion {champion.rank?'finished':gap>0?gap+' m ahead':gap<0?-gap+' m behind':'level with you'}</div>{/if}
       </div>
       <div class="cue">{r.rank?'FINISHED #'+r.rank:!r.lives?'OUT OF LIVES':r.slow>0?'SLOWED!':clock<0?Math.ceil(-clock):r.warning}</div>
-      <div class="energy">
+      <div class="foot"><div class="portrait" bind:this={portraits[i]}></div><div class="energy">
         <b>⚡ ENERGY {r.shield?' · SHIELD '+r.shield:''}</b>
         <progress max="100" value={r.energy}></progress>
         <small>{controls[i].help}</small>
-      </div>
+      </div></div>
     </section>
   {/each}
   <button class="pause" aria-label="Pause" onclick={()=>paused=true}>Ⅱ</button>

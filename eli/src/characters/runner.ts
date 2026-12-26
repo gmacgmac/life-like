@@ -1,5 +1,7 @@
 import {stumble} from '../animation/feedback'
-import {shape} from '../world/models'
+import {digits,shape} from '../world/models'
+import {athlete,type Motion} from './athlete'
+import {blaze} from './outfits'
 import {colors,championHero} from '../gameplay/race'
 
 const inkDark='#142038',ivory='#fff9eb',rubberDark='#243049',lemon='#ffe244'
@@ -95,7 +97,9 @@ function crown(){
   return mesh()
 }
 
-export function hero(i:number,bib=1,crowned=false){
+type Rig=ReturnType<typeof athlete>
+export function hero(i:number,bib=1,crowned=false):Rig{
+  if(i===0)return athlete(blaze,bib,crowned?crown():undefined)
   const champion=i===championHero
   const ink=champion?'#e09a08':inkDark,rubber=champion?'#f0ad12':rubberDark
   const c=champion?'#ffc21c':colors[i],skin=['#d57d50','#ffb686',c,ivory,c,c,c,c,'#ffd766'][i]
@@ -111,17 +115,7 @@ export function hero(i:number,bib=1,crowned=false){
     b.add(s*.225,.31,0,.098,.51,.268,accent,true)
     // Reflective race bib on the front and back of the singlet.
     b.add(0,.372,s*.204,.31,.304,.081,ivory,true)
-    const digits=String(bib)
-    const segments=['abcdef','bc','abdeg','abcdg','bcfg','acdfg','acdefg','abc','abcdefg','abcdfg']
-    for(const [k,digit] of [...digits].entries()){
-      const x=(k-(digits.length-1)/2)*.101
-      for(const bar of segments[Number(digit)]){
-        const flat='agd'.includes(bar)
-        const dx=flat?0:'bc'.includes(bar)?.032:-.032
-        const dy=flat?(1-'agd'.indexOf(bar))*.069:'bf'.includes(bar)?.034:-.034
-        b.add(-s*(x+dx),.372+dy,s*.244,flat?.081:.022,flat?.021:.081,.012,inkDark)
-      }
-    }
+    digits(b.add,bib,.372,s*.244,1,inkDark)
   }
   const root=b.mesh(),head=face(i,skin,c)
   head.parent=root
@@ -189,7 +183,7 @@ export function hero(i:number,bib=1,crowned=false){
       }
     }
   }
-  return {root,react,pose(t:number,slide:boolean,height:number,lean=0,rest=false){
+  return {root,head,portrait:{far:2.1,middle:.04},react,pose(t:number,slide:boolean,height:number,lean=0,rest=false,_motion?:Motion){
     const lift=Math.min(1,height*.73)
     const stride=rest||slide?0:1-lift
     const pitch=slide?.57:-.134*stride-.18*lift

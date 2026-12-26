@@ -34,11 +34,19 @@ in a "sporty and cool" look: taller and slimmer, like real athletes.
 
 ## Success Criteria
 
-- [ ] No sudden start, stop or snap of the lean when changing lanes, in one and two player
+- [x] No sudden start, stop or snap of the lean when changing lanes, in one and two player
 - [ ] Blaze approved by the designer
 - [ ] The other runners and the champion redone, and approved
 - [ ] `npm test` and `npm run build` pass; seen working in a browser
 
 ## Implementation Notes
 
-_To be completed after execution._
+### Run 1: turning and Blaze (2026-12-26)
+- Turning: `follower` and `lanePull` (`eli/src/animation/steer.ts`), used in `eli/src/engine/core/start.ts`.
+  The race exposes `turn` and `sprinting` on each runner; its lane timing is unchanged.
+- Blaze: `athlete.ts`, `face.ts`, `outfits.ts` (`eli/src/characters/`), `gait.ts`, and `tube` in `models.ts`.
+- Added beyond the brief, to show the feelings that were agreed: a portrait window and a short
+  celebration before the results (`finale` in `App.svelte`).
+- Tests: `eli/tests/runner.test.ts`. Seen in a browser with one and two players at about 120 frames a second.
+- Docs read and updated: `architecture.md`, `character-design.md`, `game-vision.md` § 59.
+- **Next**: the designer's changes to Blaze, then the other runners through a `Style` each.

@@ -51,3 +51,9 @@ Choices made while building, to test with the designer: 500 coins each time, not
 ### First playtest of Extreme
 
 The designer found it too hard: the champion was too fast, and jumping felt wrong. The champion is now slower. A jump pressed just before landing is remembered and happens as soon as it can, and the pause after landing is shorter. The SKID! cue comes sooner on Extreme, one tap lasts until the gate has passed, and DON'T JUMP! warns of a tall gate ahead. Rivals no longer drop a banana skin or start to block just before a gate, where the jump they invite would be a crash.
+
+## 59. Smooth turning and sporty runners
+
+Agreed with the designer on 2026-12-26. "If you go left or if you go right, I think we could make that a bit more smooth." For the runners they chose smoother bodies, better faces, cooler outfits and better running, with a "sporty and cool" look. Blaze comes first, for the designer to check before the others change.
+
+Choices made while building, to test with the designer: a small window by the energy bar shows the runner's face, because the runner faces away from the camera in a race; at the finish the runner turns round to celebrate, or catch their breath, for a moment before the results.

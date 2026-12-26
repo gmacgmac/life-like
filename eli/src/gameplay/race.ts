@@ -92,7 +92,7 @@ export function race(players:Player[],level:number,difficulty:number){
     const champion=extreme&&i===players.length,trickster=extreme&&!champion&&!p&&i<=players.length+tricksters
     return {p,champion,trickster,hero:champion?championHero:p?.hero??i%8,z:p?0:7-Math.floor((i-players.length)/3)*2,
       lane:p?i:i%3-1,x:p?i:i%3-1,energy:100,slide:0,phase:0,shield:p?.gear[6]||0,
-      lives:3,hitIndex:-1,pit:0,jump:0,slow:0,speed:0,skill:Math.random(),stun:0,rank:0,time:0,prize:0,record:false,
+      lives:3,turn:p?4+p.gear[5]:extreme?7:4,sprinting:false,hitIndex:-1,pit:0,jump:0,slow:0,speed:0,skill:Math.random(),stun:0,rank:0,time:0,prize:0,record:false,
       warning:'GO!',picked:new Set<number>(),last:undefined as typeof items[number]|undefined,boost:0,cool:0,
       best:0,crown:'' as ''|'won'|'kept'|'lost',landed:0,wish:0,bumped:0,guard:4,surge:0,surgeCool:3,block:0,target:0,react:0}
   })
@@ -202,6 +202,7 @@ export function race(players:Player[],level:number,difficulty:number){
       if(p&&g){
         const own=paces(g)
         const sprint=!r.slow&&held[i]&&r.energy>0&&r.slide<=0
+        r.sprinting=sprint
         if(sprint&&g[8]&&r.cool<=0){r.boost=g[8];r.cool=15}
         r.cool-=dt;r.boost-=dt
         r.speed=r.slide?own.skid:sprint?own.sprint+(r.boost>0?3:0):own.jog
@@ -221,7 +222,7 @@ export function race(players:Player[],level:number,difficulty:number){
           }
         }
       }
-      r.x+=Math.sign(r.lane-r.x)*Math.min(Math.abs(r.lane-r.x),dt*(g?4+g[5]:extreme?7:4))
+      r.x+=Math.sign(r.lane-r.x)*Math.min(Math.abs(r.lane-r.x),dt*r.turn)
       r.phase+=dt*r.speed*1.1
       r.z+=dt*r.speed
       for(const [j,o] of items.entries()){
