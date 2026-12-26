@@ -1,8 +1,8 @@
 ---
 task_name: Sporty Runners And Smooth Turning
 created: 2026-12-26
-completed:
-status: in-progress
+completed: 2026-12-26
+status: completed
 categories: [eli-characters, eli-engine, eli-gameplay, eli-ui]
 type: implementation
 model: strong
@@ -36,7 +36,7 @@ in a "sporty and cool" look: taller and slimmer, like real athletes.
 
 - [x] No sudden start, stop or snap of the lean when changing lanes, in one and two player
 - [x] Blaze approved by the designer
-- [ ] The other runners and the champion redone, and approved
+- [x] The other runners and the champion redone, and approved
 - [x] `npm test` and `npm run build` pass; seen working in a browser
 
 ## Implementation Notes
@@ -60,4 +60,4 @@ in a "sporty and cool" look: taller and slimmer, like real athletes.
 - Tests: every runner's feet, and the crown through every move and mood. Seen in a browser on Extreme
   and in two player, with 24 new runners at about 120 frames a second.
 - Docs updated: `architecture.md`, `character-design.md`, `game-vision.md` § 59.
-- **Next**: the designer looks at everyone and says what to change.
+- The designer looked at everyone and approved them: "I love them".
