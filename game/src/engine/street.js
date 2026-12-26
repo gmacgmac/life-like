@@ -1,6 +1,7 @@
 // Who is standing outside, and what they are after. The street is populated from the shop
 // you just left: the people who did not get what they came for are your customers.
 
+import { EMPTY_SHOP } from '../../data/parcels.js';
 import { STREET } from '../art/street.js';
 import { HAGGLE_TRIES } from './trade.js';
 import { pick } from './list.js';
@@ -41,6 +42,8 @@ const HIGH_FRONTS = [
   { name: 'Shoe shop', colour: '#8E9AB0', signColour: '#2C3E63', width: 170, height: 186 },
   { name: 'Estate agent', colour: '#D9CDB4', signColour: '#2F5D50', width: 190, height: 200, kind: 'estate' },
   { name: 'Pet shop', colour: '#A7B98A', signColour: '#3F7A2A', width: 170, height: 186 },
+  // Nobody's, until somebody trusted enough buys it (D159).
+  { name: EMPTY_SHOP, colour: '#CFC6D2', signColour: '#8E84A0', width: 220, height: 206 },
   { name: 'Library', colour: '#B8A58A', signColour: '#6E4A2A', width: 220, height: 230 },
   // The river under the High Street, with the boat to the seaside (D132).
   { name: 'River boat', width: 440, height: 170, signColour: '#2C7AB8', kind: 'river', to: 'sea', sign: '⛵ BOAT TO THE SEASIDE £2' },

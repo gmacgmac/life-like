@@ -390,9 +390,11 @@ const HELP = {
     ['B', 'your bad habit, where you can do it (bad!)'],
     ['M', 'at Waitrose or the post office: sell your stamps'],
     ['C', 'at your own door: plug in your electric car'],
+    ['S', 'your own scooter, once you have it: hop on or off'],
     ['N', 'start a new game'],
   ],
   scene: [['Enter', 'hear what they say next']],
+  parcels: [['1 2 3', 'pick the box, then the label'], ['\u2190 \u2192', 'choose, or ride down the street'], ['\u2191 \u2193', 'riding: swap the parcel in your hand'], ['Enter', 'choose it, or give the parcel to this house'], ['Esc', 'stop, and keep what you earned']],
   toyshop: [['\u2190 \u2191 \u2192 \u2193', 'look at the toys'], ['Enter', 'buy it, or swap yours for it'], ['Esc', 'go back outside']],
   homeshop: [
     ['\u2190 \u2192', 'walk round the shop'],

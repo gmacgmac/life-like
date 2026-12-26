@@ -4,9 +4,10 @@
 
 import { CAST, COMING } from '../../../data/story.js';
 import { TOYS } from '../../../data/toys.js';
+import { EMPTY_SHOP, OWN_SHOP } from '../../../data/parcels.js';
 import {
   offered, missionsOf, missionOf, nextMission, begin, finish, isReady, cluesFor, wrongAbout, takeToy, postedFree, keptOne, buyScooter,
-  giveFussy, stillWants, GUESTS, askGuest, favouriteOf, dishFor, cookFor, progressWords, SCOOTER_PRICE, LETTERS_TO_POST,
+  ownsShop, ownsScooter, giveFussy, stillWants, GUESTS, askGuest, favouriteOf, dishFor, cookFor, progressWords, SCOOTER_PRICE, LETTERS_TO_POST,
 } from '../story.js';
 import { clearOfDoors } from '../street.js';
 import { roomWidth } from '../homes.js';
@@ -40,14 +41,22 @@ export function installStoryScene(core) {
     if (!doing('party')) return [{ story: m.id, who: m.who, street: m.street, beside: m.beside }];
     return GUESTS.filter((w) => !on().asked.includes(w)).map((w) => ({ story: m.id, who: w, street: spotOf(w).street, beside: spotOf(w).beside }));
   }
+  // The empty shop is only scenery until your last mission; then you can buy it, and it becomes yours.
+  function dressShop(street) {
+    const front = street.fronts.find((f) => f.name === EMPTY_SHOP || f.kind === OWN_SHOP.kind);
+    if (!front || front.name === OWN_SHOP.name) return;
+    if (ownsShop(g.story)) Object.assign(front, OWN_SHOP);
+    else front.kind = doing('shop') ? OWN_SHOP.kind : undefined;
+  }
   function placeStoryPeople(street) {
+    dressShop(street);
     const here = waitingPeople().filter((p) => p.street === (street.id ?? 'home')), now = street.people.filter((p) => p.story);
     for (const p of now) if (Math.abs(p.x - g.player.x) > 8) p.facing = Math.sign(g.player.x - p.x);
     const key = (list) => list.map((p) => p.story + p.who).join();
     if (key(now) === key(here)) return;
     street.people = street.people.filter((p) => !p.story);
     for (const h of here) {
-      const front = street.fronts.find((f) => f.name === h.beside);
+      const front = street.fronts.find((f) => f.name === h.beside) ?? street.fronts.find((f) => f.kind === OWN_SHOP.kind);
       // Whichever side of the door has the most room from the others who stand and wait.
       const room = (at) => Math.min(...street.people.filter((p) => !p.speed).map((p) => Math.abs(p.x - at)), 200);
       const x = [BESIDE, -BESIDE].map((d) => clearOfDoors(street, front.doorX + d)).sort((a, b) => room(b) - room(a))[0];
@@ -58,8 +67,8 @@ export function installStoryScene(core) {
   const storyLook = (person) => CAST[person.who].look;
   const wrongToy = () => doing('present') && on().held && !isReady(on());
 
-  const READY_WORDS = { present: 'Is that for me?', freepost: 'Five letters! Well, well!', scooter: 'Is that... my scooter?!', grumble: 'Hmm. Hmm! Come here, you.' };
-  const READY_PROMPT = { present: 'to give her the present', freepost: 'to tell him', scooter: 'to give the scooter back' };
+  const READY_WORDS = { present: 'Is that for me?', freepost: 'Five letters! Well, well!', scooter: 'Is that... my scooter?!', grumble: 'Hmm. Hmm! Come here, you.', shop: 'Your shop! Shall we open it?' };
+  const READY_PROMPT = { present: 'to give her the present', freepost: 'to tell him', scooter: 'to give the scooter back', shop: 'to open your shop' };
   function storySpeech(person) {
     if (!on()) return person.who === 'neighbour' ? 'Oi! YOU! Parcel girl!' : 'Rae? Can I talk to you?';
     if (isReady(on())) return READY_WORDS[on().id];
@@ -68,6 +77,7 @@ export function installStoryScene(core) {
       freepost: () => `${on().sent} of ${LETTERS_TO_POST} posted so far`,
       scooter: () => 'I do miss my scooter...',
       grumble: () => 'Well? Have you got my things?',
+      shop: () => 'Have you got the £1,000 yet?',
       party: () => (person.who === 'neighbour' ? 'What is it NOW?' : 'Hello again, Rae!'),
     }[on().id]();
   }
@@ -109,7 +119,7 @@ export function installStoryScene(core) {
     s.meX = s.walk ? s.meX + Math.sign(gap) * Math.min(Math.abs(gap), WALK * dt) : goal;
     if (s.back === 'home') return void (!s.walk && s.t > MOMENT && enter() && nextBeat());
     if (g.street) {
-      const want = clamp((s.meX + s.themX) / 2 - VIEW.width / 2, 0, Math.max(0, g.street.width - VIEW.width));
+      const want = clamp((s.middle ?? (s.meX + s.themX) / 2) - VIEW.width / 2, 0, Math.max(0, g.street.width - VIEW.width));
       g.camera += (want - g.camera) * Math.min(1, dt * 5);
       g.view.camera = g.camera;
     }
@@ -117,7 +127,7 @@ export function installStoryScene(core) {
   }
   const nextWords = () => {
     const next = nextMission(g.story, who());
-    if (!next) return 'People are starting to trust you again.';
+    if (!next) return 'Go into your shop to pack your first parcels! S hops on your scooter.';
     return g.reputation >= next.needs ? 'Somebody else is waiting for you. Look for the gold star!' : `The next mission starts at ${next.needs} reputation. Keep being kind!`;
   };
 
@@ -143,8 +153,7 @@ export function installStoryScene(core) {
         say(`⭐ A new mission: ${m.name}!`, 4);
       });
     } else if (isReady(on())) {
-      play(person, m.scene, allDone);
-      putRight();
+      open(person, m);
     } else if (wrongToy()) {
       play(person, [{ by: 'me', say: 'Is this the one?', me: 'happy', them: 'happy', show: 'toy' },
         { by: 'them', say: `Aw, that's lovely! But ${wrongAbout(on())}.`, them: 'sad' },
@@ -160,9 +169,25 @@ export function installStoryScene(core) {
         say(left ? `They're coming! ${left} more to ask` : 'Everybody is coming! Now cook for them at home', 4);
       });
     } else {
-      const again = { present: () => cluesFor(on().toy), freepost: () => [on().sent ? `That's ${on().sent}. Keep going!` : 'Take a letter from someone, and post it for nothing.'], scooter: () => ['The second-hand shop is on your own street, isn’t it?'] }[m.id]();
+      const again = { shop: () => ['A thousand pounds is a lot. But look how far you have come!'], present: () => cluesFor(on().toy), freepost: () => [on().sent ? `That's ${on().sent}. Keep going!` : 'Take a letter from someone, and post it for nothing.'], scooter: () => ['The second-hand shop is on your own street, isn’t it?'] }[m.id]();
       play(person, again.map((line) => ({ by: 'them', say: line, them: 'calm' })), leaveScene);
     }
+  }
+
+  // The last scene of a mission. The shop's has everyone there, on the pavement in front of it.
+  const GROUP = 260;
+  function open(person, m) {
+    play(person, m.scene, allDone);
+    if (m.others) {
+      const s = g.scene, front = g.street.fronts.find((f) => f.kind === OWN_SHOP.kind), middle = Math.max(420, front.doorX);
+      Object.assign(s, { close: WIDER, side: -1, near: GROUP, middle, themX: middle + GROUP / 2, balloons: true, others: m.others.map(([w, dx]) => ({ who: w, x: middle + dx })) });
+    }
+    putRight();
+  }
+  function grandOpening() {
+    dressShop(g.street);
+    placeStoryPeople(g.street);
+    talk(g.street.people.find((p) => p.story === 'shop'));
   }
 
   // He looks at whatever you have brought, one thing at a time.
@@ -236,7 +261,14 @@ export function installStoryScene(core) {
     };
     g.state = 'confirm';
   }
-  const riding = () => doing('scooter') && on().scooter && g.state !== 'scene';
+  // Once it is hers to keep, S hops on and off.
+  let hopped = false;
+  const riding = () => ((doing('scooter') && on().scooter) || (hopped && ownsScooter(g.story))) && g.state !== 'scene';
+  function hopOnScooter() {
+    if (!ownsScooter(g.story)) return;
+    hopped = !hopped;
+    beep(hopped ? { freq: 340, length: 0.16, type: 'triangle', gain: 0.05 } : { freq: 240, length: 0.1, type: 'triangle', gain: 0.04 });
+  }
 
   // ---- The memory book
   function memoryView() {
@@ -265,6 +297,7 @@ export function installStoryScene(core) {
   }
 
   Object.assign(core, {
+    grandOpening, hopOnScooter,
     partyDish, cookForParty, partyReady, startParty, placeStoryPeople, storyLook, storySpeech, storyPrompt, talkStory: talk, goalWords, toyShopOpen, openToyShop, scooterForSale, askScooter, drawScooterForSale, riding,
     hasStory: () => missionsOf(who()).length > 0, memoryView, memoryApp,
     drawRiding: (pen, look, x) => drawRider(pen, look, x, STREET.groundY + 16, { facing: g.player.facing, roll: g.player.x / 15, breath: g.player.breath }),

@@ -51,7 +51,7 @@ const SPECIAL = {
 };
 // "the Bakery", but just "Waitrose": a shop called by its own name takes no "the".
 const OWN_NAME = ['superdrug-easy', 'waitrose', 'sainsburys'];
-const called = (front, the = 'the') => (OWN_NAME.includes(front.shopId) ? front.name : `${the} ${front.name}`);
+const called = (front, the = 'the') => (OWN_NAME.includes(front.shopId) || front.kind === 'parcelshop' ? front.name : `${the} ${front.name}`);
 
 export function installStreetScene(core) {
   const { g, ctx, input, VIEW, say, newPlayer, clamp, round2, walkSpeed, carriedLetters, productById, npcLook, ALL_PRODUCTS, makeRequestId } = core;
@@ -105,6 +105,7 @@ export function installStreetScene(core) {
     if (input.tapped('KeyG')) sprayHere();
     if (input.tapped('KeyC') && front?.kind === 'mobile' && g.home === front.home) core.plugInCar();
     if (input.tapped('KeyB')) streetHabit(person);
+    if (input.tapped('KeyS')) core.hopOnScooter();
     // Waitrose and the post office buy the stamps you make (D133).
     if (input.tapped('KeyM') && stampBuyer(front) && !closedWhy(front)) core.openStampSale(stampBuyer(front));
     if (input.tapped('Enter')) {
@@ -185,6 +186,8 @@ export function installStreetScene(core) {
           yes: () => startRun(g.character, Date.now(), true, front.shopId),
         };
         g.state = 'confirm';
+      } else if (front?.kind === 'parcelshop') {
+        core.openParcelShop();
       } else if (front?.kind === 'toyshop') {
         core.openToyShop();
       } else if (front?.kind === 'secondhand') {
@@ -527,6 +530,7 @@ export function installStreetScene(core) {
     if (shut) return shut;
     if (front?.kind === 'shop' && g.job?.shopId === front.shopId) return `Your work! Press Enter to work or shop at ${front.name}`;
     if (front?.kind === 'shop') return `Press Enter to go into ${called(front)}`;
+    if (front?.kind === 'parcelshop') return core.parcelPrompt();
     if (front?.kind === 'toyshop') return 'The toy shop: press Enter to find her present';
     if (front?.kind === 'secondhand' && core.scooterForSale()) return 'Your old scooter! Press Enter to buy it back';
     if (front?.kind === 'secondhand') return 'Second-hand shop: they buy anything. Press Enter';

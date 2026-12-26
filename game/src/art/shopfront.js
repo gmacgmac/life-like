@@ -2,6 +2,7 @@
 // striped awnings, things in the window, pots by the door. Each is painted once per season as a
 // sprite; what moves (a swinging sign, chimney smoke, the lift) is drawn fresh each frame.
 
+import { EMPTY_SHOP } from '../../data/parcels.js';
 import { drawThing } from './furniture.js';
 import { LOOK, leafBall, snowCap, flowerBed, drawSmoke } from './scenery.js';
 import { ROUNDED, SHADOW, alpha, lighter, darker, mix, rr, dot, fade, sprite, grain, bricks, scatter, seedOf } from './paint.js';
@@ -136,7 +137,16 @@ function shopWindow(c, { x, y, w, h }, front, seed) {
   c.beginPath(); c.roundRect(x, y, w, h, 6); c.clip();
   c.fillStyle = fade(c, 0, y, 0, y + h, '#FFF1CF', '#FFE2B4'); c.fillRect(x, y, w, h);
   const next = scatter(seed + Math.round(x));
-  for (const shelf of [y + h * 0.54, y + h]) {
+  if (front.name === EMPTY_SHOP) {
+    // Brown paper up on the inside, and nothing to look at.
+    c.fillStyle = fade(c, 0, y, 0, y + h, '#E9D8C2', '#D9C3A8'); c.fillRect(x, y, w, h);
+    for (let k = 0; k < 3; k++) { c.fillStyle = k % 2 ? 'rgba(255,255,255,0.22)' : alpha(SHADOW, 0.07); c.fillRect(x + (k * w) / 3, y, w / 3, h); }
+  } else if (front.kind === 'parcelshop') {
+    for (const [row, n] of [[0, 3], [1, 2], [2, 1]]) for (let k = 0; k < n; k++) {
+      const bw = w * 0.27, bh = h * 0.23, bx = x + w / 2 + (k - (n - 1) / 2) * (bw + 2) - bw / 2, by = y + h - (row + 1) * (bh + 1), tone = ['#E8C39A', '#F0D0AC', '#DDB487'][(k + row) % 3];
+      rr(c, bx, by, bw, bh, 3, fade(c, 0, by, 0, by + bh, lighter(tone, 0.3), tone)); rr(c, bx + bw * 0.4, by, bw * 0.2, bh, 1, '#F7A8C0');
+    }
+  } else for (const shelf of [y + h * 0.54, y + h]) {
     for (let gx = x + 5; gx < x + w - 9; gx += 14) {
       const colour = DISPLAY[Math.floor(next() * DISPLAY.length)], tall = 9 + next() * 9, kind = next();
       dot(c, gx + 5, shelf - 1, 7, alpha(SHADOW, 0.2), 2);

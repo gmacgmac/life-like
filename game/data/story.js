@@ -104,5 +104,23 @@ export const STORY = {
         { by: 'neighbour', say: 'HOORAY! There. I said it. Now come here!', them: 'glad', hug: true, fx: 'hearts' },
       ],
     },
+    {
+      id: 'shop', name: "Rae's Parcels opens", title: 'Your very own shop!', needs: 100, who: 'boss', street: 'high', beside: 'Empty shop',
+      hello: [
+        { by: 'them', say: 'Rae! Do you see this empty shop?', them: 'happy', me: 'happy' },
+        { by: 'them', say: 'This town needs somebody to take its parcels. Somebody we trust.' },
+        { by: 'me', say: 'You mean... me? My own shop?', me: 'glad' },
+        { by: 'them', say: "It costs £1,000. Save up, and I'll be first at the door!", them: 'glad' },
+      ],
+      others: [['postmaster', -330], ['girl', -238], ['neighbour', 236]],
+      scene: [
+        { by: 'boss', say: "Everybody ready? Three, two, one...", them: 'happy', me: 'happy', all: 'happy' },
+        { by: 'girl', say: "RAE'S PARCELS IS OPEN!", all: 'glad', them: 'glad', me: 'glad', fx: 'sparkles' },
+        { by: 'neighbour', say: 'Hmph. Took you long enough. Well done, Rae.' },
+        { by: 'postmaster', say: 'You kept parcels once. Now everyone brings you theirs!' },
+        { by: 'boss', say: 'And a boss needs a scooter. This one is yours, for ever.', show: 'gift', fx: 'sparkles' },
+        { by: 'me', say: "Thank you! I'll never let you down again.", hug: true, fx: 'hearts', tears: 'me' },
+      ],
+    },
   ],
 };

@@ -8,7 +8,7 @@ import { SHOPS } from '../data/shops.js';
 import { catalogueFor } from '../src/engine/catalogue.js';
 import { STREETS } from '../src/engine/street.js';
 import {
-  newStory, offered, begin, finish, isReady, cluesFor, wrongAbout, takeToy, postedFree, keptOne, buyScooter,
+  newStory, offered, begin, finish, isReady, cluesFor, wrongAbout, takeToy, postedFree, keptOne, buyScooter, buyShop, ownsShop, ownsScooter,
   giveFussy, askGuest, dishFor, cookFor, GUESTS, storyFrom, missionsOf, progressWords, LETTERS_TO_POST,
 } from '../src/engine/story.js';
 
@@ -128,4 +128,20 @@ test('a save keeps the fussy list and the party', () => {
     assert.deepEqual(storyFrom(JSON.parse(JSON.stringify(story)), 'rae').on, story.on);
     assert.equal(storyFrom({ ...story, on: { id } }, 'rae').on, null);
   }
+});
+
+test('the last mission: a thousand pounds buys the shop, and the scooter comes with the opening', () => {
+  const story = begin(at(5), 'shop');
+  assert.equal(ownsShop(story), false);
+  assert.deepEqual(buyShop(999.5, story.on), { ok: false, short: 0.5 });
+  const out = buyShop(1010, story.on), bought = { ...story, on: out.on };
+  assert.equal(out.purse, 10);
+  assert.equal(isReady(out.on), true);
+  assert.equal(ownsShop(bought), true);
+  assert.equal(ownsScooter(bought), false);
+  assert.deepEqual(storyFrom(JSON.parse(JSON.stringify(bought)), 'rae').on, out.on);
+  const end = finish(bought, 100);
+  assert.equal(ownsShop(end.story) && ownsScooter(end.story), true);
+  assert.equal(end.reputation, 100);
+  assert.equal(offered(end.story, 'rae', 100), null);
 });

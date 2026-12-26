@@ -8,7 +8,7 @@ import { drawSpeech, drawGroundShadow, wrapWords } from '../art/effects.js';
 import { sparkleBurst } from '../art/goldenticket.js';
 import { star } from '../art/decorations.js';
 import { lookFromSeed } from '../art/looks.js';
-import { drawToy, giftBox, drawScooter, drawPhoto, partyTable, balloons } from '../art/story.js';
+import { drawToy, giftBox, drawScooter, drawPhoto, partyTable, balloons, giftScooter } from '../art/story.js';
 import { FLOOR, GOOD, workWalls, workWindow, hangingLamps, evening, person, write, card } from '../art/workroom.js';
 import { TOYS, TOY_PRICE } from '../../data/toys.js';
 import { CAST } from '../../data/story.js';
@@ -32,13 +32,14 @@ export function drawActors(ctx, { s, me, them, ground, camera, t }) {
   const height = { me: 196, them: TALL * (them.height ?? 1) }, close = s.hug && Math.abs(s.themX - s.meX) < 64;
   // Arms right round the other one's back, at the smaller one's shoulders.
   // Behind everybody, so that no balloon hides a face.
-  if (s.feast) for (const d of [-168, 178]) balloons(ctx, s.middle + d - camera, ground - 96, t + d, 3);
+  if (s.feast || s.balloons) for (const d of s.feast ? [-168, 178] : [-188, 188]) balloons(ctx, s.middle + d - camera, ground - 96, t + d, 3);
   for (const o of s.others ?? []) {
     const look = CAST[o.who].look, x = o.x - camera;
     drawGroundShadow(ctx, x, ground + 8, 24, 0.2);
     drawCharacter(ctx, look, { x, y: ground + 8, height: TALL, facing: o.x < s.middle ? 1 : -1, pose: { breath: t * 2 + o.x }, mood: s.all ?? 'happy' });
   }
   const arms = close ? [Math.abs(s.themX - s.meX) + 12, -height.them * 0.6] : null;
+  if (s.show === 'gift') giftScooter(ctx, s.middle - 22 - camera, ground + 8);
   if (s.show === 'scooter') drawScooter(ctx, mx - side * 104, ground + 14, side);
   drawGroundShadow(ctx, tx, ground + 10, 24, 0.2);
   drawCharacter(ctx, them, { x: tx, y: ground + 10, height: TALL, facing: -side, pose: { breath: t * 2.1 + 1 }, mood: s.them, hold: arms });
@@ -79,7 +80,7 @@ export function drawMissionDone(ctx, view, { mission, look, photo, won, t }) {
   ctx.fillStyle = alpha('#4A3E78', 0.45 * f); ctx.fillRect(0, 0, view.width, view.height);
   sparkleBurst(ctx, x, 250, t);
   card(ctx, x - 250, 36, 500, 440);
-  write(ctx, 'You put it right!', x, 84, { size: 28, weight: 800, align: 'center', colour: GOOD });
+  write(ctx, mission.title ?? 'You put it right!', x, 84, { size: 28, weight: 800, align: 'center', colour: GOOD });
   const pop = 0.6 + 0.4 * f + Math.sin(f * Math.PI) * 0.08;
   drawPhoto(ctx, mission, x, 246, 330 * pop, { look, ...photo, tilt: -0.035 });
   write(ctx, mission.name, x, 412, { size: 18, align: 'center' });
@@ -113,7 +114,7 @@ export function drawMemoryBook(ctx, { x, y, w, missions, index, look, goal }) {
   rr(ctx, x - 2, top, w + 4, 82, 14, m.done ? '#E4F5EA' : '#FFFFFF');
   write(ctx, m.done || m.on || m.waiting ? m.mission.name : `Mission ${index + 1}`, x + w / 2, top + 21, { size: 13, align: 'center', colour: m.done ? GOOD : undefined });
   ctx.font = '600 11.5px ui-rounded, system-ui, sans-serif';
-  const words = m.done ? 'You put it right! ✓' : m.on ? goal : m.waiting ? goal : m.next ? `Starts when your reputation is ${m.mission.needs}. Be kind and honest!` : 'Finish the ones before it first';
+  const words = m.done ? `${m.mission.title ?? 'You put it right!'} ✓` : m.on ? goal : m.waiting ? goal : m.next ? `Starts when your reputation is ${m.mission.needs}. Be kind and honest!` : 'Finish the ones before it first';
   wrapWords(ctx, words, w - 14).slice(0, 3).forEach((l, k) => write(ctx, l, x + w / 2, top + 41 + k * 15, { size: 11.5, weight: 600, align: 'center', colour: SOFT }));
 }
 

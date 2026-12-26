@@ -38,6 +38,7 @@ import { newClothes } from './clothes.js';
 import { installSpottingScene } from './scenes/spotting.js';
 import { noDecor } from './decor.js';
 import { installStoryScene } from './scenes/story.js';
+import { installParcelsScene } from './scenes/parcels.js';
 import { newStory } from './story.js';
 import { newBook } from './recipebook.js';
 import { moodOf, stepFeelings } from './mood.js';
@@ -80,8 +81,8 @@ export function createGame(canvas) {
     recipes: newBook(), bakeSales: null,
     // The clothes you own and wear, the changing room you are in, and the last day the weather was too much (D158).
     clothes: newClothes(), fitting: null, felt: null,
-    // The missions you have done, the scene being acted out, and the toy shop (D159).
-    story: newStory(), scene: null, toys: null,
+    // The missions you have done, the scene being acted out, the toy shop, and the round of parcels you are on (D159).
+    story: newStory(), scene: null, toys: null, parcels: null,
     clock: 0,
     view: { ...VIEW, camera: 0 },
   };
@@ -127,7 +128,7 @@ export function createGame(canvas) {
   core.catalogue = catalogueFor(core.shop);
 
   // Each scene installs its actions on `core` and returns what it does in each state.
-  const scenes = [installShopScene, installStreetScene, installWorkScene, installPostScene, installHomeScene, installPlacesScene, installHotelScene, installRiverScene, installHomesScene, installDriveScene, installClothesScene, installStoryScene, installHomeShopScene, installSpottingScene]
+  const scenes = [installShopScene, installStreetScene, installWorkScene, installPostScene, installHomeScene, installPlacesScene, installHotelScene, installRiverScene, installHomesScene, installDriveScene, installClothesScene, installStoryScene, installParcelsScene, installHomeShopScene, installSpottingScene]
     .map((install) => install(core));
   const handlers = (kind) => Object.assign({}, ...scenes.map((s) => s[kind]));
   const UPDATE = handlers('update');

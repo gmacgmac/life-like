@@ -8,6 +8,7 @@ import { SEASONS } from './seasons.js';
 import { TOYS, TOY_PRICE, TOY_CLUES, TOY_WRONG } from '../../data/toys.js';
 import { FUSSY } from '../../data/fussy.js';
 import { RECIPES } from '../../data/recipes.js';
+import { SHOP_PRICE } from './parcels.js';
 
 export const LETTERS_TO_POST = 5;
 export const SCOOTER_PRICE = 40;
@@ -39,6 +40,7 @@ const FROM = {
     const left = PARTY_FOOD.map((r) => r.id);
     return { likes: Object.fromEntries(GUESTS.map((who) => [who, left.splice(Math.floor(random() * left.length), 1)[0]])), asked: ['girl'], cooked: [] };
   },
+  shop: () => ({ bought: false }),
 };
 export const begin = (story, id, random) => ({ ...story, on: { id, ...FROM[id](random) } });
 
@@ -55,6 +57,7 @@ const READY = {
   scooter: (on) => on.scooter,
   grumble: (on) => on.given.length === on.wants.length,
   party: (on) => on.asked.length === GUESTS.length && on.cooked.length === GUESTS.length,
+  shop: (on) => on.bought,
 };
 export const isReady = (on) => !!on && READY[on.id](on);
 
@@ -101,10 +104,13 @@ export const favouriteOf = (on, who) => RECIPES.find((r) => r.id === on.likes[wh
 export const dishFor = (on, recipeId) => (on?.id === 'party' ? on.asked.find((who) => on.likes[who] === recipeId && !on.cooked.includes(who)) ?? null : null);
 export const cookFor = (on, who) => ({ ...on, cooked: [...on.cooked, who] });
 
-export function buyScooter(purse, on) {
-  if (purse < SCOOTER_PRICE) return { ok: false, short: round2(SCOOTER_PRICE - purse) };
-  return { ok: true, purse: round2(purse - SCOOTER_PRICE), on: { ...on, scooter: true } };
-}
+const buy = (price, what) => (purse, on) => (purse < price ? { ok: false, short: round2(price - purse) } : { ok: true, purse: round2(purse - price), on: { ...on, [what]: true } });
+export const buyScooter = buy(SCOOTER_PRICE, 'scooter');
+export const buyShop = buy(SHOP_PRICE, 'bought');
+// Hers from the moment she has paid, and for good once it has opened.
+export const ownsShop = (story) => !!story && (story.done.includes('shop') || (story.on?.id === 'shop' && story.on.bought));
+// The scooter is a present at the opening, to keep.
+export const ownsScooter = (story) => !!story?.done.includes('shop');
 
 // How far along you are, in a few words, for the slip on the street and the memory book.
 export function progressWords(on) {
@@ -117,6 +123,7 @@ export function progressWords(on) {
     if (!ask.length && !dishes.length) return 'Everything is ready! Start the party at your front door';
     return [ask.length && `Ask to the party: ${ask.join(', ')}`, dishes.length && `Cook at home: ${dishes.join(', ')}`].filter(Boolean).join('. ');
   }
+  if (on.id === 'shop') return on.bought ? 'Open your shop! Talk to your old boss outside it' : 'Save up £1,000 and buy the empty shop on the High Street';
   return on.scooter ? 'Ride the scooter to your old boss, by the station' : `Buy your old scooter at the second-hand shop: £${SCOOTER_PRICE}`;
 }
 
@@ -131,6 +138,7 @@ const KEPT = {
     const some = (list) => GUESTS.filter((w) => list?.includes?.(w)), here = [...new Set(['girl', ...some(asked)])];
     return { id, likes, asked: here, cooked: some(cooked).filter((w) => here.includes(w)) };
   },
+  shop: ({ id, bought }) => ({ id, bought: bought === true }),
 };
 // A story out of a save: only this character's missions, in order, and progress that makes sense.
 export function storyFrom(saved, characterId) {

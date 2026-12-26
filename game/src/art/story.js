@@ -5,6 +5,7 @@ import { SHADOW, alpha, darker, lighter, rr, dot, fade, sprite } from './paint.j
 import { drawCharacter } from './character.js';
 import { drawSky, drawHills, drawTree, flowerBed, halo, LOOK } from './scenery.js';
 import { star } from './decorations.js';
+import { signBoard } from './sign.js';
 import { CAST } from '../../data/story.js';
 import { TOYS } from '../../data/toys.js';
 
@@ -104,6 +105,13 @@ export function drawScooter(ctx, x, ground, facing, { roll = 0, rider = null } =
   ctx.strokeStyle = '#6E6382'; ctx.lineWidth = 5; ctx.lineCap = 'round'; ctx.beginPath(); ctx.moveTo(34, -78); ctx.lineTo(28, -95); ctx.lineTo(20, -97); ctx.stroke();
   ctx.restore();
 }
+// A present, with a big bow on it.
+export function giftScooter(ctx, x, ground) {
+  drawScooter(ctx, x, ground, 1);
+  for (const s of [-1, 1]) oval(ctx, x + 36 + s * 13, ground - 98, 14, 8.5, '#F27F9A', s * -0.5);
+  for (const s of [-1, 1]) { ctx.fillStyle = '#E0637A'; ctx.beginPath(); ctx.moveTo(x + 36, ground - 96); ctx.lineTo(x + 36 + s * 14, ground - 72); ctx.lineTo(x + 36 + s * 5, ground - 72); ctx.fill(); }
+  dot(ctx, x + 36, ground - 97, 6, '#E0637A');
+}
 // Standing for sale, with its price swinging from the handlebar.
 export function drawForSale(ctx, x, ground, price, t) {
   drawScooter(ctx, x, ground, -1);
@@ -137,6 +145,7 @@ const BESIDE = {
   freepost: (c) => { for (let k = 0; k < 5; k++) { c.save(); c.translate(262 + (k % 2) * 6, 184 - k * 9); c.rotate((k % 2 ? 1 : -1) * 0.07); rr(c, -23, -14, 46, 28, 4, '#FFFDF8'); c.strokeStyle = '#D9BDD4'; c.lineWidth = 1.6; c.stroke(); c.beginPath(); c.moveTo(-21, -12); c.lineTo(0, 2); c.lineTo(21, -12); c.stroke(); dot(c, 0, 2, 3.4, '#EC7892'); c.restore(); } },
   grumble: (c) => { for (const [k, colour] of ['#F2B26A', '#8CCB74', '#98C8EC'].entries()) { rr(c, 238 + k * 17, 150 - (k % 2) * 7, 13, 26, 4, colour); } shapeBag(c, 262, 200); },
   party: (c) => { c.save(); c.translate(262, 206); c.scale(0.55, 0.55); balloons(c, -20, -120, 1, 3); partyTable(c, 0, 0, [['pie', 'beans'], ['pasta', 'pastasauce'], ['chicken', 'rice'], ['sausages', 'potatoes']], 0); c.restore(); },
+  shop: (c) => { signBoard(c, 156, 4, "RAE'S PARCELS", { w: 170, h: 28, size: 16, colour: '#E0637A', ink: '#FFFFFF' }); balloons(c, 292, 190, 2, 3); c.save(); c.translate(262, 200); c.scale(0.62, 0.62); giftScooter(c, 0, 0); c.restore(); },
   scooter: (c) => { c.save(); c.translate(252, 196); c.scale(0.8, 0.8); drawScooter(c, 0, 0, -1); c.restore(); },
 };
 // A dish as you would see it from the front: a plate with a heap of each thing that goes in it.
