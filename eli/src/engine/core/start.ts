@@ -13,7 +13,7 @@ import {object,shape} from '../../world/models'
 import {obstacleOpacity} from '../../animation/feedback'
 import {jumpHeight,length,recoverySeconds,type Race} from '../../gameplay/race'
 
-export function start(canvas:HTMLCanvasElement, tick:(dt:number)=>{race?:Race,hero:number,paused:boolean,home:boolean}){
+export function start(canvas:HTMLCanvasElement, tick:(dt:number)=>{race?:Race,hero:number,crown:boolean,paused:boolean,home:boolean}){
   const engine=new Engine(canvas,true)
   const scene=new Scene(engine)
   scene.clearColor=new Color4(.31,.72,1,1)
@@ -43,7 +43,7 @@ export function start(canvas:HTMLCanvasElement, tick:(dt:number)=>{race?:Race,he
   let road=roadway(),menuZ=434
   const line=finish();line.position.z=length
   const shadow=shape();shadow.add(0,.024,0,1.21,.023,.85,'#293245',true)
-  const figures=Array.from({length:24},(_,i)=>({id:i%8,bib:i+1,...hero(i%8,i+1),shade:shadow.mesh()}))
+  const figures=Array.from({length:24},(_,i)=>({id:i%8,bib:i+1,crowned:false,...hero(i%8,i+1),shade:shadow.mesh()}))
   const objects=new Map<string,ReturnType<typeof object>>()
   let props:ReturnType<typeof object>[]=[]
   let prev:Race|undefined,t=0,fly=0
@@ -66,7 +66,7 @@ export function start(canvas:HTMLCanvasElement, tick:(dt:number)=>{race?:Race,he
   resize.observe(canvas)
   engine.runRenderLoop(()=>{
     const dt=Math.min(.06,engine.getDeltaTime()/1000)
-    const {race:r,hero:id,paused,home}=tick(dt)
+    const {race:r,hero:id,crown,paused,home}=tick(dt)
     fly=home?fly+dt:0
     if(!paused)t+=dt
     if(home)menuZ=434-(fly*6)%384
@@ -82,10 +82,11 @@ export function start(canvas:HTMLCanvasElement, tick:(dt:number)=>{race?:Race,he
       obstacleMaterial.diffuseColor=mat.diffuseColor
       props.forEach(m=>m.dispose())
       props=r?.items.map(o=>{
-        if(!objects.has(o.kind)){
-          const m=object(o.kind);m.setEnabled(false);objects.set(o.kind,m)
+        const model=r.extreme&&o.kind==='Skid'?'Tall':o.kind
+        if(!objects.has(model)){
+          const m=object(model);m.setEnabled(false);objects.set(model,m)
         }
-        const m=objects.get(o.kind)!.clone(o.kind)
+        const m=objects.get(model)!.clone(o.kind)
         if(!o.value&&o.kind!=='Pit')m.material=obstacleMaterial
         m.setEnabled(true);m.position.set(o.lane*3.54,0,o.z)
         return m
@@ -115,7 +116,9 @@ export function start(canvas:HTMLCanvasElement, tick:(dt:number)=>{race?:Race,he
     })
     props.forEach((m,j)=>{
       if(!r)return
-      if(!r.items[j].value)return
+      const o=r.items[j]
+      if(o.kind==='Drop'){m.setEnabled(o.z>0);m.position.set(o.lane*3.54,0,o.z)}
+      if(!o.value)return
       m.layerMask=(r.runners[0].picked.has(j)?0:1)|(r.runners[1].picked.has(j)?0:2)
       m.rotation.y=m.name==='Coin'?t*4:Math.sin(t*3)*.49
       m.position.y=.08*Math.sin(t*4+j)
@@ -126,9 +129,11 @@ export function start(canvas:HTMLCanvasElement, tick:(dt:number)=>{race?:Race,he
       f.root.setEnabled(visible);f.shade.setEnabled(visible)
       if(!visible)return
       const bib=count===2&&i<2?2-i:i+1
-      if(who!==f.id||bib!==f.bib){
+      // The champion wears the crown until a runner in this race owns it.
+      const crowned=a?a.p?.crown??(a.champion&&!r!.players.some(p=>p.crown)):crown
+      if(who!==f.id||bib!==f.bib||crowned!==f.crowned){
         f.root.dispose()
-        Object.assign(f,hero(who,bib),{id:who,bib})
+        Object.assign(f,hero(who,bib,crowned),{id:who,bib,crowned})
       }
       const x=a?a.x*3.54:aspect<.81?.93:-1+aspect*(home?.93:1.33)
       const z=a?a.z:menuZ

@@ -10,7 +10,7 @@
 
 23–30. GO, SPRINT, SKID, JOG, LEFT, RIGHT and DANGER are advice. Runners pass through each other. Slide under raised gates to collect notes. Use gold coins and green notes of varying value. See 47 for controls.
 
-31–39. Show position, time, best, winnings, podium and celebrations. Fly between towers on the menu with rock music. Mix computer skill levels and offer three difficulties. Increase speed, skill, obstacles, rewards and unlocks over 100 levels in one city. Top three unlocks the next level.
+31–39. Show position, time, best, winnings, podium and celebrations. Fly between towers on the menu with rock music. Mix computer skill levels and offer three difficulties, with Extreme added in 58. Increase speed, skill, obstacles, rewards and unlocks over 100 levels in one city. Top three unlocks the next level.
 
 40–42. Automatically save individual nicknames, characters, balances, upgrades, bests and level progress. Either player's unlocked stages are available in split screen.
 
@@ -35,3 +35,15 @@ WASD controls the left runner (P2), who jumps with F or Left Shift. Arrows contr
 ## 57. Impact feedback
 
 Let adjacent obstacles travel past each camera. Fade obstacles that would cover the runner independently for each player. An unshielded impact with a solid obstacle triggers a short hop, a bent-knee landing and balancing steps during the slowdown. Keep the existing pit dip. Allow the last hit to play before showing results.
+
+## 58. Extreme and the golden champion
+
+Agreed with the designer on 2026-12-26. "The hard was way too easy for me. Can you make an extreme level where it's extremely hard to win and be first?"
+
+- **Difficulty.** About 5 tries to come first when playing really well. Rivals get a bit faster as the runner buys upgrades, and the upgrades still give an edge.
+- **Road.** Extreme has its own courses with closer rows, about twice as many holes and more blocked lanes. There is always a way through. Tall gates cannot be jumped, only skidded under, and there is a short pause after landing before the next jump. Three hearts as before.
+- **Sneaky rivals.** They speed up when overtaken, move in front to block (a bump slows the runner but costs no heart) and drop banana skins to jump over.
+- **The golden champion.** All gold with a crown, and faster than every other rival. Only a player can beat them.
+- **The crown.** "You win the crown and a huge pile of coins", then "the champion tries to win back the crown but you have to keep upgrading yourself". Coming first wins the crown and 500 coins, and the runner wears it in every race. Each time a runner comes first on Extreme the champion returns faster, up to a top speed. Finishing behind the champion, or running out of hearts, loses the crown.
+
+Choices made while building, to test with the designer: 500 coins each time, not only the first; banana skins as the dropped thing; leaving a race from the pause screen does not lose the crown; in split screen each player has their own crown, and the champion races at the speed set by the stronger player.

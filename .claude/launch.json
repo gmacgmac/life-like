@@ -6,6 +6,12 @@
       "runtimeExecutable": "node",
       "runtimeArgs": ["game/serve.mjs"],
       "port": 4321
+    },
+    {
+      "name": "eli",
+      "runtimeExecutable": "npm",
+      "runtimeArgs": ["--prefix", "eli", "run", "dev", "--", "--port", "5173", "--strictPort"],
+      "port": 5173
     }
   ]
 }

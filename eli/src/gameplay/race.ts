@@ -2,32 +2,71 @@ export const names=['Blaze','Nova','Fox','Panda','Volt','Pixel','Sprout','Cosmo'
 export const colors=['#ff5025','#ed3988','#ff8627','#e9eaf7','#00c5eb','#9e68ff','#6fd645','#f861bd']
 export const upgrades=['Jog speed','Sprint speed','Energy tank','Recharge','Skid speed','Lane change','Crash shield','Speed shoes','Turbo power']
 export const districts=['Central','Midtown','Harbour','West End','Market','Uptown','Parkside','East Side','Station','Downtown']
-export const profile=(name:string)=>({name,money:0,level:1,hero:0,gear:upgrades.map(()=>0),best:{} as Record<number,number>})
+export const difficulties=['Easy','Medium','Hard','Extreme']
+export const extremeLevel=3
+export const championHero=8
+export const crownPrize=500
+export const championTiers=8
+export const profile=(name:string)=>({name,money:0,level:1,hero:0,gear:upgrades.map(()=>0),best:{} as Record<number,number>,
+  // Extreme runs its own courses, so its times are kept apart. Tier -1: the champion has not met this runner yet.
+  extremeBest:{} as Record<number,number>,crown:false,championTier:-1})
 export type Player=ReturnType<typeof profile>
 export const unlock=(i:number)=>[1,10,1,20,1,40,1,70][i]
 export const cost=(tier:number)=>25*(tier+1)
 export const length=600
+const championEdge=.985
 export const recoverySeconds=1.35
 const airtime=1.25
+// Extreme only: without a pause between jumps, hopping non-stop clears every hazard.
+const landing=.45
+const skidSeconds=1.2
+const bumpSeconds=.7
+const drops=10
+const tricksters=3
+function paces(gear:number[]){
+  return {skid:5+gear[4]+gear[7]*.3,jog:8+gear[0]*.55+gear[7]*.3,sprint:13+gear[1]*.7+gear[7]*.3,
+    drain:18/(1+gear[2]*.3),fill:12+gear[3]*4}
+}
+// Average speed of a clean race that skids under every gate and spends every bit of energy.
+export function topPace(gear:number[],gates:number){
+  const p=paces(gear),sprint=p.sprint+gear[8]/5
+  const skidding=gates*skidSeconds,rest=length-skidding*p.skid
+  // About half of each skid is spent recharging.
+  const burst=Math.min(rest/sprint,(100+skidding*p.fill/2)/p.drain)
+  const jogging=(rest-sprint*burst)/(sprint*p.fill/p.drain+p.jog)
+  return length/(skidding+burst+jogging*(1+p.fill/p.drain))
+}
+const noGear=upgrades.map(()=>0)
+const tierPace=.3,keepUp=.7
+// Upgrades close part of the gap, never all of it. Each race the champion loses makes them faster.
+export function championPace(p:{gear:number[],championTier:number},gates:number){
+  const base=topPace(noGear,gates)
+  return base*championEdge+(topPace(p.gear,gates)-base)*keepUp+Math.max(0,p.championTier)*tierPace
+}
+// The first meeting is a fair fight however many upgrades the runner already owns.
+export function firstTier(gear:number[],gates:number){
+  return Math.min(championTiers,(topPace(gear,gates)-topPace(noGear,gates))*(1-keepUp)/tierPace)
+}
 export function jumpHeight(remaining:number){
   const t=remaining/airtime
   return 4.3*4*t*(1-t)
 }
-export function course(level:number){
+export function course(level:number,extreme=false){
   let seed=level*7919
   const random=()=> (seed=seed*16807%2147483647)/2147483647
   const items=[] as {z:number,lane:number,kind:string,value:number}[]
   const kinds=['Car','Bus','Telephone','Lamp','Train','Works']
   let lane=0,row=0
-  for(let z=38;z<length-15;z+=36-Math.floor(level*.13)){
-    lane=Math.max(-1,Math.min(1,lane+Math.floor(random()*3)-1))
+  for(let z=38;z<length-15;z+=extreme?29-Math.floor(level*.07):36-Math.floor(level*.13)){
+    const move=Math.floor(random()*3)-1
+    lane=extreme?move:Math.max(-1,Math.min(1,lane+move))
     const blocked=[-1,0,1].filter(i=>i!==lane)
     if(random()<.5) blocked.reverse()
-    const low=random()<.32 || z===110
+    const low=random()<(extreme?.25:.32) || z===110
     const add=(lane:number,kind:string,value=0,offset=0)=>items.push({z:z+offset,lane,kind,value})
     const hazard=kinds[Math.floor(random()*6)]
-    add(blocked[0],row++%4===0?'Pit':hazard)
-    if(random()<.26+level*.005) add(blocked[1],kinds[Math.floor(random()*6)])
+    add(blocked[0],row++%(extreme?2:4)===0?'Pit':hazard)
+    if(random()<(extreme?.7+level*.003:.26+level*.005)) add(blocked[1],kinds[Math.floor(random()*6)])
     if(low) add(lane,'Skid')
     for(let i=0;i<4;i++)add(lane,'Coin',1+Math.floor(level/20),-20+i*4)
     add(lane,'Cash',(random()<.75?5:10)*(1+Math.floor(level/20)))
@@ -35,27 +74,109 @@ export function course(level:number){
   return items
 }
 export function race(players:Player[],level:number,difficulty:number){
-  const items=course(level)
+  const extreme=difficulty===extremeLevel
+  const items=course(level,extreme)
+  const hazards=items.length
+  // Items never change place in the list, so spare drops wait behind the start until a rival uses one.
+  if(extreme)for(let i=0;i<drops;i++)items.push({z:-1000,lane:0,kind:'Drop',value:0})
+  const gates=items.filter(o=>o.kind==='Skid').length
+  if(extreme)for(const p of players)if(p.championTier<0)p.championTier=firstTier(p.gear,gates)
+  // A good or bad day for the champion, so two equal races do not always end the same way.
+  const form=.985+Math.random()*.03
+  const pace=extreme?Math.max(...players.map(p=>championPace(p,gates)))*form:0
+  let dropIn=4
   const runners=Array.from({length:24},(_,i)=>{
     const p=players[i]
-    return {p,hero:p?.hero??i%8,z:p?0:7-Math.floor((i-players.length)/3)*2,
+    const champion=extreme&&i===players.length,trickster=extreme&&!champion&&!p&&i<=players.length+tricksters
+    return {p,champion,trickster,hero:champion?championHero:p?.hero??i%8,z:p?0:7-Math.floor((i-players.length)/3)*2,
       lane:p?i:i%3-1,x:p?i:i%3-1,energy:100,slide:0,phase:0,shield:p?.gear[6]||0,
       lives:3,hitIndex:-1,pit:0,jump:0,slow:0,speed:0,skill:Math.random(),stun:0,rank:0,time:0,prize:0,record:false,
-      warning:'GO!',picked:new Set<number>(),last:-1,boost:0,cool:0}
+      warning:'GO!',picked:new Set<number>(),last:undefined as typeof items[number]|undefined,boost:0,cool:0,
+      best:0,crown:'' as ''|'won'|'kept'|'lost',landed:0,bumped:0,guard:4,surge:0,surgeCool:3,block:0,target:0,react:0}
   })
   let time=-3,finished=0
+  // Rivals drop things ahead of the players, so the hazard list is not always in road order.
+  function ahead(z:number,lane:number,reach:number){
+    let near:typeof items[number]|undefined
+    for(const o of items)if(!o.value&&o.lane===lane&&o.z>z&&o.z-z<reach&&(!near||o.z<near.z))near=o
+    return near
+  }
+  function sabotage(dt:number){
+    const racing=runners.filter(r=>r.p&&r.lives&&!r.rank)
+    const rivals=runners.filter(r=>!r.p&&!r.rank&&!r.stun)
+    for(const r of racing){
+      r.guard-=dt
+      if(r.guard>0||r.slow)continue
+      const blocker=rivals.find(o=>!o.champion&&!o.block&&o.z-r.z>5&&o.z-r.z<12)
+      if(!blocker)continue
+      blocker.block=3.2;blocker.react=0;blocker.target=runners.indexOf(r)
+      r.guard=6.5
+    }
+    dropIn-=dt
+    if(dropIn>0||!racing.length)return
+    const victim=racing[Math.floor(Math.random()*racing.length)]
+    const spare=items.slice(hazards).find(o=>racing.every(r=>o.z<r.z-12))
+    // Leave room to see it, and room to land before the next hazard.
+    const dropper=rivals.find(o=>o.z-victim.z>18&&o.z-victim.z<48&&o.z<length-20&&
+      !items.some(h=>!h.value&&Math.abs(h.z-o.z)<7))
+    if(!spare||!dropper)return
+    spare.z=dropper.z-.6;spare.lane=Math.round(dropper.x)
+    dropIn=3.5+Math.random()*2
+  }
   function action(i:number,dir:number|"jump"){
     const r=runners[i]
     if(!players[i]||!r.lives||r.rank||r.stun>0||time<0)return
     if(dir==='jump'){
-      if(!r.jump){r.slide=0;r.jump=airtime;return true}
-    }else if(dir===0){if(!r.jump&&r.slide<=0)r.slide=1.2}
+      if(!r.jump&&!r.landed){r.slide=0;r.jump=airtime;return true}
+    }else if(dir===0){if(!r.jump&&r.slide<=0)r.slide=skidSeconds}
     else r.lane=Math.max(-1,Math.min(1,r.lane+dir))
+  }
+  type Runner=typeof runners[number]
+  // Tricksters stay in sight of the leading player to drop things, then tire before the finish.
+  function rivalPace(r:Runner){
+    if(r.champion)return pace
+    // Only a player may beat the champion, so rivals in front run out of breath near the end.
+    if(r.z>length*.7&&runners.some(o=>o.champion&&o.z<r.z+2))return pace*.6
+    if(!r.trickster)return pace*(.9+r.skill*.12)
+    const leader=Math.max(...runners.filter(o=>o.p&&o.lives).map(o=>o.z),0)
+    if(r.z>length*.7||!leader)return pace*.78
+    return Math.max(pace*.8,Math.min(pace*1.4,pace+(leader+24+r.skill*8-r.z)*.35))
+  }
+  function rivalry(r:Runner,dt:number){
+    r.surgeCool-=dt
+    r.surge=Math.max(0,r.surge-dt)
+    if(r.surgeCool<=0&&runners.some(o=>o.p&&o.lives&&o.z>r.z&&o.z-r.z<1.5)){r.surge=1.5;r.surgeCool=9}
+    if(r.surge)r.speed+=2.5
+    r.block=Math.max(0,r.block-dt)
+    if(!r.block)return
+    const target=runners[r.target]
+    r.speed*=.85
+    r.react-=dt
+    if(r.react<=0&&r.lane!==target.lane){
+      const lane=r.lane+Math.sign(target.lane-r.lane)
+      if(!ahead(r.z-1,lane,14)){r.lane=lane;r.react=.65}
+    }
+    const gap=r.z-target.z
+    if(gap>0&&gap<1&&!target.jump&&Math.abs(r.x-target.x)<.5){
+      target.bumped=bumpSeconds;target.guard=6.5;r.block=0
+    }
+  }
+  function settle(r:Runner,p:Player){
+    if(r.rank===1){
+      r.crown=p.crown?'kept':'won'
+      p.crown=true
+      p.championTier=Math.min(championTiers,p.championTier+1)
+      r.prize+=crownPrize
+    }else if(p.crown){
+      r.crown=runners.some(o=>o.champion&&o.rank)?'lost':'kept'
+      p.crown=r.crown==='kept'
+    }
   }
   function step(dt:number,held:boolean[]){
     time+=dt
     if(time<0)return
     dt=Math.min(time,dt)
+    if(extreme)sabotage(dt)
     runners.forEach((r,i)=>{
       r.slow=Math.max(0,r.slow-dt)
       r.pit=Math.max(0,r.pit-dt)
@@ -63,35 +184,41 @@ export function race(players:Player[],level:number,difficulty:number){
       if(r.stun>0){r.stun-=dt;return}
       const p=players[i],g=p?.gear
       const old=r.z
+      r.landed=Math.max(0,r.landed-dt)
+      if(extreme&&r.jump&&r.jump<=dt)r.landed=landing
       r.jump=Math.max(0,r.jump-dt)
+      r.bumped=Math.max(0,r.bumped-dt)
       r.slide=Math.max(0,r.slide-dt)
-      if(p){
+      if(p&&g){
+        const own=paces(g)
         const sprint=!r.slow&&held[i]&&r.energy>0&&r.slide<=0
         if(sprint&&g[8]&&r.cool<=0){r.boost=g[8];r.cool=15}
         r.cool-=dt;r.boost-=dt
-        r.speed=r.slide?5+g[4]:sprint?13+g[1]*.7+(r.boost>0?3:0):8+g[0]*.55
-        r.speed+=g[7]*.3
+        r.speed=r.slide?own.skid:sprint?own.sprint+(r.boost>0?3:0):own.jog
         if(r.slow)r.speed*=.45
-        r.energy=Math.max(0,Math.min(100,r.energy+dt*(sprint?-18/(1+g[2]*.3):held[i]?0:12+g[3]*4)))
+        else if(r.bumped)r.speed*=.55
+        r.energy=Math.max(0,Math.min(100,r.energy+dt*(sprint?-own.drain:held[i]?0:own.fill)))
       }else{
-        r.speed=6+r.skill*3+difficulty*.85+level*.023
-        const threat=items.find(o=>!o.value&&o.z>old&&o.z-old<9&&o.lane===r.lane)
-        if(threat&&threat.z!==r.last){
-          r.last=threat.z
-          if(Math.random()<.76+r.skill*.12+level*.001+difficulty*.035){
+        r.speed=extreme?rivalPace(r):6+r.skill*3+difficulty*.85+level*.023
+        if(extreme)rivalry(r,dt)
+        const threat=ahead(old,r.lane,extreme?r.speed*.95:9)
+        // On Extreme a rival also dodges into a lane with a gate, then skids under it.
+        if(threat&&(extreme?threat!==r.last:threat.z!==r.last?.z)){
+          r.last=threat
+          if(r.champion||Math.random()<.76+r.skill*.12+level*.001+difficulty*.035){
             if(threat.kind==='Skid')r.slide=1.65
-            else r.lane=[0,1,-1].find(l=>!items.some(o=>o.z===threat.z&&!o.value&&o.lane===l))??r.lane
+            else r.lane=[0,1,-1].find(l=>!items.some(o=>o.z===threat.z&&!o.value&&o.lane===l&&!(extreme&&o.kind==='Skid')))??r.lane
           }
         }
       }
-      r.x+=Math.sign(r.lane-r.x)*Math.min(Math.abs(r.lane-r.x),dt*(4+(g?.[5]||0)))
+      r.x+=Math.sign(r.lane-r.x)*Math.min(Math.abs(r.lane-r.x),dt*(g?4+g[5]:extreme?7:4))
       r.phase+=dt*r.speed*1.1
       r.z+=dt*r.speed
       for(const [j,o] of items.entries()){
         if(o.z<=old||o.z>r.z||Math.round(r.x)!==o.lane)continue
         if(o.value){
           if(p&&!r.picked.has(j)){r.picked.add(j);p.money+=o.value}
-        }else if(!r.jump&&(o.kind!=='Skid'||!r.slide)){
+        }else if((!r.jump||extreme&&o.kind==='Skid')&&(o.kind!=='Skid'||!r.slide)){
           if(!p){r.stun=.65;continue}
           if(r.shield){r.shield--;continue}
           if(o.kind==='Pit')r.pit=.61
@@ -100,7 +227,7 @@ export function race(players:Player[],level:number,difficulty:number){
           r.slide=0
           r.slow=recoverySeconds
           r.speed*=.45
-          if(!r.lives)r.time=time
+          if(!r.lives){r.time=time;if(extreme&&p.crown){p.crown=false;r.crown='lost'}}
           return
         }
       }
@@ -108,20 +235,26 @@ export function race(players:Player[],level:number,difficulty:number){
         r.rank=++finished;r.time=time;r.z=length
         if(p){
           r.prize=(25-r.rank)*2+level
+          if(extreme)settle(r,p)
           p.money+=r.prize
           if(r.rank<=3)p.level=Math.max(p.level,Math.min(100,level+1))
-          r.record=!p.best[level]||time<p.best[level]
-          if(r.record)p.best[level]=time
+          const best=extreme?p.extremeBest:p.best
+          r.record=!best[level]||time<best[level]
+          if(r.record)best[level]=time
+          r.best=best[level]
         }
       }
       if(p){
-        const danger=items.find(o=>!o.value&&o.z>r.z&&o.z-r.z<24&&o.lane===r.lane)
+        const danger=ahead(r.z,r.lane,24)
+        const blocker=runners.some(o=>o.block&&o.lane===r.lane&&o.z>r.z&&o.z-r.z<9)
         const safe=items.find(o=>o.kind==='Cash'&&o.z===danger?.z)?.lane??0
-        r.warning=r.jump?'':danger?(danger.kind==='Pit'?(danger.z-r.z<r.speed*.87?'JUMP!':'HOLE!'):danger.kind==='Skid'?(danger.z-r.z<=5.6?'SKID!':'DANGER!'):danger.z-r.z<r.speed*.82?'JUMP!':safe<r.lane?'LEFT!':'RIGHT!'):
+        r.warning=r.jump?'':r.bumped?'BUMPED!':
+          blocker&&!(danger&&danger.z-r.z<r.speed)?'BLOCKED!':
+          danger?(danger.kind==='Pit'||danger.kind==='Drop'?(danger.z-r.z<r.speed*.87?'JUMP!':danger.kind==='Pit'?'HOLE!':'WATCH OUT!'):danger.kind==='Skid'?(danger.z-r.z<=5.6?'SKID!':'DANGER!'):danger.z-r.z<r.speed*.82?'JUMP!':safe<r.lane?'LEFT!':'RIGHT!'):
           time<1?'GO!':r.energy<18?'JOG!':r.energy>85&&!held[i]?'SPRINT!':''
       }
     })
   }
-  return {players,level,items,runners,step,action,get time(){return time}}
+  return {players,level,extreme,items,runners,step,action,get time(){return time}}
 }
 export type Race=ReturnType<typeof race>

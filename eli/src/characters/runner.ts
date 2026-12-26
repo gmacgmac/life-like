@@ -1,15 +1,17 @@
 import {stumble} from '../animation/feedback'
 import {shape} from '../world/models'
-import {colors} from '../gameplay/race'
+import {colors,championHero} from '../gameplay/race'
 
-const ink='#142038',ivory='#fff9eb',sole='#dfe9ff',rubber='#243049',lemon='#ffe244'
+const inkDark='#142038',ivory='#fff9eb',rubberDark='#243049',lemon='#ffe244'
 
 function face(i:number,skin:string,c:string){
+  const ink=inkDark
   const head=shape()
   const oval=(x:number,y:number,z:number,w:number,h:number,d:number,color:string)=>
     head.add(x,y,z,w,h,d,color,true)
-  const human=i<2,bot=i===4||i===5,animal=i===2||i===3
-  const hair=i?'#251e36':'#442131'
+  const champion=i===championHero
+  const human=i<2||champion,bot=i===4||i===5,animal=i===2||i===3
+  const hair=champion?'#d68c00':i?'#251e36':'#442131'
   oval(0,0,0,.74,.75,.7,skin)
   for(const s of [-1,1]){
     if(human){
@@ -42,6 +44,9 @@ function face(i:number,skin:string,c:string){
       oval(0,.29,.368,.141,.136,.03,ivory)
       oval(0,.295,.384,.071,.071,.02,c)
       oval(0,.164,-.395,.231,.073,.049,ink)
+    }else if(champion){
+      oval(0,.237,0,.809,.361,.745,hair)
+      oval(0,.185,0,.83,.1,.761,ivory)
     }else{
       oval(0,.237,0,.809,.361,.745,hair)
       oval(0,.185,0,.83,.13,.761,c)
@@ -77,9 +82,24 @@ function face(i:number,skin:string,c:string){
   return head.mesh()
 }
 
-export function hero(i:number,bib=1){
-  const c=colors[i],skin=['#d57d50','#ffb686',c,ivory,c,c,c,c][i]
-  const accent=['#ffcf30','#68ffff',ink,'#00b98b',lemon,'#ff998e',ink,'#732dc1'][i]
+// Sits above every runner's hair, cap or ears.
+function crown(){
+  const {add,mesh}=shape()
+  const points=10
+  for(let k=0;k<points;k++){
+    const a=k/points*Math.PI*2,x=Math.sin(a)*.3,z=Math.cos(a)*.3
+    add(x,.05,z,.24,.15,.24,'#ffc814',true)
+    add(x,.16,z,.14,.27,.14,'#ffdf3d',true)
+    add(x,.3,z,.085,.085,.085,k%2?'#ff3b5c':'#fff6c9',true)
+  }
+  return mesh()
+}
+
+export function hero(i:number,bib=1,crowned=false){
+  const champion=i===championHero
+  const ink=champion?'#e09a08':inkDark,rubber=champion?'#f0ad12':rubberDark
+  const c=champion?'#ffc21c':colors[i],skin=['#d57d50','#ffb686',c,ivory,c,c,c,c,'#ffd766'][i]
+  const accent=['#ffcf30','#68ffff',ink,'#00b98b',lemon,'#ff998e',ink,'#732dc1',ivory][i]
   const b=shape()
   b.add(0,0,0,.54,.321,.399,ink,true)
   b.add(0,.291,0,.596,.74,.445,c,true)
@@ -99,13 +119,17 @@ export function hero(i:number,bib=1){
         const flat='agd'.includes(bar)
         const dx=flat?0:'bc'.includes(bar)?.032:-.032
         const dy=flat?(1-'agd'.indexOf(bar))*.069:'bf'.includes(bar)?.034:-.034
-        b.add(-s*(x+dx),.372+dy,s*.244,flat?.081:.022,flat?.021:.081,.012,ink)
+        b.add(-s*(x+dx),.372+dy,s*.244,flat?.081:.022,flat?.021:.081,.012,inkDark)
       }
     }
   }
   const root=b.mesh(),head=face(i,skin,c)
   head.parent=root
   head.position.set(0,.985,.024)
+  if(crowned){
+    const gold=crown()
+    gold.parent=head;gold.position.y=.4
+  }
   const limbs=[-1,1,-1,1].map((s,j)=>{
     const arm=j>1,a=shape(),f=shape()
     if(arm){

@@ -3,11 +3,13 @@
   import {onMount} from 'svelte'
   import {start} from '../engine/core/start'
   import {mix,storeMix,preferences,chime,jumpSound,bump} from '../engine/audio/music'
-  import {profile,race,names,colors,upgrades,districts,unlock,cost,length,type Race,type Player} from '../gameplay/race'
+  import {profile,race,names,colors,upgrades,districts,unlock,cost,length,difficulties,extremeLevel,crownPrize,type Race,type Player} from '../gameplay/race'
   import './style.css'
   let canvas:HTMLCanvasElement
   const key='urban-dash-v1'
-  let list:Player[]=$state(JSON.parse(localStorage.getItem(key)??'null')??[profile('Player 1'),profile('Player 2')])
+  // Fill in anything a save from an older version does not have yet.
+  const stored:Player[]|null=JSON.parse(localStorage.getItem(key)??'null')
+  let list:Player[]=$state(stored?.map(p=>({...profile(p.name),...p}))??[profile('Player 1'),profile('Player 2')])
   let ids=$state([0,1]),count=$state(1),edit=$state(0),page=$state('home')
   let p=$derived(list[ids[edit]])
   let team=$derived(ids.slice(0,count).map(i=>list[i]))
@@ -59,7 +61,7 @@
       const money=run.players.map(x=>x.money)
       for(const [i,c] of controls.entries())if(keys.has(c.move[1]))run.action(i,0)
       run.step(dt,controls.map(c=>keys.has(c.sprint)))
-      if(hud.some((r,i)=>r.lives>run!.runners[i].lives))bump()
+      if(hud.some((r,i)=>r.lives>run!.runners[i].lives||r.bumped<run!.runners[i].bumped))bump()
       hud=run.runners.slice(0,count).map(r=>({...r}));clock=run.time
       if(run.players.some((x,i)=>x.money>money[i]))chime(hud.some(x=>!!x.rank))
       save()
@@ -69,7 +71,7 @@
         page='results';if(hud.some(r=>r.rank))chime(true)
       }
     }
-    return {home:page==='home',race:run,hero:p.hero,paused:paused||page==='results'}
+    return {home:page==='home',race:run,hero:p.hero,crown:p.crown,paused:paused||page==='results'}
   }))
 </script>
 
@@ -128,9 +130,14 @@
           {#each Array(max) as _,i}<option value={i+1}>LV {i+1} · {districts[Math.floor(i/10)]}</option>{/each}
         </select>
         <select aria-label="Difficulty" bind:value={diff}>
-          {#each ['Easy','Medium','Hard'] as d,i}<option value={i}>{d}</option>{/each}
+          {#each difficulties as d,i}<option value={i}>{d}</option>{/each}
         </select>
       </div>
+      {#if diff===extremeLevel}
+        <p class="extreme">{#if team.some(x=>x.crown)}👑 <b>{team.filter(x=>x.crown).map(x=>x.name).join(' and ')}</b> {team.every(x=>x.crown)&&count===2?'wear':'wears'} the crown. The champion is faster now and wants it back!
+        {:else}👑 Beat the <b>Golden Champion</b> and come first to win the crown and {crownPrize} coins!{/if}<br>
+        Rivals block you and drop banana skins. Skid under the tall red gates: you can't jump those.</p>
+      {/if}
       <p>{count===2?"Left · P2":"P1"} &nbsp; {controls[0].help}<br>
       {#if count===2}Right · P1 &nbsp; {controls[1].help}<br>{/if}
       Jump over holes and steer to grab coins. Release sprint to recharge.<br>
@@ -149,12 +156,15 @@
   </main>
 {:else if run&&page==='race'}
   {#each hud as r,i}
+    {const champion = $derived(run.runners.find(o=>o.champion))}
+    {const gap = $derived(champion?Math.round(champion.z-r.z):0)}
     {const rank = $derived(r.rank||1+run.runners.filter(o=>o.lives&&o.z>r.z).length)}
     <section style:left={i*100/count+'%'} style:width={100/count+'%'}>
       <div class="stats">
         <b>{r.p.name}</b><strong>{r.lives?'#'+rank+'/24':'OUT'}</strong><b class="cash">● {r.p.money}</b>
         <progress max={length} value={r.z}></progress>
         <small>{Math.floor(r.z)} / 600 m</small><b style="color:#ff637e" aria-label={r.lives+' lives'}>{'♥'.repeat(r.lives)}{'♡'.repeat(3-r.lives)}</b><small>{Math.max(0,clock).toFixed(1)}s</small>
+        {#if champion}<div class="champion">👑 Champion {champion.rank?'finished':gap>0?gap+' m ahead':gap<0?-gap+' m behind':'level with you'}</div>{/if}
       </div>
       <div class="cue">{r.rank?'FINISHED #'+r.rank:!r.lives?'OUT OF LIVES':r.slow>0?'SLOWED!':clock<0?Math.ceil(-clock):r.warning}</div>
       <div class="energy">
@@ -176,23 +186,26 @@
       {#each Array(70) as _,i}<div class="confetti" style:left={i*1.43+'%'} style:background={colors[i%8]} style:animation-delay={-i*.13+'s'}></div>{/each}
     {/if}
     <article><div class="tag">LEVEL {run.level} &nbsp; / &nbsp; RESULTS</div>
-    <h2>{hud.some(r=>r.rank>0&&r.rank<=3)?'Podium finish!':hud.every(r=>!r.lives)?'Out of lives':'Race complete'}</h2>
+    <h2>{hud.some(r=>r.crown==='won')?'You won the crown!':hud.some(r=>r.crown==='lost')?'The champion took your crown!':hud.some(r=>r.crown==='kept')?'You kept the crown!':hud.some(r=>r.rank>0&&r.rank<=3)?'Podium finish!':hud.every(r=>!r.lives)?'Out of lives':'Race complete'}</h2>
     <div class="podium">
       {#each [2,1,3] as rank}
         {const a = $derived(run.runners.find(r=>r.rank===rank))}
-        <b style:height={115-rank*20+'px'}>#{rank}<br>{a?.p?.name??(a?names[a.hero]:'Racing…')}</b>
+        <b style:height={115-rank*20+'px'}>#{rank}<br>{a?.p?.name??(a?.champion?'👑 Champion':a?names[a.hero]:'Racing…')}</b>
       {/each}
     </div>
     {#each hud as r}
       {#if r.rank}
       <h3>#{r.rank} {r.p.name} · {r.time.toFixed(2)}s</h3>
-      <p>Best {r.p.best[run.level].toFixed(2)}s · Prize +{r.prize} · Balance {r.p.money}</p>
+      <p>Best {r.best.toFixed(2)}s · Prize +{r.prize} · Balance {r.p.money}</p>
       {:else}
         <h3>{r.p.name} · {Math.floor(r.z)} m</h3>
         <p>Out of lives. You kept all {r.p.money} coins!</p>
       {/if}
+      {#if r.crown}<p class="extreme">👑 {r.crown==='won'?`${r.p.name} won the crown and ${crownPrize} coins! The champion will come back faster, so spend them in the shop.`:
+        r.crown==='kept'?`${r.p.name} kept the crown! ${r.rank===1?'The champion will be even faster next time.':''}`:
+        `The champion took the crown from ${r.p.name}. Upgrade and win it back!`}</p>{/if}
     {/each}
-    {#if hud.some(r=>!r.lives)}
+    {#if hud.some(r=>!r.lives)||(run.extreme&&!hud.some(r=>r.rank===1))}
       <button class="primary" onclick={play}>TRY AGAIN ➜</button>
     {/if}
     <button class="primary" onclick={()=>{level=Math.min(level+1,max);go('setup')}}>NEXT RACE ➜</button>

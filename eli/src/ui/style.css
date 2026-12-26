@@ -36,6 +36,8 @@ p{color:#dbe7fa;font-size:14px;line-height:1.5}
 section{position:absolute;height:100%;text-align:center;pointer-events:none;display:flex;flex-direction:column;align-items:center;padding:18px 10px}
 section+section{border-left:4px solid white}
 .stats,.energy{background:#0b192ef2;padding:12px 17px;border-radius:14px;width:min(78%,400px);flex-wrap:wrap;font-weight:bold}
+.champion{width:100%;font-size:14px;color:var(--yellow)}
+.extreme{border:1px solid var(--yellow);border-radius:9px;padding:9px 12px;color:#fff}
 .stats strong{font-size:22px;font-style:italic}
 progress{display:block;width:100%;height:12px;accent-color:#ffdc27}
 .energy{margin-top:auto;width:min(100%,320px)}

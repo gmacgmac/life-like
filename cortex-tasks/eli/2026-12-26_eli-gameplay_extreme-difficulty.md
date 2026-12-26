@@ -1,8 +1,8 @@
 ---
 task_name: Extreme Difficulty And The Golden Champion
 created: 2026-12-26
-completed:
-status: in-progress
+completed: 2026-12-26
+status: completed
 categories: [eli-gameplay, eli-characters, eli-world, eli-ui, eli-engine]
 type: implementation
 model: strong
@@ -48,10 +48,10 @@ Agreed with the designer on 2026-12-26, one question at a time; their words are 
 
 ## Success Criteria
 
-- [ ] A bot that plays really well comes first in about 1 race in 5, with no upgrades and with all
-- [ ] All 100 Extreme courses can be finished without a crash
-- [ ] Crown won, kept and lost correctly, and saved
-- [ ] `npm test` and `npm run build` pass; seen working in a browser
+- [ ] A bot that plays really well comes first in about 1 race in 5, with no upgrades and with all (it wins more often: see the notes)
+- [x] All 100 Extreme courses can be finished without a crash
+- [x] Crown won, kept and lost correctly, and saved
+- [x] `npm test` and `npm run build` pass; seen working in a browser
 
 ## References
 
@@ -59,4 +59,29 @@ Agreed with the designer on 2026-12-26, one question at a time; their words are 
 
 ## Implementation Notes
 
-_To be completed after execution._
+**Completed**: 2026-12-26
+
+### Changes Made
+- `race.ts`: `course(level, extreme)`, `topPace`, `championPace`, `firstTier`, and inside `race` the
+  functions `sabotage`, `rivalPace`, `rivalry` and `settle`. New save fields in `profile`.
+- `runner.ts` (`crown`, the champion's colours), `models.ts` (`Drop`, `Tall`), `start.ts`,
+  `App.svelte`, `style.css`. New suite `eli/tests/extreme.test.ts`.
+- `.claude/launch.json` has an `eli` entry.
+- Docs read and updated: `eli/README.md`, `eli/docs/architecture.md`, `character-design.md`,
+  `game-vision.md` § 58. `art-direction.md` read, still true.
+
+### Measured balance
+Simulated near-perfect runner, 60 races for each mix of four upgrade sets and levels 1, 20, 60, 100:
+- Hard with some or most upgrades: won every race measured, by about 8 seconds or more.
+- Extreme, levels 1 to 60: 7% to 77% by course and upgrades, about 4 in 10 on average. Level 100: 0% to 43%.
+- Set a little above 1 in 5 on purpose, because a person plays less evenly than the simulation.
+  Not yet tried by the designer: tune `championEdge` after they play.
+
+### Issues & Resolutions
+- Hopping non-stop cleared every hazard, so Extreme has a landing pause and gates that stop a jump.
+- Rivals could not see that the only free lane was the one with a gate, so the champion kept
+  crashing. Fixed on Extreme only; the other difficulties are unchanged by agreement.
+- Other rivals could beat the champion, so those in front now tire near the end.
+
+### Deviations from Plan
+- None

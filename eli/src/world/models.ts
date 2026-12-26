@@ -48,12 +48,27 @@ export function object(kind:string){
         }
       }
     }
+  }else if(kind==='Drop'){
+    // A banana skin, bigger than life so it can be seen at a sprint.
+    b(0,.3,0,.62,.6,.62,'#ffe135',true)
+    b(0,.72,0,.2,.42,.2,'#6b4a12',true)
+    for(const [x,z] of [[1,0],[-1,0],[0,1],[0,-1]]){
+      b(x*.48,.24,z*.48,x?.86:.42,.24,z?.86:.42,'#ffd400',true)
+      b(x*.92,.1,z*.92,x?.5:.34,.15,z?.5:.34,'#fff3a0',true)
+    }
   }else if(kind==='Coin'){
     b(0,.79,0,.61,.61,.16,gold,true);b(0,.79,-.08,.39,.39,.05,'#ffeb55',true)
     b(0,.79,-.12,.09,.25,.04,'#da7c0e')
   }else if(kind==='Cash'){
     b(0,.57,0,1,.51,.07,'#056e47');b(0,.57,-.04,.91,.43,.03,'#71ff91')
     b(0,.57,-.07,.3,.36,.05,'#11934c',true)
+  }else if(kind==='Tall'){
+    // The Extreme gate reaches above a jump, so it looks as if it can only be skidded under.
+    for(const s of [-1,1])b(s*1.32,2.9,0,.16,5.8,.18,dark)
+    for(const y of [2.12,3.3,4.48,5.5]){
+      b(0,y,0,2.95,.8,.28,'#c01237')
+      for(let j=-3;j<=3;j++)b(j*.43,y,-.15,.21,.77,.04,white)
+    }
   }else if(kind==='Skid'||kind==='Works'){
     for(const s of [-1,1])b(s*1.32,1,0,.16,2,.18,dark)
     const y=kind==='Skid'?2.12:.92
