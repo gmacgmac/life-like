@@ -95,7 +95,7 @@ export function installStreetScene(core) {
 
     updateStreet(street, dt);
     updateCars(street, dt);
-    core.placeStoryPerson(street);
+    core.placeStoryPeople(street);
     for (const p of street.people) if (p.thanked > 0) p.thanked -= dt;
     street.people = street.people.filter((p) => !(p.thanked !== undefined && p.thanked <= 0));
 
@@ -440,7 +440,7 @@ export function installStreetScene(core) {
     const habit = g.character.habit;
     const front = frontHere();
     if (habit === 'tagFronts' && canTagFront(g.street, g.graffiti ?? [], g.player.x)) return 'tag';
-    if (front) return null;
+    if (front || !person) return null;
     if (habit === 'fakes' && fakeFor(person, wantedItem(person))) return 'fake';
     if (habit === 'sugarPills' && canSellVitamins(person)) return 'vitamins';
     return null;
