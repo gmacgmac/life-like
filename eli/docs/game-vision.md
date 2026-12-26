@@ -59,3 +59,5 @@ Agreed with the designer on 2026-12-26. "If you go left or if you go right, I th
 Choices made while building, to test with the designer: a small window by the energy bar shows the runner's face, because the runner faces away from the camera in a race; at the finish the runner turns round to celebrate, or catch their breath, for a moment before the results.
 
 After seeing the first Blaze, the designer said he "didn't look quite right" and asked for him to be "a bit more plump", with a rounder face. He now has a round tummy, chunkier arms and legs, shorter legs and a bigger, rounder head. This replaces the slim athlete shape for the runners that follow.
+
+The designer then said yes to the plumper Blaze, so the other seven runners and the golden champion got the same body and faces, each with their own style (`character-design.md`). Hair, tails and the champion's cape swing as they run.

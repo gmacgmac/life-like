@@ -35,9 +35,9 @@ in a "sporty and cool" look: taller and slimmer, like real athletes.
 ## Success Criteria
 
 - [x] No sudden start, stop or snap of the lean when changing lanes, in one and two player
-- [ ] Blaze approved by the designer
+- [x] Blaze approved by the designer
 - [ ] The other runners and the champion redone, and approved
-- [ ] `npm test` and `npm run build` pass; seen working in a browser
+- [x] `npm test` and `npm run build` pass; seen working in a browser
 
 ## Implementation Notes
 
@@ -51,4 +51,13 @@ in a "sporty and cool" look: taller and slimmer, like real athletes.
 - Docs read and updated: `architecture.md`, `character-design.md`, `game-vision.md` § 59.
 - Designer's first change to Blaze: plumper, with a rounder face. Done in `athlete.ts` (`sized`,
   `legLong`, `legWide`, `armWide` and the torso rings) and `face.ts` (the head rings).
-- **Next**: the designer's yes to the rounder Blaze, then the other runners through a `Style` each.
+
+### Run 2: everyone else (2026-12-26)
+- The designer approved Blaze. The other seven and the champion are now a `Style` each in `outfits.ts`
+  (`styles`); the original rig in `runner.ts` is gone.
+- `Style` gained species, `tail` (hair, tail or cape that swings), joints, own limb colours and `crown`.
+  `digits` now follows the curve of the tummy, so two-figure numbers read clearly.
+- Tests: every runner's feet, and the crown through every move and mood. Seen in a browser on Extreme
+  and in two player, with 24 new runners at about 120 frames a second.
+- Docs updated: `architecture.md`, `character-design.md`, `game-vision.md` § 59.
+- **Next**: the designer looks at everyone and says what to change.

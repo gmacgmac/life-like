@@ -103,8 +103,8 @@ export function shape(){
   }
   return {add,tube,mesh}
 }
-// Race numbers are drawn from seven bars, like a digital clock.
-export function digits(add:ReturnType<typeof shape>['add'],bib:number,y:number,z:number,size:number,ink:string,round=true){
+// Race numbers are drawn from seven bars, like a digital clock. They bend round the chest and tilt with the tummy.
+export function digits(add:ReturnType<typeof shape>['add'],bib:number,y:number,z:number,size:number,ink:string,tilt=0){
   const text=String(bib),side=Math.sign(z)
   const segments=['abcdef','bc','abdeg','abcdg','bcfg','acdfg','acdefg','abc','abcdefg','abcdfg']
   for(const [k,digit] of [...text].entries()){
@@ -113,7 +113,8 @@ export function digits(add:ReturnType<typeof shape>['add'],bib:number,y:number,z
       const flat='agd'.includes(bar)
       const dx=flat?0:'bc'.includes(bar)?.032:-.032
       const dy=flat?(1-'agd'.indexOf(bar))*.069:'bf'.includes(bar)?.034:-.034
-      add(-side*(x+dx)*size,y+dy*size,z,(flat?.081:.022)*size,(flat?.021:.081)*size,.012,ink,round)
+      const across=(x+dx)*size
+      add(-side*across,y+dy*size,z-side*(dy*size*tilt+across**2*1.9),(flat?.081:.022)*size,(flat?.021:.081)*size,.034,ink)
     }
   }
 }

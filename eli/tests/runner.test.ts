@@ -5,7 +5,7 @@ import '@babylonjs/core/Materials/standardMaterial'
 import {follower,lanePull} from '../src/animation/steer'
 import {loop} from '../src/animation/gait'
 import {hero} from '../src/characters/runner'
-import {profile,race} from '../src/gameplay/race'
+import {championHero,names,profile,race} from '../src/gameplay/race'
 
 beforeAll(()=>{new Scene(new NullEngine())})
 const motion={mood:'calm' as const,sprint:false,cheer:false,dt:1/60}
@@ -46,8 +46,9 @@ test('a stride joins up with the next one',()=>{
   expect(loop(values,.999999)).toBeCloseTo(loop(values,0),3)
   expect(loop(values,2.25)).toBeCloseTo(3)
 })
-test.each([['jogging',false],['sprinting',true]])('feet meet the road without sinking into it while %s',(_,sprint)=>{
-  const f=hero(0),lowest:number[]=[]
+const everyone=[...names,'the champion'].flatMap((name,i)=>[[name,'jogging',i,false],[name,'sprinting',i,true]] as const)
+test.each(everyone)('the feet of %s meet the road without sinking into it while %s',(_,__,i,sprint)=>{
+  const f=hero(i),lowest:number[]=[]
   for(let i=0;i<60;i++)f.pose(0,false,0,0,false,{...motion,sprint})
   for(let i=0;i<48;i++){
     f.pose(i/48*Math.PI*2,false,0,0,false,{...motion,sprint,dt:0})
@@ -63,4 +64,21 @@ test.each([['jogging',false],['sprinting',true]])('feet meet the road without si
   expect(Math.min(...lowest)).toBeGreaterThan(-.03)
   expect(Math.min(...lowest)).toBeLessThan(.05)
   expect(Math.max(...lowest)).toBeLessThan(.16)
+})
+
+test('every runner and the champion can wear the crown through every move and mood',()=>{
+  expect(names.length).toBe(championHero)
+  for(let i=0;i<=championHero;i++){
+    const f=hero(i,24,true),plain=hero(i,24).root.getChildMeshes().length
+    expect(f.root.getChildMeshes().length).toBe(plain+1)
+    for(const mood of ['calm','focus','tired','shock','happy'] as const){
+      f.pose(1,false,0,.5,false,{...motion,mood})
+      f.pose(1,true,0,0,false,{...motion,mood})
+      f.pose(1,false,1,0,false,{...motion,mood})
+      f.pose(0,false,0,0,true,{...motion,mood,cheer:true})
+      f.react(.5)
+      for(const m of [f.root,...f.root.getChildMeshes()])
+        expect([...m.rotation.asArray(),...m.position.asArray()].every(Number.isFinite)).toBe(true)
+    }
+  }
 })

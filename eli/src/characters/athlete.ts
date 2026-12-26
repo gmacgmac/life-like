@@ -4,7 +4,14 @@ import {digits,shape,type Ring} from '../world/models'
 import {face,type Look,type Mood} from './face'
 
 export type Style=Look&{kit:string,trim:string,shorts:string,sock:string,shoe:string,sole:string,accent:string,
-  hairdo:(paint:ReturnType<typeof shape>,style:Style)=>void}
+  // Arms, legs and hands match the skin unless they have their own colour. Robots also show their joints.
+  arm?:string,leg?:string,hand?:string,joint?:string,
+  // Anything that swings as they run: a ponytail, a bushy tail or a cape.
+  tail?:{on:'head'|'chest'|'hips',at:[number,number,number],draw:(paint:Paint)=>void},
+  // Height and size of the crown, so it clears the ears or hair.
+  crown?:[number,number],
+  headwear:(paint:Paint,style:Style)=>void}
+type Paint=ReturnType<typeof shape>
 const thigh=.44,shin=.43,ankle=.1,toe=.2,ivory='#fbfcff',ink='#141a2b'
 // Limbs are drawn at one size, then made shorter or chunkier here.
 const sized=(rings:Ring[],long:number,wide:number)=>rings.map(([at,w,d,color,x=0,z=0]):Ring=>[at*long,w*wide,d*wide,color,x*wide,z*wide])
@@ -15,7 +22,7 @@ function torso(style:Style,bib:number){
   const b=shape()
   b.tube([
     [-.075,.2,.164,style.trim],[-.055,.212,.178,style.kit,0,.004],[0,.232,.2,undefined,0,.012],[.09,.24,.21,undefined,0,.016],[.2,.236,.196,undefined,0,.01],[.31,.242,.178],[.39,.254,.166],
-    [.445,.25,.15],[.49,.218,.132],[.525,.165,.118],[.55,.12,.106,style.trim],[.566,.104,.098,style.skin],[.595,.09,.09],
+    [.445,.25,.15],[.49,.218,.132],[.525,.165,.118],[.55,.12,.106,style.trim],[.566,.104,.098,style.arm??style.skin],[.595,.09,.09],
     [.65,.086,.086],[.7,.084,.084]
   ],{sides:22})
   for(const s of [-1,1]){
@@ -24,7 +31,7 @@ function torso(style:Style,bib:number){
     // The number wraps around the chest.
     const middle=s>0?0:Math.PI
     b.tube([[.165,.244,.21,ivory,0,s>0?.014:.012],[.25,.246,.196,undefined,0,.006],[.325,.25,.183,style.accent],[.352,.254,.178]],{sides:10,arc:[middle-.6,middle+.6]})
-    digits(b.add,bib,.243,s*.196+.008,.92,ink,false)
+    digits(b.add,bib,.243,s>0?.196:-.182,.92,ink,s>0?.27:.12)
   }
   return b.mesh()
 }
@@ -34,23 +41,27 @@ function hips(style:Style){
   return b.mesh()
 }
 function arm(style:Style,s:number){
+  const skin=style.arm??style.skin,hand=style.hand??skin
   const a=shape(),f=shape()
-  a.tube(sized([[.052,0,0,style.kit,-s*.02],[.044,.04,.042,undefined,-s*.018],[.012,.062,.066,undefined,-s*.006],[-.05,.065,.069],[-.115,.062,.065,style.trim],[-.135,.061,.063,style.skin],
+  a.tube(sized([[.052,0,0,style.kit,-s*.02],[.044,.04,.042,undefined,-s*.018],[.012,.062,.066,undefined,-s*.006],[-.05,.065,.069],[-.115,.062,.065,style.trim],[-.135,.061,.063,skin],
     [-.16,.05,.053],[-.23,.047,.05],[-.29,.042,.044],[-.325,.03,.032],[-.34,0,0]],1,armWide),{sides:14})
-  f.tube(sized([[.035,0,0,style.skin],[.02,.032,.034],[-.02,.044,.046],[-.08,.046,.047],[-.16,.037,.038],[-.205,.031,.032,style.accent],
-    [-.245,.03,.032,style.skin],[-.262,.026,.03],[-.29,.03,.042],[-.325,.031,.048],[-.36,.027,.042],[-.38,0,0]],1,armWide*.98),{sides:14})
+  f.tube(sized([[.035,0,0,skin],[.02,.032,.034],[-.02,.044,.046],[-.08,.046,.047],[-.16,.037,.038],[-.205,.031,.032,style.accent],
+    [-.245,.03,.032,hand],[-.262,.026,.03],[-.29,.03,.042],[-.325,.031,.048],[-.36,.027,.042],[-.38,0,0]],1,armWide*.98),{sides:14})
   // Fingers curl into a loose fist, thumb on top.
-  for(let j=0;j<4;j++)f.add(-s*.018,-.366+j*.002,.03-j*.021,.045,.036,.022,style.skin,true)
-  f.add(-s*.026,-.318,.044,.024,.062,.026,style.skin,true)
+  for(let j=0;j<4;j++)f.add(-s*.018,-.366+j*.002,.03-j*.021,.045,.036,.022,hand,true)
+  f.add(-s*.026,-.318,.044,.024,.062,.026,hand,true)
+  if(style.joint)f.add(0,0,0,.132,.132,.138,style.joint,true)
   return [a.mesh(),f.mesh()]
 }
 function legs(style:Style,s:number){
+  const skin=style.leg??style.skin
   const a=shape(),f=shape(),o=shape()
-  a.tube(sized([[.07,0,0,style.shorts],[.05,.06,.07],[0,.098,.112],[-.1,.104,.113],[-.2,.1,.106,style.trim],[-.225,.1,.106,style.skin],
+  a.tube(sized([[.07,0,0,style.shorts],[.05,.06,.07],[0,.098,.112],[-.1,.104,.113],[-.2,.1,.106,style.trim],[-.225,.1,.106,skin],
     [-.226,.078,.084],[-.3,.071,.077],[-.4,.059,.064],[-.47,.054,.06],[-.52,.045,.05],[-.548,0,0]],legLong,legWide),{sides:16})
   a.tube(sized([[.03,0,0,style.trim,s*.088],[-.02,.006,.034,undefined,s*.096],[-.1,.007,.04,undefined,s*.1],[-.2,.006,.044,undefined,s*.097]],legLong,legWide),{sides:8})
-  f.tube(sized([[.045,0,0,style.skin,0,.004],[.025,.043,.045],[-.03,.054,.058,undefined,0,-.002],[-.11,.06,.069,undefined,0,-.014],
+  f.tube(sized([[.045,0,0,skin,0,.004],[.025,.043,.045],[-.03,.054,.058,undefined,0,-.002],[-.11,.06,.069,undefined,0,-.014],
     [-.2,.054,.061,undefined,0,-.012],[-.29,.041,.044,undefined,0,-.004],[-.34,.038,.041,style.accent],[-.352,.041,.044,style.sock],[-.43,.037,.04],[-.5,.039,.045],[-.52,0,0]],legLong,legWide),{sides:14})
+  if(style.joint)f.add(0,0,.004,.156,.15,.166,style.joint,true)
   const side:Parameters<typeof o.tube>[1]={along:'z',sides:18,square:2.6}
   // Sole, then a sculpted upper that is low at the toe and hugs the ankle.
   o.tube([[-.115,0,0,style.sole,0,-.066],[-.108,.036,.02,undefined,0,-.066],[-.05,.05,.03,undefined,0,-.072],[.04,.048,.026,undefined,0,-.077],
@@ -75,9 +86,17 @@ export function athlete(style:Style,bib:number,crown?:ReturnType<ReturnType<type
   const root=hips(style),chest=torso(style,bib),{head,feel}=face(style)
   chest.parent=root;chest.position.y=.075
   head.parent=chest;head.position.set(0,.585,.024);head.scaling.setAll(1.27)
-  const paint=shape();style.hairdo(paint,style)
-  const hair=paint.mesh();hair.parent=head
-  if(crown){crown.parent=head;crown.position.set(0,.375,-.014);crown.scaling.setAll(.6)}
+  const paint=shape();style.headwear(paint,style)
+  paint.mesh().parent=head
+  const hanging=shape();style.tail?.draw(hanging)
+  const tail=style.tail&&hanging.mesh()
+  // Hair flies back freely, a cape lifts a little, and a bushy tail mostly swishes from side to side.
+  const [flow,sway]={head:[1,1],chest:[.42,.3],hips:[-.35,1.3]}[style.tail?.on??'head']
+  if(tail&&style.tail){tail.parent={head,chest,hips:root}[style.tail.on];tail.position.set(...style.tail.at)}
+  if(crown){
+    const [high,size]=style.crown??[.375,.6]
+    crown.parent=head;crown.position.set(0,high,-.014);crown.scaling.setAll(size)
+  }
   const arms=[-1,1].map(s=>{
     const [upper,lower]=arm(style,s)
     upper.parent=chest;upper.position.set(s*.268,.42,-.004)
@@ -160,6 +179,11 @@ export function athlete(style:Style,bib:number,crown?:ReturnType<ReturnType<type
       })
     }
     root.rotation.x=pitch
+    if(tail){
+      const moving=slide||rest?0:1
+      tail.rotation.set(flow*((.22+.4*effort)*moving+.5*smooth+joy*.2)+.09*Math.sin(stride*Math.PI*4)*moving,
+        sway*(.24*Math.sin(stride*Math.PI*2)*moving+.1*Math.sin(clock*1.7)*(1-moving)-lean*.35),0)
+    }
     // Tip into the turn from the ankles up, and look where the feet are heading.
     root.rotation.z-=lean*.3
     root.rotation.y+=lean*.42
