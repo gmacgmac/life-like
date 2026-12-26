@@ -20,9 +20,10 @@ function curve(add:ReturnType<typeof shape>['add'],wide:number,bend:number,y:num
   }
 }
 const skull:Ring[]=[
-  [.018,0,0,undefined,0,.056],[.024,.05,.044,undefined,0,.056],[.045,.09,.09,undefined,0,.042],
-  [.085,.124,.13,undefined,0,.024],[.14,.144,.155,undefined,0,.011],[.2,.153,.167,undefined,0,.004],
-  [.27,.156,.176,undefined,0,-.004],[.34,.15,.175,undefined,0,-.01],[.405,.123,.147,undefined,0,-.016],
+  // Full, round cheeks that tuck into a soft chin.
+  [.026,0,0,undefined,0,.034],[.031,.066,.058,undefined,0,.034],[.052,.114,.108,undefined,0,.026],
+  [.09,.152,.146,undefined,0,.016],[.14,.174,.166,undefined,0,.009],[.2,.176,.173,undefined,0,.004],
+  [.27,.166,.177,undefined,0,-.004],[.34,.15,.175,undefined,0,-.01],[.405,.123,.147,undefined,0,-.016],
   [.445,.072,.09,undefined,0,-.02],[.462,0,0,undefined,0,-.02]
 ]
 
@@ -31,8 +32,8 @@ export function face(look:Look){
   const base=shape(),{add,tube}=base
   tube(skull.map((r,i)=>i?r:[r[0],r[1],r[2],look.skin,r[4],r[5]]),{sides:24})
   for(const s of [-1,1]){
-    add(s*.156,.212,-.012,.042,.092,.062,look.skin,true)
-    add(s*.168,.212,-.004,.02,.054,.034,look.shade,true)
+    add(s*.174,.212,-.012,.042,.092,.062,look.skin,true)
+    add(s*.186,.212,-.004,.02,.054,.034,look.shade,true)
     // Eye socket, eyeball, iris, pupil and two catch lights.
     add(s*.066,.238,.141,.11,.09,.05,look.shade,true)
     add(s*.066,.236,.149,.096,.078,.048,white,true)
@@ -61,7 +62,7 @@ export function face(look:Look){
       b.add(s*(u-.5)*.078,.012*Math.sin(u*Math.PI*.8),-.012*u*u,.026,.021*(1.1-.6*u),.018,look.hair,true)
     }
     const m=b.mesh()
-    m.parent=head;m.position.set(s*.067,.302,.166)
+    m.parent=head;m.position.set(s*.067,.298,.166)
     return {m,s}
   })
   const y=.112,z=.166
@@ -92,7 +93,7 @@ export function face(look:Look){
     now.lids+=(to.lids-now.lids)*ease;now.lift+=(to.lift-now.lift)*ease;now.tilt+=(to.tilt-now.tilt)*ease
     const blink=mood==='shock'?0:Math.max(0,1-Math.abs(clock-.09)/.09)
     lids.scaling.y=.014+.08*Math.max(now.lids,blink)
-    for(const {m,s} of brows){m.position.y=.302+now.lift;m.rotation.z=s*now.tilt}
+    for(const {m,s} of brows){m.position.y=.298+now.lift;m.rotation.z=s*now.tilt}
     if(shown!==to.mouth){mouths[shown].setEnabled(false);mouths[to.mouth].setEnabled(true);shown=to.mouth}
   }}
 }

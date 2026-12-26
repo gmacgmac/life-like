@@ -57,3 +57,5 @@ The designer found it too hard: the champion was too fast, and jumping felt wron
 Agreed with the designer on 2026-12-26. "If you go left or if you go right, I think we could make that a bit more smooth." For the runners they chose smoother bodies, better faces, cooler outfits and better running, with a "sporty and cool" look. Blaze comes first, for the designer to check before the others change.
 
 Choices made while building, to test with the designer: a small window by the energy bar shows the runner's face, because the runner faces away from the camera in a race; at the finish the runner turns round to celebrate, or catch their breath, for a moment before the results.
+
+After seeing the first Blaze, the designer said he "didn't look quite right" and asked for him to be "a bit more plump", with a rounder face. He now has a round tummy, chunkier arms and legs, shorter legs and a bigger, rounder head. This replaces the slim athlete shape for the runners that follow.

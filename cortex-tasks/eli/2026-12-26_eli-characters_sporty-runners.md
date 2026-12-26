@@ -49,4 +49,6 @@ in a "sporty and cool" look: taller and slimmer, like real athletes.
   celebration before the results (`finale` in `App.svelte`).
 - Tests: `eli/tests/runner.test.ts`. Seen in a browser with one and two players at about 120 frames a second.
 - Docs read and updated: `architecture.md`, `character-design.md`, `game-vision.md` § 59.
-- **Next**: the designer's changes to Blaze, then the other runners through a `Style` each.
+- Designer's first change to Blaze: plumper, with a rounder face. Done in `athlete.ts` (`sized`,
+  `legLong`, `legWide`, `armWide` and the torso rings) and `face.ts` (the head rings).
+- **Next**: the designer's yes to the rounder Blaze, then the other runners through a `Style` each.
