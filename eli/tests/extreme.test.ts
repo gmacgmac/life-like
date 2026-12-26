@@ -1,5 +1,5 @@
 import {afterEach,beforeEach,expect,test,vi} from 'vitest'
-import {championHero,championPace,championTiers,crownPrize,extremeLevel,length,profile,race,type Player} from '../src/gameplay/race'
+import {championHero,championPace,championTiers,cost,crownPrize,extremeLevel,length,maxGear,profile,race,topPace,type Player} from '../src/gameplay/race'
 
 // Seeded chance, so a tuned race gives the same result every time.
 beforeEach(()=>{
@@ -8,7 +8,7 @@ beforeEach(()=>{
 })
 afterEach(()=>vi.restoreAllMocks())
 
-const some=[1,2,2,2,0,1,1,1,1],full=Array(9).fill(5)
+const some=[1,2,2,2,0,1,1,1,1],full=Array(9).fill(5),most=Array(9).fill(maxGear)
 function start(...players:Player[]){
   const game=race(players,1,extremeLevel)
   game.step(3,[])
@@ -156,7 +156,7 @@ test('a jump pressed just before landing happens as soon as the runner can jump 
   expect(r.jump).toBe(0)
 })
 test('one tap on the SKID! cue is enough to get under a gate at any speed',()=>{
-  for(const gear of [Array(9).fill(0),full]){
+  for(const gear of [Array(9).fill(0),full,most]){
     const p=profile('A');p.gear=gear
     const game=start(p),r=game.runners[0]
     r.shield=0
@@ -206,4 +206,40 @@ test('a blocker bumps and slows a runner without costing a heart',()=>{
   expect(r.warning).toBe('BUMPED!')
   expect(r.speed).toBeLessThan(speed)
   expect(r.lives).toBe(3)
+})
+test('only upgrades beyond level five outrun the champion at top speed',()=>{
+  const lead=(gear:number[])=>topPace(gear,4)-championPace({...profile('A'),gear,championTier:championTiers},4)
+  expect(lead(most)).toBeGreaterThan(lead(full)*1.2)
+  let last=lead(full)
+  for(let tier=6;tier<=maxGear;tier++){
+    const now=lead(Array(9).fill(tier))
+    expect(now).toBeGreaterThan(last)
+    expect(cost(tier-1)).toBeGreaterThan(cost(tier-2))
+    last=now
+  }
+})
+test('the first five shields cost nothing and the rest make the runner wobble',()=>{
+  const p=profile('A');p.gear=most
+  const game=start(p),r=game.runners[0]
+  const crash=()=>{
+    r.bumped=0
+    game.items.splice(0,game.items.length,{kind:'Bus',lane:0,z:r.z+.1,value:0})
+    game.step(.05,[])
+    return r.bumped>0
+  }
+  expect(Array.from({length:maxGear},crash)).toEqual([...Array(5).fill(false),...Array(5).fill(true)])
+  expect(r).toMatchObject({shield:0,lives:3})
+})
+test('a faster runner gets as much time to react as one with five of every upgrade',()=>{
+  const warned=(gear:number[])=>{
+    const p=profile('A');p.gear=[...gear]
+    const game=start(p),r=game.runners[0]
+    r.z=100
+    game.items.splice(0,game.items.length,{kind:'Bus',lane:0,z:200,value:0})
+    let since=0
+    const shields=r.shield
+    while(r.shield===shields){r.energy=100;game.step(1/60,[true]);if(r.warning&&r.warning!=='SPRINT!')since+=1/60}
+    return since
+  }
+  expect(warned(most)).toBeGreaterThan(warned(full)-.05)
 })

@@ -3,7 +3,7 @@
   import {onMount} from 'svelte'
   import {start} from '../engine/core/start'
   import {mix,storeMix,preferences,chime,jumpSound,bump,foghorn} from '../engine/audio/music'
-  import {profile,race,names,colors,upgrades,districts,areaOf,inHeaven,unlock,cost,length,difficulties,extremeLevel,crownPrize,type Race,type Player} from '../gameplay/race'
+  import {profile,race,names,colors,upgrades,districts,areaOf,inHeaven,unlock,cost,maxGear,championTiers,length,difficulties,extremeLevel,crownPrize,type Race,type Player} from '../gameplay/race'
   import {areas,tour} from '../world/areas'
   import './style.css'
   let canvas:HTMLCanvasElement
@@ -163,10 +163,10 @@
       <p>Upgrades stay with your profile, even after a crash.</p>
       {#each upgrades as name,i}
         {const price = $derived(cost(p.gear[i]))}
-        <div class="row"><b>{name} · {p.gear[i]}/5</b>
-          <button disabled={p.money<price||p.gear[i]>=5} onclick={()=>{p.money-=price;p.gear[i]++;save();chime()}}>{p.gear[i]===5?'MAX':'● '+price}</button></div>
+        <div class="row"><b>{name} · {p.gear[i]}/{maxGear}</b>
+          <button disabled={p.money<price||p.gear[i]>=maxGear} onclick={()=>{p.money-=price;p.gear[i]++;save();chime()}}>{p.gear[i]>=maxGear?'MAX':'● '+price}</button></div>
       {/each}
-      <p>Shield absorbs one crash per tier per race. Turbo kicks in automatically when sprinting, every 15 seconds.</p>
+      <p>Each shield saves a heart. After 5 hits you wobble too. Turbo starts by itself when you sprint, every 15 seconds.</p>
     {/if}
   </main>
 {:else if run&&page==='race'}
@@ -221,7 +221,7 @@
         <p>Out of lives. You kept all {r.p.money} coins!</p>
       {/if}
       {#if r.crown}<p class="extreme">👑 {r.crown==='won'?`${r.p.name} won the crown and ${crownPrize} coins! The champion will come back faster, so spend them in the shop.`:
-        r.crown==='kept'?`${r.p.name} kept the crown! ${r.rank===1?'The champion will be even faster next time.':''}`:
+        r.crown==='kept'?`${r.p.name} kept the crown! ${r.rank===1?r.p.championTier<championTiers?'The champion will be even faster next time.':'The champion is at top speed now!':''}`:
         `The champion took the crown from ${r.p.name}. Upgrade and win it back!`}</p>{/if}
     {/each}
     {#if hud.some(r=>!r.lives)||(run.extreme&&!hud.some(r=>r.rank===1))}

@@ -82,3 +82,12 @@ Agreed with the designer on 2026-12-26. "Make ten areas all look different from 
 Coin Heaven is the designer's own idea: "a golden path with literally just coins. No obstacles and only you running." Asked what to aim for there, they chose to "just enjoy it", so it has no goal. There are no rivals, hazards or champion on any difficulty, so the crown cannot change hands.
 
 Built so far: Harbour, Coin Heaven and a title screen that visits a different area each time and shows its number. The designer checks these before the other eight areas get their looks and surprises.
+
+## 61. Upgrades up to level 10
+
+Agreed with the designer on 2026-12-26. "Once the other people play against me, and I'm fully maxed, the other people can just beat me when I'm maxed." Upgrades stopped at 5 while the golden champion kept getting faster, so a maxed runner had nothing left to buy. Asked how Extreme should feel with everything bought, they chose "win if I race well".
+
+- **Levels.** All nine upgrades go up to 10 (maxGear). Prices keep rising by 25 coins a level: 150 for level 6, 250 for level 10, and 9,000 for all the new ones.
+- **Size.** Levels 6 to 10 each count a third as much as the first five, so the runner gets faster but can still be steered.
+- **Mistakes matter.** Every shield saves a heart, but from the sixth hit in a race the runner also wobbles. In simulated races against the fastest champion, a runner with everything wins almost always with up to 6 crashes, about two times in three with 8, and seldom with 11.
+- **Time to react.** Above the top speed of a level 5 runner, warnings appear from further away, so a faster runner gets the same time to react. Nothing changes for runners at level 5 or below, and the champion is as fast for them as before.
