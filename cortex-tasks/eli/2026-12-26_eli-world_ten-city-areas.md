@@ -56,4 +56,13 @@ No obstacles and only you running." It has no goal: "just enjoy it".
 
 ## Implementation Notes
 
-_To be completed after execution._
+### Run 1: Harbour, Coin Heaven and the title tour (2026-12-26)
+- `eli/src/world/areas.ts` (`areas`, `tour`), `harbour.ts` (`harbour`, `seaFog`), `heaven.ts` (`heaven`);
+  `visit` and `weather` in `start.ts`; `arch` in `models.ts`. Areas not built yet are marked `shared`.
+- Coin Heaven: `inHeaven` and `coinTrail` in `race.ts`. A race there has only the players in
+  `runners`, so nothing may assume 24. A coin may sit between two lanes and be caught from either.
+- Fog is only drawn; cues and the race are untouched, so the balance of Extreme does not move.
+- Tests: `eli/tests/areas.test.ts`; three older tests now stop at level 90. Seen in a browser: one and
+  two players, Harbour on Extreme, about 120 frames a second.
+- Trap: a screenshot of the title screen can look empty for a few seconds; the canvas itself is not.
+- **Next**: the designer's changes to these two, then the other eight.

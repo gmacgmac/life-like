@@ -47,4 +47,5 @@ export function chime(win=false){
   note(fx,win?523:830,win?1046:1245,win?.58:.15,'sine',.08)
 }
 export function jumpSound(){note(fx,240,680,.19,'sine',.061)}
+export function foghorn(){for(const f of [87,131])note(fx,f,f*.94,2.4,'sawtooth',.05)}
 export function bump(){note(fx,155,48,.26,'triangle',.17)}

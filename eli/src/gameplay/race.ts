@@ -1,7 +1,10 @@
 export const names=['Blaze','Nova','Fox','Panda','Volt','Pixel','Sprout','Cosmo']
 export const colors=['#ff5025','#ed3988','#ff8627','#e9eaf7','#00c5eb','#9e68ff','#6fd645','#f861bd']
 export const upgrades=['Jog speed','Sprint speed','Energy tank','Recharge','Skid speed','Lane change','Crash shield','Speed shoes','Turbo power']
-export const districts=['Central','Midtown','Harbour','West End','Market','Uptown','Parkside','East Side','Station','Downtown']
+export const districts=['Central','Midtown','Harbour','West End','Market','Uptown','Parkside','East Side','Station','Coin Heaven']
+export const areaOf=(level:number)=>Math.floor((level-1)/10)
+// The last area has nothing but coins: no hazards, rivals or champion on any difficulty.
+export const inHeaven=(level:number)=>areaOf(level)===districts.length-1
 export const difficulties=['Easy','Medium','Hard','Extreme']
 export const extremeLevel=3
 export const championHero=8
@@ -53,10 +56,28 @@ export function jumpHeight(remaining:number){
   const t=remaining/airtime
   return 4.3*4*t*(1-t)
 }
+// Ribbons, twists and wide rivers of coins that swoop from lane to lane.
+function coinTrail(random:()=>number,value:number){
+  const items:{z:number,lane:number,kind:string,value:number}[]=[]
+  let pattern=2,left=8,wave=0
+  for(let z=11;z<length-6;z+=2.5){
+    if(!left--){
+      const next=Math.floor(random()*3)
+      pattern=next===pattern?(next+1)%3:next
+      left=pattern===2?7:19
+    }
+    wave+=.3
+    const swing=Math.sin(wave)
+    const lanes=pattern===2?[-1,0,1]:pattern===1&&Math.abs(swing)>.25?[swing,-swing]:[swing]
+    for(const lane of lanes)items.push({z,lane,kind:'Coin',value})
+  }
+  return items
+}
 export function course(level:number,extreme=false){
   let seed=level*7919
   const random=()=> (seed=seed*16807%2147483647)/2147483647
   const items=[] as {z:number,lane:number,kind:string,value:number}[]
+  if(inHeaven(level))return coinTrail(random,1+Math.floor(level/20))
   const kinds=['Car','Bus','Telephone','Lamp','Train','Works']
   let lane=0,row=0
   for(let z=38;z<length-15;z+=extreme?29-Math.floor(level*.07):36-Math.floor(level*.13)){
@@ -76,7 +97,7 @@ export function course(level:number,extreme=false){
   return items
 }
 export function race(players:Player[],level:number,difficulty:number){
-  const extreme=difficulty===extremeLevel
+  const heaven=inHeaven(level),extreme=difficulty===extremeLevel&&!heaven
   const items=course(level,extreme)
   const hazards=items.length
   // Items never change place in the list, so spare drops wait behind the start until a rival uses one.
@@ -87,7 +108,7 @@ export function race(players:Player[],level:number,difficulty:number){
   const form=.985+Math.random()*.03
   const pace=extreme?Math.max(...players.map(p=>championPace(p,gates)))*form:0
   let dropIn=4
-  const runners=Array.from({length:24},(_,i)=>{
+  const runners=Array.from({length:heaven?players.length:24},(_,i)=>{
     const p=players[i]
     const champion=extreme&&i===players.length,trickster=extreme&&!champion&&!p&&i<=players.length+tricksters
     return {p,champion,trickster,hero:champion?championHero:p?.hero??i%8,z:p?0:7-Math.floor((i-players.length)/3)*2,
@@ -226,7 +247,9 @@ export function race(players:Player[],level:number,difficulty:number){
       r.phase+=dt*r.speed*1.1
       r.z+=dt*r.speed
       for(const [j,o] of items.entries()){
-        if(o.z<=old||o.z>r.z||Math.round(r.x)!==o.lane)continue
+        if(o.z<=old||o.z>r.z)continue
+        // A coin between two lanes can be caught from either.
+        if(o.value?Math.abs(r.x-o.lane)>.5:Math.round(r.x)!==o.lane)continue
         if(o.value){
           if(p&&!r.picked.has(j)){r.picked.add(j);p.money+=o.value}
         }else if((!r.jump||extreme&&o.kind==='Skid')&&(o.kind!=='Skid'||!r.slide)){
@@ -266,6 +289,6 @@ export function race(players:Player[],level:number,difficulty:number){
       }
     })
   }
-  return {players,level,extreme,items,runners,step,action,get time(){return time}}
+  return {players,level,extreme,heaven,items,runners,step,action,get time(){return time}}
 }
 export type Race=ReturnType<typeof race>

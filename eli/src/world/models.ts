@@ -94,6 +94,26 @@ export function shape(){
       near=far
     }
   }
+  // Half a hoop standing across the road: middle, inner radius, thickness and depth.
+  function arch(x:number,y:number,z:number,radius:number,thick:number,deep:number,color:string,parts=28){
+    const c=Color3.FromHexString(color),out=radius+thick
+    const at=(k:number,r:number,side:number)=>{
+      const a=k/parts*Math.PI
+      return [x+Math.cos(a)*r,y+Math.sin(a)*r,z+side*deep/2]
+    }
+    const face=(corners:number[][],n:number[])=>{
+      const first=positions.length/3
+      for(const p of corners){positions.push(...p);normals.push(...n);rgba.push(c.r,c.g,c.b,1)}
+      const [p,q,r]=corners,ahead=facing(p,q,r,n)*winding>0
+      indices.push(first,first+(ahead?1:2),first+(ahead?2:1),first,first+(ahead?2:3),first+(ahead?3:2))
+    }
+    for(let k=0;k<parts;k++){
+      const a=(k+.5)/parts*Math.PI,n=[Math.cos(a),Math.sin(a),0]
+      face([at(k,out,-1),at(k+1,out,-1),at(k+1,out,1),at(k,out,1)],n)
+      face([at(k,radius,-1),at(k+1,radius,-1),at(k+1,radius,1),at(k,radius,1)],n.map(v=>-v))
+      for(const s of [-1,1])face([at(k,radius,s),at(k+1,radius,s),at(k+1,out,s),at(k,out,s)],[0,0,s])
+    }
+  }
   function mesh(){
     const data=new VertexData()
     Object.assign(data,{positions,normals,indices,colors:rgba})
@@ -101,7 +121,7 @@ export function shape(){
     data.applyToMesh(m)
     return m
   }
-  return {add,tube,mesh}
+  return {add,tube,arch,mesh}
 }
 // Race numbers are drawn from seven bars, like a digital clock. They bend round the chest and tilt with the tummy.
 export function digits(add:ReturnType<typeof shape>['add'],bib:number,y:number,z:number,size:number,ink:string,tilt=0){

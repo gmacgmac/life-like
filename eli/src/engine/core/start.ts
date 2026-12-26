@@ -7,7 +7,9 @@ import {Viewport} from '@babylonjs/core/Maths/math.viewport'
 import {HemisphericLight} from '@babylonjs/core/Lights/hemisphericLight'
 import {DirectionalLight} from '@babylonjs/core/Lights/directionalLight'
 import {StandardMaterial} from '@babylonjs/core/Materials/standardMaterial'
-import {block,finish,roadway} from '../../world/city'
+import {finish,roadway} from '../../world/city'
+import {areas,type Area} from '../../world/areas'
+import type {Mesh} from '@babylonjs/core/Meshes/mesh'
 import {hero} from '../../characters/runner'
 import {object,shape} from '../../world/models'
 import {obstacleOpacity} from '../../animation/feedback'
@@ -22,21 +24,22 @@ function feeling(a:Runner):Mood{
   return !a.lives||a.energy<20?'tired':a.sprinting?'focus':'calm'
 }
 // Portraits are drawn into the frames the interface leaves for them.
-type View={race?:Race,hero:number,crown:boolean,paused:boolean,home:boolean,portraits:DOMRect[]}
+type View={race?:Race,area:number,hero:number,crown:boolean,paused:boolean,home:boolean,portraits:DOMRect[]}
 export function start(canvas:HTMLCanvasElement, tick:(dt:number)=>View){
   const engine=new Engine(canvas,true)
   const scene=new Scene(engine)
-  scene.clearColor=new Color4(.31,.72,1,1)
-  scene.fogMode=Scene.FOGMODE_LINEAR;scene.fogStart=23;scene.fogEnd=155
-  scene.fogColor=new Color3(.72,.87,1)
+  scene.fogMode=Scene.FOGMODE_LINEAR
   const mat=scene.defaultMaterial as StandardMaterial
   mat.specularColor=Color3.Black()
   // Only the nearest surface should show while a multi-part obstacle fades.
   const obstacleMaterial=new StandardMaterial('obstacles',scene)
   obstacleMaterial.specularColor=Color3.Black()
   obstacleMaterial.needDepthPrePass=true
+  // Gold catches the sun as you run over it.
+  const shine=new StandardMaterial('gold',scene)
+  shine.specularColor=new Color3(.75,.6,.3);shine.specularPower=26
   const sky=new HemisphericLight('sky',new Vector3(0,1,0),scene)
-  sky.groundColor=new Color3(.56,.57,.66);sky.intensity=.93
+  sky.intensity=.93
   new DirectionalLight('sun',new Vector3(.6,-1,-.38),scene).intensity=.55
   const cameras=[0,1].map(()=>{
     const c=new FreeCamera('view',Vector3.Zero(),scene)
@@ -51,15 +54,37 @@ export function start(canvas:HTMLCanvasElement, tick:(dt:number)=>View){
     const wall=back.mesh();wall.layerMask=4<<k;wall.setEnabled(false)
     return {camera,wall,height:follower(1.8)}
   })
-  const city=Array.from({length:6},(_,i)=>block(i))
-  const blocks:ReturnType<typeof block>[]=[]
-  for(let i=0;i<22;i++){
-    const m=city[i%6].clone('street')
-    blocks.push(m);m.position.z=i*32-32;m.layerMask=3
+  const built=new Map<Area['block'],Mesh[]>()
+  let blocks:Mesh[]=[],area=areas[0],shown=-1
+  const thick=Color3.FromHexString('#dfe8ec')
+  let skyColor=thick,hazeColor=thick
+  function visit(k:number){
+    area=areas[k];shown=k
+    if(!built.has(area.block))built.set(area.block,Array.from({length:6},(_,i)=>{
+      const m=area.block(i);m.setEnabled(false)
+      return m
+    }))
+    blocks.forEach(m=>m.dispose())
+    blocks=Array.from({length:22},(_,i)=>{
+      const m=built.get(area.block)![i%6].clone('street')
+      m.setEnabled(true);m.layerMask=3
+      m.position.z=((i+k)%22)*32-32
+      if(area.shared){m.scaling.y=area.shared.tall;m.scaling.x=(i+k)%3===0?-1:1}
+      return m
+    })
+    mat.diffuseColor=Color3.FromHexString(area.shared?.tint??'#ffffff')
+    obstacleMaterial.diffuseColor=mat.diffuseColor
+    sky.groundColor=Color3.FromHexString(area.glow??'#8f91a8')
+    skyColor=Color3.FromHexString(area.sky);hazeColor=Color3.FromHexString(area.haze)
   }
-  city.forEach(m=>m.setEnabled(false))
-  let road=roadway(),menuZ=434
-  road.layerMask=3
+  // Fog closes in from far away and takes the sky with it.
+  function weather(fog:number){
+    const [near,far]=area.see
+    scene.fogStart=near+(2-near)*fog;scene.fogEnd=far+(46-far)*fog
+    scene.fogColor=Color3.Lerp(hazeColor,thick,fog)
+    scene.clearColor=Color4.FromColor3(Color3.Lerp(skyColor,thick,Math.min(1,fog*1.3)),1)
+  }
+  let road:Mesh|undefined,menuZ=434
   const line=finish();line.position.z=length;line.layerMask=3
   const shadow=shape();shadow.add(0,.024,0,1.21,.023,.85,'#293245',true)
   const figures=Array.from({length:24},(_,i)=>({id:i%8,bib:i+1,crowned:false,...hero(i%8,i+1),shade:shadow.mesh(),steer:follower(),turn:follower()}))
@@ -86,23 +111,20 @@ export function start(canvas:HTMLCanvasElement, tick:(dt:number)=>View){
   resize.observe(canvas)
   engine.runRenderLoop(()=>{
     const dt=Math.min(.06,engine.getDeltaTime()/1000)
-    const {race:r,hero:id,crown,paused,home,portraits:frames}=tick(dt)
+    const {race:r,area:place,hero:id,crown,paused,home,portraits:frames}=tick(dt)
     const live=paused?0:dt
     fly=home?fly+dt:0
     if(!paused)t+=dt
     if(home)menuZ=434-(fly*6)%384
+    if(place!==shown||r!==prev){
+      if(place!==shown)visit(place)
+      road?.dispose();road=roadway(r?.items,area.road);road.layerMask=3
+      if(area.shiny)road.material=shine
+    }
+    weather(area.fog?.(r?Math.max(0,r.time):home?fly:0)??0)
     if(r!==prev){
-      road.dispose();road=roadway(r?.items);road.layerMask=3
-      figures.forEach((f,i)=>{f.steer.snap(r?.runners[i].lane??0);f.turn.snap(0)})
-      pans.forEach((p,i)=>p.snap(r?.runners[i].lane??0))
-      const district=Math.floor(((r?.level??1)-1)/10)
-      blocks.forEach((m,i)=>{
-        m.scaling.y=1+district*.02
-        m.scaling.x=(i+district)%3===0?-1:1
-        m.position.z=((i+district)%22)*32-32
-      })
-      mat.diffuseColor=Color3.FromHexString(['#ffffff','#fff0d2','#dbf6ff','#ffdfcc','#f4e8ff'][district%5])
-      obstacleMaterial.diffuseColor=mat.diffuseColor
+      figures.forEach((f,i)=>{f.steer.snap(r?.runners[i]?.lane??0);f.turn.snap(0)})
+      pans.forEach((p,i)=>p.snap(r?.runners[i]?.lane??0))
       props.forEach(m=>m.dispose())
       props=r?.items.map(o=>{
         const model=r.extreme&&o.kind==='Skid'?'Tall':o.kind
@@ -111,6 +133,8 @@ export function start(canvas:HTMLCanvasElement, tick:(dt:number)=>View){
         }
         const m=objects.get(model)!.clone(o.kind)
         if(!o.value&&o.kind!=='Pit')m.material=obstacleMaterial
+        // Bigger coins, so they stand out from the golden path.
+        if(area.shiny){m.material=shine;m.scaling.setAll(1.35)}
         m.setEnabled(true);m.position.set(o.lane*3.54,0,o.z);m.layerMask=3
         return m
       })??[]
@@ -143,13 +167,13 @@ export function start(canvas:HTMLCanvasElement, tick:(dt:number)=>View){
       const o=r.items[j]
       if(o.kind==='Drop'){m.setEnabled(o.z>0);m.position.set(o.lane*3.54,0,o.z)}
       if(!o.value)return
-      m.layerMask=(r.runners[0].picked.has(j)?0:1)|(r.runners[1].picked.has(j)?0:2)
+      m.layerMask=(r.runners[0].picked.has(j)?0:1)|(r.runners[1]?.picked.has(j)?0:2)
       m.rotation.y=m.name==='Coin'?t*4:Math.sin(t*3)*.49
       m.position.y=.08*Math.sin(t*4+j)
     })
     figures.forEach((f,i)=>{
       const a=r?.runners[i],who=a?.hero??id
-      const visible=!!r||i===0
+      const visible=r?!!a:i===0
       f.root.setEnabled(visible);f.shade.setEnabled(visible)
       if(!visible)return
       const bib=count===2&&i<2?2-i:i+1

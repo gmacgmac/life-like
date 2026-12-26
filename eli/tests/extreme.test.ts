@@ -53,8 +53,8 @@ test.each([['a few upgrades',some],['every upgrade',full]])('with %s a very good
   expect(won).toBeGreaterThan(12)
   expect(won).toBeLessThan(30)
 })
-test('all 100 Extreme courses have a way through without jumping',()=>{
-  for(let level=1;level<=100;level++){
+test('every Extreme course before Coin Heaven has a way through without jumping',()=>{
+  for(let level=1;level<=90;level++){
     const {items}=race([profile('A')],level,extremeLevel)
     for(const cash of items.filter(o=>o.kind==='Cash')){
       const here=items.filter(o=>o.z===cash.z&&o.lane===cash.lane&&!o.value)
@@ -82,7 +82,7 @@ test('coming first wins the crown and coins, then the champion comes back faster
   expect(finish(start(JSON.parse(JSON.stringify(p)))).crown).toBe('kept')
 })
 test('no other rival ever beats the champion',()=>{
-  for(let level=1;level<=100;level+=9){
+  for(let level=1;level<=90;level+=9){
     const game=race([profile('A'),profile('B')],level,extremeLevel)
     game.step(3,[])
     // One player far in front draws the tricksters forward; the other soon crashes out.

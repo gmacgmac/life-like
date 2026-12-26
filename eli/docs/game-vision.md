@@ -61,3 +61,24 @@ Choices made while building, to test with the designer: a small window by the en
 After seeing the first Blaze, the designer said he "didn't look quite right" and asked for him to be "a bit more plump", with a rounder face. He now has a round tummy, chunkier arms and legs, shorter legs and a bigger, rounder head. This replaces the slim athlete shape for the runners that follow.
 
 The designer then said yes to the plumper Blaze, so the other seven runners and the golden champion got the same body and faces, each with their own style (`character-design.md`). Hair, tails and the champion's cape swing as they run.
+
+## 60. Ten city areas
+
+Agreed with the designer on 2026-12-26. "Make ten areas all look different from every single one." Each area of ten levels is its own City Series, 01 to 10, with a surprise. They chose surprises over new things to dodge, with "a bit of both": some only to look at, some that make the race trickier.
+
+| | Area | Look | Surprise |
+|---|---|---|---|
+| 01 | Central | sunny skyscrapers | confetti parade |
+| 02 | Midtown | night, neon signs | lights flicker out (trickier) |
+| 03 | Harbour | sea, boats, cranes | fog (trickier) |
+| 04 | West End | theatres, glowing signs | fireworks |
+| 05 | Market | stalls, stripy covers, flags | fruit rolls across the road (trickier) |
+| 06 | Uptown | white houses, gold gates | snow |
+| 07 | Parkside | big trees, flowers, lake | hot-air balloons |
+| 08 | East Side | brick, painted walls | rain, puddles and thunder (trickier) |
+| 09 | Station | railway arches, tracks | a train zooms past |
+| 10 | Coin Heaven | golden path in the clouds | only coins |
+
+Coin Heaven is the designer's own idea: "a golden path with literally just coins. No obstacles and only you running." Asked what to aim for there, they chose to "just enjoy it", so it has no goal. There are no rivals, hazards or champion on any difficulty, so the crown cannot change hands.
+
+Built so far: Harbour, Coin Heaven and a title screen that visits a different area each time and shows its number. The designer checks these before the other eight areas get their looks and surprises.

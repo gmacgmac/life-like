@@ -1,8 +1,8 @@
 import {expect,test} from 'vitest'
 import {profile,race,length} from '../src/gameplay/race'
 
-test('all 100 levels are finishable by following the money and skidding at gates',()=>{
-  for(let level=1;level<=100;level++){
+test('every level before Coin Heaven is finishable by following the money and skidding at gates',()=>{
+  for(let level=1;level<=90;level++){
     const p=profile('Test')
     const game=race([p],level,0)
     expect(game.runners).toHaveLength(24)
@@ -98,8 +98,8 @@ test('shield absorbs a hit, three more hits end only one race, retry restores he
   expect(second.z).toBeGreaterThan(other)
   expect(race([a],1,1).runners[0].lives).toBe(3)
 })
-test('pits appear on every course and can be jumped on cue without losing coins',()=>{
-  for(let level=1;level<=100;level++){
+test('pits appear on every course before Coin Heaven and can be jumped on cue without losing coins',()=>{
+  for(let level=1;level<=90;level++){
     const p=profile('Runner')
     const game=race([p],level,1)
     game.step(3,[])

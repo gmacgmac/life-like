@@ -1,10 +1,14 @@
 import {shape} from './models'
+const white='#fffdf2',steel='#263349'
+// Dashes between the lanes and a line along each edge, for one block of 32 metres.
+export function markings(b:ReturnType<typeof shape>['add'],dash=white,edge='#ffcd34'){
+  for(let i=-14;i<16;i+=4)for(const s of [-1,1])b(s*1.77,.007,i,.105,.01,1.95,dash)
+  for(const s of [-1,1])b(s*5.41,.01,0,.17,.01,32,edge)
+}
 export function block(index:number){
   const {add:b,mesh}=shape()
-  const white='#fffdf2',steel='#263349'
-  for(let i=-14;i<16;i+=4)for(const s of [-1,1])b(s*1.77,.007,i,.105,.01,1.95,white)
+  markings(b)
   for(const s of [-1,1]){
-    b(s*5.41,.01,0,.17,.01,32,'#ffcd34')
     b(s*8,.07,0,4.6,.22,32,'#c4cad1')
     b(s*5.86,.18,0,.22,.05,32,white)
     for(const z of [-8,8]){
@@ -48,9 +52,8 @@ export function finish(){
 }
 
 // Split the asphalt at each opening so the pit walls are visible below the road.
-export function roadway(items:{kind:string,lane:number,z:number}[]=[]){
+export function roadway(items:{kind:string,lane:number,z:number}[]=[],asphalt='#454f62'){
   const {add:b,mesh}=shape()
-  const asphalt='#454f62'
   for(const lane of [-1,0,1]){
     const x=lane*3.54
     let start=-48
@@ -63,8 +66,8 @@ export function roadway(items:{kind:string,lane:number,z:number}[]=[]){
       }
       start=far
     }
-    b(x,-.14,(640+start)/2,3.54,.26,640-start,asphalt)
+    b(x,-.14,(688+start)/2,3.54,.26,688-start,asphalt)
   }
-  for(const s of [-1,1])b(s*5.81,-.14,296,1,.26,688,asphalt)
+  for(const s of [-1,1])b(s*5.81,-.14,320,1,.26,736,asphalt)
   return mesh()
 }

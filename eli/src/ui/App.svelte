@@ -2,8 +2,9 @@
   import {layout,press} from '../engine/input/keyboard'
   import {onMount} from 'svelte'
   import {start} from '../engine/core/start'
-  import {mix,storeMix,preferences,chime,jumpSound,bump} from '../engine/audio/music'
-  import {profile,race,names,colors,upgrades,districts,unlock,cost,length,difficulties,extremeLevel,crownPrize,type Race,type Player} from '../gameplay/race'
+  import {mix,storeMix,preferences,chime,jumpSound,bump,foghorn} from '../engine/audio/music'
+  import {profile,race,names,colors,upgrades,districts,areaOf,inHeaven,unlock,cost,length,difficulties,extremeLevel,crownPrize,type Race,type Player} from '../gameplay/race'
+  import {areas,tour} from '../world/areas'
   import './style.css'
   let canvas:HTMLCanvasElement
   const key='urban-dash-v1'
@@ -22,6 +23,10 @@
   const finale=2.6
   let finishing=0
   const portraits:HTMLElement[]=$state([])
+  // A different area on the title screen each time.
+  let stop=$state(Math.floor(Math.random()*tour.length))
+  let place=$derived(run?areaOf(run.level):page==='home'?tour[stop]:areaOf(Math.min(level,max)))
+  let foggy=$derived(!!run&&page==='race'&&(areas[place].fog?.(clock)??0)>0)
   let saved='',error=$state('')
   function save(){
     const s=JSON.stringify(list)
@@ -33,7 +38,8 @@
     if(channel==='effects'&&sound.effects)chime()
   }
   function go(to:string){
-    save();page=to;paused=false;keys.clear()
+    save();if(to==='home')stop=(stop+1)%tour.length
+    page=to;paused=false;keys.clear()
     if(to!=='results')run=undefined
     mix(sound)
   }
@@ -62,11 +68,12 @@
   }
   onMount(()=>start(canvas,dt=>{
     if(run&&page==='race'&&!paused){
-      const money=run.players.map(x=>x.money)
+      const money=run.players.map(x=>x.money),clear=!foggy
       for(const [i,c] of controls.entries())if(keys.has(c.move[1]))run.action(i,0)
       run.step(dt,controls.map(c=>keys.has(c.sprint)))
       if(hud.some((r,i)=>r.lives>run!.runners[i].lives||r.bumped<run!.runners[i].bumped))bump()
       hud=run.runners.slice(0,count).map(r=>({...r}));clock=run.time
+      if(clear&&foggy)foghorn()
       if(run.players.some((x,i)=>x.money>money[i]))chime(hud.some(x=>!!x.rank))
       save()
       if(hud.every(r=>r.rank||(!r.lives&&!r.slow))&&(finishing+=dt)>(hud.some(r=>r.rank)?finale:0)){
@@ -75,7 +82,7 @@
         page='results';if(hud.some(r=>r.rank))chime(true)
       }
     }
-    return {home:page==='home',race:run,hero:p.hero,crown:p.crown,paused,
+    return {home:page==='home',race:run,area:place,hero:p.hero,crown:p.crown,paused,
       portraits:page==='race'?portraits.slice(0,count).map(x=>x.getBoundingClientRect()):[]}
   }))
 </script>
@@ -97,7 +104,7 @@
 {/if}
 {#if page==='home'}
   <main class="home">
-    <div class="tag">CITY SERIES &nbsp; / &nbsp; 01</div>
+    <div class="tag">CITY SERIES &nbsp; / &nbsp; {String(tour[stop]+1).padStart(2,'0')} &nbsp; {districts[tour[stop]].toUpperCase()}</div>
     <h1>URBAN<br><em>DASH</em></h1>
     <div class="sub">24 RUNNERS &nbsp; • &nbsp; 100 LEVELS</div>
     <button class="primary" onclick={()=>setup(1)}>1 PLAYER <span>➜</span></button>
@@ -132,21 +139,24 @@
       </div>
       <div class="row">
         <select aria-label="Level" bind:value={level}>
-          {#each Array(max) as _,i}<option value={i+1}>LV {i+1} · {districts[Math.floor(i/10)]}</option>{/each}
+          {#each Array(max) as _,i}<option value={i+1}>LV {i+1} · {districts[areaOf(i+1)]}</option>{/each}
         </select>
         <select aria-label="Difficulty" bind:value={diff}>
           {#each difficulties as d,i}<option value={i}>{d}</option>{/each}
         </select>
       </div>
-      {#if diff===extremeLevel}
+      {#if inHeaven(Math.min(level,max))}
+        <p class="extreme">✨ <b>Welcome to Coin Heaven!</b> A golden path with nothing but coins. Nothing to dodge and nobody to beat, so just enjoy it.</p>
+      {:else if diff===extremeLevel}
         <p class="extreme">{#if team.some(x=>x.crown)}👑 <b>{team.filter(x=>x.crown).map(x=>x.name).join(' and ')}</b> {team.every(x=>x.crown)&&count===2?'wear':'wears'} the crown. The champion is faster now and wants it back!
         {:else}👑 Beat the <b>Golden Champion</b> and come first to win the crown and {crownPrize} coins!{/if}<br>
         Rivals block you and drop banana skins. Skid under the tall red gates: you can't jump those.</p>
       {/if}
       <p>{count===2?"Left · P2":"P1"} &nbsp; {controls[0].help}<br>
       {#if count===2}Right · P1 &nbsp; {controls[1].help}<br>{/if}
-      Jump over holes and steer to grab coins. Release sprint to recharge.<br>
-      Three lives per race. Crashes slow you down. Keep all your coins!<br>Top 3 unlocks the next level.</p>
+      {#if inHeaven(Math.min(level,max))}Steer to swoop along the coins. Release sprint to recharge.
+      {:else}Jump over holes and steer to grab coins. Release sprint to recharge.<br>
+      Three lives per race. Crashes slow you down. Keep all your coins!<br>Top 3 unlocks the next level.{/if}</p>
       <div class="row"><button onclick={()=>go('shop')}>SHOP</button>
       <button class="primary" onclick={play}>START RACE ➜</button></div>
     {:else}
@@ -166,12 +176,13 @@
     {const rank = $derived(r.rank||1+run.runners.filter(o=>o.lives&&o.z>r.z).length)}
     <section style:left={i*100/count+'%'} style:width={100/count+'%'}>
       <div class="stats">
-        <b>{r.p.name}</b><strong>{r.lives?'#'+rank+'/24':'OUT'}</strong><b class="cash">● {r.p.money}</b>
+        <b>{r.p.name}</b><strong>{run.heaven?'✨':r.lives?'#'+rank+'/24':'OUT'}</strong><b class="cash">● {r.p.money}</b>
         <progress max={length} value={r.z}></progress>
-        <small>{Math.floor(r.z)} / 600 m</small><b style="color:#ff637e" aria-label={r.lives+' lives'}>{'♥'.repeat(r.lives)}{'♡'.repeat(3-r.lives)}</b><small>{(r.time||Math.max(0,clock)).toFixed(1)}s</small>
+        <small>{Math.floor(r.z)} / 600 m</small>{#if run.heaven}<b class="cash">{r.picked.size} caught</b>{:else}<b style="color:#ff637e" aria-label={r.lives+' lives'}>{'♥'.repeat(r.lives)}{'♡'.repeat(3-r.lives)}</b>{/if}<small>{(r.time||Math.max(0,clock)).toFixed(1)}s</small>
         {#if champion}<div class="champion">👑 Champion {champion.rank?'finished':gap>0?gap+' m ahead':gap<0?-gap+' m behind':'level with you'}</div>{/if}
+        {#if foggy}<div class="champion">🌫️ Fog is rolling in!</div>{/if}
       </div>
-      <div class="cue">{r.rank?'FINISHED #'+r.rank:!r.lives?'OUT OF LIVES':r.slow>0?'SLOWED!':clock<0?Math.ceil(-clock):r.warning}</div>
+      <div class="cue">{r.rank?(run.heaven?'WOW!':'FINISHED #'+r.rank):!r.lives?'OUT OF LIVES':r.slow>0?'SLOWED!':clock<0?Math.ceil(-clock):r.warning}</div>
       <div class="foot"><div class="portrait" bind:this={portraits[i]}></div><div class="energy">
         <b>⚡ ENERGY {r.shield?' · SHIELD '+r.shield:''}</b>
         <progress max="100" value={r.energy}></progress>
@@ -191,15 +202,18 @@
       {#each Array(70) as _,i}<div class="confetti" style:left={i*1.43+'%'} style:background={colors[i%8]} style:animation-delay={-i*.13+'s'}></div>{/each}
     {/if}
     <article><div class="tag">LEVEL {run.level} &nbsp; / &nbsp; RESULTS</div>
-    <h2>{hud.some(r=>r.crown==='won')?'You won the crown!':hud.some(r=>r.crown==='lost')?'The champion took your crown!':hud.some(r=>r.crown==='kept')?'You kept the crown!':hud.some(r=>r.rank>0&&r.rank<=3)?'Podium finish!':hud.every(r=>!r.lives)?'Out of lives':'Race complete'}</h2>
-    <div class="podium">
+    <h2>{run.heaven?'Coin Heaven!':hud.some(r=>r.crown==='won')?'You won the crown!':hud.some(r=>r.crown==='lost')?'The champion took your crown!':hud.some(r=>r.crown==='kept')?'You kept the crown!':hud.some(r=>r.rank>0&&r.rank<=3)?'Podium finish!':hud.every(r=>!r.lives)?'Out of lives':'Race complete'}</h2>
+    {#if !run.heaven}<div class="podium">
       {#each [2,1,3] as rank}
         {const a = $derived(run.runners.find(r=>r.rank===rank))}
         <b style:height={115-rank*20+'px'}>#{rank}<br>{a?.p?.name??(a?.champion?'👑 Champion':a?names[a.hero]:'Racing…')}</b>
       {/each}
-    </div>
+    </div>{/if}
     {#each hud as r}
-      {#if r.rank}
+      {#if run.heaven}
+        <h3>✨ {r.p.name} caught {r.picked.size} coins!</h3>
+        <p>Worth ● {r.picked.size*run.items[0].value} · Prize +{r.prize} · Balance {r.p.money}</p>
+      {:else if r.rank}
       <h3>#{r.rank} {r.p.name} · {r.time.toFixed(2)}s</h3>
       <p>Best {r.best.toFixed(2)}s · Prize +{r.prize} · Balance {r.p.money}</p>
       {:else}
