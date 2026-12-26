@@ -168,6 +168,7 @@ mechanic works.
 | D156 | **The tills and cafés go soft, and abroad you make the food.** The shop tills, the post office counter, the Café de Paris, the churros stall, the gelato cart and the staff lunch room are redrawn soft, with a round-buttoned calculator and a soft card for the bell. Abroad you look out from under your own awning at the place itself, in its season. Each customer there wants one special thing: pick what goes in it (two fillings for a crêpe, a topping for churros, two flavours and a topping for gelato), then hold Space to pour, dip or scoop and let go at the dotted line. Perfect is a €2 tip, nearly is €1, and messy or the wrong things is no tip, but they still eat it and it is never a mistake. The clock stops while you make it. Hellos, change, pay, mistakes, lunch and interviews are as they were | "Yes, plan them", "Make the food", "A mix of both", "Yes, build it" |
 | D157 | **Soft baking and post, and your own recipe book.** The bakery kitchen (a warm wall, a glowing oven, four big bowls, shelves that fill up as you bake), letter sorting (soft sacks, a wall of letters, a pretty envelope) and the post van (a round red van on a street of twelve little houses, in the real season and light) are redrawn soft. After each baking shift you get one go at a secret bake: pick one of eight riddles, choose the two things to mix, bake it and take it out golden. Right, and it goes in your recipe book; wrong is a funny flop, and that riddle gets a better clue next time. Raw or burnt just goes back in, a mix you have tried before does not cost your go, and you can skip it. The bakery sells every bake you have found from a stand with your name on it, and each morning you get 50p for each one sold, even if you work somewhere else. The orders, letters, round, pay, mistakes, lunch and earning the car are as they were | "Yes, plan them", "Your own recipes", "The bakery sells it", "Follow clues", "Yes, build it" |
 | D158 | **Sainsbury's, with a clothes corner, clothes for the weather, and a job dressing the customers.** Sainsbury's opens on the High Street: big, soft and orange, cheaper than Waitrose, but you travel to it. Past the tills is a clothes corner with twelve pieces, a hat, a top and shoes for each season, £5 to £18. You try them on in a changing room with a mirror, keep them for good, and change at a wardrobe at home. They show everywhere except at work. Clothes that suit the season keep you awake longer, all three most; the wrong ones make you shiver or too hot, and you tire sooner; your own clothes are just OK. The job is got at the job office like the others, in an orange uniform, with the till, the boss's jobs, and one of its own: ten customers say where they are going, you pick a hat, a top and shoes, and they come out of the changing room in them. A silly outfit is a mistake, and you try again. Trips after lunch mix two seasons | "Yes, plan Sainsbury's", "A clothes corner", "Right for the weather", "Dress the customers", "Yes, build it" |
+| D159 | **Rae's story missions, and her own parcel shop.** The first character's six missions are built, for Rae. Somebody with a gold star comes to find her on the street once people trust her enough, so kind things bring the next one closer and keeping letters or stealing pushes it away; it no longer takes a new home (this changes D95 and D99 for her). People act each one out like a cartoon, with speech bubbles, hugs and happy tears, and a photo goes in a memory book on the phone. The present (at -30 reputation), five letters for free (0), the lost scooter (50), the angry neighbour's three exact things (75), the sorry party in her own room (90), and the opening of Rae's Parcels (100). The shop costs £1,000 and she runs it herself: the smallest box, the exact label, the right door on her scooter. No boss and no firing; quick pays more, and a parcel that goes wrong is not paid. She keeps the scooter to ride on the streets. Everybody else's story is still to come | "Story missions", "Rae", "When people trust you", "You run it", "Like a cartoon", "Yes, build it" |
 | D42 | The game is called **Life**, and it is one game, not two: you go to the shops in real life, where you both work a list and spot a bargain | The designer's correction to an earlier framing of mine |
 | D43 | **Every shopper has their own shopping list.** The crowd is the market, and the crowd is the clock — dawdle and they take your items | Demand has to come from somewhere real |
 | D44 | **You see what people take, never how much money they have** | "If you saw how much money they had you wouldn't sell to the rich people — they just want it cheaper" |
@@ -731,6 +732,7 @@ wrong door is wrong, the road between is nowhere`).
 | **Copying** | Capitals, commas and extra spaces do not matter; the number and the words do |
 | **Saved** | Letters you carry keep their address and their stamp through a refresh |
 | **Keeping it (Rae only)** | On the letter list, K keeps the letter instead. It is opened: a birthday card with £5, a £4 voucher, a thank-you card and £2, or nothing worth having. -10 reputation, and its owner never gets it |
+| **Free post (Rae only)** | During her second mission she posts five letters for people for nothing, with free stamps. Keep one and the count starts again (D159) |
 | **Trust** | Below -75 reputation, people with letters will not give you one: "I need this posted... but not by you" |
 
 ### Posting a letter
@@ -831,7 +833,7 @@ is saved, and one with nothing owed and no reputation, or bad numbers, is droppe
 | **Bustum** | An app on the phone (P): the next three buses from each stop, on time or "Late: stuck in traffic", in the order they will really come. ← → switches to trains, which can be "Late: signal problems" |
 | **The train** | A station on the High Street, next to the bus stop. Trains every 20 to 40 game minutes, about a quarter held up by signal problems, 4 to 15 minutes late. Sit on the platform bench, pay £3 as you get on, and ride out for about eleven seconds, from the town through the fields to the sea. Trains back from the seaside station the same way, and you step off beside the High Street station |
 | **The seaside** | A promenade along the sand and the sea, with beach huts, seagulls and things that change with the season. The ice cream van: £1.50, fills a quarter of your tummy, gone home at night. The pier, with an arch, a big wheel and a pavilion at the end: Enter to look out to sea. A little jetty by the pier, where the river boat goes up to the High Street (£2). People out for the day stroll along; nobody asks for things. Uber home works from here, and midnight sends you to sleep as anywhere |
-| **The High Street** | Sainsbury's, with its clothes corner and a job (D158), the Big Home Shop, which sells things to decorate your home (D146), a toy shop, a shoe shop, a pet shop and a library (scenery for now), the river under its stone bridge with the boat to the seaside (£2), passers-by, and two people of its own asking for things. No park gate: home is by bus or the taxi. Letters to post are only brought to you on your own street |
+| **The High Street** | Sainsbury's, with its clothes corner and a job (D158), the Big Home Shop, which sells things to decorate your home (D146), a toy shop (scenery, but open while Rae looks for the present), an empty shop that Rae can buy (D159), a shoe shop, a pet shop and a library (scenery for now), the river under its stone bridge with the boat to the seaside (£2), passers-by, and two people of its own asking for things. No park gate: home is by bus or the taxi. Letters to post are only brought to you on your own street |
 | **Walking home** | A footpath sign at the far end of the seaside and of the High Street, for when you cannot pay the fare. Free, and slow: from the seaside a minute of walking while 2½ hours go by, past the coast, fields and town; from the High Street 20 seconds and half an hour. You get hungrier and sleepier as the clock runs, and arrive by your street's bus stop |
 | **The airport** | By train from the High Street (the station asks: Enter the seaside, A the airport, both £3) or by Uber (£4). A glass terminal with a departures board, the control tower and planes on the runway, the station back, an Uber pick-up and a footpath home (45 seconds, an hour and a half) |
 | **The plane** | To Italy from Gate 1, every one to two hours, about a fifth late from bad weather. £30 return: paid as you board going out, free coming home; the ticket is saved. With the golden ticket (all 12 postcards, D152) every flight is free. About twelve seconds: take-off, above the clouds, then landing (Enter lands sooner) |
@@ -1020,6 +1022,45 @@ wear the clothes from the corner by chance.
 `game/src/art/character.js` (`drawGarment`), `game/src/art/looks.js` (`lookFromSeed`).
 **Proven by** — `game/tests/clothes.test.mjs` and `game/tests/dressing.test.mjs` (all sixteen). That
 passers-by never wear them is not under test.
+
+### Rae's story (D159)
+
+| Mission | Reputation | What she does |
+|---|---|---|
+| The birthday present | -30 | A girl by the café gives three clues (what it is, its colour, stripes or spots). The toy shop on the High Street opens; any toy is £10, and a wrong one is swapped for nothing |
+| Free post | 0 | Five letters posted for no money. Keeping one starts the count again |
+| The lost scooter | 50 | £40 at the second-hand shop, then she rides it to her old boss by the station |
+| The angry neighbour | 75 | Mr Grumble asks for three things in riddles. Only the exact kind will do; he pays what it cost, and hands a wrong one back |
+| The sorry party | 90 | She asks everybody, and cooks each one's favourite at home; the front door starts the party |
+| Rae's Parcels opens | 100 | She buys the empty shop on the High Street for £1,000, everybody comes to cheer, and she keeps the scooter |
+
+**Rule** — one mission at a time, in order, and only for Rae; a game already being played as her has it too. A mission
+is waiting once reputation reaches its number, and hides again if it falls below. Each gives 20 reputation, up to
+100. Whoever is waiting stands clear of the door behind them and goes home at night. A finished mission is kept
+before anybody acts it out, so a refresh in the middle never loses it; the photo remembers the season. The toy, Mr
+Grumble's three things and the guests' favourites are drawn when the mission starts, and are saved. A dish cooked for
+the party goes on the table and not in your tummy.
+**Where** — `game/data/story.js` (`STORY`, `CAST`), `game/data/toys.js` (`TOYS`), `game/data/fussy.js` (`FUSSY`),
+`game/src/engine/story.js` (`offered`, `begin`, `finish`, `isReady`, `giveFussy`, `cookFor`, `storyFrom`),
+`game/src/engine/scenes/story.js`, `game/src/ui/story.js` (`drawActors`, `drawMemoryBook`, `drawToyShop`),
+`game/src/art/story.js` (`drawPhoto`, `drawScooter`).
+**Proven by** — `game/tests/story.test.mjs` (all fourteen). The scenes, the hugs and where people stand are not under test.
+
+### Rae's own parcel shop (D159)
+
+**Rule** — a round is six different things for six of the eight doors on Rose Street. Pack each in the smallest box it
+fits: a smaller one will not close, so you choose again; a bigger one breaks it. Then one of three labels: one has
+the wrong number and one a road that only sounds right. What is packed properly goes on the scooter. A right door
+pays £5, and £3 more in the first 26 seconds of the ride or £1.50 more up to 45, at the door, so stopping early
+keeps it. A wrong box, label or door is not paid and costs nothing else. There is no boss, no mistakes to count and no
+lunch. The shop shuts at night like the others, and a refresh in a round puts you back on the High Street. For
+everybody else the shop stays empty.
+**Where** — `game/data/parcels.js` (`BOXES`, `PARCEL_THINGS`, `DOORS`, `OWN_SHOP`), `game/src/engine/parcels.js` (`newRound`,
+`pickBox`, `pickLabel`, `deliverTo`, `QUICK`), `game/src/engine/story.js` (`buyShop`, `ownsShop`, `ownsScooter`),
+`game/src/engine/scenes/parcels.js`, `game/src/ui/parcels.js` (`drawPacking`, `drawParcelRide`, `drawRoundDone`),
+`game/src/art/parcels.js` (`drawThing`, `openBox`, `labelCard`).
+**Proven by** — `game/tests/parcels.test.mjs` (all eight), and buying the shop in `game/tests/story.test.mjs`. The
+night and the refresh are not under test.
 
 ### Season postcards and the golden ticket (D150 to D152)
 
@@ -1276,15 +1317,16 @@ the park`, `the time and how tired you are are saved; an old save starts the mor
 
 ## The goal (agreed, not built yet)
 
-Step 2 is built (D133): two mobile homes, £150 on your street or £200 by the sea. The story
-missions are not built yet, so buying one does not start mission 1. The rest of the ladder is
-still to come.
+Step 2 is built (D133): two mobile homes, £150 on your street or £200 by the sea. The rest of the
+ladder is still to come. Rae's six story missions and her shop are built (D159). They start when people
+trust her enough, not when she moves home, and her shop needs only the £1,000 and that trust. Whether the
+others' stories start the same way is to be asked when they are planned.
 
 The game is a climb. Every character starts in a caravan with a bad name and £20. You work,
-trade, post letters and help people to save up and move up a ladder of nine homes. Each move
-unlocks a story mission in which your character puts right something from their past. Once
-you own your very own home you can open your own shop for £1,000; that is the sixth and
-final mission, and your shop then pays your way to the mansion dream house at the top.
+trade, post letters and help people to save up and move up a ladder of nine homes. In six story
+missions your character puts right something from their past. The sixth and final one opens your
+own shop for £1,000, and your shop then pays your way to the mansion dream house at the top. The last
+column is as first agreed (D99); Rae's go by trust instead (D159).
 
 | Step | Home | Price | Then |
 |---|---|---|---|
@@ -1301,13 +1343,13 @@ final mission, and your shop then pays your way to the mansion dream house at th
 
 ### Story missions
 
-**Rae** (kept the parcels she was meant to deliver), agreed with the designer:
+**Rae** (kept the parcels she was meant to deliver), built (D159, § Rae's story):
 
 1. **The birthday present**: a girl never got the present Rae kept; buy her a new one and say sorry.
 2. **Free post**: post five letters for nothing, to show she is honest now.
 3. **The lost scooter**: buy her old delivery scooter back from the second-hand shop and return it to her old boss.
 4. **The angry neighbour**: win round the grumpiest man on the street by bringing the exact three things on his list.
-5. **The sorry party**: invite everyone she let down to her new home and cook enough dinner for them all.
+5. **The sorry party**: invite everyone she let down to her home and cook what each of them likes best.
 6. **Grand finale: Rae's Parcels opens**, and everyone she said sorry to comes to cheer.
 
 **Dom** (sold fake trainers on the market), agreed with the designer:
@@ -1337,8 +1379,8 @@ final mission, and your shop then pays your way to the mansion dream house at th
 Proposed and not chosen yet: the shopkeeper's birthday (her three things), the last page (pay
 off the rest, £100), and a grand finale where Baz's Café opens.
 
-Still to decide with the designer: Baz's missions 4 to 6, and the other six characters' missions; what running your own
-shop is like; what the ending at the top looks like; whether the money adds up in play.
+Still to decide with the designer: Baz's missions 4 to 6, and the other six characters' missions; what running the
+other characters' shops is like (Rae's is built, D159); what the ending at the top looks like; whether the money adds up in play.
 
 ## Controls
 
@@ -1371,10 +1413,13 @@ in the game, for wherever the player is (`game/src/ui/hud.js` (`HELP`)).
 | 1 2 3 4, Backspace | Dressing a customer: pick a hat, a top, then shoes; put the last one back |
 | Arrows, Enter | In the clothes corner or at your wardrobe: choose a piece; buy it, put it on or take it off |
 | Arrows, Enter | After a baking shift: choose a riddle, then the two things for your secret bake |
-| P | Your phone: taxi, wallet, your things, your spotting book, your recipe book and more (on the street, in the park, at home) |
+| P | Your phone: taxi, wallet, your things, your spotting book, your recipe book, your memory book and more (on the street, in the park, at home) |
 | D | At home: decorate, and see your cosy stars |
 | E | At home: turn on the TV, the music player or the train set |
 | S | At home: stroke your fox cub, once it lives with you |
+| Enter | By somebody with a gold star: talk to them; then again for each thing they say |
+| S | On the street: hop on or off your own scooter, once you have it |
+| 1 2 3, Arrows, Enter | In your own parcel shop: choose the box, then the label; ride, swap the parcel in your hand, give it to a house |
 | Space | On a ride: put the special thing going past in your spotting book |
 | Click a product | Take it if in reach, otherwise read about it |
 | Click a shopper | Nudge them aside |
@@ -1495,3 +1540,4 @@ Raised in playtesting and not yet built:
 | 2026-12-24 | 1.68 | The tills, the cafés abroad, the lunch room and the bell are soft; you make the food abroad, for a bigger tip (D156) |
 | 2026-12-24 | 1.69 | The bakery kitchen, letter sorting and the post van are soft; a recipe book of eight secret bakes that the bakery sells for you (D157) |
 | 2026-12-25 | 1.70 | Sainsbury's opens on the High Street, with a clothes corner, clothes that suit the weather, a wardrobe at home, and a job dressing the customers (D158) |
+| 2026-12-26 | 1.71 | Rae's six story missions, acted out like a cartoon, with a memory book, and her own parcel shop to run (D159) |
