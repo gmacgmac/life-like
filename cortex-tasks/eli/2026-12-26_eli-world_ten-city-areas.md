@@ -50,7 +50,7 @@ No obstacles and only you running." It has no goal: "just enjoy it".
 
 ## Success Criteria
 
-- [ ] Harbour and Coin Heaven approved by the designer
+- [x] Harbour and Coin Heaven approved by the designer
 - [ ] All ten areas look different, each with its surprise, and approved
 - [ ] `npm test` and `npm run build` pass; seen working with one and two players
 
@@ -66,3 +66,13 @@ No obstacles and only you running." It has no goal: "just enjoy it".
   two players, Harbour on Extreme, about 120 frames a second.
 - Trap: a screenshot of the title screen can look empty for a few seconds; the canvas itself is not.
 - **Next**: the designer's changes to these two, then the other eight.
+
+### Run 2: the other eight areas (2026-12-26)
+- The designer asked for the eight after trying the first two, with no changes to them.
+- One file for each area in `eli/src/world/`; `surprises.ts` (`turns`, `Show`), `hazards.ts` (`rollingFruit`,
+  `puddle`, `splash`), `letters` in `models.ts` for signs. `shared` and `tour` are gone.
+- `race.ts`: `extras` places fruit and puddles, `fruitAt` moves the fruit. They apply to every runner.
+- Balance: 120 simulated Extreme races for each setting, with and without them. Wins moved by 5 points or
+  less in all but one: a careful runner with level 5 gear in the Market went from 86% to 98%.
+- Tests: five more in `eli/tests/areas.test.ts`.
+- **Next**: the designer tries all ten and says what to change.

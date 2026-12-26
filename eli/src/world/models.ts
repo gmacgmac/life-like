@@ -138,6 +138,20 @@ export function digits(add:ReturnType<typeof shape>['add'],bib:number,y:number,z
     }
   }
 }
+// Sign writing on a grid of three by five squares, read by someone running up the road.
+const font:Record<string,string>={
+  A:'010101111101101',B:'110101110101110',C:'011100100100011',D:'110101101101110',E:'111100110100111',F:'111100110100100',
+  G:'011100101101011',H:'101101111101101',I:'111010010010111',K:'101101110101101',L:'100100100100111',M:'101111111101101',
+  N:'110101101101101',O:'111101101101111',P:'110101110100100',R:'110101110101101',S:'011100010001110',T:'111010010010010',
+  U:'101101101101111',V:'101101101101010',W:'101101111111101',X:'101101010101101',Y:'101101010010010',Z:'111001010100111',' ':'000000000000000'
+}
+export function letters(add:ReturnType<typeof shape>['add'],text:string,x:number,y:number,z:number,size:number,ink:string,down=false){
+  for(const [k,letter] of [...text].entries()){
+    const at=(k-(text.length-1)/2)*(down?-6.2:4)
+    for(const [i,on] of [...font[letter]].entries())if(on==='1')
+      add(x+((down?0:at)+i%3-1)*size,y+((down?at:0)+2-Math.floor(i/3))*size,z,size*.96,size*.96,.1,ink)
+  }
+}
 const dark='#18233b',white='#fffbee',gold='#ffbe19'
 export function object(kind:string){
   const a=shape(),b=a.add

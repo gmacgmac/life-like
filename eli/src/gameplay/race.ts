@@ -109,9 +109,43 @@ export function course(level:number,extreme=false){
   }
   return items
 }
+const fruitArea=districts.indexOf('Market'),puddleArea=districts.indexOf('East Side')
+// Fruit rolls from kerb to kerb and back all race long. It is a pure function of time, so everyone
+// meets the same fruit. Places are in lanes from the middle; beyond 1.6 it is off the road.
+export type Fruit={z:number,late:number,kind:number}
+const across=2.6,rest=.5,reach=2.35
+export function fruitAt(fruit:Fruit,seconds:number){
+  const t=(Math.max(0,seconds)+fruit.late)%(2*(across+rest))
+  const way=t<across?t/across:t<across+rest?1:t<2*across+rest?1-(t-across-rest)/across:0
+  return (way*2-1)*reach
+}
+export type Puddle={z:number,lane:number}
+const wetSeconds=.8
+// Just past a row of hazards, never where jumping would mean landing on a gate.
+function extras(level:number,items:ReturnType<typeof course>){
+  let seed=level*104729
+  const random=()=>(seed=seed*16807%2147483647)/2147483647
+  const fruit:Fruit[]=[],puddles:Puddle[]=[],area=areaOf(level)
+  if(area!==fruitArea&&area!==puddleArea)return {fruit,puddles}
+  const hazards=items.filter(o=>!o.value)
+  for(const row of new Set(hazards.map(o=>o.z))){
+    const z=row+9
+    if(z>length-20||hazards.some(o=>Math.abs(o.z-z)<7))continue
+    if(area===puddleArea){
+      const lane=Math.floor(random()*3)-1
+      puddles.push({z,lane})
+      if(random()<.35)puddles.push({z:z+2,lane:lane===1?0:lane+1})
+    }else if(random()<.75&&!hazards.some(o=>o.kind==='Skid'&&o.z>z&&o.z-z<28)){
+      const late=random()*6,kind=Math.floor(random()*4)
+      for(let i=0;i<2;i++)fruit.push({z:z+i*.9,late:late+i*.42,kind:(kind+i)%4})
+    }
+  }
+  return {fruit,puddles}
+}
 export function race(players:Player[],level:number,difficulty:number){
   const heaven=inHeaven(level),extreme=difficulty===extremeLevel&&!heaven
   const items=course(level,extreme)
+  const {fruit,puddles}=extras(level,items)
   const hazards=items.length
   // Items never change place in the list, so spare drops wait behind the start until a rival uses one.
   if(extreme)for(let i=0;i<drops;i++)items.push({z:-1000,lane:0,kind:'Drop',value:0})
@@ -128,7 +162,7 @@ export function race(players:Player[],level:number,difficulty:number){
       lane:p?i:i%3-1,x:p?i:i%3-1,energy:100,slide:0,phase:0,shield:p?.gear[6]||0,
       lives:3,turn:p?4+worth(p.gear[5]):extreme?7:4,sprinting:false,hitIndex:-1,pit:0,jump:0,slow:0,speed:0,skill:Math.random(),stun:0,rank:0,time:0,prize:0,record:false,
       warning:'GO!',picked:new Set<number>(),last:undefined as typeof items[number]|undefined,boost:0,cool:0,
-      best:0,crown:'' as ''|'won'|'kept'|'lost',landed:0,wish:0,bumped:0,guard:4,surge:0,surgeCool:3,block:0,target:0,react:0}
+      best:0,crown:'' as ''|'won'|'kept'|'lost',landed:0,wish:0,bumped:0,guard:4,surge:0,surgeCool:3,block:0,target:0,react:0,wet:0}
   })
   let time=-3,finished=0
   // Rivals drop things ahead of the players, so the hazard list is not always in road order.
@@ -230,6 +264,7 @@ export function race(players:Player[],level:number,difficulty:number){
       r.jump=Math.max(0,r.jump-dt)
       if(r.wish){r.wish=Math.max(0,r.wish-dt);if(!r.jump&&!r.landed)action(i,'jump')}
       r.bumped=Math.max(0,r.bumped-dt)
+      r.wet=Math.max(0,r.wet-dt)
       // A skid started early on Extreme lasts until the gate has passed.
       const under=extreme&&p&&r.slide>0&&ahead(old,r.lane,stretch(8,paces(g!).sprint+turboSpeed))?.kind==='Skid'
       r.slide=Math.max(under?.2:0,r.slide-dt)
@@ -245,6 +280,7 @@ export function race(players:Player[],level:number,difficulty:number){
         r.energy=Math.max(0,Math.min(100,r.energy+dt*(sprint?-own.drain:held[i]?0:own.fill)))
       }else{
         r.speed=extreme?rivalPace(r):6+r.skill*3+difficulty*.85+level*.023
+        if(r.bumped)r.speed*=.55
         if(extreme)rivalry(r,dt)
         const threat=ahead(old,r.lane,extreme?r.speed*.95:9)
         // On Extreme a rival also dodges into a lane with a gate, then skids under it.
@@ -256,9 +292,15 @@ export function race(players:Player[],level:number,difficulty:number){
           }
         }
       }
+      if(r.wet)r.speed*=.7
       r.x+=Math.sign(r.lane-r.x)*Math.min(Math.abs(r.lane-r.x),dt*r.turn)
       r.phase+=dt*r.speed*1.1
       r.z+=dt*r.speed
+      // The same rules for everyone, the champion too.
+      if(!r.jump){
+        if(puddles.some(o=>o.z>old&&o.z<=r.z&&o.lane===Math.round(r.x)))r.wet=wetSeconds
+        if(fruit.some(o=>o.z>old&&o.z<=r.z&&Math.abs(fruitAt(o,time)-r.x)<.4))r.bumped=bumpSeconds
+      }
       for(const [j,o] of items.entries()){
         if(o.z<=old||o.z>r.z)continue
         // A coin between two lanes can be caught from either.
@@ -300,13 +342,17 @@ export function race(players:Player[],level:number,difficulty:number){
         const danger=ahead(r.z,r.lane,stretch(24,r.speed))
         const blocker=runners.some(o=>o.block&&o.lane===r.lane&&o.z>r.z&&o.z-r.z<9)
         const safe=items.find(o=>o.kind==='Cash'&&o.z===danger?.z)?.lane??0
+        const rolling=fruit.find(o=>o.z>r.z&&o.z-r.z<r.speed*1.2&&!(danger&&danger.z<o.z)&&
+          Math.abs(fruitAt(o,time+(o.z-r.z)/r.speed)-r.lane)<.55)
+        const wet=puddles.some(o=>o.lane===r.lane&&o.z>r.z&&o.z-r.z<r.speed*.8&&!(danger&&danger.z<o.z))
         r.warning=r.jump?'':r.bumped?'BUMPED!':
           blocker&&!(danger&&danger.z-r.z<r.speed)?'BLOCKED!':
+          rolling?(rolling.z-r.z<r.speed*.6?'JUMP!':'FRUIT!'):wet?'PUDDLE!':
           danger?(danger.kind==='Pit'||danger.kind==='Drop'?(danger.z-r.z<r.speed*.87?'JUMP!':danger.kind==='Pit'?'HOLE!':'WATCH OUT!'):danger.kind==='Skid'?(danger.z-r.z<=(extreme?stretch(Math.max(5.6,Math.min(7.9,r.speed*.6)),r.speed):5.6)?'SKID!':extreme?"DON'T JUMP!":'DANGER!'):danger.z-r.z<r.speed*.82?'JUMP!':safe<r.lane?'LEFT!':'RIGHT!'):
           time<1?'GO!':r.energy<18?'JOG!':r.energy>85&&!held[i]?'SPRINT!':''
       }
     })
   }
-  return {players,level,extreme,heaven,items,runners,step,action,get time(){return time}}
+  return {players,level,extreme,heaven,items,fruit,puddles,runners,step,action,get time(){return time}}
 }
 export type Race=ReturnType<typeof race>

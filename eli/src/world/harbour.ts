@@ -110,10 +110,3 @@ export function harbour(index:number){
   b(-6.5,2,-9.16,.8,.8,.14,'#ff5a3c',true);b(-6.5,2,-9.24,.4,.4,.1,'#1d7fa8',true)
   return mesh()
 }
-// Fog rolls in off the sea, hangs over the road for a few seconds, then clears.
-export function seaFog(seconds:number){
-  const t=(seconds-5)%16
-  if(seconds<5||t>11)return 0
-  const edge=Math.min(1,t/2.6,(11-t)/2.6)
-  return edge*edge*(3-2*edge)
-}

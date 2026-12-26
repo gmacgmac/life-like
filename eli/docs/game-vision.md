@@ -81,7 +81,9 @@ Agreed with the designer on 2026-12-26. "Make ten areas all look different from 
 
 Coin Heaven is the designer's own idea: "a golden path with literally just coins. No obstacles and only you running." Asked what to aim for there, they chose to "just enjoy it", so it has no goal. There are no rivals, hazards or champion on any difficulty, so the crown cannot change hands.
 
-Built so far: Harbour, Coin Heaven and a title screen that visits a different area each time and shows its number. The designer checks these before the other eight areas get their looks and surprises.
+The title screen visits a different area each time and shows its number. The designer tried Harbour and Coin Heaven first and then asked for the other eight.
+
+Choices made while building, to test with the designer: fruit makes a runner wobble and puddles slow them, but neither costs a heart; the champion and rivals slip and splash too, so Extreme is as hard as before; a jump clears both; a short message and a sound start each surprise; lights and lightning only ever flash slowly.
 
 ## 61. Upgrades up to level 10
 

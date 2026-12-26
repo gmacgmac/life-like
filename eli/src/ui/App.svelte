@@ -2,9 +2,9 @@
   import {layout,press} from '../engine/input/keyboard'
   import {onMount} from 'svelte'
   import {start} from '../engine/core/start'
-  import {mix,storeMix,preferences,chime,jumpSound,bump,foghorn} from '../engine/audio/music'
+  import {mix,storeMix,preferences,chime,jumpSound,bump,splash,sounds} from '../engine/audio/music'
   import {profile,race,names,colors,upgrades,districts,areaOf,inHeaven,unlock,cost,maxGear,championTiers,length,difficulties,extremeLevel,crownPrize,type Race,type Player} from '../gameplay/race'
-  import {areas,tour} from '../world/areas'
+  import {areas} from '../world/areas'
   import './style.css'
   let canvas:HTMLCanvasElement
   const key='urban-dash-v1'
@@ -24,9 +24,15 @@
   let finishing=0
   const portraits:HTMLElement[]=$state([])
   // A different area on the title screen each time.
-  let stop=$state(Math.floor(Math.random()*tour.length))
-  let place=$derived(run?areaOf(run.level):page==='home'?tour[stop]:areaOf(Math.min(level,max)))
-  let foggy=$derived(!!run&&page==='race'&&(areas[place].fog?.(clock)??0)>0)
+  let stop=$state(Math.floor(Math.random()*areas.length))
+  let place=$derived(run?areaOf(run.level):page==='home'?stop:areaOf(Math.min(level,max)))
+  // Say what is happening as a surprise starts, then get out of the way.
+  const newsSeconds=4
+  let news=$derived.by(()=>{
+    const s=areas[place].surprise
+    return run&&page==='race'&&s&&s.on(clock)>0&&!s.on(clock-newsSeconds)?s.news:''
+  })
+  let flash=$derived(!!run&&page==='race'&&(areas[place].flash?.(clock)??0)>0)
   let saved='',error=$state('')
   function save(){
     const s=JSON.stringify(list)
@@ -38,7 +44,7 @@
     if(channel==='effects'&&sound.effects)chime()
   }
   function go(to:string){
-    save();if(to==='home')stop=(stop+1)%tour.length
+    save();if(to==='home')stop=(stop+1)%areas.length
     page=to;paused=false;keys.clear()
     if(to!=='results')run=undefined
     mix(sound)
@@ -68,12 +74,14 @@
   }
   onMount(()=>start(canvas,dt=>{
     if(run&&page==='race'&&!paused){
-      const money=run.players.map(x=>x.money),clear=!foggy
+      const money=run.players.map(x=>x.money),quiet=!news,calm=!flash
       for(const [i,c] of controls.entries())if(keys.has(c.move[1]))run.action(i,0)
       run.step(dt,controls.map(c=>keys.has(c.sprint)))
       if(hud.some((r,i)=>r.lives>run!.runners[i].lives||r.bumped<run!.runners[i].bumped))bump()
+      if(hud.some((r,i)=>r.wet<run!.runners[i].wet))splash()
       hud=run.runners.slice(0,count).map(r=>({...r}));clock=run.time
-      if(clear&&foggy)foghorn()
+      if(quiet&&news)sounds[place]?.()
+      if(calm&&flash)sounds[place]?.()
       if(run.players.some((x,i)=>x.money>money[i]))chime(hud.some(x=>!!x.rank))
       save()
       if(hud.every(r=>r.rank||(!r.lives&&!r.slow))&&(finishing+=dt)>(hud.some(r=>r.rank)?finale:0)){
@@ -104,7 +112,7 @@
 {/if}
 {#if page==='home'}
   <main class="home">
-    <div class="tag">CITY SERIES &nbsp; / &nbsp; {String(tour[stop]+1).padStart(2,'0')} &nbsp; {districts[tour[stop]].toUpperCase()}</div>
+    <div class="tag">CITY SERIES &nbsp; / &nbsp; {String(stop+1).padStart(2,'0')} &nbsp; {districts[stop].toUpperCase()}</div>
     <h1>URBAN<br><em>DASH</em></h1>
     <div class="sub">24 RUNNERS &nbsp; • &nbsp; 100 LEVELS</div>
     <button class="primary" onclick={()=>setup(1)}>1 PLAYER <span>➜</span></button>
@@ -180,7 +188,7 @@
         <progress max={length} value={r.z}></progress>
         <small>{Math.floor(r.z)} / 600 m</small>{#if run.heaven}<b class="cash">{r.picked.size} caught</b>{:else}<b style="color:#ff637e" aria-label={r.lives+' lives'}>{'♥'.repeat(r.lives)}{'♡'.repeat(3-r.lives)}</b>{/if}<small>{(r.time||Math.max(0,clock)).toFixed(1)}s</small>
         {#if champion}<div class="champion">👑 Champion {champion.rank?'finished':gap>0?gap+' m ahead':gap<0?-gap+' m behind':'level with you'}</div>{/if}
-        {#if foggy}<div class="champion">🌫️ Fog is rolling in!</div>{/if}
+        {#if news}<div class="champion">{news}</div>{/if}
       </div>
       <div class="cue">{r.rank?(run.heaven?'WOW!':'FINISHED #'+r.rank):!r.lives?'OUT OF LIVES':r.slow>0?'SLOWED!':clock<0?Math.ceil(-clock):r.warning}</div>
       <div class="foot"><div class="portrait" bind:this={portraits[i]}></div><div class="energy">

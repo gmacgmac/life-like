@@ -47,5 +47,20 @@ export function chime(win=false){
   note(fx,win?523:830,win?1046:1245,win?.58:.15,'sine',.08)
 }
 export function jumpSound(){note(fx,240,680,.19,'sine',.061)}
-export function foghorn(){for(const f of [87,131])note(fx,f,f*.94,2.4,'sawtooth',.05)}
+export function splash(){for(const f of [900,1500,520])note(fx,f,f*.35,.2,'triangle',.05)}
+function tune(notes:number[],gap:number,length:number,type:OscillatorType,volume:number){
+  notes.forEach((f,i)=>setTimeout(()=>note(fx,f,f,length,type,volume),i*gap*1000))
+}
+// One sound for the surprise in each area, in the order of the areas.
+export const sounds:(()=>void)[]=[
+  ()=>tune([523,659,784,659,784,1046],.13,.22,'square',.035),
+  ()=>note(fx,420,40,1.5,'sawtooth',.05),
+  ()=>{for(const f of [87,131])note(fx,f,f*.94,2.4,'sawtooth',.05)},
+  ()=>{note(fx,500,2300,.6,'sine',.035);setTimeout(()=>note(fx,130,34,.9,'triangle',.18),620)},
+  ()=>tune([196,175,196,147],.14,.2,'triangle',.12),
+  ()=>tune([1568,1319,1568,2093,1760],.16,.35,'sine',.045),
+  ()=>tune([392,494,587,784],.2,.5,'sine',.06),
+  ()=>{note(fx,75,28,2.4,'sawtooth',.11);setTimeout(()=>note(fx,58,26,1.8,'sawtooth',.08),350)},
+  ()=>{for(const [wait,long] of [[0,.45],[600,1]])setTimeout(()=>{for(const f of [622,740,932])note(fx,f,f*.97,long,'sawtooth',.028)},wait)}
+]
 export function bump(){note(fx,155,48,.26,'triangle',.17)}

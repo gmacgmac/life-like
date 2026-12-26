@@ -9,13 +9,15 @@ import {DirectionalLight} from '@babylonjs/core/Lights/directionalLight'
 import {StandardMaterial} from '@babylonjs/core/Materials/standardMaterial'
 import {finish,roadway} from '../../world/city'
 import {areas,type Area} from '../../world/areas'
+import {rollingFruit,puddle,splash} from '../../world/hazards'
+import type {Show} from '../../world/surprises'
 import type {Mesh} from '@babylonjs/core/Meshes/mesh'
 import {hero} from '../../characters/runner'
 import {object,shape} from '../../world/models'
 import {obstacleOpacity} from '../../animation/feedback'
 import {follower,lanePull} from '../../animation/steer'
 import type {Mood} from '../../characters/face'
-import {jumpHeight,length,recoverySeconds,type Race} from '../../gameplay/race'
+import {fruitAt,jumpHeight,length,recoverySeconds,type Race} from '../../gameplay/race'
 
 type Runner=Race['runners'][number]
 function feeling(a:Runner):Mood{
@@ -38,9 +40,11 @@ export function start(canvas:HTMLCanvasElement, tick:(dt:number)=>View){
   // Gold catches the sun as you run over it.
   const shine=new StandardMaterial('gold',scene)
   shine.specularColor=new Color3(.75,.6,.3);shine.specularPower=26
+  // Signs, lamps and fireworks shine by themselves, whatever the light.
+  const glow=new StandardMaterial('glow',scene)
+  glow.disableLighting=true;glow.emissiveColor=Color3.White()
   const sky=new HemisphericLight('sky',new Vector3(0,1,0),scene)
-  sky.intensity=.93
-  new DirectionalLight('sun',new Vector3(.6,-1,-.38),scene).intensity=.55
+  const sun=new DirectionalLight('sun',new Vector3(.6,-1,-.38),scene)
   const cameras=[0,1].map(()=>{
     const c=new FreeCamera('view',Vector3.Zero(),scene)
     c.minZ=.15;c.maxZ=175;c.fov=1.05
@@ -56,8 +60,8 @@ export function start(canvas:HTMLCanvasElement, tick:(dt:number)=>View){
   })
   const built=new Map<Area['block'],Mesh[]>()
   let blocks:Mesh[]=[],area=areas[0],shown=-1
-  const thick=Color3.FromHexString('#dfe8ec')
-  let skyColor=thick,hazeColor=thick
+  let skyColor=Color3.White(),hazeColor=skyColor,veilColor=skyColor
+  let shows:Show[]=[]
   function visit(k:number){
     area=areas[k];shown=k
     if(!built.has(area.block))built.set(area.block,Array.from({length:6},(_,i)=>{
@@ -68,21 +72,24 @@ export function start(canvas:HTMLCanvasElement, tick:(dt:number)=>View){
     blocks=Array.from({length:22},(_,i)=>{
       const m=built.get(area.block)![i%6].clone('street')
       m.setEnabled(true);m.layerMask=3
+      for(const lights of m.getChildMeshes()){lights.layerMask=3;lights.material=glow}
       m.position.z=((i+k)%22)*32-32
-      if(area.shared){m.scaling.y=area.shared.tall;m.scaling.x=(i+k)%3===0?-1:1}
       return m
     })
-    mat.diffuseColor=Color3.FromHexString(area.shared?.tint??'#ffffff')
-    obstacleMaterial.diffuseColor=mat.diffuseColor
     sky.groundColor=Color3.FromHexString(area.glow??'#8f91a8')
     skyColor=Color3.FromHexString(area.sky);hazeColor=Color3.FromHexString(area.haze)
+    veilColor=Color3.FromHexString(area.veil?.color??area.haze)
   }
-  // Fog closes in from far away and takes the sky with it.
-  function weather(fog:number){
+  // Fog, or the dark, closes in from far away and takes the sky with it.
+  function weather(seconds:number){
+    const fog=area.veil?.on(seconds)??0,flash=area.flash?.(seconds)??0,dark=area.veil?.dark?1-fog:1
     const [near,far]=area.see
     scene.fogStart=near+(2-near)*fog;scene.fogEnd=far+(46-far)*fog
-    scene.fogColor=Color3.Lerp(hazeColor,thick,fog)
-    scene.clearColor=Color4.FromColor3(Color3.Lerp(skyColor,thick,Math.min(1,fog*1.3)),1)
+    scene.fogColor=Color3.Lerp(Color3.Lerp(hazeColor,veilColor,fog),Color3.White(),flash*.45)
+    scene.clearColor=Color4.FromColor3(Color3.Lerp(Color3.Lerp(skyColor,veilColor,Math.min(1,fog*1.3)),Color3.White(),flash*.55),1)
+    const [above,beam]=area.light??[.93,.55]
+    sky.intensity=above*(.55+.45*dark)+flash*.4;sun.intensity=beam*(.35+.65*dark)
+    glow.emissiveColor.setAll(.06+.94*dark)
   }
   let road:Mesh|undefined,menuZ=434
   const line=finish();line.position.z=length;line.layerMask=3
@@ -90,7 +97,8 @@ export function start(canvas:HTMLCanvasElement, tick:(dt:number)=>View){
   const figures=Array.from({length:24},(_,i)=>({id:i%8,bib:i+1,crowned:false,...hero(i%8,i+1),shade:shadow.mesh(),steer:follower(),turn:follower()}))
   const pans=[follower(),follower()]
   const objects=new Map<string,ReturnType<typeof object>>()
-  let props:ReturnType<typeof object>[]=[]
+  let props:ReturnType<typeof object>[]=[],rolling:Mesh[]=[],puddles:Mesh[]=[]
+  const splashes=[0,1].map(()=>{const m=splash();m.setEnabled(false);m.layerMask=3;return m})
   let prev:Race|undefined,t=0,fly=0
   scene.onBeforeCameraRenderObservable.add(camera=>{
     const race=prev
@@ -118,10 +126,14 @@ export function start(canvas:HTMLCanvasElement, tick:(dt:number)=>View){
     if(home)menuZ=434-(fly*6)%384
     if(place!==shown||r!==prev){
       if(place!==shown)visit(place)
+      shows.forEach(s=>s.dispose())
+      shows=(r?.players??[0]).flatMap((_,i)=>area.surprise?.show?.({mask:1<<i,glow})??[])
       road?.dispose();road=roadway(r?.items,area.road);road.layerMask=3
       if(area.shiny)road.material=shine
     }
-    weather(area.fog?.(r?Math.max(0,r.time):home?fly:0)??0)
+    const seconds=r?Math.max(0,r.time):home?fly:0
+    weather(seconds)
+    shows.forEach((s,i)=>s.step(seconds,r?r.runners[i].z:menuZ))
     if(r!==prev){
       figures.forEach((f,i)=>{f.steer.snap(r?.runners[i]?.lane??0);f.turn.snap(0)})
       pans.forEach((p,i)=>p.snap(r?.runners[i]?.lane??0))
@@ -138,6 +150,9 @@ export function start(canvas:HTMLCanvasElement, tick:(dt:number)=>View){
         m.setEnabled(true);m.position.set(o.lane*3.54,0,o.z);m.layerMask=3
         return m
       })??[]
+      for(const m of [...rolling,...puddles])m.dispose()
+      rolling=r?.fruit.map(o=>{const m=rollingFruit(o.kind);m.layerMask=3;return m})??[]
+      puddles=r?.puddles.map((o,i)=>{const m=puddle(i);m.layerMask=3;m.position.set(o.lane*3.54,0,o.z);return m})??[]
       prev=r
     }
     const count=r?.players.length??1
@@ -170,6 +185,17 @@ export function start(canvas:HTMLCanvasElement, tick:(dt:number)=>View){
       m.layerMask=(r.runners[0].picked.has(j)?0:1)|(r.runners[1]?.picked.has(j)?0:2)
       m.rotation.y=m.name==='Coin'?t*4:Math.sin(t*3)*.49
       m.position.y=.08*Math.sin(t*4+j)
+    })
+    rolling.forEach((m,j)=>{
+      const o=r!.fruit[j],x=fruitAt(o,r!.time)*3.54
+      m.position.set(x,m.metadata.radius,o.z);m.rotation.z=-x/m.metadata.radius
+    })
+    splashes.forEach((m,i)=>{
+      const a=r?.runners[i],wet=a?.p?a.wet/.8:0
+      m.setEnabled(wet>0)
+      if(!a||!wet)return
+      m.position.set(a.x*3.54,1.1*Math.sin(Math.PI*(1-wet))-.1,a.z);m.scaling.set(1+(1-wet)*1.2,1,1+(1-wet)*1.2)
+      m.visibility=Math.min(1,wet*2)
     })
     figures.forEach((f,i)=>{
       const a=r?.runners[i],who=a?.hero??id
