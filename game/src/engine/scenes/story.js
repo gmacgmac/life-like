@@ -2,18 +2,19 @@
 // people act out, the toy shop, the scooter, and the memory book on the phone. Installed by game.js;
 // the street, the post office and the phone reach it through core. The rules are in engine/story.js.
 
-import { CAST } from '../../../data/story.js';
+import { CAST, COMING } from '../../../data/story.js';
 import { TOYS } from '../../../data/toys.js';
 import {
   offered, missionsOf, missionOf, nextMission, begin, finish, isReady, cluesFor, wrongAbout, takeToy, postedFree, keptOne, buyScooter,
-  progressWords, SCOOTER_PRICE, LETTERS_TO_POST,
+  giveFussy, stillWants, GUESTS, askGuest, favouriteOf, dishFor, cookFor, progressWords, SCOOTER_PRICE, LETTERS_TO_POST,
 } from '../story.js';
 import { clearOfDoors } from '../street.js';
+import { roomWidth } from '../homes.js';
 import { seasonOn, showerAt } from '../seasons.js';
 import { money } from '../catalogue.js';
 import { beep, chime, takeBeep, tillDone } from '../audio.js';
 import { STREET } from '../../art/street.js';
-import { closeUp, drawActors, drawLine, drawMissionDone, drawMemoryBook, drawToyShop } from '../../ui/story.js';
+import { CLOSE, WIDER, closeUp, drawActors, drawLine, drawMissionDone, drawMemoryBook, drawToyShop } from '../../ui/story.js';
 import { drawRider, drawForSale } from '../../art/story.js';
 
 const APART = 96, WALK = 210;
@@ -30,39 +31,53 @@ export function installStoryScene(core) {
   const enter = () => input.tapped('Enter') || input.tapped('Space');
   const waitingMission = () => (on() ? missionOf(who(), on().id) : offered(g.story, who(), g.reputation));
 
-  // One person, on their own street, for as long as they have something to say to you.
-  function placeStoryPerson(street) {
-    const m = waitingMission(), here = m && m.street === (street.id ?? 'home') ? m : null;
-    const now = street.people.find((p) => p.story);
-    if (now && Math.abs(now.x - g.player.x) > 8) now.facing = Math.sign(g.player.x - now.x);
-    if (now?.story === here?.id) return;
-    street.people = street.people.filter((p) => !p.story);
-    if (!here) return;
-    const front = street.fronts.find((f) => f.name === here.beside);
-    // Whichever side of the door has the most room from the others who stand and wait.
-    const room = (at) => Math.min(...street.people.filter((p) => !p.speed).map((p) => Math.abs(p.x - at)), 200);
-    const x = [BESIDE, -BESIDE].map((d) => clearOfDoors(street, front.doorX + d)).sort((a, b) => room(b) - room(a))[0];
-    street.people.push({ story: here.id, look: 0, missing: [], wants: [], x, home: x, target: x, facing: -1, speed: 0,
-      phase: 0, walk: 0, breath: 0, eagerness: 1, money: 0, patience: 3, mood: null, moodT: 0, bought: [] });
+  // Who has something to say to you, and where: whoever the mission is about, or everyone still to be
+  // asked to the party, each back where you first met them.
+  const spotOf = (guest) => missionsOf(who()).find((m) => m.who === guest);
+  function waitingPeople() {
+    const m = waitingMission();
+    if (!m) return [];
+    if (!doing('party')) return [{ story: m.id, who: m.who, street: m.street, beside: m.beside }];
+    return GUESTS.filter((w) => !on().asked.includes(w)).map((w) => ({ story: m.id, who: w, street: spotOf(w).street, beside: spotOf(w).beside }));
   }
-  const storyLook = (person) => CAST[missionOf(who(), person.story).who].look;
+  function placeStoryPeople(street) {
+    const here = waitingPeople().filter((p) => p.street === (street.id ?? 'home')), now = street.people.filter((p) => p.story);
+    for (const p of now) if (Math.abs(p.x - g.player.x) > 8) p.facing = Math.sign(g.player.x - p.x);
+    const key = (list) => list.map((p) => p.story + p.who).join();
+    if (key(now) === key(here)) return;
+    street.people = street.people.filter((p) => !p.story);
+    for (const h of here) {
+      const front = street.fronts.find((f) => f.name === h.beside);
+      // Whichever side of the door has the most room from the others who stand and wait.
+      const room = (at) => Math.min(...street.people.filter((p) => !p.speed).map((p) => Math.abs(p.x - at)), 200);
+      const x = [BESIDE, -BESIDE].map((d) => clearOfDoors(street, front.doorX + d)).sort((a, b) => room(b) - room(a))[0];
+      street.people.push({ story: h.story, who: h.who, look: 0, missing: [], wants: [], x, home: x, target: x, facing: -1, speed: 0,
+        phase: 0, walk: 0, breath: 0, eagerness: 1, money: 0, patience: 3, mood: null, moodT: 0, bought: [] });
+    }
+  }
+  const storyLook = (person) => CAST[person.who].look;
   const wrongToy = () => doing('present') && on().held && !isReady(on());
 
+  const READY_WORDS = { present: 'Is that for me?', freepost: 'Five letters! Well, well!', scooter: 'Is that... my scooter?!', grumble: 'Hmm. Hmm! Come here, you.' };
+  const READY_PROMPT = { present: 'to give her the present', freepost: 'to tell him', scooter: 'to give the scooter back' };
   function storySpeech(person) {
-    const m = missionOf(who(), person.story);
-    if (!on()) return 'Rae? Can I talk to you?';
-    if (isReady(on())) return { present: 'Is that for me?', freepost: 'Five letters! Well, well!', scooter: 'Is that... my scooter?!' }[m.id];
-    if (m.id === 'present') return wrongToy() ? 'Ooh, is that it?' : 'Have you found my present?';
-    if (m.id === 'freepost') return `${on().sent} of ${LETTERS_TO_POST} posted so far`;
-    return 'I do miss my scooter...';
+    if (!on()) return person.who === 'neighbour' ? 'Oi! YOU! Parcel girl!' : 'Rae? Can I talk to you?';
+    if (isReady(on())) return READY_WORDS[on().id];
+    return {
+      present: () => (wrongToy() ? 'Ooh, is that it?' : 'Have you found my present?'),
+      freepost: () => `${on().sent} of ${LETTERS_TO_POST} posted so far`,
+      scooter: () => 'I do miss my scooter...',
+      grumble: () => 'Well? Have you got my things?',
+      party: () => (person.who === 'neighbour' ? 'What is it NOW?' : 'Hello again, Rae!'),
+    }[on().id]();
   }
-  const storyPrompt = () => (!on() ? 'Press Enter to talk' : isReady(on()) ? { present: 'Press Enter to give her the present', freepost: 'Press Enter to tell him', scooter: 'Press Enter to give the scooter back' }[on().id] : 'Press Enter to talk');
+  const storyPrompt = () => `Press Enter ${doing('party') ? 'to ask them to the party' : (isReady(on()) && READY_PROMPT[on().id]) || 'to talk'}`;
 
   // People act it out right where they are. `then` runs after the last line.
   function play(person, beats, then) {
     const right = g.player.x > person.x ? 1 : -1;
     g.toast = null;
-    g.scene = { back: g.state, who: missionOf(who(), person.story).who, side: right, meX: g.player.x, themX: person.x, near: APART,
+    g.scene = { back: g.state, who: person.who, close: CLOSE, side: right, meX: g.player.x, themX: person.x, near: APART,
       beats, i: -1, t: 0, me: 'happy', them: 'happy', walk: 1, zoom: 0, then, toy: on()?.held ?? null };
     g.state = 'scene';
     nextBeat();
@@ -84,7 +99,7 @@ export function installStoryScene(core) {
   function updateScene(dt) {
     const s = g.scene;
     s.t += dt;
-    s.zoom += (1 - s.zoom) * Math.min(1, dt * 3);
+    s.zoom += (s.close - s.zoom) * Math.min(1, dt * 3);
     if (s.done) {
       if (s.t > 0.8 && enter()) { leaveScene(); say(nextWords(), 4); }
       return;
@@ -92,6 +107,7 @@ export function installStoryScene(core) {
     const goal = s.themX + s.side * (s.hug ? hugGap(s.who) : s.near), gap = goal - s.meX;
     s.walk = Math.abs(gap) > 3 ? 1 : 0;
     s.meX = s.walk ? s.meX + Math.sign(gap) * Math.min(Math.abs(gap), WALK * dt) : goal;
+    if (s.back === 'home') return void (!s.walk && s.t > MOMENT && enter() && nextBeat());
     if (g.street) {
       const want = clamp((s.meX + s.themX) / 2 - VIEW.width / 2, 0, Math.max(0, g.street.width - VIEW.width));
       g.camera += (want - g.camera) * Math.min(1, dt * 5);
@@ -105,30 +121,79 @@ export function installStoryScene(core) {
     return g.reputation >= next.needs ? 'Somebody else is waiting for you. Look for the gold star!' : `The next mission starts at ${next.needs} reputation. Keep being kind!`;
   };
 
+  // The last scene. Kept before anybody acts it out, so a refresh in the middle never loses it.
+  const allDone = () => { Object.assign(g.scene, { done: true, t: 0 }); chime([523, 659, 784, 1047], 120); };
+  const putRight = () => { const out = finish(g.story, g.reputation, seasonOn(g.day)); g.scene.won = out.reputation - g.reputation; Object.assign(g, out); };
+  const setOn = (now) => { g.story = { ...g.story, on: now }; };
+
   function talk(person) {
     const m = missionOf(who(), person.story);
     if (!on()) {
-      const clues = m.id === 'present' ? begin(g.story, m.id, Math.random) : null;
-      // The clues come out of the toy she wants, so it is chosen before she speaks.
-      const extra = clues ? cluesFor(clues.on.toy).map((line) => ({ by: 'them', say: line })) : [];
+      // What they ask for is chosen before they speak, so that they can tell you.
+      const next = begin(g.story, m.id, Math.random);
+      const extra = ({
+        present: () => cluesFor(next.on.toy),
+        grumble: () => stillWants(next.on).map((w) => w.say),
+        party: () => [`And my favourite is ${favouriteOf(next.on, 'girl').name.toLowerCase()}!`],
+      }[m.id]?.() ?? []).map((line) => ({ by: 'them', say: line }));
       play(person, [...m.hello, ...extra], () => {
-        g.story = clues ?? begin(g.story, m.id, Math.random);
+        g.story = next;
         leaveScene();
         chime([660, 880]);
-        say(`⭐ ${m.name}! ${progressWords(on())}`, 5);
+        say(`⭐ A new mission: ${m.name}!`, 4);
       });
     } else if (isReady(on())) {
-      // Kept before anybody acts it out, so a refresh in the middle never loses it.
-      play(person, m.scene, () => { Object.assign(g.scene, { done: true, t: 0 }); chime([523, 659, 784, 1047], 120); });
-      Object.assign(g, finish(g.story, g.reputation, seasonOn(g.day)));
+      play(person, m.scene, allDone);
+      putRight();
     } else if (wrongToy()) {
       play(person, [{ by: 'me', say: 'Is this the one?', me: 'happy', them: 'happy', show: 'toy' },
         { by: 'them', say: `Aw, that's lovely! But ${wrongAbout(on())}.`, them: 'sad' },
         { by: 'me', say: "I'll swap it. I won't give up!", me: 'happy' }], leaveScene);
+    } else if (m.id === 'grumble') giveGrumble(person);
+    else if (m.id === 'party') {
+      play(person, [{ by: 'me', say: "I'm having a sorry party at my home. Will you come?", me: 'happy', them: person.who === 'neighbour' ? 'cross' : 'happy' },
+        { by: 'them', say: COMING[person.who], them: person.who === 'neighbour' ? 'calm' : 'glad' },
+        { by: 'them', say: `My favourite is ${favouriteOf(on(), person.who).name.toLowerCase()}!`, them: 'happy', me: 'glad' }], () => {
+        setOn(askGuest(on(), person.who));
+        leaveScene();
+        const left = GUESTS.length - on().asked.length;
+        say(left ? `They're coming! ${left} more to ask` : 'Everybody is coming! Now cook for them at home', 4);
+      });
     } else {
       const again = { present: () => cluesFor(on().toy), freepost: () => [on().sent ? `That's ${on().sent}. Keep going!` : 'Take a letter from someone, and post it for nothing.'], scooter: () => ['The second-hand shop is on your own street, isn’t it?'] }[m.id]();
       play(person, again.map((line) => ({ by: 'them', say: line, them: 'calm' })), leaveScene);
     }
+  }
+
+  // He looks at whatever you have brought, one thing at a time.
+  function giveGrumble(person) {
+    const out = giveFussy(on(), g.stock, g.purse), beats = [];
+    for (const w of out.took) beats.push({ by: 'them', say: `Let me see. ${w.variant}... Hmm. That is RIGHT. Here's your money.`, them: 'calm', me: 'glad' });
+    if (out.wrong) beats.push({ by: 'them', say: `WRONG! That is NOT what I said! I said: ${out.wrong.say}`, them: 'cross', me: 'sad' });
+    if (!beats.length) beats.push(...stillWants(on()).map((w) => ({ by: 'them', say: w.say, them: 'cross' })));
+    play(person, beats, () => { leaveScene(); if (isReady(on())) talk(person); });
+    Object.assign(g, { stock: out.stock, purse: out.purse, budget: out.purse });
+    setOn(out.on);
+  }
+
+  // ---- The sorry party, in the empty part of your own room
+  // Cooking somebody's favourite puts it on the party table, not in your tummy.
+  const partyDish = (recipe) => dishFor(on(), recipe.id);
+  function cookForParty(recipe) {
+    const guest = partyDish(recipe);
+    setOn(cookFor(on(), guest));
+    say(isReady(on()) ? '🎉 Everything is ready! Go to your front door to start the party' : `🎉 ${recipe.name} for ${CAST[guest].name}! ${on().cooked.length} of ${GUESTS.length} dishes`, 4);
+  }
+  const partyReady = () => doing('party') && isReady(on());
+  function startParty() {
+    const m = missionOf(who(), 'party'), middle = Math.min(1560, roomWidth(g.home) - VIEW.width / 2), feast = GUESTS.map((w) => favouriteOf(on(), w).needs);
+    g.toast = null;
+    g.homeUi.camera = middle - VIEW.width / 2;
+    g.scene = { back: 'home', who: m.hug, close: WIDER, side: -1, middle, meX: middle - 200, themX: middle + 122, near: 236, beats: m.scene, i: -1, t: 0,
+      me: 'happy', them: 'cross', walk: 1, zoom: 0, then: allDone, feast, others: m.others.map(([w, dx]) => ({ who: w, x: middle + dx })) };
+    g.state = 'scene';
+    putRight();
+    nextBeat();
   }
 
   // ---- The toy shop, open for the present
@@ -200,7 +265,7 @@ export function installStoryScene(core) {
   }
 
   Object.assign(core, {
-    placeStoryPerson, storyLook, storySpeech, storyPrompt, talkStory: talk, goalWords, toyShopOpen, openToyShop, scooterForSale, askScooter, drawScooterForSale, riding,
+    partyDish, cookForParty, partyReady, startParty, placeStoryPeople, storyLook, storySpeech, storyPrompt, talkStory: talk, goalWords, toyShopOpen, openToyShop, scooterForSale, askScooter, drawScooterForSale, riding,
     hasStory: () => missionsOf(who()).length > 0, memoryView, memoryApp,
     drawRiding: (pen, look, x) => drawRider(pen, look, x, STREET.groundY + 16, { facing: g.player.facing, roll: g.player.x / 15, breath: g.player.breath }),
     storySpeed: () => (g.state === 'street' && riding() ? RIDING : 1),
@@ -209,19 +274,21 @@ export function installStoryScene(core) {
     postedFree: () => { g.story = { ...g.story, on: postedFree(on()) }; },
     keptLetter: () => { if (doing('freepost')) g.story = { ...g.story, on: keptOne(on()) }; },
     lettersPosted: () => (doing('freepost') ? on().sent : 0),
-    drawActors: (pen) => drawActors(pen, { s: g.scene, me: { ...core.myLook(), feel: null }, them: CAST[g.scene.who].look, ground: STREET.groundY, camera: g.view.camera, t: g.clock }),
+    drawActors: (pen) => drawActors(pen, { s: g.scene, me: { ...core.myLook(), feel: null }, them: CAST[g.scene.who].look, ...stage(), t: g.clock }),
   });
 
+  const HOME_GROUND = 432;   // the same feet as walking round your home
+  function stage() { return g.scene.back === 'home' ? { ground: HOME_GROUND, camera: g.homeUi.camera } : { ground: STREET.groundY, camera: g.view.camera }; }
   const air = () => ({ season: seasonOn(g.day), time: g.time, shower: showerAt(g.day, g.time), t: g.clock });
   return {
     update: { scene: updateScene, toyshop: updateToyShop },
     draw: {
       scene: () => {
         const s = g.scene;
-        const middle = (s.meX + s.themX) / 2 - g.view.camera;
-        const at = closeUp(ctx, VIEW, s.zoom, middle, STREET.groundY, core.drawStreetScene);
-        if (s.done) drawMissionDone(ctx, VIEW, { mission: missionOf(who(), g.story.done.at(-1)), look: g.character.look, photo: g.story.photos[g.story.done.at(-1)], t: s.t });
-        else drawLine(ctx, VIEW, { s, tall: CAST[s.who].look.height ?? 1, ground: STREET.groundY, camera: g.view.camera, at });
+        const { ground, camera } = stage(), middle = (s.middle ?? (s.meX + s.themX) / 2) - camera;
+        const at = closeUp(ctx, s.zoom, middle, ground, s.back === 'home' ? core.drawHomeScene : core.drawStreetScene);
+        if (s.done) drawMissionDone(ctx, VIEW, { mission: missionOf(who(), g.story.done.at(-1)), look: g.character.look, photo: g.story.photos[g.story.done.at(-1)], won: s.won, t: s.t });
+        else drawLine(ctx, VIEW, { s, ground, camera, at });
       },
       toyshop: () => drawToyShop(ctx, VIEW, { index: g.toys.index, words: g.toys.say, held: on().held, clues: cluesFor(on().toy), look: core.myLook(), purse: g.purse, t: g.clock, air: air() }),
     },

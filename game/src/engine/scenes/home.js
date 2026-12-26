@@ -114,7 +114,7 @@ export function installHomeScene(core) {
       if (spot?.id === 'bed') goToBed();
       else if (spot?.id === 'cupboard') Object.assign(ui, { mode: 'cupboard', col: 0, index: 0 });
       else if (spot?.id === 'cooker') Object.assign(ui, { mode: 'cook', index: 0, search: '' });
-      else if (spot?.id === 'door') core.goHomeOutside(true);
+      else if (spot?.id === 'door') { if (core.partyReady()) core.startParty(); else core.goHomeOutside(true); }
       else if (spot?.id === 'table') core.openTable(ui);
       else if (spot?.id === 'wardrobe') core.openClothes('home');
       else if (spot?.id === 'desk') Object.assign(ui, { mode: 'desk', step: 'hand', index: 0 });
@@ -153,8 +153,12 @@ export function installHomeScene(core) {
   // The kitchen (D115): type to search, Enter to eat or make the chosen thing. Space types a
   // space, so only Enter eats.
   const nounOf = (id) => FAMILIES.find((f) => f.id === id)?.noun ?? id;
-  const kitchenFor = (ui) => kitchenChoices(ui.search, { stock: g.stock, store: g.store },
-    { recipes: RECIPES, snacks: SNACKS, nameOf: productName, nounOf });
+  // What the guests at the sorry party like comes first (D159).
+  const kitchenFor = (ui) => {
+    const all = kitchenChoices(ui.search, { stock: g.stock, store: g.store }, { recipes: RECIPES, snacks: SNACKS, nameOf: productName, nounOf })
+      .map((c) => (c.recipe && core.partyDish(c.recipe) ? { ...c, party: true } : c));
+    return [...all.filter((c) => c.party), ...all.filter((c) => !c.party)];
+  };
 
   function updateKitchen(ui) {
     if (input.tapped('Escape')) { ui.mode = 'walk'; return; }
@@ -179,8 +183,13 @@ export function installHomeScene(core) {
         say(`For ${pick.name} you still need: ${missing.map(nounOf).join(', ')}`, 3.5);
         return;
       }
-      Object.assign(g, out);
-      say(`Yum! ${pick.name}. A meal fills half your tummy.`, 3);
+      if (core.partyDish(pick.recipe)) {
+        Object.assign(g, { stock: out.stock, store: out.store });
+        core.cookForParty(pick.recipe);
+      } else {
+        Object.assign(g, out);
+        say(`Yum! ${pick.name}. A meal fills half your tummy.`, 3);
+      }
     }
     tillDone();
     ui.index = Math.min(ui.index, Math.max(0, kitchenFor(ui).length - 1));
@@ -522,14 +531,16 @@ export function installHomeScene(core) {
       chosen: new Set(g.homeUi.step === 'pick' ? hands()[g.homeUi.hand]?.ids ?? [] : []),
       home: g.home ?? 'caravan', season: seasonOn(g.day), shower: showerAt(g.day, g.time), cupboardSize: homeOf(g.home).cupboard,
       table: g.homeUi.mode === 'table' ? core.tableView(g.homeUi) : null, decor: core.decorView(), clothes: g.clothes.owned, fox: g.fox, room: roomWidth(g.home), camera: g.homeUi.camera ?? 0,
+      actors: g.state === 'scene' ? core.drawActors : null,
     });
+    if (g.state === 'scene') return;
     if (g.homeUi.mode === 'place') core.placePrompt();
     if (g.homeUi.mode !== 'walk') return;
     const table = homeOf(g.home).table;
     const spot = spotAt(g.player.x, table);
     const fun = core.funWords(), fox = core.foxWords();
     if (fox) paper(ctx, VIEW, VIEW.height - 108, `Press ${fox}`, { tone: 'peach', h: 34, size: 13 });
-    paper(ctx, VIEW, VIEW.height - 62, spot ? `${spot.label}${fun ? `  \u00B7  E to ${fun}` : ''}` : fun ? `Press Enter to ${fun}  \u00B7  D to decorate`
+    paper(ctx, VIEW, VIEW.height - 62, spot?.id === 'door' && core.partyReady() ? 'Everybody is outside! Press Enter to start the party' : spot ? `${spot.label}${fun ? `  \u00B7  E to ${fun}` : ''}` : fun ? `Press Enter to ${fun}  \u00B7  D to decorate`
       : g.player.x > VIEW.width ? 'Lots of space to fill!  \u00B7  D to decorate  \u00B7  P for your phone'
       : `Walk to the bed, cupboard, cooker${table ? ', table' : ''}, desk or wardrobe  \u00B7  D to decorate  \u00B7  P for your phone`);
   }
@@ -555,7 +566,7 @@ export function installHomeScene(core) {
     });
   }
 
-  Object.assign(core, { goToPark, fallAsleep, walk, startDay, swapIn });
+  Object.assign(core, { drawHomeScene, goToPark, fallAsleep, walk, startDay, swapIn });
 
   // The phone is drawn over wherever you took it out.
   function drawPhoneScene() {

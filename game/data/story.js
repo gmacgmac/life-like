@@ -1,15 +1,23 @@
 // Rae's story (D159): six missions, each putting right something she did when she kept the parcels.
 // `needs` is the reputation that starts it. Whoever is waiting stands `beside` a front on one of the
-// streets. A scene is a list of beats: `by` says who speaks, `me` and `them` are faces, and a face, a
+// streets. A scene is a list of beats: `by` says who speaks, `me`, `them` and `all` (everyone else there) are faces, and a face, a
 // distance (`near`) or something shown (`show`) stays as it is until a later beat changes it.
 
 export const REPUTATION_FOR_MISSION = 20;
+
+// What each guest says when you ask them to the sorry party.
+export const COMING = {
+  postmaster: "A party? I'll bring my dancing shoes!",
+  boss: "For me too? I'd love to come!",
+  neighbour: 'A party. Hmph. ...What time?',
+};
 
 // The people she let down. `tall` is how big they are beside a grown-up.
 export const CAST = {
   girl: { name: 'the birthday girl', look: { skin: 'tan', hair: 'black', hairStyle: 'braids', top: 'dress', topColour: 'rose', trimColour: 'white', legs: 'leggings', legColour: 'cream', shoes: 'flat', shoeColour: 'pink', height: 0.72, build: 1, extras: [] } },
   postmaster: { name: 'the postmaster', look: { skin: 'deep', hair: 'grey', hairStyle: 'quiff', top: 'jacket', topColour: 'red', trimColour: 'white', legs: 'trousers', legColour: 'navy', shoes: 'shoe', shoeColour: 'black', height: 1.03, build: 1.1, extras: ['glasses'], extraColour: 'navy', badge: 'letter' } },
   boss: { name: 'your old boss', look: { skin: 'fair', hair: 'ginger', hairStyle: 'bun', top: 'jacket', topColour: 'olive', trimColour: 'mustard', legs: 'jeans', legColour: 'denim', shoes: 'boot', shoeColour: 'brown', height: 1.02, build: 1.04, extras: ['scarf', 'hoop'], extraColour: 'mustard' } },
+  neighbour: { name: 'Mr Grumble', look: { skin: 'porcelain', hair: 'white', hairStyle: 'crop', top: 'coat', topColour: 'burgundy', trimColour: 'navy', legs: 'trousers', legColour: 'charcoal', shoes: 'shoe', shoeColour: 'black', height: 0.96, build: 1.12, extras: ['glasses', 'scarf'], extraColour: 'navy' } },
 };
 
 export const STORY = {
@@ -60,6 +68,40 @@ export const STORY = {
         { by: 'them', say: 'My scooter! You even polished it!', them: 'glad', fx: 'sparkles', tears: 'them' },
         { by: 'me', say: 'I should never have taken it. Sorry, boss.', me: 'calm' },
         { by: 'them', say: 'Come here, you. All forgiven!', me: 'glad', hug: true, fx: 'hearts' },
+      ],
+    },
+    {
+      id: 'grumble', name: 'The angry neighbour', needs: 75, who: 'neighbour', street: 'home', beside: 'Corner shop',
+      hello: [
+        { by: 'them', say: 'YOU! You had my parcel! I waited in ALL WEEK!', them: 'cross', me: 'sad' },
+        { by: 'me', say: 'I am so sorry, Mr Grumble. Can I get you anything?', me: 'sad' },
+        { by: 'them', say: 'Hmph. Three things. And they must be EXACTLY right!', them: 'cross' },
+      ],
+      scene: [
+        { by: 'them', say: 'Three things. Three RIGHT things.', them: 'calm', me: 'happy' },
+        { by: 'them', say: 'Nobody ever listens to what I say. But you did.', them: 'sad' },
+        { by: 'me', say: "I'm listening now. And I'm sorry about your parcel.", me: 'calm' },
+        { by: 'them', say: "Bah! I'm not crying. It's the snow. Or the sun. Or something.", them: 'glad', tears: 'them' },
+        { by: 'them', say: 'One hug. ONE. And tell nobody!', me: 'glad', hug: true, fx: 'hearts' },
+      ],
+    },
+    {
+      id: 'party', name: 'The sorry party', needs: 90, who: 'girl', street: 'home', beside: 'Cafe',
+      hello: [
+        { by: 'them', say: 'Rae! Everybody is talking about you. Nice things!', them: 'glad', me: 'happy' },
+        { by: 'them', say: "Let's have a party! A sorry party, for everyone you let down!" },
+        { by: 'me', say: "At my home? I'll cook everybody their favourite!", me: 'glad' },
+        { by: 'them', say: 'Yes! You ask the others. I bet they all say yes!', them: 'happy' },
+      ],
+      // Who is there besides the one you hug, and how far from the middle they stand.
+      hug: 'neighbour', others: [['boss', -318], ['girl', -226], ['postmaster', 236]],
+      scene: [
+        { by: 'neighbour', say: 'Hmph. I only came for the food.', them: 'cross', me: 'happy', all: 'happy' },
+        { by: 'me', say: "Everybody... I kept your parcels, and I hurt you. I'm really sorry.", me: 'sad', all: 'calm', them: 'calm' },
+        { by: 'girl', say: 'We know, silly! That is why we all came!', all: 'glad', me: 'happy' },
+        { by: 'boss', say: 'You put it right, one by one. That takes a big heart.' },
+        { by: 'postmaster', say: 'Three cheers for Rae! Hip hip...', me: 'glad', fx: 'sparkles', tears: 'me' },
+        { by: 'neighbour', say: 'HOORAY! There. I said it. Now come here!', them: 'glad', hug: true, fx: 'hearts' },
       ],
     },
   ],

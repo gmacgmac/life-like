@@ -66,7 +66,7 @@ function nightFalls(ctx, view, room, bedX, night, t, air) {
   text(ctx, 'Enter to skip', view.width / 2, view.height - 24, { size: 12, colour: light ? MUTED : 'rgba(255,255,255,0.8)', align: 'center' });
 }
 
-export function drawHome(ctx, { ui, player, look, stock, store, hunger, day, energy, time, view, t, hands, shown, chosen, kitchen, nounOf, home = 'caravan', season = 'summer', shower = 0, table = null, cupboardSize = null, decor, clothes = [], fox = null, room: long = view.width, camera = 0 }) {
+export function drawHome(ctx, { ui, player, look, stock, store, hunger, day, energy, time, view, t, hands, shown, chosen, kitchen, nounOf, home = 'caravan', season = 'summer', shower = 0, table = null, cupboardSize = null, decor, clothes = [], fox = null, actors = null, room: long = view.width, camera = 0 }) {
   const b = HOME_SPOTS.find((s) => s.id === 'bed');
   const night = ui.mode === 'bedtime' ? bedtimeAt(ui.t) : null;
   // Through the night the clock runs from when you went to bed round to morning (D122).
@@ -87,7 +87,7 @@ export function drawHome(ctx, { ui, player, look, stock, store, hunger, day, ene
     sleeper(ctx, b.x, look, night, t, decor.starry);
     // The bed is drawn afresh with you in it, so what stands by it goes in front again.
     things((o) => behind(o) && o.item.place === 'floor' && o.x - o.item.w / 2 < b.x + 126);
-  } else {
+  } else if (!actors) {
     drawGroundShadow(ctx, player.x, FLOOR + 6, 27, 0.24);
     drawCharacter(ctx, look, {
       x: player.x, y: FLOOR + 6, height: 196, facing: player.facing,
@@ -95,12 +95,14 @@ export function drawHome(ctx, { ui, player, look, stock, store, hunger, day, ene
     });
   }
   // The fox cub (D153), a little nearer than you, so it can be stroked.
-  if (fox) {
+  if (fox && !actors) {
     const happy = fox.stroked > 0;
     drawFox(ctx, fox.x, FLOOR + 17, { mode: fox.mode, t, facing: fox.facing, scale: 1.15, happy });
     if (happy) for (let k = 0; k < 3; k++) { const p = (t * 0.7 + k / 3) % 1; heart(ctx, fox.x - 18 + k * 18, FLOOR - 74 - p * 40, 7 * Math.sin(p * Math.PI)); }
   }
   things((o) => o.id !== 'rug' && o.y > FLOOR + 6);
+  // A party (D159): everybody there, in front of your things. They reckon their own places.
+  if (actors) { ctx.restore(); actors(ctx); return; }
   if (decor.hold) drawHolding(ctx, decor.hold.item, decor.hold.x, decor.hold.y, t);
   ctx.restore();
   // The clock glows in the dark, so at night it goes on last; by day it slides behind the card.
@@ -161,7 +163,7 @@ function cookPanel(ctx, ui, stock, store, kitchen, nounOf, view) {
     text(ctx, 'Nothing called that. Try fewer letters.', view.width / 2, 260, { size: 14, colour: MUTED, align: 'center' });
   }
   const top = Math.max(0, Math.min(ui.index - KITCHEN_ROWS + 1, kitchen.length - KITCHEN_ROWS));
-  const label = (c) => (c.kind === 'snack'
+  const label = (c) => (c.party ? '🎉 For the party:  ' : '') + (c.kind === 'snack'
     ? `${cap(c.name)}   ·   Snack   ·   ${!c.can ? 'you have none' : c.slices ? `${c.slices} slice${c.slices === 1 ? '' : 's'} left` : 'you have one'}`
     : `${c.name}   ·   ${MEAL_NAME[c.recipe.meal]}   ·   ${c.recipe.needs.map((f) => `${have.has(f) ? '\u2714' : '\u2716'} ${nounOf(f)}`).join(', ')}`);
   choices(ctx, kitchen.slice(top, top + KITCHEN_ROWS).map((c) => ({ ...c, text: label(c) })), ui.index - top, 124, 118, view.width - 248, {

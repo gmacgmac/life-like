@@ -3,10 +3,13 @@ import assert from 'node:assert/strict';
 import { CAST, STORY } from '../data/story.js';
 import { TOYS } from '../data/toys.js';
 import { CHARACTERS } from '../data/characters.js';
+import { FUSSY } from '../data/fussy.js';
+import { SHOPS } from '../data/shops.js';
+import { catalogueFor } from '../src/engine/catalogue.js';
 import { STREETS } from '../src/engine/street.js';
 import {
   newStory, offered, begin, finish, isReady, cluesFor, wrongAbout, takeToy, postedFree, keptOne, buyScooter,
-  storyFrom, missionsOf, progressWords, LETTERS_TO_POST,
+  giveFussy, askGuest, dishFor, cookFor, GUESTS, storyFrom, missionsOf, progressWords, LETTERS_TO_POST,
 } from '../src/engine/story.js';
 
 const RAE = CHARACTERS.find((c) => c.id === 'rae');
@@ -82,4 +85,47 @@ test('a save keeps your story, and drops what cannot be true', () => {
   assert.deepEqual(storyFrom({ done: ['present'], on }, 'dom'), newStory());
   assert.deepEqual(storyFrom({ done: [], on: { id: 'present', toy: 'nothing' } }, 'rae'), newStory());
   for (const m of STORY.rae) assert.ok(progressWords(begin(newStory(), m.id, () => 0).on));
+});
+
+test('Mr Grumble: every fussy thing is really sold, and is one kind out of several', () => {
+  const sold = [...new Map(SHOPS.flatMap((s) => catalogueFor(s)).map((p) => [p.id, p])).values()];
+  for (const f of FUSSY) {
+    const kinds = new Set(sold.filter((p) => p.familyId === f.family).map((p) => p.variant));
+    assert.ok(kinds.has(f.variant), f.family);
+    assert.ok(kinds.size > 2, f.family);
+  }
+});
+
+test('Mr Grumble takes only the exact thing, pays what it cost, and hands the wrong kind back', () => {
+  const { on } = begin(at(3), 'grumble', () => 0);
+  assert.deepEqual(on.wants, ['pie', 'soup', 'lipbalm']);
+  const steak = { familyId: 'pie', variant: 'Steak', price: 2.5 }, soup = { familyId: 'soup', variant: 'Vegetable', price: 1.1 };
+  const out = giveFussy(on, [steak, soup], 5);
+  assert.equal(out.purse, 6.1);
+  assert.deepEqual(out.stock, [steak]);
+  assert.deepEqual(out.on.given, ['soup']);
+  assert.equal(out.wrong.family, 'pie');
+  const rest = giveFussy(out.on, [{ familyId: 'pie', variant: 'Cheese & Onion', price: 2.5 }, { familyId: 'lipbalm', variant: 'Original', price: 1.8 }], 0);
+  assert.equal(isReady(rest.on), true);
+  assert.deepEqual(giveFussy(on, [], 5).took, []);
+});
+
+test('the sorry party: everybody asked, and everybody fed their own favourite', () => {
+  let { on } = begin(at(4), 'party', () => 0.5);
+  assert.equal(new Set(Object.values(on.likes)).size, GUESTS.length);
+  // You only know what somebody likes once you have asked them.
+  assert.equal(dishFor(on, on.likes.boss), null);
+  assert.equal(dishFor(on, on.likes.girl), 'girl');
+  for (const who of GUESTS) on = askGuest(on, who);
+  for (const who of GUESTS) { assert.equal(isReady(on), false); on = cookFor(on, dishFor(on, on.likes[who])); }
+  assert.equal(isReady(on), true);
+  assert.equal(dishFor(on, on.likes.girl), null);
+});
+
+test('a save keeps the fussy list and the party', () => {
+  for (const [n, id] of [[3, 'grumble'], [4, 'party']]) {
+    const story = begin(at(n), id, () => 0.3);
+    assert.deepEqual(storyFrom(JSON.parse(JSON.stringify(story)), 'rae').on, story.on);
+    assert.equal(storyFrom({ ...story, on: { id } }, 'rae').on, null);
+  }
 });

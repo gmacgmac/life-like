@@ -125,12 +125,63 @@ export function drawMissionStar(ctx, x, y, t) {
   ctx.save(); ctx.translate(x, y + bob); ctx.rotate(Math.sin(t * 1.6) * 0.14); star(ctx, 0, 1.5, 17, '#E0A23A'); star(ctx, 0, 0, 16, '#FFD04D'); star(ctx, -2, -3, 6, '#FFF1B8'); ctx.restore();
 }
 
+// A paper shopping bag, its bottom on y.
+function shapeBag(c, x, y) {
+  rr(c, x - 29, y - 34, 58, 36, [3, 3, 7, 7], fade(c, 0, y - 34, 0, y, '#F0CFA2', '#DCB07E')); heartOn(c, x, y - 18);
+}
+const heartOn = (c, x, y) => { c.fillStyle = '#EE8FA6'; c.beginPath(); c.moveTo(x, y + 8); c.bezierCurveTo(x - 14, y - 2, x - 7, y - 11, x, y - 4); c.bezierCurveTo(x + 7, y - 11, x + 14, y - 2, x, y + 8); c.fill(); };
+
 // What the photo shows beside the two of them.
 const BESIDE = {
   present: (c, { toy }) => { if (toy) drawToy(c, toy, 268, 158, 66); },
   freepost: (c) => { for (let k = 0; k < 5; k++) { c.save(); c.translate(262 + (k % 2) * 6, 184 - k * 9); c.rotate((k % 2 ? 1 : -1) * 0.07); rr(c, -23, -14, 46, 28, 4, '#FFFDF8'); c.strokeStyle = '#D9BDD4'; c.lineWidth = 1.6; c.stroke(); c.beginPath(); c.moveTo(-21, -12); c.lineTo(0, 2); c.lineTo(21, -12); c.stroke(); dot(c, 0, 2, 3.4, '#EC7892'); c.restore(); } },
+  grumble: (c) => { for (const [k, colour] of ['#F2B26A', '#8CCB74', '#98C8EC'].entries()) { rr(c, 238 + k * 17, 150 - (k % 2) * 7, 13, 26, 4, colour); } shapeBag(c, 262, 200); },
+  party: (c) => { c.save(); c.translate(262, 206); c.scale(0.55, 0.55); balloons(c, -20, -120, 1, 3); partyTable(c, 0, 0, [['pie', 'beans'], ['pasta', 'pastasauce'], ['chicken', 'rice'], ['sausages', 'potatoes']], 0); c.restore(); },
   scooter: (c) => { c.save(); c.translate(252, 196); c.scale(0.8, 0.8); drawScooter(c, 0, 0, -1); c.restore(); },
 };
+// A dish as you would see it from the front: a plate with a heap of each thing that goes in it.
+const FOOD_COLOUR = {
+  bread: '#E8BC82', cheese: '#FFD25E', soup: '#EE8A5A', rolls: '#EBC590', ham: '#F4A3AE', tuna: '#E9C9B4', eggs: '#FFE07A', pasta: '#F6DC96',
+  potatoes: '#F3DFA2', beans: '#E58A4E', sausageroll: '#DDA268', apples: '#E4605E', pastasauce: '#E2604C', pie: '#DCA564', fishfingers: '#EFA950',
+  peas: '#8CCB74', sausages: '#B9745A', pizza: '#F2A65A', chicken: '#DFA067', rice: '#FFFBEF', milk: '#FFFDF6',
+};
+function dish(ctx, x, y, needs, t) {
+  oval(ctx, x, y + 3, 27, 6, alpha(SHADOW, 0.3)); oval(ctx, x, y, 26, 6.5, '#FFFFFF'); oval(ctx, x, y - 1, 21, 4.6, '#EDE6F4');
+  needs.forEach((n, i) => {
+    const dx = (i - (needs.length - 1) / 2) * 13, c = FOOD_COLOUR[n] ?? '#F2B26A';
+    dot(ctx, x + dx, y - 6, 10, c, 8); dot(ctx, x + dx - 3, y - 9.5, 3, lighter(c, 0.45), 2);
+  });
+  for (const k of [-1, 1]) { const p = (t * 0.4 + (k + 1) * 0.3) % 1; ctx.strokeStyle = `rgba(255,255,255,${0.55 * Math.sin(p * Math.PI)})`; ctx.lineWidth = 3; ctx.lineCap = 'round'; ctx.beginPath(); ctx.moveTo(x + k * 7, y - 16 - p * 12); ctx.quadraticCurveTo(x + k * 7 + 5, y - 22 - p * 12, x + k * 7, y - 28 - p * 12); ctx.stroke(); }
+}
+const BALLOONS = ['#F7A8C0', '#FFD66B', '#A9D8C2', '#C6B0E6', '#98C8EC'];
+export function balloons(ctx, x, y, t, n = 3) {
+  for (let k = 0; k < n; k++) {
+    const bx = x + (k - (n - 1) / 2) * 25 + Math.sin(t * 1.3 + k * 2) * 4, by = y - 128 - (k % 2) * 26 + Math.sin(t * 1.7 + k) * 3, c = BALLOONS[(k + n) % BALLOONS.length];
+    ctx.strokeStyle = 'rgba(120,104,150,0.6)'; ctx.lineWidth = 1.4; ctx.beginPath(); ctx.moveTo(x, y); ctx.quadraticCurveTo(x + (bx - x) * 0.3, y - 60, bx, by + 23); ctx.stroke();
+    oval(ctx, bx, by, 18, 22, c); oval(ctx, bx - 6, by - 8, 4, 6.5, lighter(c, 0.6), 0.4); ctx.fillStyle = c; ctx.beginPath(); ctx.moveTo(bx, by + 20); ctx.lineTo(bx - 4, by + 26); ctx.lineTo(bx + 4, by + 26); ctx.fill();
+  }
+}
+// The party food, on a table with a scalloped cloth. `dishes` is what goes in each.
+export function partyTable(ctx, x, ground, dishes, t) {
+  const w = 196, top = ground - 74;
+  dot(ctx, x, ground + 1, w * 0.52, alpha(SHADOW, 0.3), 8);
+  for (const s of [-1, 1]) { rr(ctx, x + s * 80 - 5, top + 20, 10, 54, 4, '#C99A72'); }
+  rr(ctx, x - w / 2, top, w, 34, 8, fade(ctx, 0, top, 0, top + 34, '#FFFDF8', '#F6E3EA'));
+  for (let k = 0; k < 7; k++) dot(ctx, x - w / 2 + 14 + k * 28, top + 34, 14, k % 2 ? '#FBD3DF' : '#FFFDF8', 9);
+  rr(ctx, x - w / 2 - 3, top - 5, w + 6, 11, 5.5, '#FFFFFF');
+  dishes.forEach((needs, k) => dish(ctx, x - 69 + k * 46, top - 4, needs, t + k));
+}
+
+// The wall of a room with bunting up, for the photo of the party.
+function partyRoom(c) {
+  c.fillStyle = '#FFF6E6'; c.fillRect(0, 0, 312, 206);
+  for (let k = 0; k < 24; k++) dot(c, 16 + (k % 8) * 40 + (k > 7 && k < 16 ? 20 : 0), 34 + Math.floor(k / 8) * 34, 3, '#F6C9D6');
+  c.fillStyle = '#F8D3DE'; c.fillRect(0, 128, 312, 50); c.fillStyle = '#FFFDF8'; c.fillRect(0, 124, 312, 6); c.fillRect(0, 170, 312, 9);
+  c.fillStyle = '#E3BE94'; c.fillRect(0, 179, 312, 30);
+  c.strokeStyle = '#D9BDD4'; c.lineWidth = 1.6; c.beginPath(); c.moveTo(0, 6); c.quadraticCurveTo(156, 34, 312, 6); c.stroke();
+  for (let k = 0; k < 11; k++) { const x = 14 + k * 28, y = 6 + 14 * (1 - ((x - 156) / 156) ** 2) + 1; c.fillStyle = BALLOONS[k % 5]; c.beginPath(); c.moveTo(x - 8, y); c.lineTo(x + 8, y); c.lineTo(x, y + 15); c.fill(); }
+}
+
 // A photo with a white edge, `w` wide, its middle at x, y.
 export function drawPhoto(ctx, mission, x, y, w, { look, season = 'summer', toy = null, tilt = 0 }) {
   const f = w / 340, L = LOOK[season];
@@ -138,12 +189,17 @@ export function drawPhoto(ctx, mission, x, y, w, { look, season = 'summer', toy 
   rr(ctx, 3, 6, 340, 280, 10, alpha(SHADOW, 0.35)); rr(ctx, 0, 0, 340, 280, 10, '#FFFDF8');
   ctx.save(); rr(ctx, 14, 14, 312, 206, 6); ctx.clip(); ctx.translate(14, 14);
   const view = { width: 312, height: 206, camera: 200 };
-  drawSky(ctx, view, 150, { season, time: 15 * 60, t: 0 }); drawHills(ctx, view, 150, season);
-  drawTree(ctx, 34, 160, season, 3, 0, 0.7);
-  ctx.fillStyle = fade(ctx, 0, 146, 0, 206, lighter(L.grass, 0.25), L.grass); ctx.fillRect(0, 152, 312, 60);
-  flowerBed(ctx, 4, 206, 70, season, 4); flowerBed(ctx, 220, 206, 80, season, 9);
+  if (mission.hug) partyRoom(ctx);
+  else {
+    drawSky(ctx, view, 150, { season, time: 15 * 60, t: 0 }); drawHills(ctx, view, 150, season);
+    drawTree(ctx, 34, 160, season, 3, 0, 0.7);
+    ctx.fillStyle = fade(ctx, 0, 146, 0, 206, lighter(L.grass, 0.25), L.grass); ctx.fillRect(0, 152, 312, 60);
+    flowerBed(ctx, 4, 206, 70, season, 4); flowerBed(ctx, 220, 206, 80, season, 9);
+  }
   BESIDE[mission.id]?.(ctx, { toy });
-  const them = CAST[mission.who].look, small = (them.height ?? 1) < 0.85, gap = small ? 34 : 50, arms = [gap + 8, -164 * (them.height ?? 1) * 0.6];
+  const them = CAST[mission.hug ?? mission.who].look, small = (them.height ?? 1) < 0.85, gap = small ? 34 : 50, arms = [gap + 8, -164 * (them.height ?? 1) * 0.6];
+  // Whoever else was there, squeezed in at the sides.
+  (mission.others ?? []).forEach(([who], i) => drawCharacter(ctx, { ...CAST[who].look, mood: 'glad' }, { x: [44, 86, 240][i], y: 198, height: 154, facing: i < 2 ? 1 : -1, pose: {} }));
   drawCharacter(ctx, { ...them, mood: 'glad' }, { x: 138 + gap, y: 202, height: 164, facing: -1, pose: {}, hold: arms });
   drawCharacter(ctx, { ...look, feel: null, mood: 'glad' }, { x: 138, y: 202, height: 164, facing: 1, pose: {}, hold: arms });
   ctx.restore();

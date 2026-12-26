@@ -8,10 +8,10 @@ import { drawSpeech, drawGroundShadow, wrapWords } from '../art/effects.js';
 import { sparkleBurst } from '../art/goldenticket.js';
 import { star } from '../art/decorations.js';
 import { lookFromSeed } from '../art/looks.js';
-import { drawToy, giftBox, drawScooter, drawPhoto } from '../art/story.js';
+import { drawToy, giftBox, drawScooter, drawPhoto, partyTable, balloons } from '../art/story.js';
 import { FLOOR, GOOD, workWalls, workWindow, hangingLamps, evening, person, write, card } from '../art/workroom.js';
 import { TOYS, TOY_PRICE } from '../../data/toys.js';
-import { REPUTATION_FOR_MISSION } from '../../data/story.js';
+import { CAST } from '../../data/story.js';
 import { money } from '../engine/catalogue.js';
 import { heart } from './spotting.js';
 import { paper } from './card.js';
@@ -31,6 +31,13 @@ export function drawActors(ctx, { s, me, them, ground, camera, t }) {
   const mx = s.meX - camera, tx = s.themX - camera, side = mx < tx ? 1 : -1;
   const height = { me: 196, them: TALL * (them.height ?? 1) }, close = s.hug && Math.abs(s.themX - s.meX) < 64;
   // Arms right round the other one's back, at the smaller one's shoulders.
+  // Behind everybody, so that no balloon hides a face.
+  if (s.feast) for (const d of [-168, 178]) balloons(ctx, s.middle + d - camera, ground - 96, t + d, 3);
+  for (const o of s.others ?? []) {
+    const look = CAST[o.who].look, x = o.x - camera;
+    drawGroundShadow(ctx, x, ground + 8, 24, 0.2);
+    drawCharacter(ctx, look, { x, y: ground + 8, height: TALL, facing: o.x < s.middle ? 1 : -1, pose: { breath: t * 2 + o.x }, mood: s.all ?? 'happy' });
+  }
   const arms = close ? [Math.abs(s.themX - s.meX) + 12, -height.them * 0.6] : null;
   if (s.show === 'scooter') drawScooter(ctx, mx - side * 104, ground + 14, side);
   drawGroundShadow(ctx, tx, ground + 10, 24, 0.2);
@@ -38,6 +45,7 @@ export function drawActors(ctx, { s, me, them, ground, camera, t }) {
   drawGroundShadow(ctx, mx, ground + 14, 27, 0.24);
   drawCharacter(ctx, me, { x: mx, y: ground + 14, height: 196, facing: side, pose: { breath: t * 2, walk: s.walk, phase: t * 8.4 }, mood: s.me, hold: arms });
   const mid = (mx + tx) / 2, chest = ground - height.them * 0.42;
+  if (s.feast) partyTable(ctx, s.middle - camera, ground + 26, s.feast, t);
   if (s.show === 'box' && !s.walk) giftBox(ctx, mid, chest, 44);
   if (s.show === 'letters' && !s.walk) for (let k = 0; k < 5; k++) { rr(ctx, mid - 18 + (k % 2) * 4, chest - k * 8, 34, 21, 3, '#FFFDF8'); ctx.strokeStyle = '#D9BDD4'; ctx.lineWidth = 1.3; ctx.stroke(); dot(ctx, mid + (k % 2) * 4, chest + 9 - k * 8, 2.6, '#EC7892'); }
   if (s.show === 'toy' && s.toy) drawToy(ctx, s.toy, close ? tx + side * 52 : mid, close ? ground - 16 : chest, 58);
@@ -45,27 +53,28 @@ export function drawActors(ctx, { s, me, them, ground, camera, t }) {
   if (s.fx === 'sparkles') { ctx.save(); ctx.translate(mid, chest); ctx.scale(0.55, 0.55); sparkleBurst(ctx, 0, 0, s.t); ctx.restore(); }
   if (s.fx === 'hearts') for (let k = 0; k < 6; k++) { const p = (t * 0.4 + k / 6) % 1; heart(ctx, mid - 46 + k * 18 + (k > 2 ? 26 : -26) + Math.sin(t * 2 + k) * 5, ground - 130 - p * 80, 9 * Math.sin(p * Math.PI)); }
 }
-// The camera comes in close while people act something out. `much` is 0 to 1, and the pavement stays
-// where it is on the screen.
-const CLOSE = 0.42;
-export function closeUp(ctx, view, much, x, ground, paint) {
-  const f = 1 + CLOSE * much;
+// The camera comes in close while people act something out, less so for a crowd. The ground stays where it
+// is on the screen.
+export const CLOSE = 0.42, WIDER = 0.2;
+export function closeUp(ctx, much, x, ground, paint) {
+  const f = 1 + much;
   ctx.save();
   ctx.translate(x, ground + 26); ctx.scale(f, f); ctx.translate(-x, -ground - 26);
   paint();
   ctx.restore();
   return { x: (px) => x + (px - x) * f, y: (py) => ground + 26 + (py - ground - 26) * f };
 }
-export function drawLine(ctx, view, { s, tall, ground, camera, at }) {
+export function drawLine(ctx, view, { s, ground, camera, at }) {
   if (s.walk) return;
-  const mine = s.by === 'me', x = at.x((mine ? s.meX : s.themX) - camera);
+  const mine = s.by === 'me', other = s.others?.find((o) => o.who === s.by), px = mine ? s.meX : other?.x ?? s.themX, x = at.x(px - camera);
+  const high = mine ? 206 : 190 * (CAST[other?.who ?? s.who].look.height ?? 1) + 8, middle = s.others ? s.middle : (s.meX + s.themX) / 2;
   // The words lean away from the other person's face; over a hug they go up above both heads.
-  drawSpeech(ctx, x, s.hug ? at.y(ground - 214) : at.y(ground - (mine ? 206 : 190 * tall + 8)), s.say, { max: 330, size: 17, weight: 700, lean: (mine ? 1 : -1) * s.side });
+  drawSpeech(ctx, x, at.y(ground - (s.hug ? 214 : high)), s.say, { max: 330, size: 17, weight: 700, lean: Math.sign(px - middle), cross: s[mine ? 'me' : other ? 'all' : 'them'] === 'cross' });
   paper(ctx, view, view.height - 62, 'Press Enter to go on', { least: 200 });
 }
 
 // The end of a mission: the photo, and what it won.
-export function drawMissionDone(ctx, view, { mission, look, photo, t }) {
+export function drawMissionDone(ctx, view, { mission, look, photo, won, t }) {
   const f = Math.min(1, t * 2.2), x = view.width / 2;
   ctx.fillStyle = alpha('#4A3E78', 0.45 * f); ctx.fillRect(0, 0, view.width, view.height);
   sparkleBurst(ctx, x, 250, t);
@@ -74,7 +83,7 @@ export function drawMissionDone(ctx, view, { mission, look, photo, t }) {
   const pop = 0.6 + 0.4 * f + Math.sin(f * Math.PI) * 0.08;
   drawPhoto(ctx, mission, x, 246, 330 * pop, { look, ...photo, tilt: -0.035 });
   write(ctx, mission.name, x, 412, { size: 18, align: 'center' });
-  write(ctx, `+${REPUTATION_FOR_MISSION} reputation  ·  The photo is in your memory book`, x, 438, { size: 14, weight: 600, align: 'center', colour: SOFT });
+  write(ctx, `${won ? `+${won} reputation  ·  ` : ''}The photo is in your memory book`, x, 438, { size: 14, weight: 600, align: 'center', colour: SOFT });
   write(ctx, 'Press Enter', x, 463, { size: 12.5, weight: 600, align: 'center', colour: SOFT });
 }
 

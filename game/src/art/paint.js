@@ -65,9 +65,10 @@ export function sprite(ctx, key, x, y, w, h, paint, sharp = 0) {
 
 // A strip that repeats for ever, sliding past slower the further away it is.
 export function strip(ctx, key, view, { depth, period, top, height }, paint) {
-  // On a whole pixel of the screen, or a hairline shows where two copies meet.
-  const fine = ctx.getTransform().a || 1, from = -Math.round(((view.camera * depth) % period) * fine) / fine;
-  for (let x = from; x < view.width; x += period) sprite(ctx, key, x, top, period, height, paint);
+  // Each copy starts on a whole pixel of the screen, a touch over the one before it, or a hairline
+  // shows where they meet: also when the camera has come in close (D159).
+  const { a, e } = ctx.getTransform(), fine = a || 1;
+  for (let x = -((view.camera * depth) % period); x < view.width; x += period) sprite(ctx, key, (Math.floor(x * fine + e + 0.01) - e) / fine, top, period, height, paint);
 }
 
 // A round thing with the light on its top left: what makes a flat circle look like a ball.
